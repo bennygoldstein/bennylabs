@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic Beads: One Tag per Token Sets Code Length, Embedding Size and Layer Depth | Benny Labs Foundation</title>
+<meta name="description" content="A working paper on Dynamic Beads: tiered token codes in which one short tag sets a token's code length, embedding size and layer depth, with a depth guard for negations and numbers. Ideas, measured results from toy models to Qwen3.8-27B, and one test that did not hold up.">
+<meta name="author" content="Eytan Yair Goldstein, Benny Goldstein">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="citation_abstract_html_url" content="https://bennylabs.org/dynamic-beads/paper/">
+<meta property="og:url" content="https://bennylabs.org/dynamic-beads/paper/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-11-29">
+<meta name="twitter:title" content="Dynamic Beads">
+<meta name="twitter:description" content="One tag per token sets code length, embedding size and layer depth. 1.41 to 1.47 times faster prompt reading on Qwen3.8-27B, and the test that went against us.">
+<meta name="twitter:image" content="https://bennylabs.org/assets/dynamicbeads-paper/db-hero-share.jpg">
+<link rel="canonical" href="https://bennylabs.org/dynamic-beads/paper/">
+<meta name="keywords" content="language models, tokenization, variable-length codes, early exit, layer skipping, adaptive computation, adaptive embeddings, prompt processing">
+<meta name="citation_title" content="Dynamic Beads: One Tag per Token Sets Code Length, Embedding Size and Layer Depth">
+<meta name="citation_author" content="Goldstein, Eytan Yair">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/11/29">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta property="og:title" content="Dynamic Beads">
+<meta property="og:description" content="One tag per token sets code length, embedding size and layer depth. 1.41 to 1.47 times faster prompt reading on Qwen3.8-27B, and the test that went against us.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://bennylabs.org/assets/dynamicbeads-paper/db-hero-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../">← Benny Labs Foundation</a><span>Working Paper</span></div>
+<main>
+<figure class="hero"><img src="../../assets/dynamicbeads-paper/db-hero.jpg" alt="Illustration of a string of beads running into a tall stack of glass layers. Common beads stop low in the stack, rare beads climb higher, and one protected bead glows at the very top." width="1600" height="1073"></figure>
+<div class="kicker">Working paper · Language models and efficient inference</div>
+<h1>Dynamic Beads</h1>
+<p class="sub">One short tag on each token sets its code length, its embedding size and its layer depth, with a depth guard for the words that must not be skimmed</p>
+<div class="byline"><strong>Eytan Yair Goldstein and Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, November 29, 2026</div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>A language model treats every token the same way: each gets an identifier of the same width, an embedding of the same size and a trip through every layer. Dynamic Beads gives each vocabulary unit, called a bead, a tiered binary code. Common beads get short codes and rare ones longer codes, and a short tag at the front names the tier. The central idea is that the one tag can set three things at once: how many bits the bead takes to send and store, how large its embedding is, and how many layers it passes through. A depth guard sends negations, numbers, logical words and low-confidence positions deeper, whatever their tier. Around that core the design has tiers that promote and relegate beads as usage changes, a personal tier whose codes mean different things for each user over one shared model, a ladder of tiers up to concepts with stored answers, knowledge taught through a temporary shadow copy of a few weights, and growth capacity held in reserve.</p>
+<p>We report measured results. In small models built from scratch, the depth guard lifted a negation test from 53.7% to 99.9% at 55.8% of the layer work, and tiers placed by use needed 55.8% of the layer work against 83.0% for the same tiers filled at random. Put onto Qwen3.8-27B with a short tune-up, per-token depths read a prompt 1.41 times as fast as the original model at 16,384 tokens and 1.47 times at 65,536, gave the same next token 93.5% of the time at 63.9% of the prompt's layer work, found 18 of 18 hidden needles, answered 60 of 60 negation questions and scored 95.0% on GSM8K against the original's 93.9%. The tiered codes averaged 12.1 bits per token against 18, and narrower embeddings for rare tokens removed 73.2% of the input embedding table.</p>
+<p>Not everything held. On Qwen3.5-9B a shuffled tag tied the real tag, and the tier depths added nothing measurable beyond the depth guard. Section 9 says so plainly, and the paper ends with the questions we would most like others to test.</p>
+<p class="kw"><b>Keywords:</b> language models, tokenization, variable-length codes, early exit, layer skipping, adaptive computation, adaptive embeddings, prompt processing</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Beads, tiers and the tag</a></li>
+<li><a href="#s3">3. One tag, three jobs</a></li>
+<li><a href="#s4">4. The depth guard</a></li>
+<li><a href="#s5">5. Tiers that move</a></li>
+<li><a href="#s6">6. A personal tier</a></li>
+<li><a href="#s7">7. Concepts, spoon-fed knowledge and growth in reserve</a></li>
+<li><a href="#s8">8. What we measured</a></li>
+<li><a href="#s9">9. What did not hold up</a></li>
+<li><a href="#s10">10. Related work</a></li>
+<li><a href="#s11">11. Open questions</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Why does a language model spend the same work on the word "the" as on a rare technical term? A tokenizer cuts text into tokens, and from then on every token is handled alike. Each has an identifier of the same width, an embedding of the same size, and a pass through every layer of the model.</p>
+<p>Language is not spread evenly. A small set of tokens makes up most of any text, and most of the vocabulary is rare. Dynamic Beads is a design that lets the model's treatment of a token follow that fact, using one small piece of information carried by the token itself.</p>
+<p>The pieces are known. Variable-length codes, early exit, embeddings of different sizes and answer caches all exist (Section 10). What this design adds is tying them to one tag on the token, known before the first layer runs, and letting tokens move between tiers while the model is in use. This paper describes the ideas, then reports what the tests showed, including a test that went against us.</p>
+
+<h2 id="s2">2. Beads, tiers and the tag</h2>
+<p>We call a vocabulary unit a <i>bead</i>. A bead may stand for a word, a piece of a word, a phrase, a sentence or a concept. The vocabulary is split into tiers, and each tier is named by how many bits its codes use. Common beads sit in short-code tiers. Rare beads sit in long-code tiers.</p>
+<p>A bead's code has two parts: a short <i>tag</i> that names its tier, and a <i>payload</i> of that tier's length. Because the tag comes first, a stream of beads can be read with no separators: the reader reads the tag, knows how many payload bits follow, and reads them.</p>
+<figure><img src="../../assets/dynamicbeads-paper/db-fig1-tiers.jpg" alt="Illustration of a glass cabinet with four shelves labelled Tier 13, Tier 16, Tier 20 and Tier 24. The lowest shelf holds many small beads and the top shelf a few large ones. Beside it, one bead is shown with a brass cap labelled Tag and a glass body labelled Payload." width="1600" height="1073" loading="lazy"><figcaption><b>Figure 1.</b> Tiers as shelves. Common beads are small and many; rare beads are large and few. Every bead is a tag plus a payload.</figcaption></figure>
+
+<h2 id="s3">3. One tag, three jobs</h2>
+<p>The model reads the tier from the tag. That one read sets three things:</p>
+<ul>
+<li><b>Code length.</b> How many bits the bead takes to send and to store.</li>
+<li><b>Embedding size.</b> Each tier has its own embedding table. Rare beads get a narrower embedding, which a small projection maps up to the model's working width.</li>
+<li><b>Layer depth.</b> Each tier has a default number of transformer layers. Past that depth the bead skips the feed-forward computation, while light attention continues so that other tokens can still see it.</li>
+</ul>
+<figure><img src="../../assets/dynamicbeads-paper/db-fig2-one-tag.jpg" alt="Illustration of one glass bead with a brass tag. Three arrows lead from it to a short strip of bits labelled Code length, a small bank of sliders labelled Embedding size, and a short stack of glass plates labelled Layer depth." width="1600" height="1073" loading="lazy"><figcaption><b>Figure 2.</b> One tag sets three things: the bead's code length, its embedding size and how many layers it passes through.</figcaption></figure>
+
+<h2 id="s4">4. The depth guard</h2>
+<p>Frequency is a poor guide for some words. "Not" is very common and very important. A model that gave it shallow treatment because it is common would get sentences backwards.</p>
+<p>So a <i>depth guard</i> raises the depth for beads marked as negations, numbers, logical operators or pronouns, and for any position where a confidence measure taken partway through the model is low. The picture at the top of this page shows it: common beads leave the stack early, and a protected bead goes all the way up.</p>
+
+<h2 id="s5">5. Tiers that move</h2>
+<p>Tier membership is not fixed. Usage of each bead is counted, and beads are promoted to shorter-code tiers or relegated to longer ones, in the manner of a sports league. A newcomer displaces the least-used member of a tier only after beating it by a set margin for a set time, so beads do not bounce back and forth. Each tier is updated at its own pace: slowly for proven common tiers, quickly for a trend tier.</p>
+<p>When a bead moves, its embedding row is moved to the new tier's table and resized. The new dictionary, the moved rows, the projections and the output weights are checked and switched on together as one <i>version bundle</i>, and every request runs from start to finish under one bundle. Dictionaries on the two ends of a connection stay in step by applying the same rule to the same ordered messages.</p>
+<figure><img src="../../assets/dynamicbeads-paper/db-fig3-dynamic.jpg" alt="Illustration of two wooden shelves of beads. An arrow labelled Promotion lifts a bead from the lower shelf to the upper one, an arrow labelled Relegation sends another down, a small scale is labelled Margin, a counter is labelled Usage count, and a tied parcel is labelled Version bundle." width="1600" height="1073" loading="lazy"><figcaption><b>Figure 3.</b> Promotion and relegation. A bead moves up only after it beats the weakest member by a margin, and every move ships inside one version bundle.</figcaption></figure>
+
+<h2 id="s6">6. A personal tier</h2>
+<p>One range of codes is reserved as a personal tier. The same code means something different for each user. A person's table maps a personal code to a phrase that person repeats often, so the whole phrase takes a single input position. The single bead is put to use only after a test shows that the model treats it like the full phrase. The shared model weights are unchanged and serve every user.</p>
+<figure><img src="../../assets/dynamicbeads-paper/db-fig4-personal.jpg" alt="Illustration of three card boxes labelled Personal tables, each holding a card with a bead and a different small drawing. Lines from the same code in each box rise to one stack of glass layers labelled Shared model, which carries a padlock labelled Frozen weights." width="1600" height="1073" loading="lazy"><figcaption><b>Figure 4.</b> A personal tier. The same code points to a different phrase for each person, over one shared model whose weights do not change.</figcaption></figure>
+
+<h2 id="s7">7. Concepts, spoon-fed knowledge and growth in reserve</h2>
+<p><b>A ladder up to concepts.</b> The tiers run from words through phrases and sentences to concepts and trends, all in one tagged code space. Differently worded questions with the same meaning map to one concept bead. An answer stored under that bead can be returned without running the model, but only after checks on names, numbers, negation, dates, permissions and versions.</p>
+<p><b>Spoon-fed knowledge.</b> A fact supplied together with its answer is taught to a temporary shadow copy of a few of the model's weights. The shadow copy is nudged quickly while the original weights stay as they were. It is used through a gate for matching inputs, folded into the main weights over time, and retired once the main weights give the answer by themselves.</p>
+<figure><img src="../../assets/dynamicbeads-paper/db-fig5-spoon.jpg" alt="Illustration of a spoon holding a small card labelled Spoon card. Behind it a hinged gate labelled Gate opens onto a translucent panel of sliders labelled Shadow scorecard, which sits in front of a solid panel labelled Main sliders. An arrow labelled Consolidation curves from the shadow panel into the main one." width="1600" height="1073" loading="lazy"><figcaption><b>Figure 5.</b> Spoon-fed knowledge. A new fact is taught to a shadow copy of a few weights, used through a gate, then consolidated into the main weights.</figcaption></figure>
+
+<p><b>Growth in reserve.</b> Spare blocks of parameters are built in advance and left dormant. They are set to contribute zero and flagged to be skipped, so they cost storage but no arithmetic. When a tier's performance calls for it, a block is switched on, trained, and kept only if it passes a test on held-out data.</p>
+
+<h2 id="s8">8. What we measured</h2>
+<h3>8.1 Small models built from scratch</h3>
+<p>The first tests used small models and a toy language built for the purpose, so that each idea could be tested by itself and could fail.</p>
+<table>
+<caption><b>Table 1.</b> Results in small models built from scratch, and on one small open model.</caption>
+<tr><th>Test</th><th>Result</th></tr>
+<tr><td>Depth guard on a negation test</td><td>53.7% right without the guard, 99.9% with it, at 55.8% of the layer work</td></tr>
+<tr><td>Tiers placed by use, against the same tiers filled at random</td><td>55.8% of the layer work, against 83.0%</td></tr>
+<tr><td>Code length in a toy language of 128 beads</td><td>4.66 bits per bead, against 7.00 for a fixed code. The best possible for that distribution is 4.52.</td></tr>
+<tr><td>The margin rule for moving between tiers</td><td>Tier moves over 12 periods fell from 186 to 12</td></tr>
+<tr><td>Dictionaries on two ends, one message lost</td><td>899 messages decoded right and 0 wrong with check values; 595 right and 304 wrong without</td></tr>
+<tr><td>Tier depths put onto SmolLM2-135M</td><td>Read 1.31 times as fast at 50.5% of the layer work, with 100% on the negation test</td></tr>
+</table>
+
+<p>Two lessons came out of these. The guard is necessary: without it the tagged model did no better on negation than ignoring the word. And placement must follow use: the same tiers filled at random kept only a small part of the saving.</p>
+<h3>8.2 Qwen3.8-27B</h3>
+<p>We then put the tier depths onto an existing open model, Qwen3.8-27B, with a short tune-up, and compared it with the original model on the same inputs.</p>
+<table>
+<caption><b>Table 2.</b> Results on Qwen3.8-27B against the original model.</caption>
+<tr><th>Test</th><th>Result</th></tr>
+<tr><td>Reading a long prompt</td><td>1.41 times as fast at 16,384 tokens, 1.47 times at 65,536</td></tr>
+<tr><td>Same next token as the original model</td><td>93.5% of the time, at 63.9% of the prompt's layer work</td></tr>
+<tr><td>Hidden needles found in long documents</td><td>18 of 18</td></tr>
+<tr><td>Negation questions</td><td>60 of 60</td></tr>
+<tr><td>GSM8K</td><td>95.0%, against 93.9% for the original</td></tr>
+<tr><td>Code length on 729,930 held-out tokens</td><td>12.1 bits per token, against 18 for fixed-length identifiers (33% shorter)</td></tr>
+<tr><td>Narrower embeddings for rare tokens</td><td>931 million numbers removed, 73.2% of the input embedding table, at a divergence (KL) of 0.009 at full depth before any training</td></tr>
+</table>
+
+<p>Shorter codes alone do not make a model faster. The speed comes from fewer layers per bead. These tests measure reading the prompt, which is where a long document spends its time; they do not measure writing the answer.</p>
+
+<h2 id="s9">9. What did not hold up</h2>
+<p>The tests were designed so that they could fail, and one important one did.</p>
+<p>On Qwen3.5-9B we tested the tag against a shuffled tag, one that hands tokens to tiers with no regard to how common they are. The shuffled tag scored the same as the real one: 85.3% against 85.7%. Random depths that kept the guard scored about the same too. A guard placed at the same number of random positions was not clearly worse than the real guard (83.2% against 85.5%). In that test the tier depths added nothing we could measure beyond the guard.</p>
+<p>So we hold two things apart. That a model can give many tokens fewer layers and keep its answers, with a guard on the words that matter, is well supported. That <i>frequency</i> is the right way to choose which tokens get fewer layers is supported in small models and is still open on mid-size ones.</p>
+<p>The models also stayed weak at adding up numbers taken from a long document.</p>
+
+<h2 id="s10">10. Related work</h2>
+<p><b>Adaptive depth.</b> Confident Adaptive Language Modeling exits when a confidence measure inside the network is high enough [1]. Mixture-of-Depths trains a router that lets only some tokens through each block [2]. LayerSkip trains a model to exit early and checks its drafts with the remaining layers [3]. Closest to the tag idea, HashEE fixes each token's exit layer by hashing its identifier, with no learned decision [4].</p>
+<p><b>Embeddings of different sizes.</b> Adaptive input representations give frequency bands input embeddings of different sizes projected to one width [5].</p>
+<p><b>Codes and vocabularies.</b> Huffman coding gives frequent symbols short codewords [6]. SuperBPE merges across spaces into multi-word tokens [7].</p>
+<p><b>Stored answers and edited facts.</b> GPTCache stores whole answers for repeated questions [8]. ROME locates a fact in a model's weights and edits it directly [9].</p>
+<p>In these approaches depth is decided inside the network or by a trained router, and code length, embedding size and depth are separate matters. In Dynamic Beads one tag on the token sets all three, it is known before the first layer runs, and it changes with use.</p>
+
+<h2 id="s11">11. Open questions</h2>
+<p>We would be glad to see others test these, and results that go against ours are just as welcome.</p>
+<ol>
+<li>Why would a shuffled tag tie the real one on a mid-size model? What test would settle whether frequency should set depth?</li>
+<li>Does the reading speed-up hold on other open model families and at other sizes?</li>
+<li>What does the design save when the model is writing an answer, not reading a prompt?</li>
+<li>The moving tiers, the personal tier, the concept ladder and spoon-fed knowledge have been tested only in small models so far. How do they behave at scale?</li>
+</ol>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>T. Schuster, A. Fisch, J. Gupta, M. Dehghani, D. Bahri, V. Q. Tran, Y. Tay and D. Metzler, "Confident adaptive language modeling," Advances in Neural Information Processing Systems 35, 2022. <a href="https://arxiv.org/abs/2207.07061">arXiv:2207.07061</a></li>
+<li>D. Raposo, S. Ritter, B. Richards, T. Lillicrap, P. C. Humphreys and A. Santoro, "Mixture-of-Depths: dynamically allocating compute in transformer-based language models," arXiv:2404.02258, 2024. <a href="https://arxiv.org/abs/2404.02258">arxiv.org/abs/2404.02258</a></li>
+<li>M. Elhoushi and colleagues, "LayerSkip: enabling early exit inference and self-speculative decoding," Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics, 2024. <a href="https://arxiv.org/abs/2404.16710">arXiv:2404.16710</a></li>
+<li>T. Sun, X. Liu, W. Zhu, Z. Geng, L. Wu, Y. He, Y. Ni, G. Xie, X. Huang and X. Qiu, "A simple hash-based early exiting approach for language understanding and generation," Findings of the Association for Computational Linguistics: ACL 2022. <a href="https://arxiv.org/abs/2203.01670">arXiv:2203.01670</a></li>
+<li>A. Baevski and M. Auli, "Adaptive input representations for neural language modeling," International Conference on Learning Representations, 2019. <a href="https://arxiv.org/abs/1809.10853">arXiv:1809.10853</a></li>
+<li>D. A. Huffman, "A method for the construction of minimum-redundancy codes," <i>Proceedings of the IRE</i>, vol. 40, no. 9, pp. 1098–1101, 1952. <a href="https://doi.org/10.1109/JRPROC.1952.273898">doi:10.1109/JRPROC.1952.273898</a></li>
+<li>A. Liu, J. Hayase, V. Hofmann, S. Oh, N. A. Smith and Y. Choi, "SuperBPE: space travel for language models," arXiv:2503.13423, 2025. <a href="https://arxiv.org/abs/2503.13423">arxiv.org/abs/2503.13423</a></li>
+<li>Zilliz, "GPTCache: semantic cache for LLMs," open-source software repository, 2023. <a href="https://github.com/zilliztech/GPTCache">github.com/zilliztech/GPTCache</a></li>
+<li>K. Meng, D. Bau, A. Andonian and Y. Belinkov, "Locating and editing factual associations in GPT," Advances in Neural Information Processing Systems 35, 2022. <a href="https://arxiv.org/abs/2202.05262">arXiv:2202.05262</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>E. Y. Goldstein and B. Goldstein, "Dynamic Beads: One Tag per Token Sets Code Length, Embedding Size and Layer Depth," Benny Labs Foundation working paper, November 2026. https://bennylabs.org/dynamic-beads/paper/</p>
+
+<div class="note"><b>Disclosure.</b> The authors have a financial interest in this work. The tests used open models under their publishers' licences, with no affiliation with or support from their publishers, and ran on a home computer and rented cloud hardware paid for by the authors.</div>
+
+<footer>© 2026 Eytan Yair Goldstein and Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. · <a href="../../">bennylabs.org</a></footer>
+</main>
+</body>
+</html>
