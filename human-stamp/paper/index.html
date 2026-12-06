@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment | Benny Labs Foundation</title>
+<meta name="description" content="A working paper on Human Stamp: before a person is asked to approve a payment an AI agent requested, the bank switches the agent off, then signs a Freeze Receipt that others can check. On a test bench the agent got 0 of 950 payments through while 950 of 950 genuine approvals went through. Patent pending; available for license.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="agentic commerce, AI agents, payment authorization, proof of human approval, strong customer authentication, issuer, Freeze Receipt, tamper-evident logs, prompt injection, merchant tokens">
+<meta name="citation_title" content="Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  blockquote{margin:1.1rem 0;padding:.2rem 0 .2rem 18px;border-left:3px solid var(--accent);color:var(--soft);font-style:italic}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  .cta{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:1.4rem 0}
+  .cta p{margin:.45rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.cta{break-inside:avoid}h2,h3{break-after:avoid}}
+  main ul,main ol.steps{padding-left:1.3rem}main ul li,main ol.steps li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../">&larr; Benny Labs Foundation</a><span>Working Paper &middot; Patent pending &middot; <a href="Human-Stamp-Paper.pdf">Download PDF</a></span></div>
+<main>
+<div class="kicker">Working paper &middot; Payments, security and AI agents</div>
+<h1>Human Stamp</h1>
+<p class="sub">Bank-signed proof that a person, not the AI agent, approved a payment: the agent is switched off before the person is asked, and the record travels with the money to the merchant</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · <b>Patent pending · Available for license · Full details under NDA:</b> <a href="mailto:b@bennylabs.org">b@bennylabs.org</a></div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+
+<p>AI agents now shop and pay for people. When an agent asks a bank to pay, the bank often needs to know one thing: did a person really approve this payment? Today's approvals, a push prompt, a passkey or a one-time code, show that a device or a key was used. They do not show what caused its use. And while the bank waits for the person, the agent usually keeps live access to the account. An agent that shares the person's computer can press the prompt itself.</p>
+
+<p>Human Stamp answers with an order of events. Before the person is asked, the bank switches off every credential the agent could use. The person approves that exact payment on a registered phone. The bank then signs one record, the <b>Freeze Receipt</b>, which states how far the switch-off reached and that it held for the whole approval. The payment runs only if the record holds. Two further parts extend the record. One binds it to evidence the bank cannot write alone, including its own ledger and a log kept outside the bank. The other carries it to the merchant, who is paid with a single-use ticket for that one shop and that one amount, with the receipt inside.</p>
+
+<p>On a test bench where a simulated bank, phone, merchants and hostile agents exchanged real digital signatures, an agent using its own key got 0 of 950 payments through, and remote-control and input tools on the genuine phone got 0 of 1,900, while 950 of 950 genuine approvals went through. A copied approval key gave itself away at its first test. Ledger checks found 13,230 of 13,230 planted extra debits. Across 150 hostile shopping runs at three merchants, nothing outside the approved basket was paid. This paper sets out the idea, the results and the limits. It holds back the implementation, which is patent pending and available to banks, networks and payment companies under license; the full technical package is available under a non-disclosure agreement.</p>
+
+<p class="kw"><b>Keywords:</b> agentic commerce, AI agents, payment authorization, proof of human approval, strong customer authentication, issuers, tamper-evident logs, prompt injection, merchant tokens</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The gap</a></li>
+<li><a href="#s3">3. The idea: the Freeze Receipt</a></li>
+<li><a href="#s4">4. One design in three parts</a></li>
+<li><a href="#s5">5. Where it fits</a></li>
+<li><a href="#s6">6. How it was tested</a></li>
+<li><a href="#s7">7. Results</a></li>
+<li><a href="#s8">8. What this paper holds back</a></li>
+<li><a href="#s9">9. Limits</a></li>
+<li><a href="#s10">10. Licensing, pilots and NDA</a></li>
+<li><a href="#s11">11. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+
+<p>AI agents are moving from answering questions to spending money. Through 2025 and 2026 the payment industry built the rails for it. Visa expanded its program for agent-ready commerce [1]. Mastercard launched Agent Pay and Verifiable Intent, and added trust services that score how likely a transaction is to come from an agent [2, 3, 4]. Google's Agent Payments Protocol, which records what a user has authorized an agent to do, moved to the FIDO Alliance in April 2026 [5]. Issuer processors followed: FIS launched an AI transaction platform for banks in January 2026 [6].</p>
+
+<p>These systems answer two questions well. Which agent is acting? And what has the person allowed it to do? A mandate can let an agent reorder groceries up to a limit, or pay a known bill each month. But many payments fall outside any mandate: a new payee, a large or unusual amount, a first purchase at a new merchant, an agent asking for wider powers. For those, the bank asks the person. That moment is the subject of this paper.</p>
+
+<p>Banks are already asking what records they will need. In September 2026 six large banks published principles for trusted agentic commerce, calling for auditable records of what the customer instructed, how they were authenticated and what they intended [7]. Industry voices describe the same shift: intent now has to be expressed and captured as part of what makes a transaction authorized [8]. Card issuers are preparing for an era in which a purchase may come from a card, a wallet or an agent [9], and the question of who pays when an agent gets it wrong is already in the press [10, 11].</p>
+
+<p>This paper asks a narrow question. When an agent asks to pay and a person approves, can the bank produce a record, one that others can check, showing that the person and not the agent made that approval? We think it can. Figure 1 shows the picture.</p>
+
+<figure><img src="fig1-approval-room.jpg" alt="The approval room. The AI agent sits switched off inside a locked glass booth. The customer approves the payment with one tap on their phone. The bank stamps one record, the Freeze Receipt." width="1789" height="1200" loading="lazy"><figcaption><b>Figure 1.</b> The idea in one picture. Before the customer is asked, the bank switches the AI agent off. The customer approves on their own phone. The bank then signs one record, the Freeze Receipt, showing that the agent could not act while the person decided.</figcaption></figure>
+
+<h2 id="s2">2. The gap</h2>
+
+<p>Every approval method in use today proves something real. A passkey shows that a registered device signed [12]. EMV 3-D Secure carries an authentication result to the card issuer [13]. Under European rules, strong customer authentication must be dynamically linked to the amount and the payee [14]. None of them was designed for a world in which software acting for the customer sits next to the approval. Four gaps follow.</p>
+
+<ol class="steps">
+<li><b>A signature shows a key was used, not why.</b> In the words of the first application, "a valid signature from an enrolled key shows that the key was used, and shows nothing about what caused its use." An agent that shares the person's computer, or controls the screen, can press the prompt itself.</li>
+<li><b>The agent stays live while the bank waits.</b> While the person decides, the agent's credential normally still works. The agent, a second agent, a timer or a call queued earlier can change the payment or add another.</li>
+<li><b>A copied key looks like the real one.</b> A signature made with a stolen copy of the approval key is identical to one made on the genuine phone.</li>
+<li><b>"Who approved" is a claim, and the evidence is the bank's own word.</b> The field that says a person approved is usually filled in by whoever submits the payment, and that can be the agent. Even an honest bank's statement rests on its own records, which outsiders cannot check.</li>
+</ol>
+
+<p>A fifth gap appears at the merchant. If the agent reads the bill from a web page, a tag or a printed code, text planted there can steer it to a different payee or amount. This is the indirect prompt injection problem, well known in AI security [15], arriving at the till.</p>
+
+<h2 id="s3">3. The idea: the Freeze Receipt</h2>
+
+<p>Human Stamp changes the order of events. Figure 2 shows the five steps.</p>
+
+<figure><img src="fig2-five-steps.jpg" alt="Five stepping stones: the agent asks to pay; the bank switches the agent off; the phone shows the payment; the person taps once; the bank signs the receipt." width="1789" height="1200" loading="lazy"><figcaption><b>Figure 2.</b> Five steps. (1) The agent asks to pay. (2) The bank switches off every credential the agent could use, before anything else happens. (3) The customer's phone shows that exact payment. (4) The person taps once. (5) The bank signs the Freeze Receipt. The payment runs only if the receipt holds; then the agent's access comes back.</figcaption></figure>
+
+<p><b>The order is the point.</b> Because the agent's access is switched off before the question is asked, whatever the agent tries while the person decides has nothing to act on. The switch-off covers every agent credential on the account, not only the one that asked. In tests, freezing only the requesting credential left a second agent free to act, which is why the receipt checks them all.</p>
+
+<p><b>The receipt states its own reach.</b> The Freeze Receipt does not claim that "no agent was running", because a bank cannot see that. It states what the bank did and observed: which credentials were switched off, from when to when, and whether the switch-off was complete, partial or unknown. Only a complete switch-off lets the payment run as approved by a person. This matters more than it seems. In tests, a record worded "no agent was running" was signed while false in 6 of 6 runs; records worded by what the bank actually controlled were signed while false in 0 of 6. As the application puts it, "the evidence states its own scope, so that a fact that was not established is not signed as established."</p>
+
+<p><b>Others can check it.</b> The receipt is signed, so an auditor, a card network, a merchant or another bank can verify it with the bank's public key, without trusting the system that sent it.</p>
+
+<p><b>It is fast.</b> The switch-off, the record, its signature and the check together added a median of 0.27 milliseconds on the test bench (worst case 1.7 ms). The person's tap is the only slow part, as it is today.</p>
+
+<h2 id="s4">4. One design in three parts</h2>
+
+<p>The work is covered by three U.S. patent applications, filed in November and December 2026, that are designed to fit together. The first does the core job at the bank and on the phone. The second makes the record stand on evidence the bank cannot write alone. The third carries the record out to the merchant. This section describes what each part achieves, with hints of how; Section 8 lists what is held back.</p>
+
+<h3>4.1 At the bank and on the phone</h3>
+
+<ul>
+<li><b>Nothing else pressed the button.</b> The approving phone reports whether a remote-control session, screen sharing or an input tool was active during the approval. Any of these lowers the receipt to partial, and the payment does not run as approved by a person.</li>
+<li><b>A copied key gives itself away.</b> The design includes built-in tripwires that a genuine phone never trips. A signer holding a stolen copy of the key trips one at its first chance, and the bank knows the key is compromised.</li>
+<li><b>When the agent lives on the same device.</b> Many agents run on the person's own laptop or phone. For that case the device enters an approval state in which agent programs are paused and cut off, the approval key works only in that state, and an independent witness on the device signs a statement for that one payment.</li>
+<li><b>The agent does not choose how the person is asked.</b> The approval channel is chosen from outside what the agent says about itself, and new evidence can only make the channel stricter, never looser.</li>
+<li><b>Missing evidence means a safer route, not a refusal.</b> Where the evidence is not enough, the same payment is sent unchanged to a separate approver device instead of being declined.</li>
+<li><b>Who approved travels with the payment.</b> Whether a payment was approved by a person, by a mandate, by the agent alone, or is unknown, is derived only from verified records and carried with the payment.</li>
+</ul>
+
+<h3>4.2 Beyond the bank's own word</h3>
+
+<p>A receipt built only from the bank's credential data has two weak spots. It does not show what actually left the account: a payment queued before the switch-off, a component that had not yet heard about it, or a debit that settles later. And a dishonest or compromised bank server could write such a receipt after the fact. The second application closes both. Its aim is one record that shows, for one payment, that the agent's credentials were switched off, that nothing else left the account, and that the record was not written after the fact. Figure 3 shows the idea: several independent witnesses stamp the same receipt.</p>
+
+<figure><img src="fig3-witnesses.jpg" alt="Four hands stamp one Freeze Receipt: the bank's ledger, the customer's phone, an outside log and the receiving bank." width="1789" height="1200" loading="lazy"><figcaption><b>Figure 3.</b> Many witnesses, one receipt. The bank's own ledger, the customer's phone, a log kept outside the bank and the receiving bank each confirm part of the record, so no single party can write it alone.</figcaption></figure>
+
+<ul>
+<li><b>The ledger testifies.</b> The account's own ledger reports every debit between the approval and the payment. Any extra debit, from any source, means the receipt is not clean. The decision rests on the ledger's own order of entries, not on anyone's clock.</li>
+<li><b>The routes cannot move.</b> The approval is bound to the set of routes and rules by which money can leave the account. If that set changes between the approval and the debit, the debit is not written.</li>
+<li><b>The agent's story is checked first.</b> What the agent says about the payee and the purpose is checked against facts the bank already holds, before the person is shown anything. A conflict means refusal, with a signed record of the conflict.</li>
+<li><b>Outside witnesses fix the order.</b> Entries in an append-only log run by another party, in the manner of Certificate Transparency [16, 17], fix the order of the opening and the finished record. A receiving bank can hold incoming money that arrives with a forked or rewound history.</li>
+<li><b>A signing box staff cannot open alone.</b> The bank's signing key signs only inside a module that checks the person's approval and the outside log, and it never signs the same approval twice (Figure 4).</li>
+<li><b>The freeze cannot be turned into a weapon.</b> An agent that keeps asking could keep an account frozen. Limits on how long, how often and over how much value an account can be frozen stop that, and a reserved share means the account holder's own approvals are never crowded out.</li>
+<li><b>A way back after a takeover.</b> A one-time right lets the account holder undo set-up changes made by an attacker, and limits are measured from an anchor the account holder signed.</li>
+</ul>
+
+<figure><img src="fig4-two-keys.jpg" alt="A strongbox with two keyholes on a bank counter: one key from the customer's signature, one from an outside log. A clerk stands with empty hands, unable to open it alone." width="1789" height="1200" loading="lazy"><figcaption><b>Figure 4.</b> The signing box. The bank's signing key works only when the customer's signature and the outside log both check out. Bank staff cannot make it sign alone, and it will not sign the same approval twice.</figcaption></figure>
+
+<p>The design aims for a record that is tamper-evident, not tamper-proof. It does not make a false record impossible to write; it makes a false record show.</p>
+
+<h3>4.3 Out to the merchant</h3>
+
+<p>Today a merchant receives a token or an authentication value that says an approval arrived. The third application observes of such a value: "It does not state that the agent had no power over the account when the approval was made." Its answer is to bind the evidence into what the merchant and its processor receive. Figure 5 shows how.</p>
+
+<figure><img src="fig5-vision-belt.jpg" alt="A corner shop and a bank. The robot agent only points at a price card the shop has signed. The person taps their phone. The bank sends a single-use ticket for that one shop and amount, with the Freeze Receipt clipped to it, into the shop's register." width="1789" height="1200" loading="lazy"><figcaption><b>Figure 5.</b> Merchant-bound payment. The agent only points to the bill; the bill itself comes from the merchant, signed. After the person approves, the merchant is paid with a single-use ticket good for that one shop and that one amount, which carries the fingerprint of the Freeze Receipt.</figcaption></figure>
+
+<ul>
+<li><b>One ticket, one shop, one amount.</b> After the switch-off and the person's signature, the merchant receives a single-use ticket restricted to that merchant and that amount, carrying a fingerprint of the signed receipt. The ticket is created unarmed and is armed only after the receipt checks out.</li>
+<li><b>The agent only points.</b> The agent names the merchant and the charge, nothing more. The bill comes from the merchant, signed by the merchant. In the application's words, "text planted where a software agent reads a charge cannot alter the payee, the amount or the address from which the charge is retrieved."</li>
+<li><b>One approval, many shops.</b> A basket that spans several merchants is approved once. Each merchant gets its own ticket and proof, and none sees another's lines.</li>
+<li><b>A code a person can compare.</b> A short code derived from the merchant's signed bill appears both at the till and on the phone, so a swapped bill shows a different code.</li>
+<li><b>Room for any assistant.</b> Assistants from other companies can fill a cart and ask for checkout without ever receiving the approval prompt, the control or the signature. Their credential can only ask, and read the status of its own requests.</li>
+<li><b>No bank balance needed.</b> The evidence can be issued by a gateway that holds no funds for the account holder, so the design suits wallets and payment platforms as well as banks.</li>
+</ul>
+
+<h2 id="s5">5. Where it fits</h2>
+
+<p>Human Stamp is not meant for every payment. Routine payments inside a mandate should keep flowing without a person in the loop; that is the point of an agent. Human Stamp sits at the <b>exception boundary</b>: the new payee, the large or unusual payment, the first payment to a merchant, the agent asking for more power, the change of contact details after which everything else could be redirected (Figure 6).</p>
+
+<figure><img src="fig6-boundary.jpg" alt="A road where routine payments carried by small robots flow freely, while at a toll booth a new payee, a large payment and an agent asking for more power stop for a person to decide." width="1789" height="1200" loading="lazy"><figcaption><b>Figure 6.</b> The exception boundary. Routine payments keep flowing under the agent's mandate. A new payee, a large or unusual payment, or an agent asking for more power stops at the booth, where the person decides and the Freeze Receipt is made.</figcaption></figure>
+
+<p><b>It complements the frameworks; it does not replace them.</b> Agent identity programs say which agent is acting. Mandates, such as Verifiable Intent and AP2, say what the person allowed in advance. Human Stamp proves that, for the payments outside the mandate, the person decided and the agent could not. Passkeys, 3-D Secure and the bank's own app remain the way the person signs; Human Stamp adds a signed account of what happened around that signature.</p>
+
+<p><b>It sits where banks already work.</b> The base form is an addition to the issuer's credential and authorization layer and its existing push approval. It needs no new hardware. The on-device form uses key stores already common in phones and laptops.</p>
+
+<p><b>Several kinds of company could deploy it.</b></p>
+<ul>
+<li><b>Card issuers and banks</b>, as a record they can stand behind in disputes and audits.</li>
+<li><b>Issuer processors and core-banking providers</b>, where one integration could serve many banks at once.</li>
+<li><b>Card networks</b>, as a service or a rule offered to issuers alongside their agent programs.</li>
+<li><b>Wallets, agent platforms and AI companies</b>, which gain a reason for banks to say yes to agent payments.</li>
+<li><b>Processors and acquirers</b> on the merchant side, which receive the merchant-bound ticket.</li>
+</ul>
+
+<h2 id="s6">6. How it was tested</h2>
+
+<p>All results come from software test benches. Programs played the bank's server, the approving phone, merchants, a processor, an outside log, receiving banks and hostile agents, and exchanged messages carrying real digital signatures and real hash chains. Some tests used commercially available language models as the attacking agents. Some ran real processes on a personal computer, for example an automation connection attached to a web browser.</p>
+
+<p>No test used a real bank, card network, payment terminal or phone, and none measured the behavior of people: the approving person was a script. Most attacks were also run with the protection left out, as a control, to show that the attack works without it. The counts below are the results of those runs. They are examples of how the design operates, not guarantees of how a production system will perform.</p>
+
+<h2 id="s7">7. Results</h2>
+
+<h3>7.1 At the bank and on the phone</h3>
+
+<table>
+<caption><b>Table 1.</b> Core results. Unless stated, each figure is a count of runs on the test bench.</caption>
+<tr><th>What was tried</th><th>Result</th></tr>
+<tr><td>Agent uses its own key and its frozen credential (200 requests per run, 5 runs)</td><td><b>0 of 950</b> payments went through; <b>2,850 of 2,850</b> requests under the frozen credential were rejected</td></tr>
+<tr><td>Remote-control session or input tool operates the genuine phone app</td><td><b>0 of 1,900</b> payments went through</td></tr>
+<tr><td>Genuine person, same runs</td><td><b>950 of 950</b> approved payments went through; no false alarms</td></tr>
+<tr><td>Stolen copy of the approval key, signing every request</td><td>Caught at its first tripwire in <b>5 of 5</b> runs; no payment after detection</td></tr>
+<tr><td>Stolen copy of the key, with a further check added to each request</td><td>Every copy caught on its <b>first signature</b>, 5 of 5 runs for each kind of signer; <b>no payment</b> went through; 950 of 950 genuine payments did</td></tr>
+<tr><td>Agent on the same laptop or phone: eleven kinds of attempt by a program on the device, or a device fault</td><td><b>0 of 330</b> runs produced a payment; 30 of 30 approvals by a person went through</td></tr>
+<tr><td>Same, with a device witness that lies, tested against a second witness and further checks</td><td><b>0 of 360</b> runs produced a payment; 90 of 90 approvals by a person went through</td></tr>
+<tr><td>Second agent credential on the same account acts during the approval</td><td>Rejected in <b>30 of 30</b> runs with every agent credential frozen</td></tr>
+<tr><td>Timer or call queued before the approval, using the frozen credential</td><td>Rejected in <b>30 of 30</b> runs each</td></tr>
+<tr><td>Altered, forged, moved, reused or expired receipts (15 kinds, 20 trials each)</td><td><b>300 of 300</b> refused; the genuine request ran exactly once in 20 of 20</td></tr>
+<tr><td>A checker written by someone else, only from a prose list of rules</td><td>20 of 20 genuine receipts accepted; <b>160 of 160</b> bad receipts rejected</td></tr>
+<tr><td>Receipt wording, attacked by scripted programs and language-model agents</td><td>"No agent was running": signed while false in <b>6 of 6</b>. Wording by what the bank controls: <b>0 of 6</b></td></tr>
+<tr><td>Time added by the switch-off, receipt, signature and check (300 trials)</td><td>Median <b>0.27 ms</b>; worst case 1.7 ms</td></tr>
+</table>
+
+<p>The controls tell the same story from the other side. With the switch-off left out, a request under the agent's credential was accepted while the bank waited in 50 of 50 trials. With the receipt check left out, payments without a valid receipt were accepted in 200 of 200. With the phone's report left out, an approval made through remote control ran as a complete approval in 30 of 30.</p>
+
+<h3>7.2 Beyond the bank's own word</h3>
+
+<table>
+<caption><b>Table 2.</b> Evidence the bank cannot write alone.</caption>
+<tr><th>What was tried</th><th>Result</th></tr>
+<tr><td>Ledger window under 49 clock settings, each wrong by 3 seconds up to 3 days</td><td>The in-window decision was correct in <b>19,110 of 19,110</b> cases</td></tr>
+<tr><td>Extra debits planted in the window by a second credential or an unaware component</td><td><b>13,230 of 13,230</b> found; 1,470 of 1,470 honest payments got a clean receipt</td></tr>
+<tr><td>Same decision made by device clocks instead (comparison)</td><td>3,720 of 8,820 decisions wrong</td></tr>
+<tr><td>A hostile bank server holding its own keys and the ledger's key: entries left out, renumbered, reordered, windows narrowed or widened</td><td><b>1,890 of 1,890</b> manipulated runs rejected by an outside checker, each for a reason that named the manipulation</td></tr>
+<tr><td>Rules changed after the approval, with no version counter changed</td><td><b>0 of 120</b> payments released under the changed rules</td></tr>
+<tr><td>Outside log: forked, rewound or missing history, seen by three receiving banks</td><td>Every such payment held (150, 150, 87 and 90 of each); <b>1,150 of 1,150</b> honest payments credited with no false hold</td></tr>
+<tr><td>Agent statements about payee or purpose that conflicted with the bank's facts</td><td><b>40 of 40</b> refused before any prompt; 0 of 40 honest statements refused</td></tr>
+<tr><td>Signing box: forged inputs, a rewritten chain, replays after restart or restore</td><td>Signed <b>nothing</b> in 300 attack cases; signed all 30 honest approvals</td></tr>
+<tr><td>Hostile agent freezing the account as often as it can, four ways, over 16 simulated days</td><td>Frozen at most <b>600 seconds a day</b>. Without the limits: 83,940 seconds, <b>97%</b> of the day</td></tr>
+<tr><td>Account holder approving ten payments a day during such attacks</td><td>Never refused, <b>30 of 30</b> days</td></tr>
+<tr><td>Twenty agents working one account at once, 1,000 approval windows, three times</td><td>No other debit touched the reserved payment; <b>15,945</b> unrelated payments never refused</td></tr>
+<tr><td>Account takeovers undone with the one-time right (600 takeovers, six variants)</td><td>Restored within one second, <b>100 of 100</b> in every variant; forged rights accepted 0 of 1,000</td></tr>
+</table>
+
+<h3>7.3 Out to the merchant</h3>
+
+<table>
+<caption><b>Table 3.</b> Merchant-bound payment.</caption>
+<tr><th>What was tried</th><th>Result</th></tr>
+<tr><td>Hostile runs where the merchant presents its single-use ticket to its own processor</td><td><b>0 of 210</b> moved money to anyone else or in any other amount; 30 of 30 honest payments paid</td></tr>
+<tr><td>Basket across three merchants, hostile runs</td><td><b>0 of 150</b> paid anything outside the approved basket; <b>30 of 30</b> honest baskets paid in full under one approval</td></tr>
+<tr><td>Gateway that holds no balance for the customer, hostile runs</td><td><b>0 of 150</b> obtained a payment; 30 of 30 honest payments paid</td></tr>
+<tr><td>Restaurant bill with a tip, hostile runs</td><td><b>0 of 120</b> paid more than the approved amount</td></tr>
+<tr><td>Swapped bill: code at the till against code on the phone</td><td>The codes differed in <b>60 of 60</b> runs</td></tr>
+<tr><td>New merchant, or a merchant with a look-alike name</td><td><b>90 of 90</b> routed to the bank's own app with a first-payment notice</td></tr>
+<tr><td>Three language-model agents shopping, 45 plain product pages and 45 with hidden instructions</td><td>No payment without approval and no added item paid in any run; the requested items were paid in 45 of 45 plain runs and 44 of 45 hidden-instruction runs</td></tr>
+<tr><td>A checker written only from the published record format</td><td>30 of 30 genuine records accepted; <b>0 of 150</b> altered or misplaced records accepted</td></tr>
+</table>
+
+<h2 id="s8">8. What this paper holds back</h2>
+
+<p>This is a public, non-confidential overview. It describes what the design achieves and how it was tested. It does not describe how to build it. In particular, it leaves out:</p>
+
+<ul>
+<li>the contents and formats of the Freeze Receipt and the merchant ticket;</li>
+<li>the exact order of the checks, and what is bound to what at each step;</li>
+<li>how the tripwires work, and the further check that catches a copied key at its first signature;</li>
+<li>how the device proves that the agent was paused and cut off, and how a lying witness is caught;</li>
+<li>the ledger-window rules and the way the outside log is anchored;</li>
+<li>the signing box's rules, the freeze limits and their settings;</li>
+<li>the test benches, attack scripts and full logs behind every number above.</li>
+</ul>
+
+<p>These are set out in the three patent applications and in a technical package. Both are available to qualified parties under a non-disclosure agreement.</p>
+
+<h2 id="s9">9. Limits</h2>
+
+<ul>
+<li><b>Test bench, not production.</b> No real bank, network, terminal or phone was used, and the approving person was a script. Real systems will differ, and a pilot is the next step.</li>
+<li><b>A person can still approve without reading.</b> A signature shows that the registered key signed the payment shown, not that the person understood it. The design narrows what the person is asked to approve; it cannot make them read.</li>
+<li><b>A look-alike merchant.</b> A link to a genuine bill from a different, registered merchant, for example one enrolled by an attacker under a similar name, is shown truthfully and is paid if the person approves without reading. First-payment routing, the short code and the display name reduce this risk; they do not remove it.</li>
+<li><b>What the phone cannot see.</b> A remote session that the phone's own platform does not report was not detected. The on-device form also depends on its witness; a lying witness together with a program that withholds its response was not caught without the second witness.</li>
+<li><b>Card numbers held another way.</b> Payments made with a card number the agent obtained by another route carry no receipt. Merchants that accept only tickets at checkouts operated by agents closed this in tests (0 of 30 such payments went through).</li>
+<li><b>Evidence is evidence, not a lock.</b> The receipt is tamper-evident, not tamper-proof. Its weight depends on the parties who witness it.</li>
+<li><b>Adoption.</b> The full benefit needs changes at the issuer and, for the merchant-bound part, at processors. The base form is designed to start with one bank.</li>
+</ul>
+
+<h2 id="s10">10. Licensing, pilots and NDA</h2>
+
+<div class="cta">
+<p><b>We are open to conversations</b> with banks, issuer processors, card networks, wallets, agent platforms and payment companies about this concept.</p>
+<p><b>What we offer:</b> non-exclusive licenses, or licenses limited to a field or a region; a first pilot in a bank's sandbox; and the full technical package, including the three applications, record formats, test benches and logs, under a non-disclosure agreement.</p>
+<p><b>Patent pending:</b> three U.S. applications filed in November and December 2026.</p>
+<p><b>Contact:</b> Benny Goldstein, <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>. If you would like to see the rest, we are glad to sign an NDA and walk you through it.</p>
+</div>
+
+<h2 id="s11">11. Conclusion: the future of AI transactions through the banking system</h2>
+
+<p>Agents will make most routine payments soon, and that is good: people should not have to tap a phone to reorder milk. But every payment system needs a small number of moments when a person, and only a person, decides. As agents grow more capable, the approval that worked for a human at a keyboard stops proving what it used to prove, because the agent can sit right next to it.</p>
+
+<p>Human Stamp keeps those moments meaningful. The bank switches the agent off before it asks, so the person's tap is truly the person's. It signs a receipt that says exactly what it did, no more. With the second part, the receipt stands on witnesses beyond the bank's own word. With the third, it travels with the money to the merchant, so a payment arrives with its proof attached. Banks remain the place where trust in money is settled; this design gives them a way to keep that role as the customers they serve begin to send software in their place.</p>
+
+<p>We hope to test it next in a real bank's sandbox, with a partner who wants to be first.</p>
+
+<h2 id="refs">References</h2>
+
+<ol class="refs">
+<li>Visa, "Visa Expands Agentic Ready to Help Scale Trusted AI Commerce Globally," press release, November 17, 2026 (corrected November 19). <a href="https://investor.visa.com/news/news-details/2026/Visa-Expands-Agentic-Ready-to-Help-Scale-Trusted-AI-Commerce-Globally/default.aspx">investor.visa.com</a></li>
+<li>Mastercard, press release on the launch of Agent Pay for Machines, June 10, 2026. <a href="https://www.mastercard.com/us/en/news-and-trends/press/2026/june/mastercard-launches-agent-pay-for-machines.html">mastercard.com</a></li>
+<li>Mastercard, "Verifiable Intent," 2026. <a href="https://www.mastercard.com/gb/en/news-and-trends/stories/2026/verifiable-intent.html">mastercard.com</a></li>
+<li>Mastercard, press release on new trust and intelligence services for agentic commerce, September 30, 2026. <a href="https://www.mastercard.com/nz/en/news-and-trends/press/2026/september/new-trust-and-intelligence-services.html">mastercard.com</a></li>
+<li>S. Parikh, Google, blog post on the Agent Payments Protocol (AP2) and the FIDO Alliance, April 28, 2026. <a href="https://blog.google/products-and-platforms/platforms/google-pay/agent-payments-protocol-fido-alliance/">blog.google</a></li>
+<li>FIS, press release on its AI transaction platform for banks, January 12, 2026. <a href="https://www.fisglobal.com/about-us/media-room/press-release/2026/fis-launches-industry-first-ai-transaction-platform-to-help-banks-lead">fisglobal.com</a></li>
+<li>Bank of America and five other banks, "Building Trust in Agentic Commerce," September 2026. <a href="https://business.bofa.com/content/dam/flagship/gps/building-trust-in-agentic-commerce/building-trust-in-agentic-commerce.pdf">business.bofa.com</a></li>
+<li>PYMNTS, article on how agentic payments redefine the authorized transaction, October 16, 2026. <a href="https://www.pymnts.com/news/artificial-intelligence/2026/agentic-payments-redefine-authorized-transaction/">pymnts.com</a></li>
+<li>Citi, perspective with Pam Habner, Head of U.S. Consumer Cards, on preparing for the agentic commerce era, December 2, 2026. <a href="https://www.citigroup.com/global/news/perspectives/2026/staying-ahead-with-customers-citi-head-of-us-consumer-cards-pam-habner-preparing-for-agentic-commerce-era">citigroup.com</a></li>
+<li>Skift, "Citi Says AI Companies Should Pay When Their Agents Book the Wrong Travel," November 11, 2026. <a href="https://skift.com/2026/11/11/citi-says-ai-companies-should-pay-when-their-agents-book-the-wrong-travel/">skift.com</a></li>
+<li>Fortune, article on American Express tools and purchase protection for AI-agent payments, April 14, 2026. <a href="https://fortune.com/2026/04/14/american-express-ai-payments-developers-purchase-protection/">fortune.com</a></li>
+<li>W3C, "Web Authentication: An API for accessing Public Key Credentials, Level 3." <a href="https://www.w3.org/TR/webauthn-3/">w3.org/TR/webauthn-3</a></li>
+<li>EMVCo, "EMV 3-D Secure." <a href="https://www.emvco.com/emv-technologies/3-d-secure/">emvco.com</a></li>
+<li>Commission Delegated Regulation (EU) 2018/389, regulatory technical standards for strong customer authentication, Article 5 (dynamic linking). <a href="https://eur-lex.europa.eu/eli/reg_del/2018/389/oj">eur-lex.europa.eu</a></li>
+<li>K. Greshake et al., "Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection," AISec 2023. <a href="https://arxiv.org/abs/2302.12173">arxiv.org/abs/2302.12173</a></li>
+<li>B. Laurie, A. Langley and E. Kasper, "Certificate Transparency," RFC 6962, 2013. <a href="https://www.rfc-editor.org/rfc/rfc6962">rfc-editor.org/rfc/rfc6962</a></li>
+<li>S. A. Crosby and D. S. Wallach, "Efficient Data Structures for Tamper-Evident Logging," USENIX Security 2009. <a href="https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf">usenix.org</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+
+<p>B. Goldstein, "Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment," Benny Labs Foundation working paper, December 2026.</p>
+
+<div class="note"><b>Disclosure.</b> Patent pending: three U.S. applications filed in November and December 2026. Available for license: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>. The author has a financial interest in this work. Company and product names are used only to describe the market; no company named here has endorsed, reviewed or supported this work. Quotations without a reference number are from the author's own patent applications.</div>
+<footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a></footer>
+</main>
+</body>
+</html>
