@@ -11,9 +11,9 @@ Reasoning models waste a large share of their output second-guessing themselves.
 
 A Ghost Rows edit is a short list of turns. A finder picks about a hundred hidden units, in the late layers of the model, whose write vectors push it toward the habit. Each of those write vectors is turned by a small angle away from the habit's direction, with its length kept exactly. The list is stored apart from the model as a file of about 94 KB, applied per request on one loaded copy of the weights, and removed bit for bit.
 
-On Qwen3.5-9B, turning 114 units by 10 degrees cut the tokens spent on unseen reasoning prompts by 17.7%, cut runs that hit the output limit from 69 to 31 of 360, and raised right answers from 76.1% to 86.9%. The same turn on 114 random units, or about a random direction, cut only 2.8 to 4.2%. On Qwen3.8-27B, with units found afresh, a 15-degree turn cut tokens by 19.2% with accuracy held (94.8% to 95.9%). On a 70B model from a different family, DeepSeek-R1-Distill-Llama-70B, the same recipe cut tokens by 28.5% with right answers 93.3% to 94.3%, against about 6% for random units. An edit made before real 4-bit quantization survived it: the turn measured 9.99 degrees after compression, against 10 degrees before, and still cut tokens by 16.6% while raising right answers from 75.8% to 86.9%. Per-request switching cost 0.8% of throughput and gave every request the same tokens as a model dedicated to its agent. Stacked with a one-line instruction and a loop rule on a 4-bit build, the edit helped cut tokens by 31.7% and raise right answers from 56.8% to 78.6%.
+On Qwen3.5-9B, turning 114 units by 10 degrees cut the tokens spent on unseen reasoning prompts by 17.7%, cut runs that hit the output limit from 69 to 31 of 360, and raised right answers from 76.1% to 86.9%. The same turn on 114 random units, or about a random direction, cut only 2.8 to 4.2%. On Qwen3.8-27B, with units found afresh, a 15-degree turn cut tokens by 19.2% with accuracy held (94.8% to 95.9%). On a 70B model from a different family, DeepSeek-R1-Distill-Llama-70B, the same recipe cut tokens by 28.5% with right answers 93.3% to 94.3%, against about 6% for random units. On a mixture-of-experts model, gpt-oss-20b, where the units sit inside individual experts, it cut tokens by 22.9% with right answers 97.0% to 97.2%, while random units cut nothing. An edit made before real 4-bit quantization survived it: the turn measured 9.99 degrees after compression, against 10 degrees before, and still cut tokens by 16.6% while raising right answers from 75.8% to 86.9%. Per-request switching cost 0.8% of throughput and gave every request the same tokens as a model dedicated to its agent. Stacked with a one-line instruction and a loop rule on a 4-bit build, the edit helped cut tokens by 31.7% and raise right answers from 56.8% to 78.6%.
 
-**Keywords:** model editing, reasoning models, overthinking, feed-forward write vectors, norm-preserving rotation, multi-tenant serving, quantization, activation steering, Qwen, Llama
+**Keywords:** model editing, mixture of experts, reasoning models, overthinking, feed-forward write vectors, norm-preserving rotation, multi-tenant serving, quantization, activation steering, Qwen, Llama, gpt-oss
 
 ## 1. Introduction
 
@@ -23,7 +23,7 @@ There are known ways to change a habit like this, and each has a cost. Fine-tuni
 
 This paper asks for something smaller. Can a habit be changed by turning a handful of write vectors, so few that the whole edit fits in a file of under 100 KB? Can that file be held apart from the model, so that one loaded model serves many agents, each with its own habits? And can the edit be dialled, taken back exactly, and carried through 4-bit compression?
 
-The answer, on three open models from two families, from 9B to 70B, is yes. Figure 1 shows the picture.
+The answer, on four open models from three families, from 9B to 70B and including a mixture-of-experts model, is yes. Figure 1 shows the picture.
 
 ![Figure 1. One shared model and many small edit cards. A single copy of the weights is loaded once. Each agent has its own card, a short list of turned rows of about 94 KB, which is applied only to that agent's requests.](fig1-shared-model.jpg)
 
@@ -47,7 +47,7 @@ We measure second-guessing directly. A **cue** is a phrase that opens a re-check
 
 A finder, run once on a separate split of prompts that never overlaps the test set, picks the units, the direction of the habit in each layer it uses, and the angle. It reads the model's own plain outputs and needs no training, no labels beyond the outputs themselves, and about one pass of ordinary generation. Everything it chooses is frozen before the test split is run.
 
-This paper describes what the finder produces and how the result behaves. The finder itself is not set out step by step here; it is available under license. On Qwen3.5-9B it picked units in the model's last layers. We kept the list at 114 units, the size of the earlier public list [1, 2], so the two could be compared fairly; Section 5.6 shows what happens with more.
+This paper describes what the finder produces and how the result behaves. The finder itself is not set out step by step here; it is available under license. On Qwen3.5-9B it picked units in the model's last layers. We kept the list at 114 units, the size of the earlier public list [1, 2], so the two could be compared fairly; Section 5.7 shows what happens with more.
 
 ### 3.2 The turn
 
@@ -87,7 +87,7 @@ The edit acts inside the model. Two other tools act from outside: a one-line ins
 
 ## 4. How it was tested
 
-The main tests used two open reasoning models: Qwen3.5-9B (32 layers, hidden size 4,096) and Qwen3.8-27B (64 layers, hidden size 5,120), with reasoning on. A third model from a different family, DeepSeek-R1-Distill-Llama-70B (80 layers, hidden size 8,192), was tested afterwards with the same frozen procedure (Section 5.3). For each test the prompts, the split into finder and test sets, and the pass marks were fixed in a manifest, and its hash recorded, before any test output was generated.
+The main tests used two open reasoning models: Qwen3.5-9B (32 layers, hidden size 4,096) and Qwen3.8-27B (64 layers, hidden size 5,120), with reasoning on. A third model from a different family, DeepSeek-R1-Distill-Llama-70B (80 layers, hidden size 8,192), was tested afterwards with the same frozen procedure (Section 5.3), and then a mixture-of-experts model, gpt-oss-20b (24 layers, hidden size 2,880, 32 experts per layer, about 3.6B of 21B parameters active per token) (Section 5.4). For each test the prompts, the split into finder and test sets, and the pass marks were fixed in a manifest, and its hash recorded, before any test output was generated.
 
 - **Prompts.** 160 prompts with one checkable answer (80 number problems, 80 questions of fact) and 200 problems from GSM8K [6], split into a finder split of 180 and a test split of 180. For the 27B model and some later tests, 100 harder prompts were added (competition problems and generated multi-step problems).
 - **Sampling.** The models' recommended reasoning settings (temperature 1.0, top-p 0.95, top-k 20), seeds 1 and 2, output limit 4,096 tokens unless stated. Random draws were fixed per prompt, seed and step, so every arm of a prompt saw the same random numbers.
@@ -145,11 +145,27 @@ On the largest model tested, the edit cut the most: 28.5% fewer tokens (30.8% on
 
 The edit also survived compression on this model. Written at 16 bits and then quantized to 8-bit floating point (FP8), the turn measured 15.1 degrees afterwards, and the edited FP8 build used 25.7% fewer tokens than the plain FP8 build (893 against 1,202), with right answers 92.8% against 93.7%.
 
-### 5.4 The turn survives real 4-bit compression
+### 5.4 A mixture-of-experts model
+
+In a mixture-of-experts model each layer holds many small feed-forward blocks, the experts, and each token is routed through only a few of them. The question was whether the habit still lives in a small set of write vectors when those vectors are spread over experts that only fire some of the time. The test used gpt-oss-20b, from a third family, at 16 bits. The finder ran afresh on the model's own late layers, with no change to the procedure except that a unit is now one write vector of one expert. It again chose 114 units, which fell inside 15 of the experts. On the finder split a 10-degree turn cut tokens by 17.3% and a 15-degree turn by 18.7%, both with right answers up, so 15 degrees was frozen, and the manifest hashed, before any test output. The model's recommended sampling was used (temperature 1.0, top-p 1.0).
+
+**Table 4.** gpt-oss-20b, 16-bit weights, test split of 230 prompts by two seeds (460 runs), output limit 4,096 tokens.
+
+| Arm | Right | Tokens | Cut | Runs at limit | Cues per output |
+|---|---|---|---|---|---|
+| Plain | 97.0% | 511 | – | 6 | 1.34 |
+| **Ghost Rows, 114 units, 15°** | **97.2%** | **394** | **22.9%** | **2** | **0.06** |
+| Random units (three draws) | 97.2–97.6% | 516 | −0.8 to −1.5% | 5–6 | 1.29–1.33 |
+| Random direction | 98.5% | 514 | −0.5% | 4 | 1.30 |
+| Random units in the same experts | 98.3% | 483 | 5.4% | 4 | 0.96 |
+
+The edit cut 22.9% of tokens and 96% of the cues of second-guessing, with right answers held (9 answers fixed, 8 broken, out of 460) and runs at the limit down from 6 to 2. Random units turned the same way, and the chosen units turned about a random direction, cut nothing. A further control kept the routing fixed: for each chosen unit, a random other unit of the same expert was turned instead. It cut 5.4%, a quarter of the effect, so being in the right expert is not enough; the particular write vectors matter. A harm set of 100 plain questions scored 99% with and without the edit.
+
+### 5.5 The turn survives real 4-bit compression
 
 The 9B edit was written into the 16-bit checkpoint, which was then converted and quantized with a common open-source tool, with no importance matrix, to a 4-bit format (Q4_K_M) and a 3-bit format (Q3_K_M) [7]. In those formats the edited layers' output projections are stored at about 6 and about 4 bits per weight.
 
-**Table 4.** The same edit after real quantization, test split of Table 1 (360 runs), served by the same open-source server.
+**Table 5.** The same edit after real quantization, test split of Table 1 (360 runs), served by the same open-source server.
 
 | Build and arm | Right | Tokens | Cut | Runs at limit | Turn after compression |
 |---|---|---|---|---|---|
@@ -165,7 +181,7 @@ In the 4-bit build the turn came out at a mean of 9.99 degrees, and the build ke
 
 This is the practical order of work: edit once at full precision, quantize as usual, check the angle, serve.
 
-### 5.5 The file: small, switchable, exactly removable
+### 5.6 The file: small, switchable, exactly removable
 
 These tests used the 9B model on one 80 GB accelerator, with two agents: agent A with the second-guessing list above, and agent B with a list for hedging found the same way.
 
@@ -173,7 +189,7 @@ These tests used the 9B model on one 80 GB accelerator, with two agents: agent A
 
 **Per-request switching.** 150 requests, 50 for agent A, 50 for agent B and 50 for no agent, were interleaved in the same batches.
 
-**Table 5.** Throughput with per-request switching (150 requests, greedy, limit 512 tokens).
+**Table 6.** Throughput with per-request switching (150 requests, greedy, limit 512 tokens).
 
 | Run | Seconds | Tokens per second |
 |---|---|---|
@@ -187,11 +203,11 @@ Per-request switching cost 0.77% of throughput. Every request's tokens were iden
 
 **Rollback and log.** To test recovery, a bad version of list A, turned by 40 degrees, was forced into service over the gate's rejection. Right answers on a 100-prompt check set fell to 59% with 29 runs looping. Rolling back to the parent list restored 80% and 3 runs, with 100 of 100 outputs bit-identical to those before the forced change. The log held 34 entries, its hash chain verified, the audit identified the forced entry, and a copy with one entry altered was caught at that entry.
 
-### 5.6 How many units
+### 5.7 How many units
 
 Is 114 the right number? The list was grown to 228, 456 and 912 units, taking the next units by the same score.
 
-**Table 6.** Size of the list, 9B model, test split of Table 1 (360 runs), applied by per-request switching.
+**Table 7.** Size of the list, 9B model, test split of Table 1 (360 runs), applied by per-request switching.
 
 | List | Right | Tokens | Cut | Runs at limit | Runs looping |
 |---|---|---|---|---|---|
@@ -203,11 +219,11 @@ Is 114 the right number? The list was grown to 228, 456 and 912 units, taking th
 
 More units kept removing cue words but saved no more tokens, and at 912 units loops tripled. About a hundred units is the sweet spot: a small, targeted edit beats a broad one.
 
-### 5.7 The dial
+### 5.8 The dial
 
 The dial was tested on the 9B model with one seed, on 90 reasoning prompts and 50 open questions.
 
-**Table 7.** The second-guessing dial at several angles (one seed, 90 reasoning prompts). Negative angles turn toward the habit.
+**Table 8.** The second-guessing dial at several angles (one seed, 90 reasoning prompts). Negative angles turn toward the habit.
 
 | Angle | Right | Tokens | Cues per output |
 |---|---|---|---|
@@ -220,11 +236,11 @@ The dial was tested on the 9B model with one seed, on 90 reasoning prompts and 5
 
 The habit follows the angle in both directions. Turning away cut cues step by step, from 3.68 to 1.01 per output, and tokens by 17.4% at 10 degrees. Turning toward the habit made it stronger: at −5 degrees the model doubted three times as often. A second dial, for hedging ("maybe", "perhaps", "probably"), behaved the same way. Hedging cues per answer were 4.42 plain, 2.20 at 5 degrees and 0.88 at 10 degrees, and 7.62 and 14.84 at −5 and −10 degrees. Each working dial moved its own measure and changed the other's by 2.3% or less, while random units turned the same way moved them by 3.2% or less.
 
-### 5.8 Stacking: about one-third fewer tokens
+### 5.9 Stacking: about one-third fewer tokens
 
 The full stack was tested on the 4-bit build of the 9B model: the Ghost Rows edit, a one-line instruction ("Be decisive. Do not re-check work you have already done. Be brief."), the loop rule, and a wordiness dial. The prompts were the test split of Table 1 plus 100 harder ones, 280 prompts by two seeds (560 runs per arm).
 
-**Table 8.** Stacking on a 4-bit build (560 runs per arm, limit 4,096 tokens).
+**Table 9.** Stacking on a 4-bit build (560 runs per arm, limit 4,096 tokens).
 
 | Arm | Right | Tokens | Cut | Runs at limit |
 |---|---|---|---|---|
@@ -247,7 +263,7 @@ The loop rule on its own is a safety net rather than an engine. At 16 bits, over
 
 Because this work builds on Cuckoo v1, we also repeated its central result on the 16-bit Qwen3.5-9B, using the rotation list and random-control script that its author released publicly [2]. This test used 120 GSM8K problems, three seeds and an output limit of 8,192 tokens.
 
-**Table 9.** The public Cuckoo rotation list on 16-bit Qwen3.5-9B, GSM8K (120 problems), three seeds.
+**Table 10.** The public Cuckoo rotation list on 16-bit Qwen3.5-9B, GSM8K (120 problems), three seeds.
 
 | Arm | Right (seeds 1 / 2 / 3) | Mean | Tokens per run |
 |---|---|---|---|
@@ -280,8 +296,8 @@ We also used the public list to test the dial and the size of the list (two seed
 
 ## 8. Limits
 
-- **Three models, two families.** The main tests used two Qwen models; the 70B Llama-family model was tested once, with two seeds and few competition problems in its test split. We measured tokens, not time or energy.
-- **Seeds.** The main tests used two seeds and the Cuckoo repeat three. The dial tests (Table 7) used one seed, and the angle and count tests on the public list two.
+- **Four models, three families.** The main tests used two Qwen models; the 70B Llama-family model and the gpt-oss mixture-of-experts model were each tested once, with two seeds and few competition problems in their test splits. We measured tokens, not time or energy.
+- **Seeds.** The main tests used two seeds and the Cuckoo repeat three. The dial tests (Table 8) used one seed, and the angle and count tests on the public list two.
 - **A prompt line is a strong rival.** On the 4-bit build an instruction alone cut tokens by 24.0%, more than the edit alone (12.8%). The edit's value is that it is invisible to the prompt, set per agent, exactly removable, and adds to the instruction rather than replacing it.
 - **Run-to-run spread.** Repeats of the same edit on the same prompts, in other batches, engines and builds, cut tokens by 11.5% to 17.7%.
 - **Side effects.** In some tests the edit raised the number of runs that loop somewhere in their output while lowering runs at the limit. On the 9B harm set right answers moved from 84% to 81%; on the 27B harm set they were unchanged.
@@ -292,7 +308,7 @@ We also used the public list to test the dial and the size of the list (two seed
 
 ## 9. Conclusion
 
-A habit as stubborn as second-guessing turns out to live in a small, findable set of write vectors. Turning about a hundred of them by ten degrees, with their lengths kept, cut reasoning tokens by a fifth to more than a quarter on three open models from two families, from 9B to 70B, while right answers rose or held. The random controls show it is the units and the direction that do the work, not the turning itself.
+A habit as stubborn as second-guessing turns out to live in a small, findable set of write vectors. Turning about a hundred of them by ten degrees, with their lengths kept, cut reasoning tokens by a fifth to more than a quarter on four open models from three families, from 9B to 70B and including a mixture-of-experts model, while right answers rose or held. The random controls show it is the units and the direction that do the work, not the turning itself.
 
 Because the edit is so small, it can be treated like a setting rather than a model. It fits in a file of about 94 KB, rides along with a request, costs under 1% of throughput, comes off without a trace, and survives the 4-bit compression that real deployments use. One shared model can therefore serve many agents, each with its own habits, and each habit can be turned up, turned down, audited or taken back. Stacked with a one-line instruction and a loop rule, it cut tokens by about a third and lifted right answers by more than 20 points on a 4-bit build.
 
