@@ -13,6 +13,8 @@ Human Stamp answers with an order of events. Before the person is asked, the ban
 
 On a test bench where a simulated bank, phone, merchants and hostile agents exchanged real digital signatures, an agent using its own key got 0 of 950 payments through, and remote-control and input tools on the genuine phone got 0 of 1,900, while 950 of 950 genuine approvals went through. A copied approval key gave itself away at its first test. Ledger checks found 13,230 of 13,230 planted extra debits. Across 150 hostile shopping runs at three merchants, nothing outside the approved basket was paid. This paper sets out the idea, the results and the limits. It holds back the implementation, which is patent pending and available to banks, networks and payment companies under license; the full technical package is available under a non-disclosure agreement.
 
+> **More than a paper.** This overview is only the visible part of a larger body of work. Behind it is a working, plug-and-play system, running in a hosted sandbox that banks and payment companies can try, and a set of hard problems, found while building and testing it, that have been solved and are deliberately not described here. Those solutions are part of what is licensed.
+
 **Keywords:** agentic commerce, AI agents, payment authorization, proof of human approval, strong customer authentication, issuers, tamper-evident logs, prompt injection, merchant tokens
 
 ## 1. Introduction
@@ -232,6 +234,8 @@ This is a public, non-confidential overview. It describes what the design achiev
 - the test benches, attack scripts and full logs behind every number above.
 
 These are set out in the three patent applications and in a technical package. Both are available to qualified parties under a non-disclosure agreement.
+
+Much of the real work sits in this held-back part. Building and testing the system raised problems that the idea alone does not reveal, around timing, failures, concurrent requests and how each party checks the others. They have been worked through, and their solutions are not disclosed in this paper. They are available, together with a working hosted sandbox, to licensees and to parties under a non-disclosure agreement.
 
 ## 9. Limits
 
