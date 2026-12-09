@@ -55,38 +55,54 @@
 <tr><td>3. Facts</td><td>A small, made-up encyclopedia of places, animals and people.</td><td>Questions about the encyclopedia, asked in new wording.</td></tr>
 <tr><td>4. Puzzles</td><td>Small pattern and logic puzzles: sequences, grids, simple rules.</td><td>New puzzles built from the same kinds of rules.</td></tr></table>
 
-<h2>What information it is given</h2>
+<h2>The prize in three numbers</h2>
+<p>Every entry is measured three ways. The main prize goes to the smallest brain at the end. Two medals honour the smallest start and the quickest learning.</p>
+<table class="prize-table"><tr><th>Prize</th><th>What is measured</th><th>Why</th></tr>
+<tr><td><strong>Smallest Brain</strong> (main prize)</td><td>The size of the final brain in bytes, after learning, for a brain that passes every stage.</td><td>A brain that memorizes needs room for every answer. A brain that understands needs room for the rule. The smallest passing brain has understood the most.</td></tr>
+<tr><td><strong>Smallest Seed</strong> (medal)</td><td>The size of the starting package (seed brain plus growing program) that still grows into a brain that passes.</td><td>Rewards the cleverest way to start tiny.</td></tr>
+<tr><td><strong>Quickest Learner</strong> (medal)</td><td>How many lessons it read before it passed every stage.</td><td>Counted in lessons, not clock time, so a faster computer gives no advantage.</td></tr></table>
+
+<h2>What information it is given: the locked School</h2>
 <ul>
-<li><strong>Only the School library.</strong> About 100 million words in all, the same files for every entrant. They are public, so you can practise at home.</li>
+<li><strong>Only the School library.</strong> Benny Labs writes it, freezes it and publishes it with a version number and a fingerprint (checksum). Every entrant downloads exactly the same files and can practise at home. The first edition is planned at about 10 million words; a program writes most of it, and the words stage uses openly licensed children's stories.</li>
 <li><strong>Nothing else.</strong> No other text, no pictures, no internet, and no weights from any other AI model. Everything it knows must be learned from the library during the run.</li>
-<li><strong>Its own practice is allowed.</strong> It may reread the library in any order, repeat parts, quiz itself and make its own practice problems from what it has learned.</li>
+<li><strong>How to learn is yours; what to know is not.</strong> The brain's design and its growing program are your skill. Knowledge written in by hand is not allowed: answers, facts, or rules such as how to add or how to count. The brain must learn even counting from the Numbers stage, as a child does.</li>
+<li><strong>Your own teaching plan is allowed.</strong> It may reread the library in any order, cut it into as many small steps as you like (easy before hard, crawl before walk), repeat parts, quiz itself and make practice problems from what it has learned. The program that does the teaching is part of your entry and counts in its size.</li>
 <li><strong>The exams stay hidden.</strong> It never sees an exam question until the final test.</li></ul>
 
 <h2>How it may grow</h2>
 <ul>
-<li>The seed brain must be at or under the <strong>starting size</strong> (planned: 1 MB) when the run begins.</li>
-<li>During learning it may grow in any way you choose: new neurons, new layers, new expert parts, new memory, or anything new you invent. It may also shrink, prune and reorganize itself.</li>
+<li>The seed brain must be at or under the <strong>starting size</strong> (planned: 1 MB, measured zipped) when the run begins. It may unpack itself into something larger.</li>
+<li>During learning it may grow in any way you choose and as large as our machine allows: new neurons, new layers, new expert parts, new memory, or anything new you invent. It may also shrink, prune and reorganize itself. Growing big and then shrinking is allowed, and so is growing only exactly as much as it needs.</li>
 <li>Growth must be decided by your program while it learns, on our machine. No person may step in during the run, and nothing can be added from outside.</li>
-<li>The whole run, from seed to final brain, must fit within a fixed <strong>learning budget</strong> on our standard machine (planned: 24 hours on one standard graphics card), so nobody wins just by spending more computing power.</li></ul>
+<li><strong>One clock.</strong> Everything, from unpacking the seed to the final brain, must fit within the <strong>learning budget</strong> (planned: 24 hours on one standard graphics card). Every entry runs on the same machine of ours, so nobody wins by owning a faster computer.</li></ul>
 
 <h2>How it is judged</h2>
 <table class="prize-table"><tr><th>What</th><th>Rule</th></tr>
-<tr><td>Must pass</td><td>At least the pass mark on the hidden exam of <em>every</em> stage. A brilliant score in one stage does not make up for failing another.</td></tr>
-<tr><td>Score</td><td>The size of the final grown brain, in bytes. Smaller wins.</td></tr>
-<tr><td>First record to beat</td><td>Before opening, we train an ordinary fixed-size model on the same library and budget, as small as we can make it pass. Its size is the first record.</td></tr>
+<tr><td>Must pass</td><td>At least 95% on the hidden exam of <em>every</em> stage (planned pass mark). A brilliant score in one stage does not make up for failing another.</td></tr>
+<tr><td>Score</td><td>The size of the final brain, in bytes. Smaller wins. Everything needed to answer the exam counts: the brain, its unzipper and its runner, packed together by one fixed compressor we choose.</td></tr>
+<tr><td>Proof of learning</td><td>A record is also run on a <strong>sealed twin School</strong>: made by the same public program with secret changes (task names renamed, the meaning of each digit shuffled, new word endings). A brain that truly learns does as well on the twin. A brain with answers or rules built in fails it.</td></tr>
 <tr><td>Repeat run</td><td>We run your seed and program from scratch twice. Both runs must pass, and we use the larger of the two sizes, so a lucky run does not count.</td></tr>
-<tr><td>Growth story</td><td>We publish a chart of how your brain grew, stage by stage. It is not part of the score, but it shows everyone where the brain chose to grow.</td></tr>
+<tr><td>Growth story</td><td>We publish a chart of how your brain grew and shrank, stage by stage. It is not part of the score, but it shows everyone where the brain chose to grow.</td></tr>
 <tr><td>New record</td><td>At least 1% smaller than the current record, still passing every stage.</td></tr></table>
+
+<h2>First test results (December 2026)</h2>
+<p>We built a small practice School and tried the rules ourselves before opening.</p>
+<ul>
+<li><strong>A fixed-size brain</strong> of 75,308 numbers learned all four stages and passed every exam on two runs, at 41,020 and 54,412 bytes. Under the repeat-run rule, the first practice mark is <strong>54,412 bytes</strong>.</li>
+<li><strong>A hand-written program</strong> with adding and counting built in passed the public practice exams at only 1,757 bytes, but scored zero on the sealed twin. That is why the twin is part of the rules.</li>
+<li><strong>Our first growing brains</strong> are being tested now. Results will be added here.</li></ul>
 
 <h2>The bonus round: can it still grow?</h2>
 <p>A brain that grows should be able to keep growing. After the main exam, we give the finished brain a short fifth lesson it has never seen, for example a tiny made-up language, with a small extra budget. It may grow again. It must learn the new lesson and still pass the first four stages. Brains that pass the bonus round are marked <strong>still growing</strong> on the record list. This links the prize to <a href="/prizes/memory-in-the-weights/">Never Forget</a>.</p>
 
 <h2>What is not allowed</h2>
-<ul><li>Bringing in knowledge from outside the library, including any part of another trained model.</li>
+<ul><li>Bringing in knowledge from outside the library, including any part of another trained model, or rules written in by hand.</li>
 <li>Answer tables or anything written to match the hidden exams.</li>
+<li>Hiding knowledge in the unzipper or the program instead of the brain (all of it counts in the size).</li>
 <li>A seed brain over the starting size, or a run over the learning budget.</li></ul>
 
 <h2>Why it matters</h2>
 <p>If a brain can find out for itself where it needs to grow, AI could be built smaller and cheaper, run on small devices, and keep learning after it is finished. Today almost every AI is built at a fixed size. A working growing brain would be a new way to build them.</p>
-<p>Prize fund, the library files, the exams, the pass marks and the entry address will be announced here when the prize opens. Ideas are welcome: <a href="mailto:b@bennylabs.org?subject=Grows%20Its%20Own%20Brain%20Prize">b@bennylabs.org</a></p><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div id="donate" data-donate data-prize="growing-brain"></div><div id="discussion" data-discussion data-prize="growing-brain"></div></div></main>
+<p>Prize fund, the library files, the final exams and pass marks, and the entry address will be announced here when the prize opens. Ideas are welcome: <a href="mailto:b@bennylabs.org?subject=Grows%20Its%20Own%20Brain%20Prize">b@bennylabs.org</a></p><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div id="donate" data-donate data-prize="growing-brain"></div><div id="discussion" data-discussion data-prize="growing-brain"></div></div></main>
 <footer><div class="wrap"><nav class="foot-links" aria-label="Footer navigation"><a href="/learn/">Free learning</a><a href="/">Home</a><a href="/programs/">Programs</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav><address class="contact-summary"><strong>Benny Labs Foundation Inc.</strong><br>6772 Palmetto Cir S 201<br>Boca Raton, FL 33433<br><a href="mailto:b@bennylabs.org">b@bennylabs.org</a></address><div class="foot-legal"><span>© 2026 Benny Labs Foundation Inc. · 501(c)(3) nonprofit public charity</span><span>EIN 41-5363285</span></div></div></footer><script src="/assets/prizes.js?v=2" defer></script></body></html>
