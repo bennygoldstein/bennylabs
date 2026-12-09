@@ -1,19 +1,19 @@
 {
  "files": {
   "windows": {
-   "version": 8,
+   "version": 9,
    "url": "https://bennylabs.org/my-prompts/sliders/screen_sliders.pyw",
-   "sha256": "745CE1F3DAD2C76ECF0A26C8762427C5DD169AF8F5FF539AA91283D9D48CA4F0"
+   "sha256": "399711356D77323F47ADDDC4094C44A160AB6728A61295EAA2C41FC482716B52"
   },
   "mac": {
-   "version": 1,
+   "version": 2,
    "url": "https://bennylabs.org/my-prompts/sliders/sliders_unix.py",
-   "sha256": "09780E2A891E91CABEA26CE863D88F1229FE1A1C61B77AB396A1E6E214AC32C6"
+   "sha256": "086BC1DE38E73BAA351B0B707BD95805513803304AFBC251C169C4A2D8943922"
   },
   "linux": {
-   "version": 1,
+   "version": 2,
    "url": "https://bennylabs.org/my-prompts/sliders/sliders_unix.py",
-   "sha256": "09780E2A891E91CABEA26CE863D88F1229FE1A1C61B77AB396A1E6E214AC32C6"
+   "sha256": "086BC1DE38E73BAA351B0B707BD95805513803304AFBC251C169C4A2D8943922"
   }
  }
 }

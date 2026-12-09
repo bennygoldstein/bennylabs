@@ -1,4 +1,4 @@
-SCREEN SLIDERS PROMPT, VERSION 8
+SCREEN SLIDERS PROMPT, VERSION 9
 
 START HERE: INSTALL OR UPDATE
 Before you build or change anything, find out what I already have. Check %LOCALAPPDATA%\ScreenSliders\screen_sliders.pyw from outside Claude if you run inside the Claude desktop app (see that section below), because your own shell can show a copy that isn't really installed. The version is the line VERSION = "N" near the top of that file. If the file has no such line, it is version 2 if it contains the word IsPromoted, otherwise version 1.
@@ -14,6 +14,13 @@ Before you build or change anything, find out what I already have. Check %LOCALA
   6. Run only the tests that the entries list, keeping to the care rules in test 12. Then tell me what changed, and that nothing else was touched.
 
 WHAT'S NEW
+Version 9 changes only these things since version 8:
+- Blue light no longer has its own slider. It rides on the brightness slider: the darker the screen, the more blue is taken away. Blue removed = round((100 - floor) x (100 - brightness) / 100). So at brightness 0 the most blue is removed (the far-right limit of the old blue slider), and at brightness 100 none is removed.
+- Apply it whenever brightness changes: when I drag or wheel the brightness slider, and when the startup brightness reading arrives. On startup, work out blue removed from the saved brightness instead of the saved blue value. Keep saving blue_removed in settings.json as before.
+- The bar holds two sliders: the window is now 256 wide, with volume at x=14 to 113 and brightness at x=143 to 242. Remove the blue slider's track, strip and bulb. The wheel's split point is x=128.
+- The sun's colour follows the brightness: blend from #2f7de1 (blue) at 0% to #e0a100 (amber) at 100%. The filled part of the brightness track uses the same colour.
+- Tests for this update: drag brightness to 0, the middle and 100, reading back the monitors' brightness and the gamma ramp each time (most blue removed at 0, about half at the middle, none at 100); zoomed screenshots of the sun at both ends (blue on the left, amber on the right); the wheel on both sliders.
+
 Version 8 changes only these things since version 7:
 - The bar is see-through. Give the window the transparentcolor attribute set to the canvas background color, and set it again whenever that color changes, so the real taskbar shows through.
 - Fully transparent pixels let clicks and the mouse wheel through, so draw a strip behind each slider (14 px beyond each end, 13 px above and below the track) one shade off the see-through color, and fill the clear circle behind each slider's icon with that same shade. Color that shade from the taskbar, corrected for the screen tint the way version 7 corrects the background: read a pixel on the strip at the left end of the volume slider and compare it with the color painted there.
@@ -53,7 +60,7 @@ Version 2 changes these things since version 1:
 
 FULL BUILD
 
-Build and install a small always-running tool for Windows 11: three sliders that sit directly on the Windows taskbar, just left of the tray icons. From left to right they control system volume, screen brightness and blue light. There are no text labels and no close button. A percentage appears in a tooltip only when the mouse is on a slider's knob or moving it. Each slider's moving knob is a small icon that changes as the value changes. The bar can be shown or hidden with its own switch in Windows Taskbar settings. Do all of it yourself, including installing it and testing it.
+Build and install a small always-running tool for Windows 11: two sliders that sit directly on the Windows taskbar, just left of the tray icons. From left to right they control system volume and screen brightness. The brightness slider also controls blue light: the darker the screen, the warmer it gets. There are no text labels and no close button. A percentage appears in a tooltip only when the mouse is on a slider's knob or moving it. Each slider's moving knob is a small icon that changes as the value changes. The bar can be shown or hidden with its own switch in Windows Taskbar settings. Do all of it yourself, including installing it and testing it.
 
 GROUND RULES
 - Write it in Python 3 with tkinter, ctypes and the standard library only (json, threading, queue, winreg, zlib, struct and so on are fine). Add no pip packages. Do not build an unsigned .exe, because Windows Smart App Control can block it.
@@ -64,7 +71,7 @@ GROUND RULES
 - Also create %LOCALAPPDATA%\ScreenSliders\StartScreenSliders.lnk (pythonw.exe plus the quoted script path), so I can start it again with Win+R and that single path. Never ask me to paste a program-plus-arguments command line into Win+R or File Explorer; it fails there.
 - Allow only one running copy, using a named mutex.
 - Put the line VERSION = "8" near the top of the script. Updates of this prompt read it.
-- settings.json holds floor (percent of blue kept at the far right), blue_removed (0 to 100 minus floor), bright (0 to 100), tray_switch_set, tray_exe and auto_update (optional, default on). It does not need to hold the volume, because Windows keeps that.
+- settings.json holds floor (percent of blue kept at its strongest), blue_removed (0 to 100 minus floor, worked out from brightness), bright (0 to 100), tray_switch_set, tray_exe and auto_update (optional, default on). It does not need to hold the volume, because Windows keeps that.
 
 IF YOU RUN INSIDE THE CLAUDE DESKTOP APP (IMPORTANT)
 - The Claude desktop app is a packaged (MSIX) app. Files your shell writes under %LOCALAPPDATA% or %APPDATA% that did not already exist, and values it writes under HKCU, can be silently redirected into %LOCALAPPDATA%\Packages\Claude_*\LocalCache\... and the package's private registry. Your shell sees a merged view, so everything looks installed, but my Explorer and Windows sign-in never see it.
@@ -84,8 +91,8 @@ THE WINDOW
 - About every 5 seconds, sample the screen colour with GetPixel, 6 px left of the window and 4 px below the taskbar's top edge (the very top row is a darker border, and another bar or an app icon can sit lower down in that spot), use it as the background so the bar blends in, and choose dark or light text and track colours by its luminance.
 
 LAYOUT (pixels at 96 DPI; multiply everything by taskbar DPI / 96)
-- Window: 385 wide, 40 high. There is no close button and no way to close it from the bar.
-- Tracks are 99 long, 4 thick, with round caps. Volume runs x=14 to 113, brightness x=143 to 242, blue light x=272 to 371.
+- Window: 256 wide, 40 high. There is no close button and no way to close it from the bar.
+- Tracks are 99 long, 4 thick, with round caps. Volume runs x=14 to 113, brightness x=143 to 242.
 - No percentage text on the bar. See TOOLTIP.
 - Each track is grey, with the part left of the knob filled in the slider's colour.
 - Before drawing each knob icon, draw a disc of radius 12 in the background colour, so the track does not run through the icon.
@@ -101,11 +108,11 @@ TOOLTIP
 - The percentage shows in a small separate window just above the taskbar: a borderless Tk Toplevel titled "ScreenSlidersTip" holding one label, white Segoe UI 12 px (pixel size, not points) on #2b2b2b, with padding 7 across and 3 down. Set its width and height once from the text "100%", so it doesn't jitter as the number changes.
 - Give it the same no-focus treatment as the bar: WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE, not WS_EX_APPWINDOW, and MA_NOACTIVATE in its window procedure. After setup, move it only with SetWindowPos (HWND_TOPMOST, SWP_NOACTIVATE) and show it only with ShowWindow(SW_SHOWNOACTIVATE). Never use Tk's deiconify for this, because it activates the window. Create it before giving the focus back at startup.
 - It shows when (a) a slider is being dragged, (b) for 1.2 seconds after a wheel step on that slider, or (c) the pointer is inside the bar and within 12 px horizontally of a knob's centre. Otherwise it is hidden, including whenever the bar is hidden. Check this from the 40 ms timer using GetCursorPos and the window's rectangle. Do not rely on Tk's Enter and Leave events, which can be missed. Also update it straight away from press and drag.
-- Its bottom edge sits 6 px above the taskbar's top edge, centred across on the knob, so it moves with the knob. The text is the slider's current value and changes live, including when something outside the app changes the volume. The blue slider shows the amount removed, the same number as before.
+- Its bottom edge sits 6 px above the taskbar's top edge, centred across on the knob, so it moves with the knob. The text is the slider's current value and changes live, including when something outside the app changes the volume.
 
 CONTROLS
 - Pressing within 10 px of a track's ends jumps the knob there, and dragging moves it. Keep tracking while the button is held.
-- Mouse wheel over a slider moves it by 2. "Over a slider" means nearest to it: the split points are x=128 and x=257. Wheel up always moves the knob to the right. The wheel must work while another app has the focus.
+- Mouse wheel over a slider moves it by 2. "Over a slider" means nearest to it: the split point is x=128. Wheel up always moves the knob to the right. The wheel must work while another app has the focus.
 - Save settings on mouse release and after wheel moves.
 
 SWITCH IN TASKBAR SETTINGS (Settings > Personalization > Taskbar > Other system tray icons)
@@ -131,15 +138,13 @@ SLIDER 2: BRIGHTNESS (colour #e0a100, 0 to 100%)
 - On startup, read the current brightness with GetVCPFeatureAndVCPFeatureReply and show it. Do not change it on startup. A reply can be garbled when another program talks to the monitor at the same moment, so only trust a value that two reads in a row agree on (up to 4 reads), and log the value read. If monitors differ, show the first monitor that gives two agreeing reads.
 - For a laptop's built-in screen, or a monitor that does not answer DDC/CI, fall back to WMI (WmiMonitorBrightness to read and WmiMonitorBrightnessMethods.WmiSetBrightness to set). Do this with WMI COM through ctypes, not PowerShell: IWbemLocator (CLSID 4590F811-1D3A-11D0-891F-00AA004B2E24, IID DC12A687-737F-11CF-884D-00AA004B2E24) ConnectServer slot 3, then CoSetProxyBlanket; IWbemServices GetObject slot 6, ExecQuery slot 20, ExecMethod slot 24; IEnumWbemClassObject Next slot 4; IWbemClassObject Get slot 4, Put slot 5, SpawnInstance slot 15, GetMethod slot 19. Pass BSTRs from SysAllocString. If neither works on a screen, tell me which screen in your final report.
 - Icon: a filled sun of radius 4 with evenly spaced rays around it, starting 6.5 from the centre. Ray count is 4 x ceil(level x 4), meaning 0, 4, 8, 12 or 16, so at 0% there are no rays and the sun is always symmetrical. Rays get longer with level, ending at 9 + 3 x level. Use 2 px thick rays up to 10 rays and 1 px above that.
+- The sun's colour, and the filled part of its track, blend from blue #2f7de1 at 0% to amber #e0a100 at 100%, so a dark screen shows a blue sun and a bright one a yellow sun.
 
-SLIDER 3: BLUE LIGHT (colour #2f7de1)
-- The number shows how much blue is REMOVED. Far left shows 0% and the screen is normal. Sliding right removes more blue and makes the screen warmer.
+BLUE LIGHT (no slider of its own; it follows the brightness slider)
+- Blue removed = round((100 - floor) x (100 - brightness) / 100). At brightness 100 the screen is normal; as brightness goes down, more blue is removed and the screen gets warmer, up to the floor at brightness 0. Apply it whenever brightness changes (drag, wheel, and the startup reading).
 - Use SetDeviceGammaRamp on a DC from CreateDCW for each monitor device. With b = fraction of blue kept, for i from 0 to 255 and v = i x 257: red = v, green = v x (1 - (1 - b) x 0.3), blue = v x b.
-- Windows refuses strong ramps. On first run, try blue kept at 40% and go up in steps of 2 until a ramp is accepted, save that as the floor in settings.json, and use it as the far-right limit. If the floor is 50, far right shows 50%. Put the ramp back to normal after probing.
-- Save the setting and reapply it on startup. Also reapply it about every 5 seconds whenever blue is being removed, but only if the current ramp (GetDeviceGammaRamp) differs, because Windows resets the ramp after sleep or a display change. Leave the ramp alone when the slider is at 0%, except to put it back to normal when I move the slider to 0.
-- Icon: a light bulb. The glass is a circle of radius 6.5 centred 3 above the middle, with a tapered neck and two short lines for the base.
-- Let level = position along the slider, 0 to 1. Blend the bulb's colour from pale #b9cde4 at level 0 to #2f7de1 at level 1, so it looks unlit on the left and fully on at the right.
-- Add ceil(level x 9) rays fanning out from the top of the glass, spaced 27.5 degrees apart and centred straight up, from 8.5 to 10 + 2 x level from the glass centre, 2 px thick.
+- Windows refuses strong ramps. On first run, try blue kept at 40% and go up in steps of 2 until a ramp is accepted, save that as the floor in settings.json, and use it as the strongest tint (reached at brightness 0). Put the ramp back to normal after probing.
+- Save the setting and reapply it on startup. Also reapply it about every 5 seconds whenever blue is being removed, but only if the current ramp (GetDeviceGammaRamp) differs, because Windows resets the ramp after sleep or a display change. Leave the ramp alone when nothing is removed, except to put it back to normal when brightness reaches 100.
 
 ROBUSTNESS
 - Wrap every timer callback in try/except and log failures, so one error never stops the bar. Send Tk callback exceptions to the log too (pythonw has no console).
@@ -149,7 +154,7 @@ TESTING (do this with the real mouse before you say it is done)
 1. Install it (outside Claude, see above), start it, and confirm exactly one copy is running, the Run value is set, and the files are in the real folder, not in Claude's package storage.
 2. Use SetCursorPos and mouse_event on the real sliders. Before every click, use WindowFromPoint to confirm the intended window is really what is under the pointer, and stop if not. Never assume a window came to the front: Settings and other windows often stay behind, and stray clicks then land in my other apps. Do not rely on counting windows or reading your own variables.
 3. After each move, read the result back from the system: the monitors' brightness over DDC/CI, the gamma ramp with GetDeviceGammaRamp (allow a rounding difference of 2), and the volume and mute from Core Audio. Wait about 1.5 seconds after a brightness change before reading it back, so your read does not collide with the app's own DDC/CI writes.
-4. Test both ends of the blue slider, the mouse wheel on all three sliders, and changing the volume and mute from outside the app to confirm the slider follows.
+4. Test both ends of the brightness slider and confirm the gamma ramp follows it (most blue removed at 0, none at 100), the mouse wheel on both sliders, and changing the volume and mute from outside the app to confirm the slider follows.
 5. Test the wheel and clicks while another window has the focus (open some other window first), and confirm the bar never takes the focus, including at startup.
 6. Drag volume to far left with the mouse and take a screenshot to confirm the X appears.
 7. Click an empty part of the taskbar, and open and close the "Show hidden icons" ^ menu three times, sampling every 20 ms that the bar stays visible and on top (no flicker).
@@ -157,7 +162,7 @@ TESTING (do this with the real mouse before you say it is done)
 9. Open Settings > Personalization > Taskbar > Other system tray icons, find the entry with the sliders icon, flip its switch off and on with the mouse (the section starts collapsed, so click it open first, and use UI Automation to find the toggle's rectangle; Settings may open on another monitor), and confirm the bar hides and shows, IsPromoted changes, and no tray icon ever appears on the taskbar. Decode IconSnapshot and check it is the new picture.
 10. Take a zoomed screenshot of the bar and fix anything overlapping or clipped. Also draw each icon at levels 0, 0.1, 0.25, 0.5, 0.75 and 1 in a separate temporary window using the same drawing code, and check how they look. Preview the tray icon on an accent-coloured tile too.
 11. Measure the app's CPU use over 30 seconds and its memory.
-12. Be careful with my settings. Record my volume, mute, brightness and blue values first, check that your reads returned real numbers before relying on them, put them all back exactly afterwards, keep test volumes low so nothing gets loud, and raise brightness by no more than 20 points during tests. If brightness is already near the top, lower it first and then raise it from there. Before any brightness wheel test, confirm the starting value the bar shows matches what the monitor reports.
+12. Be careful with my settings. Record my volume, mute and brightness values first, check that your reads returned real numbers before relying on them, put them all back exactly afterwards, keep test volumes low so nothing gets loud, and raise brightness by no more than 20 points during tests. If brightness is already near the top, lower it first and then raise it from there. Before any brightness wheel test, confirm the starting value the bar shows matches what the monitor reports.
 13. Tooltip: with the real mouse, hold the pointer on each knob and confirm the tooltip shows, centred on the knob (within 2 px). Move off the knob along the track, and out of the bar, and confirm it hides. Drag the volume to three low values and confirm from zoomed screenshots that the tooltip moved each time and shows the matching number. Use the wheel on a knob and confirm it shows the new number. Confirm the focus never moved.
 
 WHEN DONE

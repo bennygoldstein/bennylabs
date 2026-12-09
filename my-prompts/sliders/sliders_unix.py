@@ -26,7 +26,7 @@ try:
 except ImportError:          # logic stays importable without tkinter
     tk = None
 
-VERSION = "1"
+VERSION = "2"
 SCRIPT = os.path.abspath(__file__)
 HERE = os.path.dirname(SCRIPT)
 SETTINGS = os.path.join(HERE, "settings.json")
@@ -761,13 +761,14 @@ def confirm():
 class Strip:
     def __init__(self, st, backends, lock):
         self.st, self.be, self.lock = st, backends, lock
-        self.names = [n for n in ("vol", "bright", "blue") if n in backends]
+        self.names = [n for n in ("vol", "bright") if n in backends]     # v2: blue light rides on the brightness slider
         self.vals = {"vol": 0, "bright": int(st.get("bright", 100)),
                      "blue": max(0, min(BLUE_MAX, int(st.get("blue_removed", 0))))}
         for n in ("vol", "bright"):
             v = backends[n].get() if n in backends else None
             if v is not None:
                 self.vals[n] = v
+        self.vals["blue"] = self.blue_for(self.vals["bright"])
         if "blue" in backends and self.vals["blue"] > 0:
             backends["blue"].set(self.vals["blue"])
         self.active = self.drag = self.hover_x = self.hold = None
@@ -893,6 +894,8 @@ class Strip:
             return
         for i, name in enumerate(self.names):
             icon, color = ICONS[name]
+            if name == "bright":                                  # v2: the sun is blue when dark, yellow when bright
+                color = mix(COL_BLUE, COL_BRIGHT, self.vals["bright"] / 100.0)
             x0, x1 = zone(i, s)
             vx = self.slider_x(name)
             cv.create_line(x0, mid, x1, mid, width=self.px(4), capstyle="round", fill=self.track)
@@ -906,6 +909,17 @@ class Strip:
                 icon(cv, vx, mid, color, frac, s)
 
     # -- values
+    def blue_for(self, bright):
+        """v2: darkest = most blue taken away, brightest = none taken away."""
+        return int(round(BLUE_MAX * (100 - max(0, min(100, bright))) / 100.0))
+
+    def follow_blue(self):
+        new = self.blue_for(self.vals["bright"])
+        if new != self.vals["blue"]:
+            self.vals["blue"] = new
+            if "blue" in self.be:
+                self.be["blue"].set(new)
+
     def set_value(self, name, v):
         v = max(0, min(TOP[name], int(v)))
         if v != self.vals[name]:
@@ -913,6 +927,8 @@ class Strip:
             if name in self.touched:
                 self.touched[name] = time.time()
             self.be[name].set(v)
+            if name == "bright":
+                self.follow_blue()
         self.draw()
 
     def save(self):
@@ -986,6 +1002,8 @@ class Strip:
         for n, v in list(self.polled.items()):
             if time.time() - self.touched[n] > 4 and v != self.vals[n]:
                 self.vals[n] = v
+                if n == "bright":
+                    self.follow_blue()
                 self.draw()
 
     def slow(self):

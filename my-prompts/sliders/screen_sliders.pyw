@@ -21,7 +21,7 @@ import zlib
 from ctypes import wintypes as w
 import tkinter as tk
 
-VERSION = "8"
+VERSION = "9"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(HERE, "settings.json")
 LOGFILE = os.path.join(HERE, "screen_sliders.log")
@@ -1058,9 +1058,8 @@ class Bar:
         tb = user.FindWindowW("Shell_TrayWnd", None)
         self.S = (user.GetDpiForWindow(tb) or 96) / 96.0 if tb else 1.0
         S = self.S
-        self.W, self.H = self.px(385), self.px(40)
-        self.zones = {"vol": (self.px(14), self.px(113)), "bright": (self.px(143), self.px(242)),
-                      "blue": (self.px(272), self.px(371))}
+        self.W, self.H = self.px(256), self.px(40)
+        self.zones = {"vol": (self.px(14), self.px(113)), "bright": (self.px(143), self.px(242))}
         self.tip_on = False
         self.tip_text = ""
         self.tip_pos = None
@@ -1069,8 +1068,8 @@ class Bar:
 
         self.floor = int(self.st["floor"])                       # percent of blue kept at the far right
         self.maxrem = max(1, 100 - self.floor)
-        self.blue = max(0, min(self.maxrem, int(self.st.get("blue_removed", 0))))
         self.bright = int(self.st.get("bright", 50))
+        self.blue = self.blue_for(self.bright)             # v13: blue light rides on the brightness slider
         rv = read_volume()
         self.volume, self.muted = rv if rv else (0, False)
 
@@ -1116,6 +1115,16 @@ class Bar:
         self.root.after(40, self.tick)
 
     # -- helpers
+    def blue_for(self, bright):
+        """v13: darkest = most blue taken away, brightest = none taken away."""
+        return int(round(self.maxrem * (100 - max(0, min(100, bright))) / 100.0))
+
+    def follow_blue(self):
+        new = self.blue_for(self.bright)
+        if new != self.blue:
+            self.blue = new
+            set_blue(new)
+
     def px(self, v):
         return int(round(v * self.S))
 
@@ -1291,11 +1300,11 @@ class Bar:
         cv, mid, s = self.cv, self.H // 2, self.S
         cv.delete("all")
         hit = getattr(self, "hitcol", None) or self.near()
-        for name in ("vol", "bright", "blue"):           # a strip you can click or scroll on, behind each slider
+        for name in ("vol", "bright"):           # a strip you can click or scroll on, behind each slider
             x0, x1 = self.zones[name]
             cv.create_rectangle(x0 - self.px(14), mid - self.px(13), x1 + self.px(14), mid + self.px(13), fill=hit, outline=hit)
-        spec = (("vol", draw_speaker, COL_VOL, self.volume), ("bright", draw_sun, COL_BRIGHT, self.bright),
-                ("blue", draw_bulb, COL_BLUE, self.blue))
+        spec = (("vol", draw_speaker, COL_VOL, self.volume),
+                ("bright", draw_sun, mix(COL_BLUE, COL_BRIGHT, self.bright / 100.0), self.bright))
         for name, icon, color, value in spec:
             x0, x1 = self.zones[name]
             vx = self.slider_x(name)
@@ -1319,9 +1328,7 @@ class Bar:
         """Which slider (track and knob) the pointer is over, for the wheel."""
         if x < self.px(128):
             return "vol"
-        if x < self.px(257):
-            return "bright"
-        return "blue"
+        return "bright"
 
     def set_from_x(self, name, x):
         x0, x1 = self.zones[name]
@@ -1343,6 +1350,7 @@ class Bar:
                 self.bright = new
                 self.bright_touched = True
                 self.worker.push(new)
+                self.follow_blue()
         else:
             new = int(round(f * self.maxrem))
             if new != self.blue:
@@ -1418,6 +1426,7 @@ class Bar:
                 return
             if kind == "bright" and val is not None and not self.bright_touched:
                 self.bright = int(val)
+                self.follow_blue()
                 self.draw()
 
     def poll_volume(self):
