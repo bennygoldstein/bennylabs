@@ -3,17 +3,17 @@
   "windows": {
    "version": 9,
    "url": "https://bennylabs.org/my-prompts/sliders/screen_sliders.pyw",
-   "sha256": "399711356D77323F47ADDDC4094C44A160AB6728A61295EAA2C41FC482716B52"
+   "sha256": "A0A06165CEF7F5C40D6462C632E4679F5F68D52C7B5EAB833D694EFF3691FB9C"
   },
   "mac": {
    "version": 2,
    "url": "https://bennylabs.org/my-prompts/sliders/sliders_unix.py",
-   "sha256": "086BC1DE38E73BAA351B0B707BD95805513803304AFBC251C169C4A2D8943922"
+   "sha256": "4604DA0A200D9E9A48BEFB418BC0BEBD5E9B0EF6CEC778F05EAFBE8DE3ECCED2"
   },
   "linux": {
    "version": 2,
    "url": "https://bennylabs.org/my-prompts/sliders/sliders_unix.py",
-   "sha256": "086BC1DE38E73BAA351B0B707BD95805513803304AFBC251C169C4A2D8943922"
+   "sha256": "4604DA0A200D9E9A48BEFB418BC0BEBD5E9B0EF6CEC778F05EAFBE8DE3ECCED2"
   }
  }
 }
