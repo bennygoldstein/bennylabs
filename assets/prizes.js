@@ -26,57 +26,92 @@
     ]));
   }
 
+  function api(a, body) { return fetch(API + "?a=" + a, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function sess() { return localStorage.getItem("blp-session") || ""; }
+
   function discussion(box) {
     var prize = box.getAttribute("data-prize") || "general";
-    var mine = JSON.parse(localStorage.getItem("blp-mine") || "{}");
-    var me = JSON.parse(localStorage.getItem("blp-me") || "{}");
     var list = el("div", { "class": "ds-list", text: "Loading the discussion…" });
-    var name = el("input", { type: "text", maxlength: "60", placeholder: "Your name", "aria-label": "Your name", value: me.name || "" });
-    var email = el("input", { type: "email", maxlength: "120", placeholder: "Your email (never shown)", "aria-label": "Your email", value: me.email || "" });
-    var hp = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off", style: "position:absolute;left:-9999px", "aria-hidden": "true" });
-    var text = el("textarea", { rows: "4", maxlength: "3000", placeholder: "Share an idea, a question or a result…", "aria-label": "Your message" });
-    var msg = el("p", { "class": "ds-msg", role: "status" });
-    var send = el("button", { type: "submit", "class": "btn btn-primary", text: "Post" });
-    var form = el("form", { "class": "ds-form" }, [el("div", { "class": "ds-row" }, [name, email]), hp, text, send, msg]);
+    var area = el("div", { "class": "ds-area" });
     function load() {
-      fetch(API + "?prize=" + prize).then(function (r) { return r.json(); }).then(function (d) {
+      fetch(API + "?prize=" + prize + "&s=" + encodeURIComponent(sess())).then(function (r) { return r.json(); }).then(function (d) {
         list.innerHTML = "";
         if (!d.comments || !d.comments.length) { list.appendChild(el("p", { "class": "ds-empty", text: "No posts yet. Be the first to start the discussion." })); return; }
         d.comments.forEach(function (c) {
-          var body = el("p", { "class": "ds-text", text: c.text });
           var meta = el("div", { "class": "ds-meta" }, [el("strong", { text: c.name }), el("span", { text: " · " + new Date(c.at).toLocaleDateString() + (c.edited ? " · edited" : "") })]);
-          var item = el("div", { "class": "ds-item" }, [meta, body]);
-          if (mine[c.id]) {
+          if (c.mine) {
             var ed = el("button", { type: "button", "class": "ds-edit", text: "Change my post" });
             ed.onclick = function () {
               var t = prompt("Change your post. The new version is shown after it is approved.", c.text);
               if (t === null || !t.trim()) return;
-              fetch(API + "?a=edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id, editKey: mine[c.id], text: t }) })
-                .then(function (r) { return r.json(); }).then(function (d) { alert(d.ok ? "Thanks. Your change is waiting for approval." : (d.error || "Something went wrong.")); });
+              api("edit", { id: c.id, session: sess(), text: t }).then(function (d) { alert(d.ok ? "Thanks. Your change is waiting for approval." : (d.error || "Something went wrong.")); });
             };
             meta.appendChild(ed);
           }
-          list.appendChild(item);
+          list.appendChild(el("div", { "class": "ds-item" }, [meta, el("p", { "class": "ds-text", text: c.text })]));
         });
       }).catch(function () { list.textContent = "The discussion could not be loaded right now."; });
     }
-    form.onsubmit = function (e) {
-      e.preventDefault(); send.disabled = true; msg.textContent = "Sending…";
-      fetch(API + "?a=post", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prize: prize, name: name.value, email: email.value, text: text.value, website: hp.value }) })
-        .then(function (r) { return r.json(); }).then(function (d) {
+    function signInForm() {
+      area.innerHTML = "";
+      var email = el("input", { type: "email", maxlength: "120", placeholder: "Your email", "aria-label": "Your email" });
+      var go = el("button", { type: "submit", "class": "btn btn-primary", text: "Email me a sign-in link" });
+      var msg = el("p", { "class": "ds-msg", role: "status" });
+      var f = el("form", { "class": "ds-form" }, [el("p", { "class": "ds-note", text: "Sign in to post. No password: we email you a link, you click it, and you are in." }), email, go, msg]);
+      f.onsubmit = function (e) {
+        e.preventDefault(); go.disabled = true; msg.textContent = "Sending…";
+        api("login", { email: email.value, back: location.pathname + "#discussion" }).then(function (d) {
+          go.disabled = false; msg.textContent = d.ok ? "Check your email and click the sign-in link. It works for 30 minutes." : (d.error || "Something went wrong.");
+        }).catch(function () { go.disabled = false; msg.textContent = "Could not send. Please try again."; });
+      };
+      area.appendChild(f);
+    }
+    function postForm(me) {
+      area.innerHTML = "";
+      var out = el("button", { type: "button", "class": "ds-edit", text: "Sign out" });
+      out.onclick = function () { localStorage.removeItem("blp-session"); signInForm(); load(); };
+      var name = el("input", { type: "text", maxlength: "60", placeholder: "Your name, as shown on your posts", "aria-label": "Your name", value: me.name || "" });
+      var hp = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off", style: "position:absolute;left:-9999px", "aria-hidden": "true" });
+      var text = el("textarea", { rows: "4", maxlength: "3000", placeholder: "Share an idea, a question or a result…", "aria-label": "Your message" });
+      var msg = el("p", { "class": "ds-msg", role: "status" });
+      var send = el("button", { type: "submit", "class": "btn btn-primary", text: "Post" });
+      var f = el("form", { "class": "ds-form" }, [el("div", { "class": "ds-meta" }, [el("span", { text: "Signed in as " + me.email }), out]), name, hp, text, send, msg]);
+      f.onsubmit = function (e) {
+        e.preventDefault(); send.disabled = true; msg.textContent = "Sending…";
+        api("post", { prize: prize, session: sess(), name: name.value, text: text.value, website: hp.value }).then(function (d) {
           send.disabled = false;
           if (!d.ok) { msg.textContent = d.error || "Something went wrong."; return; }
-          if (d.id) { mine[d.id] = d.editKey; localStorage.setItem("blp-mine", JSON.stringify(mine)); }
-          localStorage.setItem("blp-me", JSON.stringify({ name: name.value, email: email.value }));
           text.value = ""; msg.textContent = "Thanks! Your post will appear here once it is approved.";
         }).catch(function () { send.disabled = false; msg.textContent = "Could not send. Please try again."; });
-    };
+      };
+      area.appendChild(f);
+    }
     box.appendChild(el("div", { "class": "ds-card" }, [
       el("div", { "class": "kicker", text: "Discussion" }), el("h2", { text: prize === "general" ? "Talk about the prizes" : "Talk about " + nameOf(prize) }),
-      el("p", { text: "Share ideas, ask about the rules or post your results. Every post is checked before it appears. Your email is never shown." }), list, form
+      el("p", { text: "Share ideas, ask about the rules or post your results. Every post is checked before it appears. Your email is never shown." }), list, area
     ]));
+    if (sess()) api("me", { session: sess() }).then(function (d) { if (d.ok) postForm(d); else { localStorage.removeItem("blp-session"); signInForm(); } }).catch(signInForm); else signInForm();
     load();
   }
+
+  function signInPage(box) {
+    var t = new URLSearchParams(location.search).get("t");
+    var msg = el("p", { "class": "ds-msg", role: "status" });
+    if (!t) { box.appendChild(el("p", { text: "This page finishes signing you in. Open it from the link in your email." })); return; }
+    var go = el("button", { type: "button", "class": "btn btn-primary", text: "Sign in" });
+    go.onclick = function () {
+      go.disabled = true; msg.textContent = "Signing you in…";
+      api("confirm", { t: t }).then(function (d) {
+        if (!d.ok) { go.disabled = false; msg.textContent = d.error || "Something went wrong."; return; }
+        localStorage.setItem("blp-session", d.session);
+        msg.textContent = "You are signed in. Taking you back…";
+        location.replace(d.back || "/prizes/");
+      }).catch(function () { go.disabled = false; msg.textContent = "Could not sign in. Please try again."; });
+    };
+    box.appendChild(el("div", { "class": "ds-card" }, [el("h2", { text: "Finish signing in" }), el("p", { text: "Click the button to sign in to Benny Labs Prizes on this device." }), go, msg]));
+  }
+
   [].forEach.call(document.querySelectorAll("[data-donate]"), donate);
   [].forEach.call(document.querySelectorAll("[data-discussion]"), discussion);
+  [].forEach.call(document.querySelectorAll("[data-signin]"), signInPage);
 })();
