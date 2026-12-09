@@ -8,6 +8,15 @@
 .prize-cap{font-size:.85rem;color:#6b7280;margin:0 0 24px}
 .rule-box{background:#f6faf2;border:1px solid #dcefc9;border-radius:14px;padding:18px 22px;margin:22px 0}
 .rule-box h3{margin-top:0}
+.lb{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:.95rem}
+.lb th{background:#0f766e;color:#fff;padding:9px 8px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.lb td{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+.lb tr.you td{background:#fffbeb;color:#92400e;font-style:italic}
+.lb .big{font-weight:700;font-size:1.05rem;white-space:nowrap}
+.prize-pill{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:4px 14px;font-weight:700;margin:6px 0}
+@media(max-width:640px){.lb .how{display:none}}
+.faq h3{margin:18px 0 0;font-size:1.02rem}
+.faq h3+p{margin:2px 0 0}
 .not-open{background:#fff5d9;border:1px solid #f1dfa6;border-radius:14px;padding:14px 20px;margin:18px 0;font-weight:600;color:#765400}
 .prize-table{width:100%;border-collapse:collapse;margin:16px 0}
 .prize-table td,.prize-table th{border-bottom:1px solid #e5e7eb;padding:10px 8px;text-align:left;vertical-align:top}
@@ -40,6 +49,13 @@
 <main class="page-main" id="main"><div class="wrap"><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div class="kicker">Benny Labs Prize</div><h1>Growing Brain</h1><span class="status">Rules published · opening soon</span>
 <p class="page-intro">Start tiny. Learn from the same library everyone else gets. Add new brain only when you meet something you cannot learn. Pass the school with the smallest brain you can grow.</p>
 <img class="prize-hero" src="/assets/prizes/grows-brain.jpg" alt="A brain shaped like a growing coral, with new branches of light sprouting from a small glowing core"><p class="prize-cap">New branches grow only where they are needed. Illustration.</p>
+<h2>Leaderboard</h2>
+<p><span class="prize-pill">Prize: $100</span> to the first entry that beats the record below by at least 1%, passing every stage and the sealed twin.</p>
+<table class="lb"><tr><th>#</th><th>Who</th><th>Smallest Brain<br>(final size)</th><th>Smallest Seed<br>(entry size)</th><th>Quickest Learner<br>(lessons read)</th><th class="how">How it was built</th></tr>
+<tr><td>1</td><td><strong>Benny Labs</strong><br><small>December 2026</small></td><td class="big">54,412 bytes</td><td>about 80 KB</td><td>7.3 million</td><td class="how">A fixed brain of 75,308 numbers (a small transformer reading one letter at a time). It learned all four stages with review of old lessons, then trimmed its smallest 30% and rounded the rest to 8 bits while it kept 97.5% on its own quiz. Passed every stage on two runs (41,020 and 54,412 bytes; the larger counts). It does not grow: it is the mark for growing brains to beat.</td></tr>
+<tr class="you"><td>2</td><td><strong>Your name here</strong></td><td class="big">under 53,868 bytes?</td><td>1 MB or less</td><td>fewer?</td><td class="how">A brain that starts tiny, grows only where it needs to, learns the School and ends smaller than ours. Win $100 and the record.</td></tr></table>
+<p><small>The record was set on our small practice School. It will be set again on Edition 1 of the School before the prize opens.</small></p>
+
 <h2>The idea</h2>
 <p>Today, the size of an AI is fixed before it starts learning: engineers choose a size, then fill it with knowledge. That wastes a lot. Big parts of a fixed brain end up doing almost nothing, and they still cost memory and electricity every time the AI runs.</p>
 <p>A child's brain does not work like that. It grows and wires itself where it is needed. This prize asks for an AI that <strong>starts very small</strong> and adds new parts to itself only when it meets something it cannot learn with what it has. If it grows in the right places, it can reach the goal with far less brain, and far less computing, than a model that was built big from the start.</p>
@@ -96,7 +112,7 @@
 <h2>The bonus round: can it still grow?</h2>
 <p>A brain that grows should be able to keep growing. After the main exam, we give the finished brain a short fifth lesson it has never seen, for example a tiny made-up language, with a small extra budget. It may grow again. It must learn the new lesson and still pass the first four stages. Brains that pass the bonus round are marked <strong>still growing</strong> on the record list. This links the prize to <a href="/prizes/memory-in-the-weights/">Never Forget</a>.</p>
 
-<h2>Questions and answers</h2>
+<div class="faq"><h2>Questions and answers</h2>
 <p>These are questions we asked ourselves while writing the rules. More will be added as people ask.</p>
 <h3>Who writes the library, and can I use my own?</h3>
 <p>Benny Labs writes it, freezes it and publishes it. Everyone learns from the same files; that is what makes the race fair. You may not add your own material.</p>
@@ -137,7 +153,7 @@
 <h3>How do you catch smuggled knowledge?</h3>
 <p>The sealed twin School: same kinds of lessons, but task names renamed, the meaning of each digit secretly shuffled and new word endings. A real learner learns the twin as well as the public School. Built-in rules give wrong answers there; the 1,757-byte program scored zero. We also give the exam to the seed before any learning (it should score about zero) and read the code of any record-breaker before paying.</p>
 
-<h2>What is not allowed</h2>
+</div><h2>What is not allowed</h2>
 <ul><li>Bringing in knowledge from outside the library, including any part of another trained model, or rules written in by hand.</li>
 <li>Answer tables or anything written to match the hidden exams.</li>
 <li>Hiding knowledge in the unzipper or the program instead of the brain (all of it counts in the size).</li>
