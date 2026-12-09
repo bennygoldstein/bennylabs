@@ -2,7 +2,7 @@
 (function () {
   var API = "https://bennylabs-prizes.netlify.app/.netlify/functions/comments";
   var PP = "https://www.paypal.com/donate/?business=BJDAHBAE75AQ6&no_recurring=0&currency_code=USD";
-  var PRIZES = [["general", "Where it is needed most (all prizes)"], ["tiny-brain", "Tiny Brain"], ["memory-in-the-weights", "Never Forget: Memory in the Weights"], ["long-memory", "Long Memory"], ["learn-from-hurt", "Learn from Hurt"], ["self-teacher", "Self-Teacher"], ["grows-its-own-brain", "Grows Its Own Brain"]];
+  var PRIZES = [["general", "Where it is needed most (all prizes)"], ["growing-brain", "Growing Brain"], ["tiny-brain", "Tiny Brain"], ["memory-in-the-weights", "Never Forget: Memory in the Weights"], ["long-memory", "Long Memory"], ["learn-from-hurt", "Learn from Hurt"], ["self-teacher", "Self-Teacher"]];
   function el(t, a, kids) { var e = document.createElement(t); for (var k in (a || {})) { if (k === "text") e.textContent = a[k]; else if (k === "html") e.innerHTML = a[k]; else e.setAttribute(k, a[k]); } (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
   function nameOf(id) { for (var i = 0; i < PRIZES.length; i++) if (PRIZES[i][0] === id) return PRIZES[i][1]; return id; }
 
