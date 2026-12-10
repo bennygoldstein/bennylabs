@@ -91,6 +91,7 @@
 <li><a href="#cite">How to cite</a></li>
 </ul>
 
+<div class="more-box" style="background:#fff8ea;border:1px solid #f0d9a8;border-radius:10px;padding:16px 22px;margin:0 0 30px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.95rem;line-height:1.55"><b>There's more to this work.</b> This paper covers the core idea. The full work goes much deeper, with more versions, design details and results, and Benny Goldstein is glad to share it with anyone interested in a licensing agreement. Patent pending. You are welcome to try these ideas for personal, non-commercial use; commercial use needs a license. Contact <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
 <h2 id="s1">1. Introduction</h2>
 
 <p>A model that reasons before it answers pays for every token it thinks. Most of that thinking is useful. Some of it is not. A common pattern in small models looks like this: the model works out a result, writes it down, and then writes "Wait, let me double-check", works it out again, gets the same result, and writes "Actually, let me re-check" once more. Each pass costs tokens and brings nothing new. On a bad day the model never stops. It runs into the output limit with its reasoning still open, and the user gets no answer, even though the right answer was written down many times along the way.</p>

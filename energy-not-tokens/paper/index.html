@@ -90,6 +90,7 @@
 <li><a href="#cite">How to cite</a></li>
 </ul>
 
+<div class="more-box" style="background:#fff8ea;border:1px solid #f0d9a8;border-radius:10px;padding:16px 22px;margin:0 0 30px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.95rem;line-height:1.55"><b>There's more to this work.</b> This paper covers the core idea. The full work goes much deeper, with more versions, design details and results, and Benny Goldstein is glad to share it with anyone interested in a licensing agreement. Patent pending. You are welcome to try these ideas for personal, non-commercial use; commercial use needs a license. Contact <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
 <h2 id="s1">1. Introduction</h2>
 <p>Many language models write more than the reader needs. A model asked for one number may add a paragraph of explanation, or keep writing until it hits the output limit. A rule that notices the answer is complete and ends the request there looks like a clear win: fewer tokens out, less time, less energy. Operators and researchers often report the first number, the tokens saved, and let the reader assume the rest follows.</p>
 <p>This paper checks that assumption on a real server. The question is narrow. When an early-stop rule removes some share of the output tokens, how much energy does the server actually save, and what has to be true of the server for the saving to show up?</p>

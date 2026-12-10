@@ -91,6 +91,7 @@
 <li><a href="#cite">How to cite</a></li>
 </ul>
 
+<div class="more-box" style="background:#fff8ea;border:1px solid #f0d9a8;border-radius:10px;padding:16px 22px;margin:0 0 30px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.95rem;line-height:1.55"><b>There's more to this work.</b> This paper covers the core idea. The full work goes much deeper, with more versions, design details and results, and Benny Goldstein is glad to share it with anyone interested in a licensing agreement. Patent pending. You are welcome to try these ideas for personal, non-commercial use; commercial use needs a license. Contact <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
 <h2 id="s1">1. Introduction</h2>
 <p>Models often keep writing after the answer is already on the page. A completion prompt that ends in "Answer:" may get a number, then a line break, then an invented next question, then a second invented answer, and so on until the output limit. Every one of those tokens costs time and energy, and none of them is wanted. A simple end-of-answer rule fixes this: once a line holds a value and a new line begins, stop.</p>
 <p>The trouble is that the rule has to be right, and the place where it is wrong is the place where nobody can see it. If the rule ends a request too soon, the cut text is gone. The client receives a clean, finished-looking answer. The server records a normal finish. There is no error, no timeout and no log line. A wrong stop looks, from every side, like a correct one.</p>
