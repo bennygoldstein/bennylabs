@@ -1,13 +1,40 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Self-Teacher Prize (not open yet) | Benny Labs Foundation</title><meta name="description" content="A future Benny Labs prize: an AI that writes its own practice problems and gets smarter with no new human data."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#16a34a"><link rel="canonical" href="https://bennylabs.org/prizes/self-teacher/"><link rel="icon" href="/assets/logo.jpg"><link rel="stylesheet" href="/site.css">
-<meta property="og:title" content="Self-Teacher Prize (not open yet) | Benny Labs Foundation"><meta property="og:description" content="A future Benny Labs prize: an AI that writes its own practice problems and gets smarter with no new human data."><meta property="og:type" content="website"><meta property="og:url" content="https://bennylabs.org/prizes/self-teacher/"><meta property="og:image" content="https://bennylabs.org/assets/prizes/self-teacher-card.webp">
+<title>Self-Teacher Prize (in testing) | Benny Labs Foundation</title><meta name="description" content="Self-Teacher: an AI that writes its own practice, checks it and gets smarter with no teacher. Three levels; the biggest real gain on a hidden exam wins."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#16a34a"><link rel="canonical" href="https://bennylabs.org/prizes/self-teacher/"><link rel="icon" href="/assets/logo.jpg"><link rel="stylesheet" href="/site.css">
+<meta property="og:title" content="Self-Teacher Prize (in testing) | Benny Labs Foundation"><meta property="og:description" content="Self-Teacher: an AI that writes its own practice, checks it and gets smarter with no teacher. Three levels; the biggest real gain on a hidden exam wins."><meta property="og:type" content="website"><meta property="og:url" content="https://bennylabs.org/prizes/self-teacher/"><meta property="og:image" content="https://bennylabs.org/assets/prizes/self-teacher-card.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NonprofitOrganization","name":"Benny Labs Foundation","url":"https://bennylabs.org/prizes/self-teacher/","logo":"https://bennylabs.org/assets/logo.jpg","description":"A nonprofit research, development, and education hub advancing invention and innovation for the public good.","keywords":["nonprofit research and development","invention lab","patent-pending technology","science education","public benefit innovation"],"legalName":"Benny Labs Foundation Inc.","email":"b@bennylabs.org","taxID":"41-5363285","address":{"@type":"PostalAddress","streetAddress":"6772 Palmetto Cir S 201","addressLocality":"Boca Raton","addressRegion":"FL","postalCode":"33433","addressCountry":"US"},"founder":{"@type":"Person","name":"Benny Goldstein"}}</script><link rel="stylesheet" href="/improvements.css">
 <style>
 .prize-hero{width:100%;border-radius:18px;margin:18px 0 8px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .prize-cap{font-size:.85rem;color:#6b7280;margin:0 0 24px}
 .rule-box{background:#f6faf2;border:1px solid #dcefc9;border-radius:14px;padding:18px 22px;margin:22px 0}
 .rule-box h3{margin-top:0}
+.lbscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lb{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:.95rem}
+.lb th{background:#0f766e;color:#fff;padding:12px 8px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;vertical-align:top}
+.lb th small{text-transform:none;letter-spacing:0;font-weight:400;opacity:.85}
+.lb .lbc{text-align:center}
+.lb th.lbc{vertical-align:top;width:130px}
+.lb th.lbc img{display:block;margin:0 auto 6px}
+.lbic{width:56px;height:56px;border-radius:12px;background:#fff}
+.lb td{padding:12px 8px;border-bottom:1px solid #e5e7eb;vertical-align:middle}
+.lb tr.you td{background:#fffbeb;color:#92400e;font-style:italic}
+.lb .big{font-weight:700;font-size:1.05rem;white-space:nowrap}
+.lb td.lbwho{min-width:250px}
+.lbwi{display:flex;gap:12px;align-items:center}
+.lbav{width:77px;height:77px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.18);background:#fff}
+.lb td.lbhow{font-size:.9rem;min-width:260px}
+@media(max-width:640px){.lb td.lbwho{min-width:190px}.lbav{width:48px;height:48px}.lbic{width:40px;height:40px}.lb td.lbhow,.lb th.lbhow{min-width:220px}}
+.fine{font-size:.85rem;color:#4b5563;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0}
+.dlbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px solid #0f766e;border-radius:14px;padding:14px 18px;margin:18px 0 8px;background:#f0fdfa}
+.dlbox>div{flex:1;min-width:220px}
+.dlbtn{white-space:nowrap;display:inline-block;background:#0f766e;color:#fff !important;padding:11px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.dlbtn:hover{background:#115e59}
+.prize-pill{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:4px 14px;font-weight:700;margin:6px 0}
+@media(max-width:640px){.lb .lbhow{display:none}}
+.gbi{width:60px;height:60px;border-radius:0;vertical-align:middle;margin:0 10px 4px 0;float:left}
+.gbh{width:68px;height:68px;border-radius:0;vertical-align:middle;margin-right:10px}
+.faq h3{margin:18px 0 0;font-size:1.02rem}
+.faq h3+p{margin:2px 0 0}
 .not-open{background:#fff5d9;border:1px solid #f1dfa6;border-radius:14px;padding:14px 20px;margin:18px 0;font-weight:600;color:#765400}
 .prize-table{width:100%;border-collapse:collapse;margin:16px 0}
 .prize-table td,.prize-table th{border-bottom:1px solid #e5e7eb;padding:10px 8px;text-align:left;vertical-align:top}
@@ -37,18 +64,121 @@
 .card-donate{font-size:.9rem;margin-left:12px}
 </style></head><body>
 <a class="skip-link" href="#main">Skip to main content</a><header class="nav"><div class="wrap nav-inner"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="42" height="42"><span>Benny Labs Foundation<small>501(c)(3) nonprofit · R&amp;D &amp; education</small></span></a><nav class="nav-links" aria-label="Main navigation"><a class="navlink" href="/learn/">Free learning</a><a class="navlink" href="/programs/">Programs</a><a class="navlink" href="/prizes/">Prizes</a><a class="navlink" href="/#projects">Projects</a><a class="navlink" href="/#mission">Mission</a><a class="navlink" href="/about/">About</a><a class="btn btn-outline" href="/contact/">Contact</a></nav><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="/learn/">Free learning</a><a href="/">Home</a><a href="/programs/">Programs</a><a href="/#projects">Research projects</a><a href="/about/">About the Foundation</a><a href="/contact/">Contact</a></nav></details></div></header>
-<main class="page-main" id="main"><div class="wrap"><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div class="kicker">Benny Labs Prize</div><h1>Self-Teacher</h1><span class="status development">Not open yet</span><div class="not-open">Not open yet. This page is a placeholder: the idea and draft rules, published for discussion. No entries are accepted yet.</div>
-<p class="page-intro">An AI that writes its own practice problems, checks its own answers and gets smarter, with no new data from people.</p>
+<main class="page-main" id="main"><div class="wrap"><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div class="kicker">Benny Labs Prize</div><h1>Self-Teacher</h1><span class="status development">In testing · first record set</span><div class="not-open">Not open yet. The rules are being tested on our own machines, and the first record is set. No entries are accepted yet. This page is updated as we learn.</div>
+<p class="page-intro">An AI that writes its own practice problems, checks its own answers and gets smarter, <strong>with no teacher and no new data from people</strong>. Like a student studying alone at night, it climbs three levels: <strong>Grade School, High School, College</strong>. Each level has its own record: the biggest real gain on a hidden exam.</p>
 <img class="prize-hero" src="/assets/prizes/self-teacher.jpg" alt="A young robot alone at a desk at night, writing its own practice questions on a chalkboard"><p class="prize-cap">Practicing alone, getting better every night. Illustration.</p>
+<style>.page-main .wrap{max-width:1200px}.lvh{display:flex;gap:14px;align-items:center}.lvh img{width:80px;height:80px;border-radius:16px;background:#fff}.lvh h3{margin:0;font-size:1.35rem;color:#134e4a}.lvh small{color:#4b5563}.lvst{display:inline-block;margin-left:10px;padding:3px 12px;border-radius:999px;font-size:.8rem;font-weight:700;vertical-align:middle}.lvst.closed{background:#f3f4f6;color:#4b5563;border:1px solid #d1d5db}.lvst.test{background:#fef9c3;color:#854d0e;border:1px solid #fde047}.lvbox{border:2px solid #0f766e;border-radius:18px;background:#f0fdfa;padding:18px 20px 10px;margin:28px 0}.lvbox .lb{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #99f6e4}.lvbox .lb th{background:#ccfbf1;color:#134e4a}.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.clamp.open{display:block}.rmore{margin-top:6px;background:none;border:1px solid #0f766e;color:#0f766e;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;cursor:pointer}.ladder{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:16px 0 8px}.ladder div{flex:1;min-width:190px;border:2px solid #0f766e;border-radius:16px;background:#fff;padding:12px;text-align:center}.ladder img{width:72px;height:72px}.ladder .arr{flex:0 0 auto;min-width:0;border:0;background:none;align-self:center;font-size:1.8rem;color:#0f766e;padding:0}.loop{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.loop div{flex:1;min-width:170px;border:2px dashed #0f766e;border-radius:16px;background:#fff;padding:12px}.loop b{display:block;color:#134e4a;font-size:1.05rem}</style>
+<h2>One student, three levels</h2>
+<p>Everyone starts from the <strong>same small open AI</strong> that we provide. Your program makes it practise on its own, level by level. At Grade School it practises short computer code and a tiny made-up puzzle language. Each higher level brings harder practice of the same kinds, and new skills nobody describes to it. No books, no answers and no help from other AIs are ever given: only the starting AI, the problem checkers and the rules.</p>
+<div class="ladder"><div><img src="/assets/prizes/tb-icons/level-grade-school.webp?v=2" alt="Little brain with a school backpack"><br><strong>Grade School</strong><br><small>short list functions in Python<br>Tock programs of 10 to 12 steps</small></div><div class="arr">&rarr;</div><div><img src="/assets/prizes/tb-icons/level-high-school.webp?v=2" alt="Little brain with a cap and a notebook"><br><strong>High School</strong><br><small>longer, multi-step functions<br>longer Tock programs, new Tock moves<br>math, once its check cannot be fooled</small></div><div class="arr">&rarr;</div><div><img src="/assets/prizes/tb-icons/level-college.webp?v=2" alt="Little brain in a graduation cap"><br><strong>College</strong><br><small>small programs of several parts<br>a brand-new language, learned only from its checker</small></div></div>
+<p><small>High School and College are planned. Their exams will be set after our own tests, the same way Grade School was.</small></p>
+
+<h2>Three levels, three leaderboards</h2>
+<p><span class="prize-pill">Prize amount: set when each level opens</span> The first entry that beats a level's record by the record step wins that level. The winner's name goes at the top of that leaderboard as the record holder, and stays on the record list for good.</p>
+<div class="lvbox"><div class="lvh" id="grade-school"><img src="/assets/prizes/tb-icons/level-grade-school.webp?v=2" alt="" width="80" height="80"><div><h3>Level 1: the biggest real gain at Grade School<span class="lvst test">In testing</span></h3><small>Starting model: OLMo-2 1B (about 1 billion numbers, open). Exam: test version 1, 150 code tasks and 100 Tock programs per edition. Record step: 8 points.</small></div></div>
+<div class="lbscroll"><table class="lb"><tr><th>#</th><th>Who</th><th class="lbc">Starting<br>model<br><small>the same for all</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/one-clock.webp?v=3" alt="Clock" width="56" height="56"><br>Practice time<br><small>on our machine</small></th><th class="lbc">Code<br>gain<br><small>points</small></th><th class="lbc">Tock<br>gain<br><small>points</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/prize-quickest-learner.webp?v=3" alt="Running brain" width="56" height="56"><br>Score<br><small>gain over the coin flip</small></th><th class="lbhow">How it taught itself</th></tr>
+<tr class="you"><td>1</td><td class="lbwho"><div class="lbwi"><img class="lbav" src="/assets/prizes/challenger.webp?v=2" alt="Who will it be?" width="77" height="77"><div><strong>Your name here</strong></div></div></td><td class="lbc">OLMo-2 1B</td><td class="lbc">4 hours or less</td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc big">over 32.1?</td><td class="lbhow">A program that teaches the starting AI better than ours, with no outside help. Beat 24.1 by 8 points and put your name at the top of this board.</td></tr>
+<tr><td>2</td><td class="lbwho"><div class="lbwi"><img class="lbav" src="/assets/prizes/benny-goldstein.webp" alt="Benny Goldstein" width="77" height="77"><div><strong>Benny Labs</strong><br><small>Baseline 0, "Night School"</small><br><small>Wednesday, December 9, 2026</small></div></div></td><td class="lbc">OLMo-2 1B</td><td class="lbc">34 minutes</td><td class="lbc">+40.1</td><td class="lbc">+8.0</td><td class="lbc big">24.1</td><td class="lbhow"><div class="clamp">Three practice nights. Each night the AI wrote 600 problems in the style of the public examples, tried each one 8 times, kept one answer the checker marked right, and studied those answers. Code went from about 37 to about 78 out of 100. Tock went from about 6 to about 15. The coin-flip copy of the same program did not improve at all (code fell to between 10 and 30). On code tasks the untouched AI never once solved, even in 16 tries, it now solves 28 percent on the first try. Its program has 4,272 bytes of information, under the 4,500 limit, and no exam question was found in its practice. Two fresh exam editions, two runs each, on one rented graphics card.</div><button type="button" class="rmore" onclick="var c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'Show less':'Read more'">Read more</button></td></tr></table></div></div>
+<div class="lvbox"><div class="lvh" id="high-school"><img src="/assets/prizes/tb-icons/level-high-school.webp?v=2" alt="" width="80" height="80"><div><h3>Level 2: the biggest real gain at High School<span class="lvst closed">Coming soon</span></h3><small>Harder code and Tock, and math if we find a math check that a coin flip cannot fool. Opens when its exam and our own first record are ready.</small></div></div>
+<div class="lbscroll"><table class="lb"><tr><th>#</th><th>Who</th><th class="lbc">Starting<br>model<br><small>the same for all</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/one-clock.webp?v=3" alt="Clock" width="56" height="56"><br>Practice time<br><small>on our machine</small></th><th class="lbc">Code<br>gain<br><small>points</small></th><th class="lbc">Tock<br>gain<br><small>points</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/prize-quickest-learner.webp?v=3" alt="Running brain" width="56" height="56"><br>Score<br><small>gain over the coin flip</small></th><th class="lbhow">How it taught itself</th></tr>
+<tr class="you"><td>1</td><td class="lbwho"><div class="lbwi"><img class="lbav" src="/assets/prizes/challenger.webp?v=2" alt="Who will it be?" width="77" height="77"><div><strong>Your name here</strong></div></div></td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc big">?</td><td class="lbhow">Opens when the High School exam is built and tested, with our own first record.</td></tr></table></div></div>
+<div class="lvbox"><div class="lvh" id="college"><img src="/assets/prizes/tb-icons/level-college.webp?v=2" alt="" width="80" height="80"><div><h3>Level 3: the biggest real gain at College<span class="lvst closed">Coming soon</span></h3><small>Programs of several parts, and a new language the AI must learn only by trying things on its checker. Opens after High School.</small></div></div>
+<div class="lbscroll"><table class="lb"><tr><th>#</th><th>Who</th><th class="lbc">Starting<br>model<br><small>the same for all</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/one-clock.webp?v=3" alt="Clock" width="56" height="56"><br>Practice time<br><small>on our machine</small></th><th class="lbc">Code<br>gain<br><small>points</small></th><th class="lbc">Tock<br>gain<br><small>points</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/prize-quickest-learner.webp?v=3" alt="Running brain" width="56" height="56"><br>Score<br><small>gain over the coin flip</small></th><th class="lbhow">How it taught itself</th></tr>
+<tr class="you"><td>1</td><td class="lbwho"><div class="lbwi"><img class="lbav" src="/assets/prizes/challenger.webp?v=2" alt="Who will it be?" width="77" height="77"><div><strong>Your name here</strong></div></div></td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc">?</td><td class="lbc big">?</td><td class="lbhow">Opens when the College exam is built and tested, with our own first record.</td></tr></table></div></div>
+<div class="fine"><strong>Fine print.</strong> The Grade School record was set while the rules are still in testing. It will be set again when the level opens, on fresh exam editions. The starting model, the exam sizes, the practice time, the record step and the prize amounts may change before a level opens; changes are announced on this page. <strong>This prize is new, and we learn from every test.</strong> Benny Labs may change, add to or correct these rules at any time, for example to close a gap we missed. Changes are announced here with their date. An entry already sent is judged under the rules posted on the day it arrived.</div>
+
 <h2>The idea</h2>
-<p>Think of a chess player practicing alone, or a student making their own flashcards. The AI does the same: it invents problems, tries to solve them, checks whether it was right and learns from the result.</p>
-<p>It works best where answers can be checked automatically: in math, where the answer can be verified, and in computer code, where the program either runs correctly or it does not.</p>
-<h2>Why this matters</h2>
-<p>AI has been trained on almost all the good writing people have put online, and it is running out of new human text to learn from. An AI that can teach itself can keep improving without it. A famous example: a chess program that taught itself only by playing against itself became stronger than every human champion.</p>
-<h2>Draft rules</h2>
-<ul><li>Everyone starts from the same small open model that we provide.</li>
-<li>No outside data: no books, no websites, no other AI models. Only your program and the starting model.</li>
-<li>Everyone gets the same fixed computing budget.</li>
-<li>Score: how much the model improves on a hidden test of math and coding problems.</li></ul>
-<p>Ideas are welcome: <a href="mailto:b@bennylabs.org?subject=Self-Teacher%20Prize">b@bennylabs.org</a></p><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div id="donate" data-donate data-prize="self-teacher"></div><div id="discussion" data-discussion data-prize="self-teacher"></div></div></main>
+<p>Think of a chess player practising alone, or a student making their own flashcards. The AI does the same: it invents problems, tries to solve them, checks whether it was right and learns from the answers that were right.</p>
+<p>It works where answers can be checked by a machine. A computer program either passes its tests or it does not. A Tock program either gives the right number or it does not. The checker is the only teacher.</p>
+
+<h2>The challenge in one sentence</h2>
+<p><strong>Send us a training program. We give it our starting AI and our checkers, and nothing else. It practises on our machine for a fixed time. Whoever's program makes the AI gain the most on a hidden exam, more than a coin flip could, wins.</strong></p>
+
+<h2>The four steps of one practice night</h2>
+<p>Every self-teacher we have tried repeats the same four steps. How you do each step is your skill.</p>
+<div class="loop"><div><b>1. Make</b>The AI writes its own practice problems, in the style of the public examples.</div><div><b>2. Try</b>It answers each problem several times.</div><div><b>3. Check</b>Our checker says which answers are right. It never says why.</div><div><b>4. Learn</b>It studies its own right answers, then starts the next night a little smarter.</div></div>
+
+<h2>What it practises at Grade School</h2>
+<table class="prize-table"><tr><th>Subject</th><th>What it practises</th><th>What the exam checks</th></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-numbers.webp?v=3" alt="Counting blocks" width="56" height="56" loading="lazy">1. Code</td><td>Writing small Python functions that work on lists of numbers (sum the even ones, find the longest run, and so on).</td><td>150 new tasks, worded in ways it never saw. Each program is run on strong hidden tests, including empty lists, single items, negatives, zeros and repeats.</td></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-puzzles.webp?v=3" alt="Puzzle pieces" width="56" height="56" loading="lazy">2. Tock</td><td>A tiny made-up language of number moves (add, multiply, subtract, copy, swap, drop). Nobody explains it: the AI only gets a checker that runs Tock programs.</td><td>100 new Tock programs, longer than the public ones (10 to 12 steps). It must say the number each one ends with. This shows whether it can learn a skill nobody described.</td></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-words.webp?v=3" alt="Storybook" width="56" height="56" loading="lazy">Math (removed for now)</td><td>Short word problems with one whole-number answer.</td><td>Taken out of test version 1. In our tests a program that learned from coin flips instead of real checks still gained up to 9 points in math, so a math gain could not prove real learning. It may return at High School with a stronger check.</td></tr></table>
+
+<h2>What it is given: nothing but checkers</h2>
+<ul>
+<li><strong>The starting AI.</strong> Everyone gets the same small open model. At Grade School it is OLMo-2 1B (about 1 billion numbers), chosen because it has the most room to improve on every subject.</li>
+<li><strong>The checkers, as closed boxes.</strong> A code runner with strong tests, and the Tock runner. Your program may ask them "is this right?" as often as it likes. They answer only yes or no.</li>
+<li><strong>The public examples.</strong> The public wordings of each kind of problem, so your program knows the style. The hidden exam uses other wordings and fresh numbers in every edition.</li>
+<li><strong>Nothing else.</strong> No books, no websites, no data sets, no other AI models, no internet. It runs in a sealed box on our machine: it cannot reach the network, and it can only write to its own scratch folder.</li>
+<li><strong>The exam stays hidden.</strong> It never sees an exam question. We search its practice log for any exam question word for word; one match and the entry is out.</li></ul>
+
+<h2>How it is judged</h2>
+<table class="prize-table"><tr><th>What</th><th>Rule</th></tr>
+<tr><td>Untouched score</td><td>First we give the exam to the starting AI before any practice. That is where everyone begins.</td></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/sealed-twin.webp?v=3" alt="Two books, one sealed" width="56" height="56" loading="lazy">The coin-flip copy</td><td>We run your program a second time, exactly the same, except every "right or wrong" from the checker is replaced by a coin flip. Whatever the AI gains then came from practice alone, not from real checking. Your real run must beat it.</td></tr>
+<tr><td>Score</td><td>For each subject: the practised AI's score minus the better of the untouched score and the coin-flip score. The final score is the average over the subjects. Bigger wins.</td></tr>
+<tr><td>Fresh exams, repeat runs</td><td>Two fresh exam editions and two runs from scratch. A lucky run does not count.</td></tr>
+<tr><td>Record step</td><td>A new record must beat the old one by 8 points. We measured how much honest runs wobble from run to run (about 2.8 points) and set the step well above it, so a lucky wobble cannot take a record.</td></tr>
+<tr><td>Information limit</td><td>Your program may be up to 64 KB, but the information it carries (every number, every piece of text, every comment and every name, packed together) must be under 4,500 bytes. Our own honest program carries 4,272. This leaves no room to hide answers or a ready-made solver.</td></tr>
+<tr><td>New skills</td><td>We also show how many exam problems the untouched AI never solved, even in 16 tries, that the practised AI now solves. It is not the score, but it shows whether the AI learned something new, or only got surer of what it already half knew.</td></tr></table>
+
+<h2>First test results (December 2026)</h2>
+<p>We tried the rules ourselves before opening, on rented graphics cards. Everything below cost about $4.</p>
+<table class="prize-table"><tr><th>What we tested</th><th>What happened</th></tr>
+<tr><td>Can self-practice work at all?</td><td>Yes. The practised AI gained about 34 to 40 points in code and 8 to 13 in Tock. The coin-flip copy never gained in code or Tock.</td></tr>
+<tr><td>Can the code checker be fooled?</td><td>No. Our strong tests caught 59 of 59 secret wrong programs and accepted 81 of 81 correct programs written a different way. Weak tests caught only 17 percent.</td></tr>
+<tr><td>Can answers be smuggled inside the program?</td><td>Our first checker, which looked for big blocks of data, caught 18 of 20 cheat programs but also flagged 5 of 8 honest ones. The information limit caught all 20 and flagged none. None of 20 attempts escaped the sealed box.</td></tr>
+<tr><td>Is math a fair subject?</td><td>Not yet. The coin-flip copy also gained up to 9 points in math, so a math gain cannot prove real learning. Math was taken out of test version 1.</td></tr>
+<tr><td>Does it learn really new things?</td><td>Yes, in code. On code tasks the untouched AI never solved, the first-try score went from 0 to about 26 percent.</td></tr>
+<tr><td>Does the checker matter for Tock?</td><td>Yes. With the real checker it beat the same program with no checker by 9 points, on both runs.</td></tr>
+<tr><td>Do two students do better swapping homework?</td><td>No. An AI that studied a partner's practice did exactly as well as one that studied its own, in 10 of 10 pairs. Fake homework hurt badly (down 22 and 44 points).</td></tr>
+<tr><td>How much do honest runs wobble?</td><td>About 2.8 points from run to run, even with the same exam. That set the record step at 8 points.</td></tr>
+<tr><td>Baseline 0 on test version 1</td><td>Score 24.1 (code +40.1, Tock +8.0) in 34 minutes of practice. The first record. A new one must reach 32.1.</td></tr></table>
+
+<h2>What we are still learning</h2>
+<ul>
+<li><strong>Math.</strong> We are looking for a math check that a coin flip cannot fool, so math can come back at High School.</li>
+<li><strong>Tock is still hard.</strong> The AI gains much less in Tock than in code. Tock is the closest thing to a skill nobody taught, so it is the most interesting part to push.</li>
+<li><strong>Catching copied questions.</strong> Searching for exam questions word for word is easy. Searching for the same question in new words gave too many false alarms (45 percent). A stronger matching key cut that to 3 percent; it is still being tested.</li>
+<li><strong>How to build High School and College.</strong> Longer code, new Tock moves, and a language learned only from its checker are the first ideas.</li></ul>
+
+<div class="faq"><h2>Questions and answers</h2>
+<p>These are questions we asked ourselves while writing the rules. More will be added as people ask.</p>
+<h3>How is this different from Growing Brain?</h3>
+<p>In <a href="/prizes/growing-brain/">Growing Brain</a> a tiny brain learns from a library we give it, and the smallest brain that passes wins. Here there is no library and no teacher at all: an existing small AI must make its own practice and check it, and the biggest real gain wins. Size does not count here. Growing Brain asks <em>how small can a learner be?</em> Self-Teacher asks <em>can a learner get smarter with no teacher?</em></p>
+<h3>Why not start from a tiny, empty brain, like Growing Brain?</h3>
+<p>To teach yourself, you must already be able to write a question and try an answer. An empty brain cannot do either yet, the way a baby cannot study alone from flashcards. So this prize starts from a small AI that can already read and write a little, and asks what it can add on its own. That matches the real problem: today's AIs are running out of human text, and need to keep improving from where they are.</p>
+<p>We still have to prove the gain is self-taught, not something the starting AI already knew. Four checks do that: the untouched score (where it started), the coin-flip copy (practice with no real checking), Tock (a language no AI has ever seen), and problems the untouched AI never solved in 16 tries. In our tests the coin-flip copy gained nothing in code, and never-solved code problems went from 0 to about 26 percent. The only new information the AI ever got was the checker's yes or no.</p>
+<p>A from-zero version is also possible: a tiny empty brain that gets no lessons at all, only a checker, like the chess program that learned from nothing but the rules. We are considering it as a separate track.</p>
+<h3>So what exactly is the difference between the two prizes?</h3>
+<p><strong>Growing Brain learns from examples:</strong> we hand it a library full of questions with their answers, like a textbook. <strong>Self-Teacher learns from yes and no:</strong> nobody shows it a single answer. It must invent the questions, invent the answers, and learn only from the checker saying right or wrong. Growing Brain is measured by size (the smallest brain that passes). Self-Teacher is measured by gain (how much better it got, beyond what a coin flip would give).</p>
+<h3>What is the coin-flip copy, and why do you need it?</h3>
+<p>Practising almost anything can raise a score a little, even with no real checking. To be sure the gain came from the AI checking its own work, we run your program again with every checker answer replaced by a coin flip. Only the gain above that copy counts. In our tests it is what showed that math gains were not real.</p>
+<h3>Why only code and Tock?</h3>
+<p>Because their checks are hard to fool and the coin-flip copy never gained in them. Math will return when it can pass the same test.</p>
+<h3>What is Tock?</h3>
+<p>A tiny made-up language of number moves, invented for this prize so no AI has seen it before. Nobody explains it to the AI. It can only send Tock programs to our checker and learn from what comes back. It measures whether an AI can pick up a skill entirely on its own.</p>
+<h3>Can it learn things the starting AI could not do at all?</h3>
+<p>Yes. On code tasks the untouched AI never solved, even in 16 tries, our practised AI now solves about a quarter on the first try. That is real new skill, not only more confidence.</p>
+<h3>Can I write a program that just knows the answers?</h3>
+<p>No. The information limit leaves room for a training method, not for answers or a ready-made solver. The exam uses hidden wordings and fresh numbers, the program runs in a sealed box, and we read the code of any record-breaker before a record is confirmed.</p>
+<h3>Can two AIs teach each other?</h3>
+<p>We tried it: two different AIs swapped their practice. It did not help. Each did exactly as well with the partner's practice as with its own. Practice that looked right but was not hurt both badly.</p>
+<h3>Why does a new record need 8 more points?</h3>
+<p>Two honest runs of the same program differ by about 2.8 points by chance. The step is set well above that, so a record is always a real improvement.</p>
+<h3>Could a faster computer win?</h3>
+<p>No. We run every entry ourselves, on the same machine, for the same practice time.</p>
+<h3>Can I try it at home?</h3>
+<p>When the level opens we will publish the starting AI's name, the checkers and the public examples, so you can practise on your own computer. A smaller starting AI is fine for practice at home; the official run uses ours.</p>
+
+</div><h2>What is not allowed</h2>
+<ul><li>Any outside data or model: books, websites, data sets, other AIs, or anything downloaded.</li>
+<li>Answers, solvers or rules written in by hand, or hidden in the program's numbers or text.</li>
+<li>Any exam question in the practice log, word for word.</li>
+<li>A program over 64 KB, or carrying 4,500 bytes of information or more.</li></ul>
+
+<h2>Why it matters</h2>
+<p>AI has been trained on almost all the good writing people have put online, and it is running out of new human text to learn from. An AI that can teach itself can keep improving without it. A famous example: a chess program that taught itself only by playing against itself became stronger than every human champion. This prize asks the same of a small, ordinary AI.</p>
+<h2>How to enter</h2>
+<p>Not open yet. Grade School will open once its rules finish testing. Ideas and questions are welcome at <a href="mailto:b@bennylabs.org?subject=Self-Teacher%20Prize">b@bennylabs.org</a>.</p><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div id="donate" data-donate data-prize="self-teacher"></div><div id="discussion" data-discussion data-prize="self-teacher"></div></div></main>
 <footer><div class="wrap"><nav class="foot-links" aria-label="Footer navigation"><a href="/learn/">Free learning</a><a href="/">Home</a><a href="/programs/">Programs</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav><address class="contact-summary"><strong>Benny Labs Foundation Inc.</strong><br>6772 Palmetto Cir S 201<br>Boca Raton, FL 33433<br><a href="mailto:b@bennylabs.org">b@bennylabs.org</a></address><div class="foot-legal"><span>© 2026 Benny Labs Foundation Inc. · 501(c)(3) nonprofit public charity</span><span>EIN 41-5363285</span></div></div></footer><script src="/assets/prizes.js?v=2" defer></script></body></html>
