@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers | Benny Labs Foundation</title>
+<meta name="description" content="A design paper on undoing rejected drafts exactly in speculative decoding on hybrid language models. Attention caches roll back by moving a cursor; running-memory and convolution layers need a saved copy. We describe a layer-aware snapshot, a bounded first-write journal, completeness checks and counter-based random state, and say what to measure. No speed results are reported.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="speculative decoding, hybrid language models, state-space models, recurrent state, KV cache, rollback, copy on first write, counter-based random numbers, serving">
+<meta name="citation_title" content="Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="/research/">&larr; All research papers</a><span>Working Paper &middot; December 2026</span></div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="Illustration of a friendly robot sliding a bookmark back along a long row of pages, while beside it another robot photographs a chalkboard before wiping it." width="1536" height="1024"></figure>
+<div class="kicker">Working paper &middot; Language models and efficient inference</div>
+<h1>Exact Rollback for Speculative Decoding on Hybrid Models</h1>
+<p class="sub">Attention caches undo a rejected draft by moving a cursor. Running-memory layers overwrite themselves, so they need a saved copy. A design for doing this exactly and cheaply</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Design paper: no speed measurements are reported</div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Speculative decoding lets a cheap draft propose several tokens that the full model then checks in one pass. When the check rejects some of them, the model's internal state must go back to where it was before the draft, exactly, so that the output is the same as if the draft had never happened. In a pure attention model this is easy, because the key-value cache only ever grows: the rejected entries are dropped by moving a length marker back. In a hybrid model that mixes attention layers with running-memory layers (recurrent, state-space or gated linear-attention layers) and short convolutions, the running state is overwritten in place at every token, and nothing is left to move back to.</p>
+<p>This paper sets out a design for exact rollback on such models. The first token of the checking block, the "pending token", is computed once, as part of the block. A layer-aware snapshot is taken before the pending token is written, and is checked for completeness against a manifest with checksums. A bounded journal replaces the full snapshot: it records only a cursor for attention layers and copies a running-memory layer's state lazily, the first time the block writes to it, so layers the block never reaches cost nothing. If the journal would grow past its bound, the system takes a full snapshot instead. Counter-based random state makes a replay draw the same random values. When checksums match, a commit can be made by swapping pointers instead of copying. We report no measured speed-ups. The paper states the design, the invariants it relies on, and the measurements that would show whether it pays.</p>
+<p class="kw"><b>Keywords:</b> speculative decoding, hybrid language models, state-space models, recurrent state, KV cache, rollback, copy on first write, counter-based random numbers, serving</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background</a></li>
+<li><a href="#s3">3. Method</a></li>
+<li><a href="#s4">4. What to measure</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. Limits</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Generating text one token at a time leaves most of a modern accelerator idle, because each step reads all the model's weights to produce one token. Speculative decoding [1, 2] uses that spare capacity. A small, fast source of guesses proposes several next tokens. The full model then reads the guesses in a single pass, which costs little more than one ordinary step, and keeps the longest run of guesses it agrees with. If the guesses are good, several tokens are won for the price of one pass.</p>
+<p>The trick has a catch that is easy to forget in a pure attention model and hard to forget in a hybrid one. The pass that checks the guesses has already written them into the model's state. If the third guess is wrong, guesses three to five must be taken back out, and the state must be left exactly as if they had never been written. "Nearly" is not good enough: a state that differs in the last decimal place will give a slightly different next token sooner or later, and a server that cannot promise the same text with and without drafting cannot be trusted to use it.</p>
+<p>In an attention layer, taking guesses back out is trivial. In a running-memory layer it is not. The layer keeps one fixed-size memory that every token updates, and the update is generally not reversible in floating point. Hybrid models, which mix a few attention layers with many running-memory layers [3, 4, 5, 6], are now common in open releases, so the question is practical.</p>
+<p>This paper describes a way to make the rollback exact and keep its cost in proportion to the draft rather than to the whole context. Figure 1 shows the core idea: a bookmark for the layers that only grow, and a photograph taken just in time for the layers that overwrite themselves.</p>
+
+<figure><img src="fig1.jpg" alt="Two ways to undo. On the left, a bookmark slid back along a row of pages: the attention cache only grows, so the cursor moves back. On the right, a chalkboard that must be photographed before it is wiped: the running-memory layer is overwritten in place." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 1.</b> Two ways to undo. Left, an attention cache is append-only, so a rejected draft is undone by sliding a cursor back. Right, a running-memory layer overwrites its state in place, so a copy must be taken before the first overwrite.</figcaption></figure>
+
+<p>We are explicit about what this paper is. It describes a design and the reasons for each part. It does not report timings or acceptance rates, because we have no measured results for this part of the work to report. Section 4 lists what to measure; Section 6 lists what could go wrong.</p>
+
+<h2 id="s2">2. Background</h2>
+
+<h3>2.1 Speculative decoding and the verification block</h3>
+<p>In one step of speculative decoding the server holds a <b>committed</b> history of tokens. The last committed token has been chosen from the model's output but has not yet been fed back in; we call it the <b>pending token</b>. The draft source then proposes a few more tokens after it. The pending token and the drafts together form the <b>verification block</b>, and the full model processes the whole block in one pass through all layers.</p>
+<p>The model's output at each position of the block says what it would have chosen next. Draft tokens are kept while they match, and the first mismatch ends the accepted run. Everything written for the positions after the accepted run must be undone.</p>
+<p>It is worth noticing what the pending token is. It is not a guess. It is the next token of the real sequence, and it has to be computed anyway. Placing it at the head of the verification block means it is computed once, as the first token of the block, instead of once alone and then again as part of the block. This small arrangement is what makes the rollback point clean: the state to return to is the state just before the pending token is written.</p>
+
+<h3>2.2 Attention layers: append-only</h3>
+<p>An attention layer keeps the keys and values of every earlier token, the key-value (KV) cache [7]. Processing a new token appends one entry and reads the older ones. Nothing already stored is changed. To undo the last three tokens, shorten the cache by three entries. All that has to be remembered is the length before the block. The entries beyond that length are garbage and will be overwritten by the next tokens.</p>
+
+<h3>2.3 Running-memory and convolution layers: overwritten</h3>
+<p>A running-memory layer keeps, in place of all earlier keys and values, a memory of fixed size. Each token updates the memory in sequence order, and later tokens read it. State-space layers such as Mamba [3, 4], gated linear-attention and gated delta-rule layers [5], and the recurrent blocks of other hybrids [6] all have this shape. Many of them also run a short convolution over the last few inputs, which needs those inputs kept as well.</p>
+<p>These updates overwrite. After three tokens the memory is a function of the old memory and three inputs, and the old memory is gone. One might try to run the update backward, but a floating-point update that mixes and rounds cannot in general be inverted bit for bit. So the old state has to be saved, not reconstructed.</p>
+
+<h3>2.4 What else is state</h3>
+<p>Besides the layer states there is a small amount of other state that a draft can disturb: the position counters, the attention masks, the stopping state (which sequences have finished), and, when tokens are sampled rather than chosen greedily, the state of the random number generator. A rollback that restores the layers and forgets these will be wrong in ways that are hard to see.</p>
+
+<h2 id="s3">3. Method</h2>
+
+<h3>3.1 The layer-aware snapshot</h3>
+<p>The straightforward design is a snapshot taken at one moment: after the pending token has been selected and before it is written into any layer. The snapshot holds</p>
+<ul>
+<li>for each running-memory layer, its memory and its convolution inputs;</li>
+<li>for each attention layer, only the length of its KV cache;</li>
+<li>the positions, masks and stopping state; and</li>
+<li>when tokens are sampled, the random generator state.</li>
+</ul>
+<p>It is "layer-aware" because it treats the two kinds of layer differently: a length for the layers that only grow, a copy for the layers that overwrite. A whole-cache copy for every layer would be correct, but would cost as much as the context is long. A layer-aware copy costs in proportion to the number of running-memory layers and the size of their fixed memories, which does not grow with the context.</p>
+<p>On rejection, the saved memories are copied back, the cache lengths are restored, and the accepted prefix is replayed, that is, the accepted tokens are run again one at a time (or as a smaller block) so that the state ends up exactly where the accepted tokens put it. On full acceptance the snapshot is dropped.</p>
+
+<figure><img src="fig2.jpg" alt="A hybrid model drawn as a stack of layers: a few attention layers each with a cursor marker, and many running-memory layers each with a small saved copy beside it." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 2.</b> A layer-aware snapshot. Attention layers record only a cursor, the cache length before the block. Running-memory layers keep a saved copy of their memory and convolution inputs. Positions, masks, stopping state and random state are saved as small scalars.</figcaption></figure>
+
+<h3>3.2 Checking the snapshot for completeness</h3>
+<p>A snapshot that is missing one layer is worse than no snapshot, because it will roll back most of the model and quietly leave one layer in a drafted state. To rule this out, each snapshot is checked, when it is taken, against a <b>manifest</b>. The manifest lists, for every layer, the tensors expected, their shapes, data types and devices, and the version of the cache layout, together with checksums of the saved state taken block by block. A snapshot that does not match is not used.</p>
+<p>What happens on a failed check matters as much as the check. In this design a transient mismatch may be retried once. If it fails again the step falls back to plain decoding, one token at a time, with no drafting, and the fallback is counted so that it shows up in monitoring. Drafting is an optimization; failing to draft must never change the output.</p>
+
+<h3>3.3 A journal instead of a snapshot</h3>
+<p>Taking a snapshot of every running-memory layer before every block can be wasteful. Two things make it avoidable. First, some blocks do not reach all layers: if the model can stop some tokens early, those tokens never write to the deeper layers. Second, when the draft is short, the amount that actually changes is small. The refinement is a <b>journal</b> that copies only what the block will overwrite, and only when it is about to overwrite it.</p>
+<ul>
+<li><b>Attention layers.</b> The journal records one number per layer, the cache length before the block. Because the cache is append-only during verification, a rejection is undone by moving the cursor back. No key or value is copied.</li>
+<li><b>Running-memory layers.</b> The journal holds a protected copy of the layer's memory and convolution inputs, taken lazily, immediately before the block's <em>first</em> in-place write to that layer. This is copy on first write. A layer the block does not reach is never copied.</li>
+<li><b>Small scalars.</b> Positions, mask state, stopping state and random state are recorded as small values.</li>
+</ul>
+<p>The journal stores <b>original values, not inverse operations</b>. Undo copies the original bytes back into the same buffers, so the restored state is bit-identical without any reliance on inverting a floating-point update. Each entry carries a sequence number and a checksum. Copying back into the same buffers, at the same addresses, also means that a captured kernel graph, which holds fixed addresses, stays valid after a rollback.</p>
+<p>The cost of journaling is then proportional to the number of running-memory layers the block actually wrote, not to the size of the whole cache and not to the number of layers in the model.</p>
+
+<figure><img src="fig3.jpg" alt="A long row of layer boxes in a robot workshop; only the first few have a robot photographing them before the block writes, while the later boxes, which the block never reaches, stay untouched." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 3.</b> Copy on first write. The journal copies a running-memory layer only the first time the block writes to it. Layers the block never reaches, for example because tokens stopped early, cost nothing.</figcaption></figure>
+
+<h3>3.4 Generations</h3>
+<p>If the verification block may have to be rolled back to any accepted position inside it, not just to its start, the journal can keep several generations: one protected copy per running-memory layer for each generation, with a cap on how many generations are held (for example two to eight). On full acceptance the protected copies are discarded. The cap keeps memory use bounded.</p>
+
+<h3>3.5 A bound, and a fallback</h3>
+<p>The journal has a size bound. If a draft is long compared with the size of the state, the journal could end up holding more than a full snapshot would. In that case the system takes a full snapshot of the affected layers for that draft instead. The choice can be made ahead of time from the expected draft length and the measured rejection rate: a long draft that is rejected often favours the snapshot, a short draft that is usually accepted favours the journal.</p>
+<p>A checksum failure while undoing is treated as serious. The request is recomputed from its last committed tokens, which is slow but correct. The system never goes forward from a state it cannot verify.</p>
+
+<figure><img src="fig4.jpg" alt="A fork in a path drawn on grid paper: a short winding path labelled journal and a wide straight path labelled full snapshot, with a robot holding a measuring tape at the fork." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 4.</b> A bounded journal with a fallback. Short drafts take the cheap journal path. If the journal would exceed its bound, the system takes a full snapshot of the affected layers instead. A checksum failure on undo means recomputing from the last committed tokens.</figcaption></figure>
+
+<h3>3.6 Random state that can be replayed</h3>
+<p>When tokens are sampled rather than chosen greedily, rollback has a further trap. If drafting uses the random generator, and the draft is then undone, the generator has advanced, and the replay will draw different numbers from those it would have drawn with no drafting. The text would then depend on whether drafting was on.</p>
+<p>The design uses a counter-based generator, whose state is just a key and an offset. These can be derived from the request identifier and the number of committed tokens. Saving and restoring the state is then a copy of two integers. A replay after rollback draws exactly the values it would have drawn without drafting. Counter-based generators of this kind are a standard idea in parallel random number generation [8].</p>
+<p>Separate streams, with separate keys or separate offset ranges, are used for proposing drafts, for testing whether a draft is accepted, and for sampling a replacement token after a rejection. This keeps one use from consuming or skipping the draws of another, which would bias the result. The committed-token stream advances only by the number of tokens actually committed.</p>
+
+<h3>3.7 Committing by pointer swap</h3>
+<p>Some servers run a fast verification pass and then replay the accepted tokens one at a time in order to get the exact sequential state. If the fast pass already produced the right state, the replay is wasted work. The design allows a shortcut: while verifying, record per-layer checksums of the state the fast pass produced. After the accepted tokens are known, compute the same checksums for the sequentially replayed state and compare. If they match, commit by swapping a pointer to the verified state, a double buffer, instead of copying. The sequential replay is run only when a checksum differs. Where states are small, double buffering with a swap can replace copying entirely.</p>
+
+<figure><img src="fig5.jpg" alt="Two identical buffers on a workbench with a robot flipping a switch from one to the other, and a ledger beside it showing matching checksums." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 5.</b> Commit by pointer swap. Per-layer checksums recorded during verification are compared with those of the replayed state. When they match, the committed state is made current by swapping a pointer to a second buffer, with no copy. A mismatch triggers the slower sequential replay.</figcaption></figure>
+
+<h3>3.8 The invariants</h3>
+<p>The design stands on a short list of properties, which any implementation should test directly.</p>
+<ol>
+<li>After rollback, every byte of every layer state, the positions, masks, stopping state and random state equals what it was before the block.</li>
+<li>Replaying the accepted prefix after rollback gives the same state as running those tokens with no drafting at all.</li>
+<li>The output tokens, greedy or sampled with the same random key, are the same with drafting on as with drafting off.</li>
+<li>No draft is committed unless the completeness check passed.</li>
+</ol>
+<p>The first two are about state, the third is about the one thing users see, and the fourth is about failure. Property 3 is the one that matters most and is the cheapest to test: run the same prompts with and without drafting and compare outputs token for token.</p>
+
+<h2 id="s4">4. What to measure</h2>
+<p>We have not run these experiments, so there are no results to give. The following measurements would show whether the design is correct and whether it pays. We list them so that anyone implementing the design, including us, can test it the same way.</p>
+
+<table>
+<caption><b>Table 1.</b> Measurements that would settle correctness and cost. None has been run for this paper.</caption>
+<tr><th>Question</th><th>Measurement</th><th>What a good answer looks like</th></tr>
+<tr><td>Is the rollback exact?</td><td>Hash all layer state, positions, masks, stopping state and random state before a block and after rollback, over many blocks with forced rejections at every position.</td><td>Hashes equal in every case.</td></tr>
+<tr><td>Is the output unchanged?</td><td>Same prompts and random key, drafting on and off, greedy and sampled. Compare tokens.</td><td>Identical outputs.</td></tr>
+<tr><td>Does the journal beat the snapshot?</td><td>Bytes copied and time spent per block, journal against full snapshot, across draft lengths and rejection rates.</td><td>Journal cheaper for short drafts; crossover found and matched by the bound.</td></tr>
+<tr><td>How much does lazy copying save?</td><td>Fraction of running-memory layers actually written per block, when some tokens stop early.</td><td>Fewer copies than layers when stopping is common.</td></tr>
+<tr><td>How often does the check fail?</td><td>Count manifest mismatches, retries and fallbacks to plain decoding.</td><td>Rare, and always counted.</td></tr>
+<tr><td>Does pointer-swap commit work?</td><td>How often per-layer checksums from verification match the replayed state, and the time saved by skipping the replay.</td><td>High match rate where the block and one-at-a-time paths agree; plain replay otherwise.</td></tr>
+<tr><td>Does drafting pay at all?</td><td>Time per committed token including drafting, verification and rollback, against plain generation, at the draft length chosen.</td><td>Lower than plain generation; otherwise drafting is suspended.</td></tr>
+</table>
+
+<p>The last row deserves a note. Rollback is one part of the cost of drafting, along with drafting and verifying. The honest figure of merit is time per committed token including all three, measured against plain generation on the same hardware. A reasonable server would track this over recent steps, shorten the draft when longer drafts raise the cost, and stop drafting when it does not pay.</p>
+<p>A second question is subtler, and the model's own structure decides it. Some running-memory kernels process a block of tokens in parallel by a different arithmetic order from the one-token-at-a-time path. If so, a state computed in a block can differ in low bits from the same state computed token by token. The exactness test above, and the match rate for pointer-swap commits, will show how often this happens on a given model and kernel. We state it as an open measurement, not as a result.</p>
+
+<h2 id="s5">5. Related work</h2>
+<p><b>Speculative decoding.</b> The method of proposing tokens cheaply and verifying them in one pass of the full model was introduced independently by Leviathan, Kalman and Matias [1] and by Chen and colleagues [2], with an acceptance rule that keeps the output distribution unchanged. Later work builds the draft source in different ways, for example extra prediction heads on the model itself [9] or a light head on its features [10]. This paper does not propose a draft source; it concerns what the server must do about the state after any draft source is wrong.</p>
+<p><b>Hybrid and recurrent models.</b> State-space models with input-dependent updates, notably Mamba [3] and its structured-duality successor [4], and gated delta-rule layers [5], keep a fixed-size memory per layer. Hybrids interleave such layers with attention, as in Jamba [6] and in recurrent-plus-local-attention designs such as Griffin [11]. These models make the in-place state question central. Their serving costs differ from those of attention models, which is part of the reason to want drafting there.</p>
+<p><b>KV caches.</b> Paged cache management [7] treats the attention cache as blocks that are allocated and freed, which fits the cursor view of rollback used here: truncating the cache is freeing the tail. This work adds nothing to cache management itself; it relies on the cache being append-only during a block.</p>
+<p><b>Undo in other systems.</b> Saving original values before the first write, instead of recording operations that would invert it, is the ordinary idea of an undo log, and copy on first write is how many systems take cheap snapshots. We borrow both ideas and apply them to the particular state of a hybrid language model. We do not say the ideas are new in general; what this paper offers is the particular arrangement for speculative decoding on hybrid models: the pending token as first token of the block, a snapshot that treats layer kinds differently, a manifest-checked snapshot, a bounded journal with a snapshot fallback, replayable random state, and pointer-swap commit.</p>
+<p><b>Counter-based random numbers.</b> Generators whose output is a pure function of a key and a counter [8] let any stream be reproduced or skipped to without stepping through it, which is what makes the two-integer save and restore possible.</p>
+
+<h2 id="s6">6. Limits</h2>
+<ul>
+<li><b>No measurements.</b> This is a design paper. We report no timings, acceptance rates, memory figures or tests on any model. Statements about cost are about how the cost scales, not about how large it is.</li>
+<li><b>The design may not pay on every model.</b> If a model has few running-memory layers or very small states, a plain snapshot may be just as cheap and simpler. If drafts are rarely accepted, no rollback scheme will make drafting worthwhile.</li>
+<li><b>Exactness depends on the kernels.</b> Rollback restores state exactly, but exact equality of outputs with and without drafting also needs the model to compute the same state in a block as it would token by token. Some kernels may not guarantee that in low bits. Where they do not, drafting can change outputs by tiny amounts even with a perfect rollback, and the right goal becomes equality in distribution, not in bytes.</li>
+<li><b>Journal bounds need tuning.</b> The point at which the journal stops beating a full snapshot depends on the draft length, the state size and the rejection rate. We name the dependence but give no value.</li>
+<li><b>Memory for generations.</b> Keeping several generations multiplies the protected copies by the generation count. The cap is a tradeoff between how far back a rollback can go and how much memory is spent.</li>
+<li><b>Failure paths cost time.</b> A failed completeness check or checksum falls back to plain decoding or to recomputation from the last committed tokens. That is correct but slow, and a model or kernel that triggers it often would lose the benefit of drafting.</li>
+<li><b>Kernel graphs and fixed addresses.</b> Restoring into the same buffers keeps captured graphs valid, but it ties the design to servers that keep state at fixed addresses. A server that allocates state freshly each step would implement the same ideas differently.</li>
+<li><b>Other state.</b> We listed the state we know of. A model or server with additional hidden state, such as a per-request cache of some other kind, must add it to the manifest, or the completeness check cannot protect it.</li>
+</ul>
+
+<h2 id="s7">7. Conclusion</h2>
+<p>Speculative decoding asks the server to be able to forget a few tokens perfectly. In attention layers that costs a number. In running-memory layers it costs a copy, and the whole design above is an effort to make that copy small, certain and rarely needed: copy only the layers the block writes, copy only the first time, store the original bytes rather than trying to run the arithmetic backward, check that nothing was left out, keep the random draws replayable, and skip the copy altogether when the checksums say the work is already done.</p>
+<p>Whether this is worth doing on a given hybrid model is an empirical question. We have set out the invariants to test and the measurements to take, and we hope others will take them.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>Y. Leviathan, M. Kalman and Y. Matias, "Fast Inference from Transformers via Speculative Decoding," ICML 2023. <a href="https://arxiv.org/abs/2211.17192">arxiv.org/abs/2211.17192</a></li>
+<li>C. Chen et al., "Accelerating Large Language Model Decoding with Speculative Sampling," arXiv:2302.01318, 2023. <a href="https://arxiv.org/abs/2302.01318">arxiv.org/abs/2302.01318</a></li>
+<li>A. Gu and T. Dao, "Mamba: Linear-Time Sequence Modeling with Selective State Spaces," arXiv:2312.00752, 2023. <a href="https://arxiv.org/abs/2312.00752">arxiv.org/abs/2312.00752</a></li>
+<li>T. Dao and A. Gu, "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality," ICML 2024. <a href="https://arxiv.org/abs/2405.21060">arxiv.org/abs/2405.21060</a></li>
+<li>S. Yang, J. Kautz and A. Hatamizadeh, "Gated Delta Networks: Improving Mamba2 with Delta Rule," arXiv:2412.06464, 2024. <a href="https://arxiv.org/abs/2412.06464">arxiv.org/abs/2412.06464</a></li>
+<li>O. Lieber et al., "Jamba: A Hybrid Transformer-Mamba Language Model," arXiv:2403.19887, 2024. <a href="https://arxiv.org/abs/2403.19887">arxiv.org/abs/2403.19887</a></li>
+<li>W. Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention," SOSP 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>J. K. Salmon, M. A. Moraes, R. O. Dror and D. E. Shaw, "Parallel Random Numbers: As Easy as 1, 2, 3," SC 2011.</li>
+<li>T. Cai et al., "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads," arXiv:2401.10774, 2024. <a href="https://arxiv.org/abs/2401.10774">arxiv.org/abs/2401.10774</a></li>
+<li>Y. Li et al., "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty," ICML 2024. <a href="https://arxiv.org/abs/2401.15077">arxiv.org/abs/2401.15077</a></li>
+<li>S. De et al., "Griffin: Mixing Gated Linear Recurrences with Local Attention for Efficient Language Models," arXiv:2402.19427, 2024. <a href="https://arxiv.org/abs/2402.19427">arxiv.org/abs/2402.19427</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers," Benny Labs Foundation working paper, December 2026.</p>
+
+<div class="note"><b>Disclosure.</b> This paper describes a design and reports no experiments, and no model publisher or other party supported it.</div>
+<footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a></footer>
+</main>
+</body>
+</html>

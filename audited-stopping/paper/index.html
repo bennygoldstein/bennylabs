@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Stop Rule That Checks Itself: How to Know an End-of-Answer Rule Is Not Cutting Answers Short on Live Traffic | Benny Labs Foundation</title>
+<meta name="description" content="A working paper on audited stopping: an end-of-answer rule that earns its scope in a shadow arm, is checked afterwards by continuing a random share of stopped requests from their own stored state, and leaves a receipt for every stop. On one prompt format it cut output tokens from 17,235 to 2,002, with no value lost on 82 distinct prompts (one-sided 95% upper bound 3.6%).">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="language model serving, end-of-answer rule, early stopping, shadow evaluation, audit, upper confidence bound, batch numerics, inference efficiency">
+<meta name="citation_title" content="A Stop Rule That Checks Itself: How to Know an End-of-Answer Rule Is Not Cutting Answers Short on Live Traffic">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="/research/">&larr; All research papers</a><span>Working Paper &middot; December 2026</span></div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="Illustration: a small robot with a stopwatch beside a finish line, while a second robot with a magnifying glass follows quietly behind and checks the track beyond the line." width="1536" height="1024"></figure>
+<div class="kicker">Working paper &middot; Language model serving</div>
+<h1>A Stop Rule That Checks Itself</h1>
+<p class="sub">How to know an end-of-answer rule is not cutting answers short on live traffic: a shadow arm to earn the scope, an audit to keep it, and a receipt for every stop</p>
+<div class="byline"><strong>Benny Goldstein</strong> &middot; Benny Labs Foundation, New York &middot; <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026</div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>An end-of-answer rule ends a request as soon as the text shows the answer is complete, and so saves the tokens, time and energy of text nobody needs. Its danger is that a wrong stop destroys the evidence of its own error: the words that would have followed are never written, the server logs an ordinary finish, and nothing in the system can tell a good stop from a harmful one. Testing before release does not close the gap, because a rule that is safe on one prompt format says little about the next, and rerunning a stopped prompt later is not a clean check, because the numbers a batched server computes shift with settings that have nothing to do with the rule.</p>
+<p>This paper describes a stop rule that checks itself. A new class of requests starts with the rule evaluated but not armed (a shadow arm). The value the answer holds at the point where the rule would have cut is compared with the value at the true end, over distinct prompts, and the rule is armed only after a count fixed in advance is reached with no miss. After arming, a random share of stopped requests are continued from their own stored state, out of the client's sight, and the values are compared again. A stop is withheld when the answer is a code block that only repeats the code in the prompt, and each stop leaves a receipt of why it was taken and what it saved.</p>
+<p>On one prompt format on one accelerator, the rule cut output tokens from 17,235 to 2,002 at one request at a time. On the 82 distinct prompts that could serve as evidence, no delivered value was lost, which gives a one-sided 95% upper bound on the loss rate of 3.6%. The bound covers that one format and nothing else, and the paper says what it leaves out.</p>
+<p class="kw"><b>Keywords:</b> language model serving, end-of-answer rule, early stopping, shadow evaluation, audit, upper confidence bound, batch numerics, inference efficiency</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background</a></li>
+<li><a href="#s3">3. Method</a></li>
+<li><a href="#s4">4. How it was tested</a></li>
+<li><a href="#s5">5. Results</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. Limits</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#cite">How to cite</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Models often keep writing after the answer is already on the page. A completion prompt that ends in "Answer:" may get a number, then a line break, then an invented next question, then a second invented answer, and so on until the output limit. Every one of those tokens costs time and energy, and none of them is wanted. A simple end-of-answer rule fixes this: once a line holds a value and a new line begins, stop.</p>
+<p>The trouble is that the rule has to be right, and the place where it is wrong is the place where nobody can see it. If the rule ends a request too soon, the cut text is gone. The client receives a clean, finished-looking answer. The server records a normal finish. There is no error, no timeout and no log line. A wrong stop looks, from every side, like a correct one.</p>
+<p>The usual answer is to test the rule on a suite of prompts before it ships. That helps, but it has a hole: a rule that is safe on one prompt format tells us little about another, and a real server sees different formats from different customers, changing over time. The scope of the rule, meaning the set of requests it is allowed to end, cannot be settled once in a lab.</p>
+<p>This paper proposes that the scope be earned on the live traffic itself, per class of request, and kept under continuing audit. It makes four connected points.</p>
+<ul>
+<li>The rule should start unarmed, be evaluated on real traffic without ending anything, and be armed only after a count of distinct prompts fixed in advance shows no miss, with a stated statistical limit.</li>
+<li>After arming, a random share of stopped requests should be continued from their own stored state, out of the client's sight, so the check extends the same token sequence rather than repeating it under different numbers.</li>
+<li>Checks should compare parsed values, not tokens, and a stop should be withheld when the answer is a code block that only repeats the prompt's code.</li>
+<li>Each stop should leave a receipt that records why it was allowed and what it saved.</li>
+</ul>
+<figure><img src="fig1.jpg" alt="A relay-race track with a finish tape. A robot breaks the tape while a second robot with a clipboard looks at the empty track beyond the tape, where unwritten words would have been." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 1.</b> The problem. When a stop is wrong the words after it are never written, so the evidence of the mistake is gone.</figcaption></figure>
+
+<h2 id="s2">2. Background</h2>
+<h3>2.1 A wrong stop erases its own evidence</h3>
+<p>Most faults in a server leave a trace: an error code, a crash, a slow reply. A wrong stop leaves none. The engine does not know what would have come next, because it did not generate it. This is the central difficulty, and every later design choice in this paper follows from it. The only way to learn what a stop cost is to obtain the text that the stop prevented, and then to compare.</p>
+<h3>2.2 Why a later rerun is not a clean check</h3>
+<p>The obvious way to get that text is to run the same prompt again later, with no rule, and look. This is weaker than it sounds. A batched server's numbers move with the number of rows computed together in a step and with settings such as the number of cache blocks it holds. The same prompt can produce a different answer on a different day for reasons that have nothing to do with the stop rule.</p>
+<p>We measured this directly (Section 5.2). On 257 requests on one machine, we set the number of cache blocks to 485 and then to 487 and changed nothing else. On the original weights, 248 of the 257 outputs were identical token for token between the two settings. A rerun that differs is therefore not proof that the rule did harm, and a rerun that agrees is not proof that it did none, since the two runs did not even share the same numerics.</p>
+<figure><img src="fig2.jpg" alt="Two shelves of seed packets labelled 485 and 487, almost identical, with a few packets in the second shelf swapped for a slightly different colour." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 2.</b> A rerun is not a clean check. Changing only the number of cache blocks, from 485 to 487, changed some outputs even with no rule at all.</figcaption></figure>
+<h3>2.3 Ties</h3>
+<p>Where two outputs do differ, the cause is often a tie. A model's two most likely next tokens can be almost equally likely, and a tiny numerical difference decides which is written. After that, the two texts diverge. Comparing token sequences would call this a difference. For an answer such as a number, it is not one: the value may be the same either way. A check that compares tokens raises false alarms, and a check that raises false alarms gets switched off.</p>
+<h2 id="s3">3. Method</h2>
+<p>The method has four parts. Each is a plain piece of server logic. None needs an extra pass of the language model on the main path.</p>
+<h3>3.1 The shadow arm</h3>
+<p>Requests are sorted into classes, for example by prompt format and customer. A new class starts <b>unarmed</b>. For every request of that class the rule is evaluated on the decoded text as it is produced, but it does not end anything. The position where it would have cut is recorded, together with the branch of the rule that would have fired. The client receives exactly the answer it would have received with no rule. Because the answers are being generated anyway, this evidence costs no extra computation on the accelerator.</p>
+<p>When the request has run to its own end, two values are parsed under the answer contract of the class: one from the text up to the would-be cut, one from the full answer. If they differ, that is a miss. Values are compared, not tokens, so a difference in wording with the same value is not a miss.</p>
+<p>Two kinds of request are kept apart and do not count as evidence. One is a request that hit the output limit, because a run that never ended cannot show that nothing was lost. The other is one from which no value could be parsed. Counting either as "no difference" would make the evidence look better than it is. To keep their share small, a request that hits the client's output limit can be continued past it on spare capacity, with the output withheld, to find its true end.</p>
+<p>Distinct prompts are counted, told apart by a hash of the prompt's token identifiers, so the same prompt seen again, or at another load, adds nothing.</p>
+<h3>3.2 An arming count fixed in advance</h3>
+<p>The rule is armed for a class when the count of distinct prompts reaches an <b>arming count</b> with no miss. The arming count, and the loss rate the operator is willing to accept, are stored with the class before counting starts, so they cannot be chosen after the evidence has been seen.</p>
+<p>The arming count comes from a one-sided upper confidence bound. With no misses in n distinct prompts, the exact one-sided upper bound on the loss rate at confidence 1 &minus; a is 1 &minus; a<sup>1/n</sup>. At 95% confidence, 82 distinct prompts give about 3.6%, and about 300 give about 1%. An operator picks the limit from the cost of a wrong stop for that kind of answer: a stray number in a quiz is cheap, a wrong value in a tool call is not.</p>
+<p>A count that restarts after every miss would eventually pass even a bad rule, so a version of the rule can instead be frozen and a validation set of distinct prompts fixed before counting begins. The version is armed only if the whole set shows no miss. Evidence earned under one model, rule or tokenizer version, or on one prompt format, is never carried to another.</p>
+<figure><img src="fig3.jpg" alt="A garden gate beside a jar. A line of small robots each drop a seed packet into the jar, and the gate swings open only when the jar reaches a painted line." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 3.</b> The shadow arm. The rule is watched, not trusted. The gate opens only after a count fixed in advance is reached with no miss.</figcaption></figure>
+<h3>3.3 The audit after arming</h3>
+<p>Arming is not the end of checking. Once the rule is live, a random share of the requests it stops are selected for audit. The share is small, for example between 0.1% and 5%, and may be larger just after arming or when the mix of formats shifts.</p>
+<p>For a selected request, the response to the client ends at the stop as usual. Then, out of the client's sight, the server generates further tokens from the request's own stored key-value state. Because the continuation extends the same token sequence from the same stored state, the text the client received is a prefix of it by construction. No second run of the prompt is needed, and so none of the numerical drift of Section 2.2 can enter the comparison of the part already returned.</p>
+<p>The continuation runs on spare capacity: it holds a batch slot only while no other request waits. Dropped audits give no evidence, so they are counted and left out. If too few finish for a class, the class goes back to the shadow arm. A class loses permission to stop when the engine loses the ability to check it.</p>
+<p>When the audit is done, a value is parsed from the returned answer and one from the continuation, and they are compared. A match adds to the evidence. A difference of value disarms the rule for that class and returns it to the shadow arm. A difference in tokens with the same value does nothing. The text of the continuation is then discarded, and what is stored is a hash of the token identifiers, not the text of the request. A customer may opt out of audit, and audit tokens need not be billed.</p>
+<h3>3.4 Comparing values, not tokens</h3>
+<p>The comparison is made on what the answer says. For a number, separators and trailing zeros are removed and a stored list of equivalent units applied. For a JSON value, keys are ordered and whitespace removed. For code, formatting and comments are removed and the syntax trees compared. For a kind of answer from which no value can be parsed, such as free prose, the class can simply be left unarmed.</p>
+<p>The checker itself should be qualified before use: run on saved answers where a stop is known to have changed a value, and on saved clean answers, and required to catch the first and pass the second. A checker that only asks whether the remaining text looks finished can pass an answer whose value was lost.</p>
+<h3>3.5 Withholding a stop on repeated code</h3>
+<p>A rule that ends a request after its first complete code block has a specific weakness. When the model quotes the user's code before correcting it, the first complete block is the user's own code, and the rule returns it unchanged. Testing the wording of the prompt for "fix" or "change" depends on how the user phrased the request. Checking that the block parses, or defines the expected name, passes the quoted code as well.</p>
+<p>The check described here compares the output with the prompt itself. The code blocks of the prompt are extracted when the request is admitted. When a complete code block appears in the answer, it is compared, after whitespace and comments are removed, with the prompt's code blocks. If it is too similar, the stop is withheld and the rule waits for a later complete block or the natural end of the answer. Otherwise the request ends after the block.</p>
+<p>Similarity alone can mistake a one-line repair of a long function for a repeat, so a repeat is told from a small edit by whether the executable tokens or syntax tree are identical, by a cue in the text before the block ("your original code" against "fixed code"), and by a quick parse or lint of both blocks.</p>
+<figure><img src="fig4.jpg" alt="A robot photocopier and a robot proofreader holding the original page beside a returned page, a red pen hovering over one changed line." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 4.</b> A block that only repeats the prompt's code is not an answer. The stop is withheld until the model returns something different.</figcaption></figure>
+<h3>3.6 The stop receipt</h3>
+<p>Each stop leaves a receipt. It holds the branch of the rule that fired, the answer contract of the request, the outcome of a completeness check on the returned answer (was a value parsed, and was every opened structure such as a code fence or JSON value closed), the number of tokens saved, and an estimated energy avoided. It holds a hash of the request, not its text, and it is signed so that changes can be detected. It can also hold the count of distinct prompts on which the rule was armed for that class and the number of misses, so the reason the stop was allowed travels with the stop.</p>
+<p>The number of tokens saved is an estimate when the answer was not run on, and the receipt labels it as one: it states which estimate was used, the baseline against which the saving is stated, and the load and batching policy at the time. Where the request was audited, the receipt is updated with the number of tokens the audit actually generated. A customer can see why an answer ended and what was saved, and a statement of savings can be checked against it.</p>
+<figure><img src="fig5.jpg" alt="A shop till with a long paper receipt unrolling across a desk, while tiny robot clerks stamp three boxes on it." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 5.</b> The stop receipt. Every stop says why it was taken, what it saved, and how sure we were that it was safe.</figcaption></figure>
+
+<h2 id="s4">4. How it was tested</h2>
+<p>The measurements below were made on a hybrid language model of about 27 billion parameters, in an open-source serving engine, on one H200 accelerator. The set of requests, the checker, the rule and the pass mark were fixed before each run.</p>
+<ul>
+<li><b>Checker qualification.</b> The value checker was first run on saved outputs from a different prompt format. It had to catch the known changed values and pass the clean ones.</li>
+<li><b>Prompts.</b> 150 fresh raw-completion prompts of one format: a document of 8,192, 16,384 or 32,768 tokens holding one stated fact, ending in an answer prefix, 50 at each length. The served output limit was 128 tokens.</li>
+<li><b>Loads.</b> One, eight and sixteen requests at once.</li>
+<li><b>Reference for safety.</b> A separate pass of the same prompts with no rule, at an output limit of 512 tokens. The rule and the reference ran as separate passes, not in one shadow arm.</li>
+<li><b>Counting evidence.</b> Only prompts whose reference ended by itself with the correct value counted toward the bound. Those that reached the limit, ended without a correct parsed value, or could not be resolved were counted as evidence of nothing.</li>
+<li><b>Numerics test.</b> 257 requests on one machine, with the number of cache blocks set to 485 and 487, everything else the same, on the original weights and on a second arm that reads prompts at reduced depth.</li>
+</ul>
+<p>"Complete and correct" means the parsed value equals the known value and the answer ended by itself rather than at the output limit. Energy was read from the accelerator once per second, and the energy figures include idle draw.</p>
+
+<h2 id="s5">5. Results</h2>
+<h3>5.1 The bound on one prompt format</h3>
+<p>The checker caught 3 of 3 known changed values and flagged 0 of 229 clean outputs. The rule fired on 146 of the 150 prompts, at each of the three loads. Against the reference, of those 146:</p>
+<ul>
+<li>82 ended by themselves with the correct value;</li>
+<li>50 reached the limit with the correct value;</li>
+<li>12 ended by themselves without a correct parsed value;</li>
+<li>2 were unresolved.</li>
+</ul>
+<p>No delivered value was lost at any load on the 146, against either that reference or a no-rule pass at the same load. The bound is drawn only from the 82. With 0 lost of 82 distinct prompts, the one-sided 95% upper bound on the loss rate is 3.6%. The same 82 prompts recur at each load, so the three loads are not three separate samples. The 50, the 12 and the 2 are not counted as evidence of no cut.</p>
+<table>
+<caption><b>Table 1.</b> The same rule on the same 150 prompts at three loads. Each cell shows no rule / rule.</caption>
+<tr><th>Requests at once</th><th>Wh per request</th><th>Requests per second, rule over no rule</th><th>Complete and correct, of 150</th><th>Reached output limit</th><th>Output tokens</th><th>Repeat drift</th></tr>
+<tr><td>1</td><td>0.5791 / 0.3535</td><td>1.867x</td><td>38 / 149</td><td>112 / 1</td><td>17,235 / 2,002</td><td>0.01%</td></tr>
+<tr><td>8</td><td>0.3746 / 0.3349</td><td>1.145x</td><td>37 / 149</td><td>113 / 1</td><td>17,248 / 2,002</td><td>0.00%</td></tr>
+<tr><td>16</td><td>0.3582 / 0.3331</td><td>1.085x</td><td>38 / 149</td><td>112 / 1</td><td>17,092 / 2,002</td><td>0.04%</td></tr>
+</table>
+<p>At one request at a time the rule cut output tokens from 17,235 to 2,002. Without it, 112 of 150 requests ran to the output limit; with it, 1 did. Complete and correct answers rose from 38 to 149. The gain shrinks as load rises, because a freed slot in a batch that runs on for other requests saves less; at sixteen at once the gain in requests per second was 1.085 times.</p>
+<p>By a looser test than the parser, whether the known value appeared anywhere in the answer, the value was present on 150 of 150 in both arms. The parser returned no single value on the longer answers of the 12 and the 2. The real gain in this test is therefore energy and answers that end by themselves, not the rescue of answers that were wrong.</p>
+<h3>5.2 Why the check compares values, not tokens</h3>
+<p>On the original weights, 248 of 257 outputs were the same token for token between 485 and 487 cache blocks. On the reading arm, 245 of 257 were. Repeats of the original-weights arm inside each setting were identical on 257 of 257, so the difference came from the setting and not from random noise. At the first differing token of the 12 changed outputs of the reading arm, the top two choices of the model were between 0 and 0.25 apart in log probability, and in each of the 12 one of the two settings showed an exact tie.</p>
+<p>A difference of this kind has nothing to do with any stop rule. A token comparison would count it. A comparison of parsed values would not be set off by it, and that is why the audit compares values.</p>
+<h2 id="s6">6. Related work</h2>
+<p>Early stopping of generation is old and widely used, and work on overthinking in reasoning models documents how much output is spent after an answer is available. Serving research has shown that outputs can differ between runs because of batching and the order of floating-point operations. Statistical practice offers upper confidence bounds for zero observed failures, sequential tests that stay valid when looked at after every observation, and shadow testing, in which a new component runs beside the old one without affecting users.</p>
+<p>What this paper adds is the combination for one narrow job. The rule is evaluated in shadow on its own traffic at no extra accelerator cost, armed by a bound fixed in advance, audited by continuing the same sequence from the same stored state so that a rerun's numerical drift cannot enter, compared by parsed value so that ties do not raise alarms, and receipted so that the grounds for each stop can be read later.</p>
+
+<h2 id="s7">7. Limits</h2>
+<div class="note"><b>Read these before using the numbers.</b></div>
+<ul>
+<li><b>One prompt format.</b> The bound covers one raw-completion format, with one stated fact and the answer in its first words. Other prompt types, such as chat, JSON, tool calls and code, were not covered, and a bound on one format says nothing about another.</li>
+<li><b>One model and one machine.</b> One model of about 27 billion parameters, in one serving engine, on one accelerator.</li>
+<li><b>82 prompts, not 150.</b> Only the 82 prompts whose reference ended by itself with the correct value count as evidence. The three loads reuse the same 82, so they are not separate samples. A bound of 3.6% is an upper bound at 95% confidence, not a measured rate, and zero losses in 82 does not show that none will occur.</li>
+<li><b>Separate passes.</b> In these tests the rule and the reference ran as separate passes, not in one shadow arm on live traffic. The live arming and audit loop is the design, not what was measured here.</li>
+<li><b>Values, not meaning.</b> A parsed value that matches may still be wrong. Agreement between the cut answer and the full answer shows the value was preserved, not that it was correct. Free prose, for which no value can be parsed, is outside the method.</li>
+<li><b>Estimates on receipts.</b> Tokens saved and energy avoided are estimates and are labelled as such.</li>
+<li><b>Audit needs spare capacity.</b> A busy engine may drop most audits, so a rule's permission to stop depends on the engine's ability to check it.</li>
+<li><b>Not measured here.</b> The code-block check and the receipt were not measured. The checker was qualified on 3 known changes and 229 clean outputs, a small sample.</li>
+</ul>
+
+<h2 id="s8">8. Conclusion</h2>
+<p>A stop rule is only as safe as the evidence behind it, and a wrong stop removes that evidence. The approach here is to have the rule earn its scope on live traffic in a shadow arm, with a count fixed in advance and a stated statistical limit, and to keep checking it afterwards by continuing a random share of stopped requests from their own stored state, comparing values rather than tokens, with a receipt for every stop. On one prompt format the rule cut output tokens from 17,235 to 2,002 at one request at a time, with no loss in 82 distinct prompts and a 95% upper bound of 3.6%. The next step is to run the full loop on live traffic, across more formats and more models, and to report the bound for each format on its own.</p>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "A Stop Rule That Checks Itself: How to Know an End-of-Answer Rule Is Not Cutting Answers Short on Live Traffic," Benny Labs Foundation working paper, December 2026.</p>
+<footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="/">bennylabs.org</a></footer>
+</main>
+</body>
+</html>

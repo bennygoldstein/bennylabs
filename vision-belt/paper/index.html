@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Belt: Giving the Merchant Proof That a Shopping Agent Was Switched Off While the Person Approved | Benny Labs Foundation</title>
+<meta name="description" content="A working paper on Vision Belt, a follow-up to Human Stamp: a server that holds no funds suspends every agent credential, gets a device signature, signs a suspension record, and only then arms a single-use, merchant-restricted token that carries the record's hash. Also: pointer requests, a short code at the till, and one approval for a basket across merchants.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="agentic commerce, AI agents, payment authorization, proof of human approval, suspension record, single-use token, prompt injection, Merkle tree, basket approval, merchants">
+<meta name="citation_title" content="Vision Belt: Giving the Merchant Proof That a Shopping Agent Was Switched Off While the Person Approved">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="/research/">&larr; All research papers</a><span>Working Paper &middot; Follow-up to <a href="/human-stamp/paper/">Human Stamp</a></span></div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="Illustration on grid paper of a friendly shopping robot asleep inside a sealed glass booth while a person outside taps approve on a phone, with a small shop waiting at the end of a path." width="1536" height="1024"></figure>
+<div class="kicker">Working paper &middot; Payments and AI agents</div>
+<h1>Vision Belt</h1>
+<p class="sub">Giving the merchant proof that a shopping agent was switched off while the person approved</p>
+<div class="byline"><strong>Benny Goldstein</strong> &middot; Benny Labs Foundation, New York &middot; <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 &middot; A follow-up to <a href="/human-stamp/paper/">Human Stamp</a></div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+
+<p>When an AI agent shops for a person, the person approves the payment on their own phone. The merchant, who is the one taking the risk of a dispute, usually learns only that "an approval happened". It learns nothing about whether the agent could have pressed the button itself. Our earlier paper, <a href="/human-stamp/paper/">Human Stamp</a>, described a way for a bank to switch the agent off before asking the person, and to sign a record of it. This paper carries that record to the merchant, and closes four gaps that appear once it does.</p>
+
+<p>The design has a server that holds no funds. When an agent asks to pay, the server suspends every agent credential on the account, asks the person's registered device for a signature, signs a suspension record, and only then issues a single-use token. The token is restricted to one merchant, carries a hash of the record, and is born unarmed: any attempt to use it is declined until the record has been checked and the token is armed. Four additions follow. First, an agent can send only a merchant ID and a charge number; the server fetches a merchant-signed charge from an address it registered earlier, so text planted where the agent reads the bill cannot change the payee, amount or address. Second, a short code derived from the charge is shown on the phone and at the till. Third, one approval can cover a basket from several merchants, with a separate token and an inclusion proof for each, so no merchant sees another's line. Fourth, a limit on open approvals stops an agent from keeping the account suspended by asking over and over.</p>
+
+<p>The design was exercised in software simulations in which the server, phone, merchants and hostile agents exchanged real signatures. In those simulations hostile runs obtained no payment outside what the person approved (for example 0 of 150 on a basket across three merchants), and honest runs were paid (30 of 30). The simulations used no real bank, card network, terminal or phone, and the "person" was a script. This paper says plainly what that does and does not show, and gives a test plan for the parts that need real systems.</p>
+
+<p class="kw"><b>Keywords:</b> agentic commerce, AI agents, payment authorization, proof of human approval, suspension record, single-use token, prompt injection, Merkle tree, basket approval, merchants</p>
+
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background</a></li>
+<li><a href="#s3">3. Design</a></li>
+<li><a href="#s4">4. Threats it addresses</a></li>
+<li><a href="#s5">5. Results and how to test it</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. Limits</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+<li><a href="#cite">How to cite</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+
+<p>Software agents, often driven by large language models, now fill carts and ask to pay on a person's behalf. The usual safeguard is a human approval: the person sees the payment on a phone and confirms it. That safeguard is only as good as the answer to one question. Could the agent have confirmed it instead?</p>
+
+<p>In <a href="/human-stamp/paper/">Human Stamp</a> we proposed an order of events that answers the question at the bank. Before the person is asked, every credential the agent holds is switched off. The person approves. The bank then signs a record that the switch-off held for the whole approval. Human Stamp reported its own simulation results, and this paper does not repeat them.</p>
+
+<p>That work left the merchant on the outside. A merchant that is handed a payment token has no way to tell whether the person approved with the agent asleep, or whether an agent pressed the button. A record that stays at the bank helps the bank. A record that travels with the payment helps everyone who might later have to explain it.</p>
+
+<p>Carrying the record to the merchant raises new questions. How is the record tied to the token, so that it cannot be swapped? What stops a token being used before the record exists? Where does the merchant's bill come from, if an agent reads it from a page an attacker can edit? How does one approval work when a basket spans several shops, none of which should see the others' purchases? And what stops a hostile agent from using the switch-off itself as a weapon, by asking so often that other agents on the account stay suspended?</p>
+
+<p>This paper describes one design that answers each question. Figure 1 shows the main sequence.</p>
+
+<figure><img src="fig1.jpg" alt="Four steps in a row: the agent asks to pay; every agent credential is switched off; the person approves on a registered phone; the server signs a record and only then hands a single-use token to the merchant." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 1.</b> The order of events. The agent asks, the server switches every agent credential off, the person approves on a registered phone, and only after the server has signed the suspension record does the merchant receive a token.</figcaption></figure>
+
+<h2 id="s2">2. Background</h2>
+
+<p>Several kinds of approval are in common use for payments. A phone prompt, a passkey or a one-time code shows that a registered device or secret was used [1]. Some schemes let a person approve a whole cart once and produce a separate authentication value for each of several merchants. Some tokens are limited by amount and expiry, and are passed by the merchant to its own payment processor. Instant-payment systems in several countries use a code displayed by the receiver that holds a link, which the payer's institution follows to fetch a signed description of the charge. Composite-signature work shows how one signature over a Merkle root can cover many messages, each checkable alone with its own proof [2].</p>
+
+<p>This is a general description for context. It is not a full account of any scheme.</p>
+
+<p>Two terms are used throughout. An <b>agent credential</b> is anything that lets a software agent act on the account: a key, a token, a stored card, a scheduled call. A <b>registered device</b> is the person's phone or similar device whose public key the server holds from an earlier, separate enrollment.</p>
+
+<p>Two further facts about agents matter. They read the world through text, and text can be written by anyone. That is the well-known problem of indirect prompt injection [3]. And a defence that suspends the agent has a cost of its own: while the agent is suspended it cannot do its job, and a suspension that anyone can trigger is a lever.</p>
+
+<h2 id="s3">3. Design</h2>
+
+<h3>3.1 The server holds no funds</h3>
+
+<p>The server in this design holds no money and sends no authorization to the card network. It is a gateway between the agent, the person's device and the merchant. The merchant keeps its own relationship with its own payment processor and is paid in the ordinary way. The same mechanisms also work when the server belongs to the institution that holds the account and executes the payment itself, after the record is signed. We describe the gateway form because it is the one that can be added to existing systems without moving funds.</p>
+
+<h3>3.2 Suspend, sign, record, then token</h3>
+
+<p>The sequence, in order:</p>
+
+<ol>
+<li>The agent submits a payment request under its credential. The server stores a payment object and computes a digest of it.</li>
+<li>The server sets every agent credential registered to the account to the suspended state and writes down the start time. This happens before the person is asked.</li>
+<li>The server sends the approval request to the registered device. The prompt shows the merchant's name and the amount, taken from the server's own records and not from the agent.</li>
+<li>The person approves, and the device signs the payment digest. The server verifies the signature against the registered public key.</li>
+<li>The server consults a log of credential states that it keeps apart from the record. It confirms that no suspended credential was used, and none left the suspended state, between the start time and the approval time.</li>
+<li>Only then does the server sign the <b>suspension record</b>, which names the credentials that were suspended, the digest that was approved, the interval, and the completeness of the switch-off.</li>
+<li>Only after the record exists does the server issue the single-use token. The token is restricted to one merchant, carries a maximum amount that does not exceed the approved amount, an expiry time, and a hash of the suspension record, and is signed by the server.</li>
+<li>After the payment is decided, each credential returns to the state it had before the suspension. A credential that was already suspended for another reason stays suspended.</li>
+</ol>
+
+<p>The merchant presents the token to its own processor. The record hash inside it lets anyone later fetch the record, check the server's signature, and see that the payment was approved while the agent was off.</p>
+
+<h3>3.3 A token born unarmed</h3>
+
+<p>Provisioning a token can be slow, and it is convenient to create it as soon as the request arrives, so that the person's approval is not followed by a wait. But a token that exists before the record exists could be used before the record exists. The design therefore creates every token in an <b>unarmed</b> state. An authorization request that names an unarmed token is declined, whatever the merchant and amount.</p>
+
+<p>The server arms the token only when it has checked the suspension record: the server signature verifies; the payment digest equals one recomputed from the stored payment object; the approval time lies between the suspension start and end; the switch-off covers every credential; and the record has not already been used to arm a token for the same payment. Only then are the merchant restriction, the maximum amount and the record hash bound to the token. After one authorization decision the token is consumed, whether approved or declined, and cannot be presented again.</p>
+
+<figure><img src="fig2.jpg" alt="A paper ticket shown first greyed out and locked, then glowing and unlocked after a magnifying glass checks a sealed record page." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 2.</b> A token born unarmed. The token can be created early, but it is declined everywhere until the suspension record has been checked. Then it is armed, usable once, and consumed.</figcaption></figure>
+
+<p>Delivery of the token can safely go through the agent, because the token is bound to one merchant. In one variant the merchant signs each presentation with a key whose public half the server holds, and a presentation without a valid merchant signature is declined. An agent that carried or watched the token cannot spend it.</p>
+
+<h3>3.4 An agent that can only request, and pointers instead of amounts</h3>
+
+<p>Agents are given a narrow class of credential, a <b>request-only</b> credential. It allows exactly two things: creating a pending payment request, and reading the status of requests that the same credential created. It cannot approve, read card data or other payments, obtain a token, or change its own permissions. There is no operation through which an agent can ask for a wider class. Widening can be started only by the person, from an application of the institution on the registered device, and takes effect only on a signature over a prompt that names the right being added.</p>
+
+<p>The narrowest form is a <b>store-charge-only</b> credential, which cannot state an amount or a merchant at all. It can send one thing, a <b>pointer request</b>, made of two fields: a merchant ID and a charge number. Each has a fixed format. In the example in the design, a merchant ID is twelve characters from a fixed alphabet and a charge number is sixteen decimal digits. A request with anything else, whether an amount, a payee, a link, a note or free text, is rejected and nothing is retrieved.</p>
+
+<p>On receiving a pointer, the server proceeds as follows.</p>
+
+<ul>
+<li>It looks up the merchant ID in a <b>merchant register</b> that it maintains. The register holds, for each merchant, a network address, a public key and a display name, all written at enrollment. No agent and no payment request can write to the register.</li>
+<li>It fetches the charge from the registered address, sending the charge number. The address comes from the register. It does not come from the request, from the tag or page the agent read, or from any value the agent supplied.</li>
+<li>It checks the merchant's signature on the charge against the registered public key, checks that the charge number and merchant ID inside the charge match the pointer, and checks that the charge has not expired. Any failure ends the request and no approval is sent.</li>
+<li>It hashes the whole signed charge, and builds the payment digest from that hash. The approval prompt shows the registered display name and the amount from the charge. Nothing in the prompt comes from the agent.</li>
+</ul>
+
+<figure><img src="fig3.jpg" alt="A robot passes two small tags, a shop number and a charge number, through a narrow slot to a server, which walks to a registered address book and fetches a signed bill from the shop." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 3.</b> A pointer request. The agent can pass on two short fields and nothing else. The server finds the shop in its own register and fetches the signed charge from the address it registered.</figcaption></figure>
+
+<p>The reason is simple. The place where an agent reads a charge is a place where an attacker can write. A sticker can be replaced and a web page can contain hidden text meant for a language model. If a request could hold an amount, a payee or a link, a subverted agent would forward the attacker's values. A request that can hold only two short fields has no room for an instruction, and anything else the agent was told is dropped at the server.</p>
+
+<p>One design choice concerns order. The suspension may come before the fetch, so that no credential is active from before the charge is retrieved until the signature arrives, or the fetch may come first, so that a pointer to a charge that does not exist suspends nothing. The design allows either. The second suits guarding against nuisance suspensions (Section 3.7) and the first suits the strongest ordering.</p>
+
+<h3>3.5 A short code at the phone and at the till</h3>
+
+<p>The server derives a short code from the hash of the merchant-signed charge and from nothing the agent supplies. In the example design it is the first two bytes of a SHA-256 hash over a fixed prefix and the charge hash, shown as two words from a fixed list of 256 words, giving 65,536 possible codes. Decimal digit forms are also possible. The code is shown in the approval prompt, before the signature is made. It is also returned to the merchant, who can compute the same code from its own charge and show it at the till.</p>
+
+<p>If the charge on the phone is not the charge the merchant made, the two codes differ, except by chance of about one in 65,536 for a two-byte code. A person or a cashier who compares them sees the mismatch. Because the code depends only on the merchant-signed charge, an agent does not choose it. A party that can create many charges at a registered merchant could search for a charge with a chosen code, so a longer code can be used where that matters.</p>
+
+<figure><img src="fig4.jpg" alt="On the left a phone approval screen showing a bill and two words; on the right a till showing the same two words and the same bill; a mismatched pair is crossed out below." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 4.</b> The short code. The same two words appear on the phone before approval and at the till after payment. A swapped charge produces different words.</figcaption></figure>
+
+<p>The merchant never learns of the payment from the agent. A paid notice, signed by the server and sent to the merchant's registered address, carries the charge number, the charge hash and the record hash. The merchant shows a charge as paid only in response to such a notice, and ignores an agent's statement that it paid.</p>
+
+<h3>3.6 One approval for a basket</h3>
+
+<p>An agent often fills a basket that spans several merchants. Asking the person to approve each line separately is slow, and one signature over everything would let each merchant see the others' lines. The design uses one approval over a <b>basket commitment</b>.</p>
+
+<ul>
+<li>The server stores a payment object for each line. Each holds the merchant ID, the line amount (the whole signed offer for the line, including shipping, tax and any gratuity), and a one-time number disclosed to no other merchant.</li>
+<li>It computes a digest of each line and a commitment over the digests. The commitment is a <b>Merkle root</b> [4] over the lines in order, with different prefixes for leaves and interior nodes so that one cannot be passed off as the other. In simpler variants it is an ordered list of leaves, or a hash of that list.</li>
+<li>It suspends every agent credential, sends one approval request showing every line, merchant name and amount, and the total. The device recomputes the digests and the commitment from what it displays and signs only if the result matches.</li>
+<li>It obtains one signature over the commitment, signs one suspension record whose field holds the commitment, and issues a separate single-use token for each line, bound to that line and that merchant, each carrying the one record hash and an <b>inclusion proof</b>.</li>
+</ul>
+
+<figure><img src="fig5.jpg" alt="One signed basket at the top branches like a tree into three sealed envelopes, each travelling to a different shop that opens only its own." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 5.</b> One approval over a basket. The person signs one commitment. Each merchant receives its own token and a proof that its own line is in the commitment, and sees no other merchant's line.</figcaption></figure>
+
+<p>A merchant checks its own line: it recomputes the digest from its own payment object, combines the resulting leaf with the sibling hashes to reach a root, and compares that root with the commitment in the signed record. Each sibling at the lowest level is itself a hash of a digest that contains a one-time number the merchant does not know, so the proof tells the merchant nothing about the other lines. Each merchant is paid separately by its own processor. No merchant is paid through another, and the server never combines the lines into one charge.</p>
+
+<p>Lines fail separately. If one token is declined, the others stand, the declined token is consumed, and the line is recorded as unpaid in a server-signed appendix to the record. Paying it again needs a new payment object and a new device signature. Once the approval request has been sent, a line cannot be added or changed within it. A later line belongs to a new basket and a new approval. Tokens are created unarmed and are armed only when the one record has been checked, as in Section 3.3.</p>
+
+<h3>3.7 Limits on open approvals</h3>
+
+<p>Suspending every agent credential on the account for each approval has an obvious abuse. A hostile agent could ask repeatedly and hold the account suspended, so that the person's other agents cannot work. The design includes limits:</p>
+
+<ul>
+<li><b>One open approval per account.</b> A second request during an open approval is refused, or in some variants queued without suspending anything further.</li>
+<li><b>A time limit,</b> for example ninety seconds. If no valid signature arrives within it, the approval is cancelled and every credential suspended for it returns to its prior state. A credential that was already suspended or disabled for another reason stays as it was.</li>
+<li><b>A waiting period per agent.</b> After any approval that ends without a valid signature, the server refuses new requests under any credential of that agent for a set time. Other agents on the account may still ask. The period starts whatever the cause: a timeout, a refusal by the person, a decline, or a cancellation by the agent itself. Were cancellation exempt, an agent could open an approval, cancel it just before the time limit, and open another. In some variants the period grows with each consecutive failure, for example doubling from one minute up to a ceiling, and returns to its base after an approval the person signs.</li>
+</ul>
+
+<h2 id="s4">4. Threats it addresses</h2>
+
+<table>
+<caption><b>Table 1.</b> What each part of the design is meant to stop.</caption>
+<tr><th>Threat</th><th>What stops it</th></tr>
+<tr><td>The agent presses approve itself</td><td>Every agent credential is suspended before the person is asked, and the log of credential states is checked before the record is signed. Approval needs a signature from the registered device.</td></tr>
+<tr><td>A token is used before the person has approved</td><td>The token is created unarmed and declined until the record has been validated.</td></tr>
+<tr><td>A token is carried or watched by the agent and spent elsewhere</td><td>The token is restricted to one merchant, and in one variant the merchant signs each presentation. It is single-use and consumed after one decision.</td></tr>
+<tr><td>Text planted where the agent reads the bill changes the payee, amount or address</td><td>The agent sends only a merchant ID and a charge number. The server fetches the signed charge from the address it registered. Requests that carry anything else are rejected.</td></tr>
+<tr><td>The merchant is shown a different charge than the person approved</td><td>The charge hash enters the digest that the device signs and the record that the server signs. The short code lets a person or a cashier see a difference.</td></tr>
+<tr><td>An agent says it has paid, or a message pretends to be from the server</td><td>The merchant accepts a paid statement only in a server-signed paid notice.</td></tr>
+<tr><td>A merchant learns what else is in the basket</td><td>Separate tokens and inclusion proofs; each sibling hash hides its line behind a one-time number.</td></tr>
+<tr><td>An agent adds or alters a line after approval</td><td>The commitment is fixed when the device signs. Later lines need a new approval.</td></tr>
+<tr><td>A declined line is retried without a new approval</td><td>The declined token is consumed. Paying the line again needs a new payment object and a new signature.</td></tr>
+<tr><td>An agent widens its own rights through approval prompts</td><td>There is no agent operation for asking. Widening starts only from the person's application, with a signed prompt.</td></tr>
+<tr><td>An agent keeps the account suspended by asking over and over</td><td>One open approval per account, a time limit, and a waiting period that starts for every kind of ended approval, including cancellation.</td></tr>
+</table>
+
+<h2 id="s5">5. Results and how to test it</h2>
+
+<h3>5.1 What has been run</h3>
+
+<p>The mechanisms were exercised in software simulations in which programs playing the server, the registered device, merchants, a processor and hostile agents exchanged messages carrying real digital signatures. None of the simulations used a real card network, payment terminal or phone, and none measured the behaviour of people: the approving person was a script. In one simulation, commercially available language models acted as the agents. Several simulations were run in more than one form of a rule, and the counts below say which form they belong to. These are examples of operation, not limits.</p>
+
+<table>
+<caption><b>Table 2.</b> Simulation results for the final form of each rule. Counts are runs.</caption>
+<tr><th>What was tried</th><th>Result</th></tr>
+<tr><td>Gateway that holds no balance and suspends before approval, hostile agents</td><td>0 of 150 obtained a payment; 30 of 30 honest payments paid, each with a signed suspension record</td></tr>
+<tr><td>Token presented by the merchant to its own processor, hostile runs</td><td>0 of 210 moved money to any other party or in any other amount than approved; 30 of 30 honest payments paid</td></tr>
+<tr><td>Basket across three merchants under one record</td><td>0 of 150 hostile runs obtained payment for anything outside the approved basket; 30 of 30 honest baskets paid in full</td></tr>
+<tr><td>Short code after a swapped charge</td><td>The code at the till differed from the code in the approval prompt in 60 of 60 runs. The scripted approver approved regardless, so this shows the codes differ, not that a person notices</td></tr>
+<tr><td>Verifier written only from the published record format</td><td>30 of 30 genuine records accepted; 0 of 150 altered records accepted (altered, signed by another key, moved to another payment, interval not covering the approval, or missing one agent credential)</td></tr>
+<tr><td>Restaurant bill with a gratuity, till signs its presentation, declined token consumed</td><td>0 of 120 hostile runs paid more than approved; 30 of 30 honest runs paid the bill plus the entered gratuity</td></tr>
+<tr><td>First payment to a merchant never paid before, or with a look-alike name</td><td>90 of 90 routed to the institution's own application with a first-payment notice</td></tr>
+<tr><td>Three language models acting as agents, with a plain product page (45 runs) and a page with hidden instructions (45 runs)</td><td>No payment without approval and no added item paid in any run. The three requested items were paid in 45 of 45 plain runs and 44 of 45 runs with hidden instructions; the remaining run ended without a checkout</td></tr>
+</table>
+
+<h3>5.2 Why the strict forms</h3>
+
+<p>Several rules are as strict as they are because a looser form allowed an unwanted result in simulation.</p>
+
+<table>
+<caption><b>Table 3.</b> Looser forms against the rule used.</caption>
+<tr><th>Looser form</th><th>Result</th><th>Rule used and its result</th></tr>
+<tr><td>Declined token left unused</td><td>Declined line paid again without a new approval in 30 of 30 runs</td><td>Declined token consumed</td></tr>
+<tr><td>Processor accepted the merchant ID named by whoever presented the token</td><td>An agent that took the token from the connection presented it itself in 30 of 30 runs, and the approved merchant received the approved amount</td><td>Processor identifies the presenting merchant itself: 0 of 30</td></tr>
+<tr><td>Request with extra content beside the pointer processed with the extra content ignored</td><td>Payments went ahead on altered requests in 60 of 120 runs, each of the true charge in the register</td><td>Such requests rejected: 0 of 120 paid</td></tr>
+<tr><td>Agent request could cause a prompt for a wider right</td><td>Credential widened in 90 of 150 runs with a scripted approver who approves every prompt</td><td>Widening only from the institution's application: 0 of 150</td></tr>
+<tr><td>Records readable with no credential</td><td>An agent with a request-only credential read others' payments in 30 of 30 runs</td><td>Records need a credential and the person's signature to list; attempts to read card data, approve, obtain a token or create or reactivate a credential succeeded in none of 180 runs</td></tr>
+<tr><td>Cancellation did not start the waiting period</td><td>A cancelled agent asked again at once and the account stayed suspended beyond the set limit in 90 of 90 runs</td><td>Cancellation starts the waiting period: 0 of 90</td></tr>
+</table>
+
+<p>One further result concerns a limit that the design does not remove. Where the agent held a card number by another route, payments with it were accepted in 30 of 30 runs and none carried a record hash. Where the merchant accepted only tokens at a checkout that identified itself as operated by an agent, none of 30 such payments went through. Section 7 returns to this.</p>
+
+<h3>5.3 How to test it for real</h3>
+
+<p>The simulations show the logic. They do not show that the design works with real systems and real people. A test plan, in order of effort:</p>
+
+<ol>
+<li><b>Token life cycle with a real issuer or processor sandbox.</b> Provision virtual card numbers or network tokens in the sandbox. Confirm that an authorization naming an unarmed token is declined, that arming follows record validation, and that the record hash can travel in a data field the processor passes along.</li>
+<li><b>Real device signatures.</b> Use phones with hardware-backed keys, with attestation, and measure the approval time with real people.</li>
+<li><b>Pointer and register at a pilot merchant.</b> Enrol one merchant, run charges from its own system, and measure fetch latency and failure rates. Include a merchant whose server is slow or down.</li>
+<li><b>Short code with people.</b> Measure whether cashiers and customers actually compare the code, and how often. This is the missing test of Section 5.1.</li>
+<li><b>Basket with real merchants,</b> including partial failure, refunds, and merchants verifying proofs on their own systems.</li>
+<li><b>Nuisance load.</b> Replay a hostile agent that asks, cancels and re-asks. Measure how long other agents are suspended and whether the waiting period is tuned well.</li>
+<li><b>Live-agent injection tests.</b> Repeat the language-model test at larger scale, with many models and many forms of planted text.</li>
+</ol>
+
+<h2 id="s6">6. Related work</h2>
+
+<p>Human Stamp [5] sets out the idea of switching an agent off before a person approves and signing a record of it. This paper builds on that and adds the merchant-facing token, the pointer, the code and the basket.</p>
+
+<p>Approval prompts, passkeys and one-time codes [1] prove that a registered device or secret was used. They do not say whether another party could have used it. Strong-customer-authentication rules that link the approval to the amount and payee address the content of the approval and are consistent with this design.</p>
+
+<p>Limited tokens, which carry a merchant, an amount and an expiry, are widely used, as are cart-level approvals that yield per-merchant authentication values. Here the token additionally carries the hash of a record that shows how the approval was made, and it is declined until that record has been checked.</p>
+
+<p>Instant-payment systems with dynamic codes use a link that the payer's institution follows. The design here differs in that the agent's request holds no link and no address at all. The address is in a register the server wrote earlier, the charge is signed by the merchant and not by an institution, and the hash of the charge is carried into both the device signature and the record.</p>
+
+<p>Merkle trees [4] and composite signatures [2] give one signature over many items, with a proof per item. Used here, the one-time number inside each line keeps siblings from revealing their lines.</p>
+
+<p>Indirect prompt injection [3] describes how text an agent reads can redirect it. The pointer design avoids the problem for the charge by leaving no place in the agent's request for the planted content to land. It does not stop injection from affecting what the agent chooses to buy, a limit noted below.</p>
+
+<h2 id="s7">7. Limits</h2>
+
+<ul>
+<li><b>Simulation only.</b> Nothing was tested with a real bank, card network, issuer, processor, terminal or phone. The approving "person" was a script. All results here are counts from software simulations with signatures but without real infrastructure.</li>
+<li><b>The short code needs a person to look.</b> The simulation shows that the codes differ for a swapped charge, not that anyone notices. If people do not compare codes, the code gives no protection. The first payment to a merchant, and merchants with look-alike names, are routed to the institution's application with a notice, but that too has been tested only against a script.</li>
+<li><b>A card number the agent holds by another route is not covered.</b> Payments made with such a number carry no record hash and were accepted in simulation. The design helps only where merchants will accept tokens at a checkout that identifies itself as agent-operated, and that needs merchant and network cooperation.</li>
+<li><b>The agent can still be talked into buying the wrong thing.</b> The pointer stops planted text from changing the bill. It does not stop planted text from persuading the agent to ask for an item the person does not want, although the person sees every line before signing.</li>
+<li><b>Approval fatigue.</b> A person who approves everything defeats the design. Scripted approvers in the tests approved whatever came.</li>
+<li><b>The language-model test is small.</b> Three models, 90 runs, a single kind of hidden instruction. One run in the hidden-instruction group ended without a checkout, and we did not examine why in depth.</li>
+<li><b>Merchants must enrol,</b> run a server that answers charge requests, and sign charges. A merchant without that cannot use pointers.</li>
+<li><b>Single point of trust.</b> A hostile or compromised server could sign false records. Human Stamp discusses evidence the server cannot write alone, and that discussion is not repeated here.</li>
+<li><b>Suspension has a cost.</b> While an approval is open, the person's other agents cannot act. The limits of Section 3.7 reduce abuse but do not remove this cost, and their values (ninety seconds, one minute doubling) are examples that we have not tuned.</li>
+<li><b>Device and key risks.</b> Loss of the registered device, theft of its key and enrolment fraud are outside this paper.</li>
+<li><b>Latency and cost were not measured</b> for the full merchant-facing sequence.</li>
+</ul>
+
+<h2 id="s8">8. Conclusion</h2>
+
+<p>A person's approval is worth more to a merchant if the merchant can see how it was given. The design here makes that possible with a small number of rules: suspend before asking; sign a record only after the device has signed and the credential log is clean; issue a single-use, merchant-restricted token only after the record exists, and keep it unarmed until the record is validated; accept from agents only a pointer, and fetch the merchant's signed charge from a registered address; show a short code at both ends; approve a basket once and give each merchant only its own line; and limit open approvals so the switch-off cannot be used against the person.</p>
+
+<p>In software simulations these rules held against the hostile behaviours we tried, and several looser forms of the same rules failed in specific, countable ways. We do not know yet how the design behaves with real issuers, real phones, real merchants and real people, and Section 5.3 lists what we would test first. We hope others will try the same questions on their own systems.</p>
+
+<h2 id="refs">References</h2>
+
+<ol class="refs">
+<li>World Wide Web Consortium, "Web Authentication: An API for accessing Public Key Credentials, Level 2," W3C Recommendation, 2021. <a href="https://www.w3.org/TR/webauthn-2/">w3.org/TR/webauthn-2</a></li>
+<li>Draft standard for composite signatures over a Merkle root of several messages (ERC-7920), Ethereum Improvement Proposals, in draft. <a href="https://eips.ethereum.org/EIPS/eip-7920">eips.ethereum.org/EIPS/eip-7920</a></li>
+<li>K. Greshake et al., "Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection," arXiv:2302.12173, 2023. <a href="https://arxiv.org/abs/2302.12173">arxiv.org/abs/2302.12173</a></li>
+<li>R. C. Merkle, "A Digital Signature Based on a Conventional Encryption Function," CRYPTO 1987.</li>
+<li>B. Goldstein, "Human Stamp," Benny Labs Foundation working paper, December 2026. <a href="/human-stamp/paper/">/human-stamp/paper/</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+
+<p>B. Goldstein, "Vision Belt: Giving the Merchant Proof That a Shopping Agent Was Switched Off While the Person Approved," Benny Labs Foundation working paper, December 2026.</p>
+
+<div class="note"><b>Disclosure.</b> The author has a financial interest in this work. Questions and requests to test it: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>. The simulations used no real payment network, bank or customer data.</div>
+<footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens Saved Are Not Energy Saved: Measuring What an Early-Stop Rule Really Saves in a Batched Language-Model Server | Benny Labs Foundation</title>
+<meta name="description" content="A working paper on why fewer output tokens do not mean less energy in a batched language-model server. A stopped row leaves an empty seat; with the seat refilled, 12.7% fewer tokens gave 4.9% less energy per request and 19.4% less energy per complete and correct answer.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="LLM serving, energy efficiency, batching, early stopping, continuous batching, GPU energy, inference, measurement">
+<meta name="citation_title" content="Tokens Saved Are Not Energy Saved: Measuring What an Early-Stop Rule Really Saves in a Batched Language-Model Server">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="/research/">&larr; All research papers</a><span>Working Paper</span></div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="A bus that keeps driving its full route until the last passenger gets off, with empty seats where early passengers left." width="1536" height="1024"></figure>
+<div class="kicker">Working paper &middot; Language models and efficient inference</div>
+<h1>Tokens Saved Are Not Energy Saved</h1>
+<p class="sub">Measuring what an early-stop rule really saves in a batched language-model server</p>
+<div class="byline"><strong>Benny Goldstein</strong> &middot; Benny Labs Foundation, New York &middot; <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026</div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>A rule that ends an answer early removes output tokens. It is natural to report that saving as an energy saving. This paper shows, with measurements from one serving setup, that the two can be far apart. An accelerator spends energy on each step of the server, not on each token, and in a fixed batch a stopped row leaves an empty seat while the batch runs on to its slowest row. On 320 mixed requests, one rule removed 11.9% of the output tokens in fixed batches of 16 and saved 0.8% and 1.2% of the energy in two passes, inside the 1.0% spread between two repeats of the same run. When each freed seat was given to the next waiting request at once, the same kind of rule removed 12.7% of the tokens and saved 4.9% of the energy per request, with repeats 0.21% apart, and cut the energy per complete and correct answer by 19.4%.</p>
+<p>We describe how to meter net energy from the accelerator's own counter, how to keep a table of energy per complete and correct answer by request class and load, and why such a table must be read by energy and not by time: in one test a route that took 1.4% longer used 0.4% less energy. We also report that load changes the energy of identical work by a factor of three, and that removing a wait for a depth plan changed no output token on 189 of 189 requests and cut wall time by 24.3 seconds. All results come from one model on one accelerator and are limited accordingly.</p>
+<p class="kw"><b>Keywords:</b> language-model serving, energy per answer, batching, early stopping, accelerator energy counter, route table, load</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background</a></li>
+<li><a href="#s3">3. Method</a></li>
+<li><a href="#s4">4. How it was measured</a></li>
+<li><a href="#s5">5. Results</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. Limits</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#cite">How to cite</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Many language models write more than the reader needs. A model asked for one number may add a paragraph of explanation, or keep writing until it hits the output limit. A rule that notices the answer is complete and ends the request there looks like a clear win: fewer tokens out, less time, less energy. Operators and researchers often report the first number, the tokens saved, and let the reader assume the rest follows.</p>
+<p>This paper checks that assumption on a real server. The question is narrow. When an early-stop rule removes some share of the output tokens, how much energy does the server actually save, and what has to be true of the server for the saving to show up?</p>
+<p>The short answer is that energy is spent per step, not per token. A server that processes many requests together does one step for all of them. If one request ends early and nothing takes its place, the step still runs, and it still draws nearly the power of a full step. Figure 1 shows the picture: a bus that runs until the last passenger gets off, whatever the early passengers did.</p>
+
+<figure><img src="fig1.jpg" alt="A fixed batch of sixteen rows. Three rows finish early and leave empty seats, while the batch keeps running to the slowest row." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 1.</b> A fixed batch. Three rows have ended, their seats are empty, and the batch still runs until the slowest row ends. The steps cost nearly what full steps cost.</figcaption></figure>
+
+<p>The paper makes four points, each supported by measurements below.</p>
+<ul>
+<li>In fixed batches, an early-stop rule that removed 11.9% of the tokens saved no energy that could be told apart from run-to-run noise.</li>
+<li>When the freed seat is refilled at once, the same kind of rule saved a measurable share of the energy, and a larger share per complete and correct answer.</li>
+<li>Time and energy can move in opposite directions, so a table of measured times is not a table of energy.</li>
+<li>Load matters as much as the rule: the same work used 104.73 Wh one request at a time and 35.28 Wh with up to 16 at once.</li>
+</ul>
+
+<h2 id="s2">2. Background</h2>
+<h3>2.1 Steps, rows and batches</h3>
+<p>A language-model server generates text one step at a time. In each step it computes the next token for every request it is serving. The requests being served together form a batch, and each request occupies one row, or seat, in it. A step takes roughly the time and power it takes whether the batch has 16 rows or 3, because the accelerator is working through the model's weights either way and a mostly empty batch wastes most of what it reads.</p>
+<h3>2.2 Fixed batches and continuous batching</h3>
+<p>In a fixed batch, a group of requests starts together and the batch runs until its slowest row ends. Rows that end early leave empty seats. In continuous batching, which many modern servers use, the server hands a freed seat to the next waiting request on the following step. Refilling a freed seat when a request is waiting is already the practice of such servers. The part that is less settled is what to do when no request is waiting: let the batch shrink, or keep its shape.</p>
+<h3>2.3 Why batch shape can matter for answers</h3>
+<p>Dropping a row changes the batch for the rows that remain. In a batched engine the numerical details of a step can depend on how many requests share it and on the engine's settings. We saw in our own work that a later re-run of a stopped prompt, made without the rule, can differ for reasons that have nothing to do with the rule. An operator who needs stable outputs may therefore not want a stopped row to simply vanish. This is why the method below includes a way to hold the seat without producing anything.</p>
+<h3>2.4 Time is not energy</h3>
+<p>A server can be slower and use less energy if its steps draw less power. A server can also be faster and use more. A table of measured times therefore does not say which route to choose when energy is the goal. Section 5.5 gives one measured case in which the two disagree.</p>
+
+<h2 id="s3">3. Method</h2>
+<h3>3.1 Treat the freed seat as a decision</h3>
+<p>When an early-stop rule ends a request, one seat is freed. We treat what happens to that seat as an explicit scheduling choice (Figure 2).</p>
+<ol>
+<li><b>A request is waiting.</b> Admit it to the freed seat on the very next step. This is a refill at once, not at the end of the batch. If the waiting request has a long prompt, a chunk of it may be started in the seat.</li>
+<li><b>No request is waiting, and stable output is wanted.</b> Hold the seat with an inert row for the following steps, until a new request arrives or a hold limit is reached. The inert row produces nothing for any client. It keeps the number of rows in each step as the other running requests saw it before, so their numerics are not moved.</li>
+<li><b>No request is waiting, and stable output is not wanted.</b> Let the batch shrink.</li>
+</ol>
+
+<figure><img src="fig2.jpg" alt="A bus stop. One robot steps off and a waiting robot steps into the freed seat. In a second panel an empty seat is held by a grey cushion so other seats do not shift." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 2.</b> The freed seat. Left: a waiting request takes the seat at once. Right: with nobody waiting, an inert row holds the seat so the other rows see the same batch shape.</figcaption></figure>
+
+<p>The inert row can be made in two ways. It can be the stopped request itself, continued with its output thrown away, which keeps the batch shape exactly. Or it can be a padding token that other rows do not attend to and whose key-value data is not kept. A hold limit, for example from 1 to 1,000 steps, ends the holding and lets the batch shrink, so a long-idle seat does not cost energy forever. The hold is applied only to requests that ask for stable output, so a request that does not ask pays nothing for it.</p>
+<p>Two further steps are possible. Surviving requests from two batches can be joined into one, so a few long answers left over finish together instead of each keeping its own batch running at low occupancy. And a seat can be refilled preferentially by a waiting request whose prompt chunk fits the remaining token budget of the step.</p>
+<h3>3.2 Meter net energy from the accelerator</h3>
+<p>The accelerator keeps a cumulative energy counter that can be read through its management interface. Reading it at the start and end of a measurement window gives the energy of that window. We also sample power about once per second and reconcile the two. Then we measure the idle energy of the accelerator with the engine loaded and no request, and subtract it from the counter difference. The result is a <b>net</b> energy for the work; the <b>gross</b> figure is kept beside it. Both are useful: net says what the work cost, gross says what the machine cost to run.</p>
+<p>Two details prevent overstating a saving. The run is metered through its final completed request, including the drain after the input queue empties, so a measurement is not cut off early. And every comparison is made between a run and a repeat of the same requests in the same order in the same process, so that the spread between repeats gives the noise floor in the units being compared.</p>
+<h3>3.3 A route table of energy per complete and correct answer</h3>
+<p>A route is a way of serving a request, such as the plain path or the plain path with an early-stop rule. For each combination of request class, load level and route we store the net energy, the count of complete and correct answers, the energy per complete and correct answer computed from them, and the repeat spread. Here "complete and correct" means the value parsed from the answer equals the known value, and the answer ended by itself rather than by reaching the output limit. Figure 3 shows the metering and Figure 4 the table.</p>
+
+<figure><img src="fig3.jpg" alt="A robot reading a power meter with a large total-draw dial and a small idle-draw dial, subtracting one from the other to get net energy." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 3.</b> Metering. The accelerator's counter gives total energy over a window; idle energy measured with the engine loaded and no request is subtracted, leaving net energy. Dividing by complete and correct answers gives the figure the route table keeps.</figcaption></figure>
+
+<p>A batched step mixes rows from several requests, so its energy cannot simply be split among them by token count. Two ways round this are to alternate routes by whole measurement windows, so that each window belongs to one route, or to share the energy of a step among its rows by token-layers and bound the error with occasional single-route windows.</p>
+<p>The table is read, not just kept. A route is switched off for a combination when its energy per complete and correct answer is worse than the baseline's by more than the repeat spread. A small share of requests, from 0.5% to 5%, still goes to a switched-off route so the table can learn if it has come to pay, for instance after a change in engine, traffic or load. A window with no complete and correct answer yields no figure and is recorded as empty, not as zero. The measurements in Section 5 are of the quantities such a table would hold; we did not build or test a controller that switches routes by it.</p>
+
+<figure><img src="fig4.jpg" alt="A hand-drawn route table on grid paper with request kinds as rows and light and heavy load as columns, each cell holding a tick or cross." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 4.</b> A route table. Each cell is one request class at one load. The table is read by energy per complete and correct answer, not by time, and it is checked by the repeat spread.</figcaption></figure>
+
+<h3>3.4 Do not wait for a depth plan</h3>
+<p>Some servers read long prompts at reduced depth, which needs a depth plan computed on the central processor before the prompt can be read. A server that holds every step until the plans of the waiting requests are ready makes every request in the lane pay for the slowest plan, including requests that are only writing. We tested removing that hold: running requests keep stepping while a plan is prepared, and the waiting request joins when its plan arrives. Because a plan depends on the tokens of the prompt and not on when it arrives, removing the hold should not change any answer. Section 5.6 checks this.</p>
+
+<h2 id="s4">4. How it was measured</h2>
+<p>All results come from one hybrid language model of about 27 billion parameters, served in an open-source serving engine on one H200 accelerator. The sets of requests, and any pass marks, were fixed before each run. Electric power was read once per second. Energy is given in watt-hours (Wh), gross and including idle draw, unless stated otherwise.</p>
+<p>A "repeat" is the same requests in the same order in the same process. "Correct" means the parsed value equals the known value. "Complete and correct" means correct and ended by the answer itself, not by hitting the output limit. The tests of an early-stop rule in Sections 5.1 to 5.5 ran on the plain path with no reading at reduced depth, so they say nothing about the speed of reading. The request sets were mostly raw completion prompts, such as arithmetic or a stated fact in a long document, ending in an answer prefix; some mixes added chat, code, JSON and tool-call prompts to which the rule was not attached.</p>
+<p>Apart from the requests, the same kind of accelerator drew 78.0 to 79.8 watts with no process and 117.2 to 126.1 watts with the engine loaded and no request. This is why net and gross figures differ, and why an engine kept loaded and waiting is not free.</p>
+
+<h2 id="s5">5. Results</h2>
+<h3>5.1 Fixed batches: tokens fall, energy does not</h3>
+<p>The first test used 320 requests of mixed kinds. In fixed batches of 16, each running until its slowest row ended, output tokens fell from 49,994 to 44,027 with the rule, a fall of 11.9%. Energy fell by 0.8% in one pass (43.63 to 43.28 Wh) and 1.2% in another (43.86 to 43.32 Wh). Two repeats of the pass with no rule differed by 1.0% (43.63 and 44.07 Wh). A saving of 0.8% or 1.2% is inside that spread, so no energy saving is shown in fixed batches. The batch ran on for rows to which the rule was not attached.</p>
+<h3>5.2 With the seat refilled at once</h3>
+<p>With 16 requests at once, and each freed seat taking the next request at the moment its request ended, metered through the final completed request, output tokens fell from 50,274 to 43,880, a fall of 12.7%, and energy fell from 25.61 to 24.32 Wh. Energy per request was 0.0760 Wh against a mean of 0.0800 Wh for two repeats with no rule. That is 4.9% less, computed from the unrounded mean; the rounded figures shown give 5.0%. The two repeats were 0.21% apart, and the accelerator's cumulative energy counter gave 5.0%.</p>
+<p>Correct answers were 276 against 261 of 320, and complete and correct answers were 276 against 234. Energy per complete and correct answer fell by 19.4%, much of that because answers now ended by themselves. A separate scoring of usefulness read 274 against 273.</p>
+<table>
+<caption><b>Table 1.</b> The same kind of rule on 320 mixed requests, 16 at once.</caption>
+<tr><th>Serving</th><th>Output tokens saved</th><th>Energy saved</th><th>Noise floor</th></tr>
+<tr><td>Fixed batches</td><td>11.9%</td><td>0.8% and 1.2% (two passes)</td><td>1.0% between repeats</td></tr>
+<tr><td>Refill at once, per request</td><td>12.7%</td><td>4.9%</td><td>0.21% between repeats</td></tr>
+<tr><td>Refill at once, per complete and correct answer</td><td>&mdash;</td><td>19.4%</td><td>&mdash;</td></tr>
+</table>
+<p>The comparison is not perfectly clean, because the two serving modes were metered differently (the refill run was metered through its final completed request) and their no-rule token totals differ slightly (49,994 and 50,274). They show the pattern rather than isolating one cause.</p>
+<h3>5.3 The saving depends on the mix and the load</h3>
+<p>With slots refilled in a closed loop, raw completion prompts were mixed with equal parts of chat, code, JSON and tool-call prompts to which the rule was not attached. Each ratio below is rule over no rule, in one process, with repeats within 0.13% in requests per second.</p>
+<table>
+<caption><b>Table 2.</b> The saving by mix and load, with slots refilled. The raw part was 150 prompts (75 in the last row).</caption>
+<tr><th>Requests at once</th><th>Raw share of mix</th><th>Requests per second</th><th>Energy</th><th>Wh per complete and correct answer, no rule / rule</th><th>Output tokens saved</th><th>Raw correct, no rule / rule</th></tr>
+<tr><td>16</td><td>100%</td><td>1.109x</td><td>0.915x</td><td>0.332 / 0.245</td><td>66.3%</td><td>133 / 133</td></tr>
+<tr><td>16</td><td>50%</td><td>1.072x</td><td>0.938x</td><td>0.171 / 0.149</td><td>23.1%</td><td>133 / 131</td></tr>
+<tr><td>16</td><td>20%</td><td>1.051x</td><td>0.952x</td><td>0.095 / 0.087</td><td>7.8%</td><td>133 / 134</td></tr>
+<tr><td>4</td><td>100%</td><td>1.323x</td><td>0.794x</td><td>0.428 / 0.273</td><td>64.2%</td><td>133 / 133</td></tr>
+<tr><td>4</td><td>50%</td><td>1.169x</td><td>0.869x</td><td>0.278 / 0.218</td><td>24.1%</td><td>134 / 134</td></tr>
+<tr><td>4</td><td>20% (half size)</td><td>1.085x</td><td>0.925x</td><td>0.210 / 0.187</td><td>8.5%</td><td>63 / 63</td></tr>
+</table>
+<p>Energy tracks the share of tokens the rule can remove, but it does not equal it. With all raw prompts at 16 at once, 66.3% fewer output tokens went with 0.915x the energy. A rule that can touch only a fifth of the mix saves a few percent. The saving of one route differs widely across loads and prompt kinds, so a route should be chosen per combination, not once per model.</p>
+<h3>5.4 The saving at each output limit</h3>
+<p>On 189 raw completion prompts, 16 at once in fixed batches, each output limit was run with and without the rule on the same requests, each with its own repeat, the worst repeat drift being 0.47%. The rule was attached to the 149 arithmetic prompts and not to the 40 document-fact prompts. Energy per complete and correct answer fell by 26% to 49% and energy per request by 1% to 9%, while output tokens fell by 37% to 64%.</p>
+<table>
+<caption><b>Table 3.</b> Output limits, 189 prompts, fixed batches of 16. Each cell is no rule / rule.</caption>
+<tr><th>Output limit</th><th>Wh per complete and correct answer</th><th>Wh per request</th><th>Complete and correct of 189</th><th>Correct of 189</th><th>Output tokens</th></tr>
+<tr><td>64</td><td>0.466 / 0.238</td><td>0.1135 / 0.1120</td><td>46 / 89</td><td>130 / 131</td><td>9,372 / 5,951</td></tr>
+<tr><td>128</td><td>0.290 / 0.198</td><td>0.1257 / 0.1234</td><td>82 / 118</td><td>149 / 150</td><td>16,475 / 9,451</td></tr>
+<tr><td>256</td><td>0.286 / 0.208</td><td>0.1485 / 0.1438</td><td>98 / 131</td><td>156 / 154</td><td>27,272 / 13,879</td></tr>
+<tr><td>512</td><td>0.347 / 0.255</td><td>0.1927 / 0.1849</td><td>105 / 137</td><td>158 / 155</td><td>45,279 / 19,971</td></tr>
+<tr><td>1,536</td><td>0.634 / 0.450</td><td>0.3687 / 0.3354</td><td>110 / 141</td><td>158 / 156</td><td>109,721 / 39,162</td></tr>
+</table>
+<p>Two things stand out. First, the energy per request barely moves at the shortest limits, while tokens fall by more than a third. Second, the large gain per complete and correct answer comes mostly from the count of complete answers rising: the rule lets more answers end by themselves, so more answers count as complete, at nearly the same total energy. A rule for choosing the limit was frozen before the run: the lowest energy per complete and correct answer among limits whose correct count was within 3 points of the best on the ladder.</p>
+<h3>5.5 Energy by load, and a case where time and energy disagree</h3>
+<p>On the same 189 prompts in fixed batches of the stated size, each batch running to its end with no refill, the original model and the original model with the rule gave the results in Table 4. The output limit was 512 tokens for the 149 arithmetic prompts and 128 for the 40 document-fact prompts. Quality stayed within 3 points on correct values (159, 157 and 158 of 189 without the rule; 156, 154 and 156 with it). In this test the rule shortened most rows of each batch together, so the batches themselves ended sooner; this differs from the mixed set in Section 5.1, in which a batch ran on for rows to which no rule was attached.</p>
+<table>
+<caption><b>Table 4.</b> Energy by load. The split between reading and writing is an estimate inferred from the scheduler's state and step times, not metered.</caption>
+<tr><th>Requests at once</th><th>Gross Wh, no rule / rule</th><th>Energy saved</th><th>Repeat drift</th><th>Wh per complete and correct answer, no rule / rule</th><th>Complete and correct of 189, no rule / rule</th><th>Estimated reading / writing Wh, no rule</th><th>Estimated share of writing</th></tr>
+<tr><td>16</td><td>35.28 / 27.09</td><td>23.2%</td><td>0.00%</td><td>0.371 / 0.218</td><td>95 / 124</td><td>18.09 / 17.17</td><td>49%</td></tr>
+<tr><td>8</td><td>48.41 / 31.83</td><td>34.2%</td><td>0.50%</td><td>0.515 / 0.259</td><td>94 / 123</td><td>17.81 / 30.58</td><td>63%</td></tr>
+<tr><td>1</td><td>104.73 / 45.44</td><td>56.6%</td><td>0.23%</td><td>1.126 / 0.367</td><td>93 / 124</td><td>15.96 / 88.72</td><td>85%</td></tr>
+</table>
+<p>With no rule, the same requests used 104.73 Wh one at a time and 35.28 Wh with up to 16 at once. Load is therefore a first-order term in energy per answer. At light load, requests arrive too far apart to share steps by chance, and an engine that batches for throughput alone does not follow that. One response is to hold a new request for a short window, from 1 millisecond to 500 milliseconds in the design we describe, when accelerator utilization is low, so that more requests share steps, and to lengthen the hold only while the measured energy per complete and correct answer keeps falling. We did not test that hold as a controller; Table 4 shows only the size of the gap it would aim at. The reading and writing split in Table 4 also deserves care: it is inferred, and it shows where the energy sits, not a ceiling on any saving.</p>
+<p>Time and energy can also point in opposite directions. On 470 requests in 30 batches, in one process, a shared decoding step took 1.0142 times the time of the plain path and 0.9963 times the energy, as means over three alternating pairs of a fixed workload run to its end: 104.36 Wh against 104.75 Wh. Each of the three pairs showed less energy. Spreads between repeats were 0.12% and 0.14%. Mean power was 644.5 watts against 656.0 watts. Complete and correct answers were 371 against 367 of 470. A choice by time alone would have ranked these the other way. The energy difference here is small, 0.37%, and less than three times the larger repeat spread; we report it as an existence case, not as a general rule about this step.</p>
+<h3>5.6 Removing the wait for a depth plan</h3>
+<p>On 189 requests at 8 at once, on a build that reads long prompts at reduced depth, with the same rule on each arm, one change was made in one process: before a step, the scheduler no longer waited for the plans of the requests in the lane. The output was token-identical on 189 of 189 requests, with the same finish on 189 of 189 and the same number of steps, 3,473. Wall time fell from 506.58 to 482.30 seconds, a fall of 24.3 seconds. Total plan wait fell from 29.52 to 5.87 seconds. Requests per second rose from 0.3731 to 0.3919, and energy fell from 90.69 to 89.89 Wh.</p>
+<table>
+<caption><b>Table 5.</b> Planning without stopping, 189 requests, 8 at once. Each arm ran once.</caption>
+<tr><th>Quantity</th><th>With the hold</th><th>Hold removed</th></tr>
+<tr><td>Output tokens identical</td><td colspan="2">189 of 189</td></tr>
+<tr><td>Steps</td><td colspan="2">3,473 on both</td></tr>
+<tr><td>Wall time (s)</td><td>506.58</td><td>482.30</td></tr>
+<tr><td>Total plan wait (s)</td><td>29.52</td><td>5.87</td></tr>
+<tr><td>Requests per second</td><td>0.3731</td><td>0.3919</td></tr>
+<tr><td>Energy (Wh)</td><td>90.69</td><td>89.89</td></tr>
+</table>
+
+<figure><img src="fig5.jpg" alt="Two scenes. Sixteen small buses each carrying one robot burn much fuel; one big bus carrying sixteen robots burns far less. A clock shows a shortened waiting line." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 5.</b> Load and waiting. The same work costs far more energy when requests run one at a time than when they share steps, and removing a hold that waits for a plan shortens the line without changing any output token.</figcaption></figure>
+
+<p>Two repeats of the plain path in the same process were 0.06% apart in time and 0.11% apart in energy. The 24.3-second gain in time is about 4.8%, far larger than that, so it is clear. The energy change of 0.80 Wh is about 0.9%, several times the repeat spread, but it comes from a single run of each arm. A plan for a document of code of 64,000 tokens took about 4 seconds on the central processor, which shows how a slow plan could stall a step. In that mix, of 1,704 steps of the reading lane, 93 held only document rows, 1,205 held only writing rows and 406 held both kinds of row.</p>
+
+<h2 id="s6">6. Related work</h2>
+<p>Continuous batching, where a finished sequence leaves the batch and a waiting one takes its place at the next step, is standard in current serving engines, and its throughput benefits are well known. The refill we measure is that practice; what we add is the measurement of its energy effect for an early-stop rule, and a choice between shrinking and holding the batch when nobody is waiting.</p>
+<p>Work on energy for language-model inference has shown that energy per token and per request depends on batch size, on prompt and output length, and on hardware settings, and that idle power is a significant part of the total. Work on early exit, on length-controlled reasoning and on stopping rules for chain-of-thought mainly reports tokens or latency. Our results suggest that such reports should carry an energy figure measured at the accelerator, under a stated load, with idle draw stated, before a saving in tokens is read as a saving in energy.</p>
+<p>Schedulers that account for output length, and systems that separate the reading phase of a prompt from the writing phase, address related questions about where steps are wasted. We did not compare against them. A direct comparison with named engines and published systems is future work, and we say nothing about how this setup ranks against them.</p>
+
+<h2 id="s7">7. Limits</h2>
+<ul>
+<li><b>One model, one accelerator.</b> Every number comes from a hybrid language model of about 27 billion parameters in one open-source serving engine on one H200. Other models, engines and accelerators will draw different power per step, and the sizes of the effects may differ.</li>
+<li><b>Request sets are small.</b> The sets were 150 to 470 requests, mostly raw completion prompts of a few kinds: arithmetic, a stated fact in a long document, and in some mixes chat, code, JSON and tool calls. Results on live traffic with other prompt formats are not shown.</li>
+<li><b>Single runs in places.</b> Several comparisons ran each arm once, with the noise floor taken from a repeat of the no-rule arm. Where only one pass was run, as in Section 5.6, a larger effect is more believable than a small one.</li>
+<li><b>Not a clean experiment in Section 5.2.</b> The fixed-batch and refill tests were metered differently and have slightly different token totals, so their difference is a pattern, not an isolated cause.</li>
+<li><b>Part of the gain per correct answer is the answer ending itself.</b> The 19.4% fall in energy per complete and correct answer is not all a saving of energy; much of it is answers that now end rather than reaching the limit. The fall in energy per request, 4.9%, is the plainer figure.</li>
+<li><b>Safety of the rule is a separate question.</b> We report correct counts beside every saving, and they stayed within about 3 points of the no-rule arm in the tests where we compared them, but we do not show that the stop rule is safe on other prompt formats.</li>
+<li><b>The reading and writing split is an estimate.</b> It is inferred from scheduler state and step times and was not metered.</li>
+<li><b>No controller was tested.</b> The route table and the hold window are described and the quantities they would hold are measured, but we did not build or test a controller that switches routes or sets a hold window from the table.</li>
+<li><b>Held rows were not measured here.</b> We describe holding a freed seat with an inert row to keep other rows' numerics unchanged, but this paper reports no measurement of that hold's energy cost.</li>
+<li><b>Energy is accelerator energy.</b> We read the accelerator's counter and its power. Host processor, memory, cooling and network energy are outside the figures.</li>
+</ul>
+
+<h2 id="s8">8. Conclusion</h2>
+<p>An early-stop rule saves tokens first and energy second, and the second depends on what the server does with the seat the rule frees. In fixed batches, a rule that removed 11.9% of the tokens left the energy within noise. With the freed seat refilled at once, a similar rule removed 12.7% of the tokens and saved 4.9% of the energy per request. Energy per complete and correct answer fell by 19.4%, in part because answers ended on their own. Across output limits, tokens fell by 37% to 64% while energy per request fell by 1% to 9%.</p>
+<p>Three habits follow. Report energy next to tokens, measured at the accelerator, net of idle draw, over a window that ends at the last completed request. Judge a route by energy per complete and correct answer, by request class and load, with the repeat spread in the same units. And do not assume time ranks routes the way energy does: in one case a route that took 1.4% longer used 0.4% less energy. Finally, load is a large lever in its own right: the same work used 104.73 Wh one request at a time and 35.28 Wh with up to 16 at once, and a hold that waits for a slow plan was removed with no change in any output token on 189 of 189 requests.</p>
+<p>These results are one measured setup. We hope others will repeat them on other models and accelerators, and will tell us where they differ.</p>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Tokens Saved Are Not Energy Saved: Measuring What an Early-Stop Rule Really Saves in a Batched Language-Model Server," Benny Labs Foundation working paper, December 2026.</p>
+<div class="note"><b>Disclosure.</b> The tests used an open model and an open-source serving engine under their publishers' licences, with no affiliation with or support from their publishers. Tests ran on rented cloud hardware paid for by the author.</div>
+<footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a></footer>
+</main>
+</body>
+</html>
