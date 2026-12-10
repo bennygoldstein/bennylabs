@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers | Benny Labs Foundation</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers">
+<meta property="og:description" content="A design paper on undoing rejected drafts exactly in speculative decoding on hybrid language models. Attention caches roll back by moving a cursor; running-memory and convolution layers need a saved copy. We describe a layer-aware snapshot, a bounded first-write journal, completeness checks and counter-based random state, and say what to measure. No speed results are reported.">
+<meta property="og:url" content="https://bennylabs.org/draft-rollback/paper/">
+<meta property="og:image" content="https://bennylabs.org/assets/research/share/draft-rollback.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Exact Rollback for Speculative Decoding on Hybrid Models: Journals and Snapshots for Running-Memory Layers">
+<meta name="twitter:description" content="A design paper on undoing rejected drafts exactly in speculative decoding on hybrid language models. Attention caches roll back by moving a cursor; running-memory and convolution layers need a saved copy. We describe a layer-aware snapshot, a bounded first-write journal, completeness checks and counter-based random state, and say what to measure. No speed results are reported.">
+<meta name="twitter:image" content="https://bennylabs.org/assets/research/share/draft-rollback.jpg">
 <meta name="description" content="A design paper on undoing rejected drafts exactly in speculative decoding on hybrid language models. Attention caches roll back by moving a cursor; running-memory and convolution layers need a saved copy. We describe a layer-aware snapshot, a bounded first-write journal, completeness checks and counter-based random state, and say what to measure. No speed results are reported.">
 <meta name="author" content="Benny Goldstein">
 <meta name="keywords" content="speculative decoding, hybrid language models, state-space models, recurrent state, KV cache, rollback, copy on first write, counter-based random numbers, serving">
@@ -77,6 +90,7 @@
 @media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
 @media print{.blbar,.blbar-sub{display:none}}
 </style>
+<link rel="canonical" href="https://bennylabs.org/draft-rollback/paper/">
 </head>
 <body>
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
