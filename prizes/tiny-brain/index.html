@@ -1,13 +1,40 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiny Brain Prize | Benny Labs Foundation</title><meta name="description" content="Build the smallest AI that still passes the Tiny Brain Test. Score = total bytes. A long-running Benny Labs record prize."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#16a34a"><link rel="canonical" href="https://bennylabs.org/prizes/tiny-brain/"><link rel="icon" href="/assets/logo.jpg"><link rel="stylesheet" href="/site.css">
-<meta property="og:title" content="Tiny Brain Prize | Benny Labs Foundation"><meta property="og:description" content="Build the smallest AI that still passes the Tiny Brain Test. Score = total bytes. A long-running Benny Labs record prize."><meta property="og:type" content="website"><meta property="og:url" content="https://bennylabs.org/prizes/tiny-brain/"><meta property="og:image" content="https://bennylabs.org/assets/prizes/tiny-brain-card.webp">
+<title>Tiny Brain Prize | Benny Labs Foundation</title><meta name="description" content="Build the smallest AI that still passes the Tiny Brain Test: reading, facts, math and puzzles, offline, an answer within 60 seconds. $100 for a new record."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#16a34a"><link rel="canonical" href="https://bennylabs.org/prizes/tiny-brain/"><link rel="icon" href="/assets/logo.jpg"><link rel="stylesheet" href="/site.css">
+<meta property="og:title" content="Tiny Brain Prize | Benny Labs Foundation"><meta property="og:description" content="Build the smallest AI that still passes the Tiny Brain Test: reading, facts, math and puzzles, offline, an answer within 60 seconds. $100 for a new record."><meta property="og:type" content="website"><meta property="og:url" content="https://bennylabs.org/prizes/tiny-brain/"><meta property="og:image" content="https://bennylabs.org/assets/prizes/tiny-brain-card.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NonprofitOrganization","name":"Benny Labs Foundation","url":"https://bennylabs.org/prizes/tiny-brain/","logo":"https://bennylabs.org/assets/logo.jpg","description":"A nonprofit research, development, and education hub advancing invention and innovation for the public good.","keywords":["nonprofit research and development","invention lab","patent-pending technology","science education","public benefit innovation"],"legalName":"Benny Labs Foundation Inc.","email":"b@bennylabs.org","taxID":"41-5363285","address":{"@type":"PostalAddress","streetAddress":"6772 Palmetto Cir S 201","addressLocality":"Boca Raton","addressRegion":"FL","postalCode":"33433","addressCountry":"US"},"founder":{"@type":"Person","name":"Benny Goldstein"}}</script><link rel="stylesheet" href="/improvements.css">
 <style>
 .prize-hero{width:100%;border-radius:18px;margin:18px 0 8px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .prize-cap{font-size:.85rem;color:#6b7280;margin:0 0 24px}
 .rule-box{background:#f6faf2;border:1px solid #dcefc9;border-radius:14px;padding:18px 22px;margin:22px 0}
 .rule-box h3{margin-top:0}
+.lbscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lb{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:.95rem}
+.lb th{background:#0f766e;color:#fff;padding:12px 8px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;vertical-align:top}
+.lb th small{text-transform:none;letter-spacing:0;font-weight:400;opacity:.85}
+.lb .lbc{text-align:center}
+.lb th.lbc{vertical-align:top;width:130px}
+.lb th.lbc img{display:block;margin:0 auto 6px}
+.lbic{width:56px;height:56px;border-radius:12px;background:#fff}
+.lb td{padding:12px 8px;border-bottom:1px solid #e5e7eb;vertical-align:middle}
+.lb tr.you td{background:#fffbeb;color:#92400e;font-style:italic}
+.lb .big{font-weight:700;font-size:1.05rem;white-space:nowrap}
+.lb td.lbwho{min-width:250px}
+.lbwi{display:flex;gap:12px;align-items:center}
+.lbav{width:77px;height:77px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.18);background:#fff}
+.lb td.lbhow{font-size:.9rem;min-width:260px}
+@media(max-width:640px){.lb td.lbwho{min-width:190px}.lbav{width:48px;height:48px}.lbic{width:40px;height:40px}.lb td.lbhow,.lb th.lbhow{min-width:220px}}
+.fine{font-size:.85rem;color:#4b5563;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0}
+.dlbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px solid #0f766e;border-radius:14px;padding:14px 18px;margin:18px 0 8px;background:#f0fdfa}
+.dlbox>div{flex:1;min-width:220px}
+.dlbtn{white-space:nowrap;display:inline-block;background:#0f766e;color:#fff !important;padding:11px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.dlbtn:hover{background:#115e59}
+.prize-pill{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:4px 14px;font-weight:700;margin:6px 0}
+@media(max-width:640px){.lb .lbhow{display:none}}
+.gbi{width:60px;height:60px;border-radius:0;vertical-align:middle;margin:0 10px 4px 0;float:left}
+.gbh{width:68px;height:68px;border-radius:0;vertical-align:middle;margin-right:10px}
+.faq h3{margin:18px 0 0;font-size:1.02rem}
+.faq h3+p{margin:2px 0 0}
 .not-open{background:#fff5d9;border:1px solid #f1dfa6;border-radius:14px;padding:14px 20px;margin:18px 0;font-weight:600;color:#765400}
 .prize-table{width:100%;border-collapse:collapse;margin:16px 0}
 .prize-table td,.prize-table th{border-bottom:1px solid #e5e7eb;padding:10px 8px;text-align:left;vertical-align:top}
@@ -37,49 +64,96 @@
 .card-donate{font-size:.9rem;margin-left:12px}
 </style></head><body>
 <a class="skip-link" href="#main">Skip to main content</a><header class="nav"><div class="wrap nav-inner"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="42" height="42"><span>Benny Labs Foundation<small>501(c)(3) nonprofit · R&amp;D &amp; education</small></span></a><nav class="nav-links" aria-label="Main navigation"><a class="navlink" href="/learn/">Free learning</a><a class="navlink" href="/programs/">Programs</a><a class="navlink" href="/prizes/">Prizes</a><a class="navlink" href="/#projects">Projects</a><a class="navlink" href="/#mission">Mission</a><a class="navlink" href="/about/">About</a><a class="btn btn-outline" href="/contact/">Contact</a></nav><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="/learn/">Free learning</a><a href="/">Home</a><a href="/programs/">Programs</a><a href="/#projects">Research projects</a><a href="/about/">About the Foundation</a><a href="/contact/">Contact</a></nav></details></div></header>
-<main class="page-main" id="main"><div class="wrap"><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div class="kicker">Benny Labs Prize</div><h1>Tiny Brain</h1><span class="status">Rules published · opening soon</span>
-<p class="page-intro">Grow the smallest AI brain that passes our school. The score is simple: the total size of your entry, in bytes. Smaller wins.</p>
+<main class="page-main" id="main"><div class="wrap"><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div class="kicker">Benny Labs Prize</div><h1>Tiny Brain</h1><span class="status">Live · entries open</span>
+<p class="page-intro">Build the smallest AI that still knows its stuff. It must read, know common facts, do simple math and solve short puzzles, on an ordinary computer with no internet. The score is simple: the size of your entry, in bytes. Smaller wins.</p>
 <img class="prize-hero" src="/assets/prizes/tiny-brain.jpg" alt="A tiny glowing brain on a fingertip, with a huge old room-sized computer fading away behind it"><p class="prize-cap">Big intelligence, tiny size. Illustration.</p>
-<h2>Why this matters</h2>
+<h2>Leaderboard</h2>
+<p><span class="prize-pill">Prize: $100</span> to the first entry that is at least 1% smaller than the record below and passes every section on a fresh hidden test. The winner's name goes at the top of this leaderboard as the record holder, for everyone to see, and stays on the record list for good.</p>
+<style>.page-main .wrap{max-width:1200px}</style><div class="lbscroll"><table class="lb"><tr><th>#</th><th>Who</th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/stage-words.webp?v=3" alt="Storybook" width="56" height="56"><br>Reading<br><small>pass 75</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/stage-facts.webp?v=3" alt="Globe" width="56" height="56"><br>Facts<br><small>pass 69</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/stage-numbers.webp?v=3" alt="Counting blocks" width="56" height="56"><br>Math<br><small>pass 54</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/stage-puzzles.webp?v=3" alt="Puzzle pieces" width="56" height="56"><br>Puzzles<br><small>pass 40</small></th><th class="lbc"><img class="lbic" src="/assets/prizes/gb-icons/prize-smallest-brain.webp?v=3" alt="Small brain" width="56" height="56"><br>Size<br><small>the result</small></th><th class="lbhow">How it was built</th></tr>
+<tr class="you"><td>1</td><td class="lbwho"><div class="lbwi"><img class="lbav" src="/assets/prizes/challenger.webp?v=2" alt="Who will it be?" width="77" height="77"><div><strong>Your name here</strong><br><small>your name and photo here</small></div></div></td><td class="lbc">75+</td><td class="lbc">69+</td><td class="lbc">54+</td><td class="lbc">40+</td><td class="lbc big">under our record?</td><td class="lbhow">A smaller brain that still passes all four sections. Squeeze it harder, prune it, distill it, or invent a new kind of brain. Win $100 and put your name at the top of this board.</td></tr>
+<tr><td>2</td><td class="lbwho"><div class="lbwi"><img class="lbav" src="/assets/prizes/benny-goldstein.webp" alt="Benny Goldstein" width="77" height="77"><div><strong>Benny Labs</strong><br><small>Benny Goldstein</small><br><small>Wednesday, December 9, 2026</small></div></div></td><td class="lbc">…</td><td class="lbc">…</td><td class="lbc">…</td><td class="lbc">…</td><td class="lbc big">testing now</td><td class="lbhow">An open model (Qwen2.5-1.5B-Instruct, Apache 2.0) squeezed to 5 bits per number. For every group of 32 numbers it tries several scales and keeps the one that loses the least. A small program that needs only Python and NumPy runs it. Average of three fresh hidden tests. About (timing now) seconds per answer on our machine.</td></tr></table></div>
+<div class="fine"><strong>Fine print.</strong> Scores are the percent of questions answered right <strong>in both wordings</strong>. Testing an entry takes us <strong>3 to 7 days</strong>. Every entry that arrives while a test window is open is tested in that same window. If more than one entry beats the record in the same window, <strong>only the smallest passing entry wins the $100</strong>; if two are the same size, the one sent first wins. Every entry that beat the old record still gets its name, photo and date on the leaderboard, in order of size. The prize amount, the pass marks and the test window may change before an entry is tested; changes are announced on this page.</div>
+
+<h2>The idea</h2>
 <p>Today's best AI models are huge. They need giant data centers, a lot of electricity and an internet connection. A tiny AI could live inside a phone, a hearing aid, a car or a toy. It could work with no internet, keep your data private and cost almost nothing to run. Every AI company in the world wants smaller models. This prize turns that race into a public record anyone can chase.</p>
 <p>Size is a fair score that lasts. A byte is a byte, whatever computer you use, so a record set today can be beaten fairly years from now.</p>
+
 <h2>The challenge in one sentence</h2>
-<p><strong>Send us the smallest package (model, code and everything it needs) that runs on an ordinary computer with no internet and scores at least the pass mark on the Tiny Brain Test.</strong></p>
+<p><strong>Send us the smallest package (model, code and everything it needs) that runs on an ordinary computer with no internet and passes every section of the Tiny Brain Test.</strong></p>
+
 <h2>The Tiny Brain Test</h2>
+<table class="prize-table"><tr><th>Section</th><th>What it asks</th><th>Questions</th></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-words.webp?v=3" alt="Storybook" width="56" height="56" loading="lazy">Reading</td><td>Short everyday stories: where did someone go last, who has the ball now, what color is the kite.</td><td>250</td></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-facts.webp?v=3" alt="Globe" width="56" height="56" loading="lazy">Facts</td><td>Common knowledge about the world, asked plainly.</td><td>100</td></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-numbers.webp?v=3" alt="Counting blocks" width="56" height="56" loading="lazy">Math</td><td>Sums and simple word problems.</td><td>250</td></tr>
+<tr><td><img class="gbi" src="/assets/prizes/gb-icons/stage-puzzles.webp?v=3" alt="Puzzle pieces" width="56" height="56" loading="lazy">Puzzles</td><td>Number patterns, letters, short logic.</td><td>250</td></tr></table>
 <ul>
-<li>About 1,000 questions covering everyday English reading, common facts, simple math and short reasoning puzzles.</li>
-<li>Every question is multiple choice or has a single short answer, so a program can mark it automatically and fairly.</li>
-<li>A small practice set is public. Most of the questions are <strong>hidden</strong> and are only run by us, so nobody can train on the answers.</li>
-<li><strong>The pass mark</strong> is set at opening by running a well-known small open model on the test. To qualify, your entry must do at least as well.</li>
+<li><strong>Every question is asked twice, in two different wordings.</strong> A question counts only if both answers are right. Lucky guesses and memorized patterns do not survive this.</li>
+<li>Every answer is a letter (multiple choice) or one short word, name or number, so a program marks it automatically and fairly.</li>
+<li><strong>A fresh hidden test for every official run.</strong> It is drawn from a secret recipe and never repeats a practice question.</li>
+<li><strong>Pass marks, one per section:</strong> reading 75, facts 69, math 54, puzzles 40. Each mark is what a well-known small open model (Qwen2.5-1.5B-Instruct) scores on average across five fresh tests, minus how much its own score swings from one test to the next. So a brain as good as that model passes on any fair draw.</li>
+<li>A score of 50 or 60 may sound low. It is not: a question only counts when <em>both</em> wordings are right, which is much harder than one. The best guessing programs we could write score under 10.</li>
 </ul>
+
 <h2>How your score is measured</h2>
 <table class="prize-table"><tr><th>What</th><th>Rule</th></tr>
-<tr><td>Score</td><td>Total size in bytes of your entry, packed as one zip file: model weights, code, word list (tokenizer) and any other file it reads.</td></tr>
-<tr><td>Must pass</td><td>At least the pass mark on the hidden test.</td></tr>
-<tr><td>Computer</td><td>Runs on our standard machine: an ordinary computer processor (no graphics card), 16 GB of memory, no internet.</td></tr>
-<tr><td>Time limit</td><td>The whole test must finish within 24 hours.</td></tr>
-<tr><td>Same every time</td><td>Running it twice must give the same answers.</td></tr>
+<tr><td>Score</td><td>Total size in bytes of your entry: model, code, word list (tokenizer) and any other file it reads, packed by our scoring program (one fixed tar and xz compressor, so everyone is measured the same way).</td></tr>
+<tr><td>Must pass</td><td>At least the pass mark in <strong>every</strong> section, on a fresh hidden test.</td></tr>
+<tr><td>Computer</td><td>Our standard machine: 8 ordinary processor cores, no graphics card, 16 GB of memory, no internet.</td></tr>
+<tr><td>Start-up</td><td>Up to 10 minutes once at the start, for example to unpack your brain.</td></tr>
+<tr><td>Time limit</td><td><strong>Each answer within 60 seconds</strong> of its question. Unpacking and re-packing for every question is allowed, as long as the answer still comes within the 60 seconds.</td></tr>
+<tr><td>Same every time</td><td>We run it twice, with the questions in two different orders. Both runs must give the same answers.</td></tr>
 <tr><td>New record</td><td>At least 1% smaller than the current record, and still passing.</td></tr></table>
+
+<h2>Download the starter kit</h2>
+<div class="dlbox"><img src="/assets/prizes/gb-icons/stage-puzzles.webp?v=3" alt="" width="64" height="64"><div><strong>Download the Tiny Brain starter kit</strong><br>Practice questions in both wordings, the scoring program we use, and the runner of our own entry. One zip, 13 KB, free (CC0).</div><a class="btn dlbtn" href="/downloads/tiny-brain-kit.zip" download>Download (13 KB)</a></div>
+<ul>
+<li><strong>Practice:</strong> 85 practice questions, each in two wordings. The hidden test has the same kinds of questions, but never the same ones.</li>
+<li><strong>Scoring program:</strong> runs your entry twice, marks it exactly as we do, and tells you your official size.</li>
+<li><strong>Example entry:</strong> the program that runs our record. It shows the format: one question in, one answer out.</li></ul>
+
 <h2>What is allowed</h2>
-<p>Almost anything. Train your own model or shrink an existing open model you are allowed to use. Use fewer bits per number, share parts, prune, distill, or invent a new kind of brain. The only rules are that everything must be inside your zip file, it must run offline on our machine, and you must have the right to use what you send.</p>
-<h2>How to take part</h2>
-<ol>
-<li>Download the practice set and the scoring program (published at opening).</li>
-<li>Build your tiny brain and test it at home with the scoring program.</li>
-<li>If you want a patent, file a provisional patent application first.</li>
-<li>Send your zip file privately to the entry address on this page.</li>
-<li>We run it on our machine, on the hidden test. If it sets a record, we announce the new size, the score and your name.</li>
-<li>After 60 days, your code and a short write-up are published, and you receive your share of the prize fund.</li></ol>
-<h2>Future classes</h2>
+<p>Almost anything. Train your own model or shrink an existing open model you are allowed to use. Use fewer bits per number, share parts, prune, distill, or invent a new kind of brain. Everything must be inside your entry, it must run offline on our machine, and you must have the right to use what you send.</p>
+<h2>What is not allowed</h2>
+<ul><li>Anything that reaches the internet, or reads files outside your entry.</li>
+<li>Answer tables written to match the hidden test (they would not work anyway: the test is new every time).</li>
+<li>Different answers on the second run.</li></ul>
+
+<div class="faq"><h2>Questions and answers</h2>
+<p>These are questions we asked ourselves while writing the rules. More will be added as people ask.</p>
+<h3>How is this different from Growing Brain?</h3>
+<p>Both prizes reward the smallest brain, but they race in different ways. In <a href="/prizes/growing-brain/">Growing Brain</a>, you send a tiny seed and it must <em>learn</em> on our machine for up to 24 hours; we measure what it grew into. In Tiny Brain, you send a <em>finished</em> brain that already knows things; we measure the file you send. Growing Brain tests learning. Tiny Brain tests packing knowledge into as few bytes as possible.</p>
+<h3>Can my brain be packed very tightly and unpacked when it runs?</h3>
+<p>Yes. Unpacking is not cheating: everything it knows is still inside your small file, like a zip. It may unpack once at the start (up to 10 minutes), or even unpack and re-pack for every question, as long as each answer arrives within 60 seconds and everything fits in 16 GB of memory.</p>
+<h3>Why a time limit on each answer?</h3>
+<p>Without one, a brain could be packed so tightly that answering one question takes an hour. That would win on size but be useless in a phone or a car. 60 seconds per answer keeps it a brain you could actually use.</p>
+<h3>Why is every question asked twice?</h3>
+<p>A guess that is right once is luck. Right twice, in two different wordings, is knowledge. It also stops entries that only memorize the shape of a sentence.</p>
+<h3>Why a fresh hidden test every time?</h3>
+<p>So nobody can learn the answers. Each official run draws new questions from a secret recipe. In our own checks, an answer table built from the practice set scored 8 or less, and no hidden question repeats a practice one.</p>
+<h3>How were the pass marks chosen?</h3>
+<p>We ran a well-known small open model on five fresh hidden tests. Its score moves a little from test to test, like a student on different days. Each pass mark is its average minus that swing, so a brain as good as that model passes on any fair test.</p>
+<h3>Can I start from an existing open model?</h3>
+<p>Yes, if its licence lets you use and share it. Our own record does exactly that. The skill is in how small you can make it while it still passes.</p>
+<h3>Can I train my own model from scratch?</h3>
+<p>Yes. A brand-new kind of brain is welcome. It only has to pass every section and fit within the time and memory limits.</p>
+<h3>Does the word list (tokenizer) count?</h3>
+<p>Yes. Everything your entry reads counts, including the word list and the program that runs it. Only Python and NumPy, which we provide, are free.</p>
+<h3>Can I use a graphics card?</h3>
+<p>No. Official runs use ordinary processor cores with no graphics card, so the brain works on everyday computers.</p>
+<h3>Why does our own entry sit on the leaderboard?</h3>
+<p>So there is a real number to beat from day one. We built it in public: an open model, squeezed with a simple trick, run by a small program you can read. Squeezing it harder is the most obvious way to beat it, and there are many others.</p>
+<h3>What if two people beat the record in the same week?</h3>
+<p>Every entry that arrives during the 3-to-7-day test window is tested together. Only the smallest passing entry wins the prize (if two are the same size, the one sent first wins). Everyone who beat the old record still gets their name and photo on the leaderboard.</p>
+<h3>Can I test at home first?</h3>
+<p>Yes. Download the starter kit: the practice questions and the same scoring program we use. A good practice score is a strong sign, but only the fresh hidden test counts.</p>
+<h3>What language are the questions in?</h3>
+<p>English only, for now. Other languages may become their own classes later.</p>
+<h3>Will there be smaller classes?</h3>
 <p>Once the main record is running, we plan extra classes, such as under 100 MB, under 10 MB, and math only, so there is always a record within reach.</p>
-<div class="rule-box"><h3>How every Benny Labs prize works</h3><ul>
-<li><strong>One number to beat.</strong> Each prize has a single score that anyone can check, and that does not depend on how fast your computer is. A record from today is still fair to beat ten years from now.</li>
-<li><strong>Records, not deadlines.</strong> A prize stays open for years. Every time someone beats the current record, they become the new record holder.</li>
-<li><strong>Paid by how much you improve.</strong> Each prize has a prize fund. A new record earns a share of the fund equal to how much it beats the old record. Beat it by 3% and you earn 3% of the fund. A record must improve by at least 1% to count, so tiny tweaks do not split the fund.</li>
-<li><strong>Your work stays yours.</strong> Your code is your code and your name goes on the record. You send your entry to us privately. We check it on our own machine and announce the new score and your name, without your method.</li>
-<li><strong>Time to protect your idea.</strong> If you want a patent, file a provisional patent application before you send us your entry. After a record is confirmed, the winner gets 60 days before their method and code are published, so there is time to file. The U.S. Patent and Trademark Office runs a <a href="https://www.uspto.gov/patents/basics/using-legal-services/pro-bono/patent-pro-bono-program" target="_blank" rel="noopener">free Patent Pro Bono Program</a> for inventors who need help.</li>
-<li><strong>Then everyone learns.</strong> After the 60 days, the winning code and a short write-up are published under the license the winner chooses, so the next person can build on it.</li>
-</ul></div>
-<h2>Prize fund</h2><p>The prize fund and the entry address will be announced here when the prize opens. Each new record earns a share of the fund equal to its improvement over the previous record.</p>
+</div>
+
+<h2>How to enter</h2>
+<p>Email your entry to <a href="mailto:b@bennylabs.org?subject=Tiny%20Brain%20entry">b@bennylabs.org</a> with the subject "Tiny Brain entry". Send a link to one folder with your entry and a <code>run.txt</code> holding the one line that starts it, plus your name, the photo you want on the leaderboard, and two or three sentences on how it was built. If you want a patent, file a provisional patent application first. Your method and code stay private for 60 days after a record is confirmed, so there is time to file; then they are published so the next person can build on them.</p>
 <p>Questions: <a href="mailto:b@bennylabs.org?subject=Tiny%20Brain%20Prize">b@bennylabs.org</a></p><p class="proj-note"><a href="/prizes/">← All prizes and achievements</a></p><div id="donate" data-donate data-prize="tiny-brain"></div><div id="discussion" data-discussion data-prize="tiny-brain"></div></div></main>
 <footer><div class="wrap"><nav class="foot-links" aria-label="Footer navigation"><a href="/learn/">Free learning</a><a href="/">Home</a><a href="/programs/">Programs</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav><address class="contact-summary"><strong>Benny Labs Foundation Inc.</strong><br>6772 Palmetto Cir S 201<br>Boca Raton, FL 33433<br><a href="mailto:b@bennylabs.org">b@bennylabs.org</a></address><div class="foot-legal"><span>© 2026 Benny Labs Foundation Inc. · 501(c)(3) nonprofit public charity</span><span>EIN 41-5363285</span></div></div></footer><script src="/assets/prizes.js?v=2" defer></script></body></html>
