@@ -7,7 +7,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Benny Labs Foundation">
 <meta property="og:title" content="Stop the Second-Guessing: A Simple Close Rule That Ends Reasoning Loops in Small Models">
-<meta property="og:description" content="A working paper on a simple close rule for reasoning models: once the reasoning has stated a result, count doubt cues that add nothing new, and after three, close the reasoning and let the model answer. On a 9B model it raised grade-school maths accuracy from 69.4% to 93.6% and cut tokens by 42%, with no change to the model.">
+<meta property="og:description" content="A working paper on a close rule for small reasoning models: a serving-time rule that ends reasoning loops without changing the model. On a 9B model, grade-school maths went from 69.4% to 93.6% right with 42% fewer tokens. The method details are kept confidential.">
 <meta property="og:url" content="https://bennylabs.org/close-rule/paper/">
 <meta property="og:image" content="https://bennylabs.org/assets/research/share/close-rule.jpg">
 <meta property="og:image:width" content="1200">
@@ -15,9 +15,9 @@
 <meta property="og:image:alt" content="Stop the Second-Guessing: A Simple Close Rule That Ends Reasoning Loops in Small Models">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Stop the Second-Guessing: A Simple Close Rule That Ends Reasoning Loops in Small Models">
-<meta name="twitter:description" content="A working paper on a simple close rule for reasoning models: once the reasoning has stated a result, count doubt cues that add nothing new, and after three, close the reasoning and let the model answer. On a 9B model it raised grade-school maths accuracy from 69.4% to 93.6% and cut tokens by 42%, with no change to the model.">
+<meta name="twitter:description" content="A working paper on a close rule for small reasoning models: a serving-time rule that ends reasoning loops without changing the model. On a 9B model, grade-school maths went from 69.4% to 93.6% right with 42% fewer tokens. The method details are kept confidential.">
 <meta name="twitter:image" content="https://bennylabs.org/assets/research/share/close-rule.jpg">
-<meta name="description" content="A working paper on a simple close rule for reasoning models: once the reasoning has stated a result, count doubt cues that add nothing new, and after three, close the reasoning and let the model answer. On a 9B model it raised grade-school maths accuracy from 69.4% to 93.6% and cut tokens by 42%, with no change to the model.">
+<meta name="description" content="A working paper on a close rule for small reasoning models: a serving-time rule that ends reasoning loops without changing the model. On a 9B model, grade-school maths went from 69.4% to 93.6% right with 42% fewer tokens. The method details are kept confidential.">
 <meta name="author" content="Benny Goldstein">
 <meta name="keywords" content="reasoning models, overthinking, reasoning loops, stopping rules, inference efficiency, small language models, repetition penalty">
 <meta name="citation_title" content="Stop the Second-Guessing: A Simple Close Rule That Ends Reasoning Loops in Small Models">
@@ -101,12 +101,12 @@
 <figure class="hero"><img src="hero.jpg" alt="A small friendly robot at a little wooden gate at the end of a looping garden path, with footprints circling behind it and a finished answer waiting beyond the gate." width="1536" height="1024"></figure>
 <div class="kicker">Working paper &middot; Language models and efficient inference</div>
 <h1>Stop the Second-Guessing</h1>
-<p class="sub">A simple close rule that ends reasoning loops in small models: after a result is stated, three doubts that add nothing new close the reasoning, and the model answers</p>
+<p class="sub">A serving-time close rule that ends reasoning loops in small models, so the model stops second-guessing and answers</p>
 <div class="byline"><strong>Benny Goldstein</strong> &middot; Benny Labs Foundation, New York &middot; <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026</div>
 
 <section class="abstract">
 <h2>Abstract</h2>
-<p>Small reasoning models often get stuck after they already have the answer. They write "Wait", "let me double-check" or "Actually", re-do the work, and do it again, until they hit the output limit and never answer at all. This paper describes a close rule that stops this without changing the model. Once the reasoning has stated a result, the rule counts doubt cues that add no new value. After three, it closes the reasoning and lets the model write its answer. A second trigger closes the reasoning when the same 64-token block appears a second time, skipping numbered lists and tables, which repeat by design. The answer itself is never watched or cut.</p>
+<p>Small reasoning models often get stuck after they already have the answer. They write "Wait", "let me double-check" or "Actually", re-do the work, and do it again, until they hit the output limit and never answer at all. This paper reports a close rule that stops this without changing the model. It runs in the serving engine, closes the reasoning when the model is circling, and lets the model write its answer. The answer itself is never watched or cut. <b>How the rule decides when to close is kept confidential;</b> this paper reports what it achieves.</p>
 <p>On a model of about 9 billion parameters, with 120 grade-school maths problems and three seeds, the rule raised right answers from 69.4% to 93.6% and cut tokens per run from 4,385 to 2,543 (42%). Rows that hit the output limit fell from 107 to 17. Of the paired runs, 89 went from wrong to right and 1 from right to wrong. On code tasks tokens fell by 40%. On long sums the rule raised right answers from 9% to 23%, and on short facts and code from 93.0% to 95.7% with 26% fewer tokens. On a model of about 27 billion parameters it lost no right answer in about 1,250 runs, but it did not help either: that model is rarely stuck. The rule is a repair for small models that get stuck, not a general boost.</p>
 <p class="kw"><b>Keywords:</b> reasoning models, overthinking, reasoning loops, stopping rules, inference efficiency, small language models, repetition</p>
 </section>
@@ -124,6 +124,7 @@
 <li><a href="#cite">How to cite</a></li>
 </ul>
 
+<div class="conf-box" style="background:#fef2f2;border:2px solid #dc2626;border-radius:12px;padding:14px 20px;margin:0 0 18px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.95rem;line-height:1.55;color:#7f1d1d"><b style="color:#b91c1c">&#128274; Parts of this method are kept confidential.</b> This version reports the problem, the test setup and the results in full. The triggers, thresholds and settings of the rule are not published.</div>
 <div class="more-box" style="background:#fff8ea;border:1px solid #f0d9a8;border-radius:10px;padding:16px 22px;margin:0 0 30px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.95rem;line-height:1.55"><b>There's more to this work.</b> This paper covers the core idea. The full work goes much deeper, with more versions, design details and results, and Benny Goldstein is glad to share it with anyone interested in a licensing agreement. Patent pending. You are welcome to try these ideas for personal, non-commercial use; commercial use needs a license. Contact <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
 <h2 id="s1">1. Introduction</h2>
 
@@ -135,7 +136,7 @@
 
 <p>The usual cures all have a price. A fixed token budget cuts thinking that was still useful. A repeat penalty, which makes a repeated word less likely, acts on every token, and in code almost every token repeats something that has to repeat: a variable name, a bracket, a keyword. Training the model to think less needs data and a training run.</p>
 
-<p>This paper tests a smaller idea. Do not touch the model, and do not punish repetition in general. Watch for the one moment that matters: the model has already stated a result and keeps doubting it without finding anything new. At that moment, close the reasoning and let the model answer. A token budget is kept only as a last backstop.</p>
+<p>This paper tests a smaller idea. Do not touch the model, and do not punish repetition in general. Instead, a short rule in the serving engine recognises when the model is circling and closes the reasoning so it can answer. A token budget is kept only as a last backstop.</p>
 
 <h2 id="s2">2. Background</h2>
 
@@ -143,40 +144,13 @@
 
 <p>A reasoning model first writes a span of thinking, which ends with a special end-of-reasoning marker, and then writes its answer. Whoever runs the model can see the span as it is produced, token by token, and can insert the marker early. When the marker is inserted, the model carries on as if it had closed its thinking itself: it writes the answer from the reasoning it already has. The weights are not changed.</p>
 
-<h3>2.2 Doubt cues</h3>
-
-<p>A <b>doubt cue</b> is a word or phrase with which the model opens a re-examination of its own work. In this work the cues are "wait", "double-check", "re-check" and "actually", matched as whole words, without regard to capital letters. Cues are not bad in themselves. A real "Wait" that finds a mistake is the reason reasoning models work. The trouble is a cue that leads nowhere: the re-check ends with the same value that was already there.</p>
-
-<h3>2.3 Why not just count cues</h3>
-
-<p>A simple count of cues in the whole span would punish the models that doubt early, before they have anything to doubt. It would also close a span that is still making progress. The rule therefore counts cues only <i>after a result has been stated</i>, and only while no different result has appeared.</p>
-
 <h2 id="s3">3. The rule</h2>
 
-<h3>3.1 The main trigger</h3>
+<h3>3.1 What it does</h3>
 
-<p>The rule runs on the decoded text of the reasoning span, in the serving engine, while the model writes. It has four parts.</p>
+<p>The rule runs on the reasoning span, in the serving engine, while the model writes. When it judges that the model is circling instead of making progress, it closes the span by inserting the end-of-reasoning marker, and the model writes its answer from the reasoning it already has. The triggers, thresholds and settings that decide this moment are kept confidential.</p>
 
-<ul>
-<li><b>A stated result.</b> For maths this is a boxed value or a number after an answer phrase such as "the answer is". For code it is a fenced code block of three or more lines. The first stated result becomes the current result.</li>
-<li><b>A count of doubt cues after it.</b> Each doubt cue that appears after the current result adds one. Cues before the first stated result are not counted.</li>
-<li><b>A reset.</b> If the reasoning then states a different result, that result becomes the current one and the count goes back to zero. A doubt that found something new has earned its place.</li>
-<li><b>The close.</b> When the count reaches three, the rule closes the span at that point by inserting the end-of-reasoning marker. The model writes its answer from the reasoning it has.</li>
-</ul>
-
-<figure><img src="fig2.jpg" alt="A robot beside a slate on which it chalks one tally mark for each doubt cue; at the third tally a small gate swings shut over the thinking path." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 2.</b> The main trigger. After a result is stated, each doubt cue that finds nothing new earns a tally mark. A different result resets the tally. At the third mark the gate closes and the model writes its answer.</figcaption></figure>
-
-<p>The number three is a choice, not a law. One cue is too quick: it would close on the "Wait" that fixes a mistake. Three leaves room for one honest check and one more for luck, and in the tests below it fired on the runs that were circling.</p>
-
-<h3>3.2 The backup trigger</h3>
-
-<p>Some loops do not use the cue words at all. The model writes the same paragraph again in slightly different clothes. For these the rule has a second trigger. After the first stated result, if the latest block of 64 reasoning tokens matches an earlier block (at 58 or more of the 64 positions), the rule closes the span at the end of the later block. When both triggers would fire, the earlier one wins.</p>
-
-<p>The repeat trigger has a known flaw, which the testing found: it fired on lists. Numbered lists and tables repeat their own structure by design ("1.", "2.", "3.", or the same column headings row after row), so a repeated block there is not a loop. The rule therefore skips numbered lists and tables when it looks for a repeated block. We have not published a separate measurement of the rule with this skip in place; the tables in Section 5 come from the rule as it was first built.</p>
-
-<figure><img src="fig3.jpg" alt="Two identical rubber stamps pressing the same block pattern onto a strip of paper, the second print landing exactly on the first, with a numbered list and small table safe under an umbrella." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 3.</b> The backup trigger. The same 64-token block appearing a second time means the model is writing the same thing again, so the reasoning is closed. Numbered lists and tables repeat by design and are skipped.</figcaption></figure>
-
-<h3>3.3 What the rule never does</h3>
+<h3>3.2 What the rule never does</h3>
 
 <ul>
 <li><b>It never cuts the answer.</b> It is armed only while the reasoning span is open, and it is switched off when the model writes its own end-of-reasoning marker. The final answer is neither read nor stopped by the rule.</li>
@@ -184,15 +158,15 @@
 <li><b>It never acts on single tokens.</b> A repeat penalty reaches into every step of the writing. This rule does nothing until the model circles, and then it acts once.</li>
 </ul>
 
-<p>The rule also keeps a token budget as a backstop. A budget on its own is a blunt tool, because it ends thinking whether or not the thinking was finished. Here it is only the last resort, for the rare run that neither states a result nor repeats itself.</p>
+<p>The rule also keeps a token budget as a backstop. A budget on its own is a blunt tool, because it ends thinking whether or not the thinking was finished. Here it is only the last resort, for the rare run the rule itself does not catch.</p>
 
-<h3>3.4 Why it suits code</h3>
+<h3>3.3 Why it suits code</h3>
 
-<p>Repeat penalties are known to hurt code, because code legitimately repeats names, brackets and keywords, and a penalty on repeated tokens pushes the model off the correct token. The close rule never touches the choice of the next token. It looks at whole stretches of reasoning after a result exists, and its only effect is to end the thinking sooner. In the tests below it cut code tokens by about 40% on a 9B model.</p>
+<p>Repeat penalties are known to hurt code, because code legitimately repeats names, brackets and keywords, and a penalty on repeated tokens pushes the model off the correct token. The close rule never touches the choice of the next token. It looks at whole stretches of reasoning, and its only effect is to end the thinking sooner. In the tests below it cut code tokens by about 40% on a 9B model.</p>
 
 <h2 id="s4">4. How it was tested</h2>
 
-<p>The first test used one reasoning model of about 9 billion parameters at 16-bit precision, served with an open-source serving engine. The output limit was 8,192 tokens, and every arm used three sampling seeds. The test sets were 120 grade-school maths problems (GSM8K [1]) and 48 code tasks. The rule used a threshold of three, the four cues above, stated results as described in Section 3.1, and the repeat check with a window of 64 tokens and 58 matching positions. For comparison, the same model with a published weight edit that reduces doubt was run in the same way, and the rule was also run on top of it.</p>
+<p>The first test used one reasoning model of about 9 billion parameters at 16-bit precision, served with an open-source serving engine. The output limit was 8,192 tokens, and every arm used three sampling seeds. The test sets were 120 grade-school maths problems (GSM8K [1]) and 48 code tasks. For comparison, the same model with a published weight edit that reduces doubt was run in the same way, and the rule was also run on top of it.</p>
 
 <p>Further tests used the same 9B model on 60 long-arithmetic questions with three seeds, and on 208 short-answer and code tasks with three seeds. A larger model of about 27 billion parameters was tested on grade-school maths, competition maths, long arithmetic, short answers and code, about 1,250 graded runs in all.</p>
 
@@ -213,15 +187,15 @@
 
 <p>With no change to the model, the rule raised right answers on maths by 24.2 points and cut maths tokens by 42%. Code tokens fell by 40%. Rows that ran to the limit fell from 107 to 17. The rule matched the weight edit on accuracy (93.6% against 91.7%) and used about the same number of maths tokens, while using fewer code tokens (769 against 969). On top of the weight edit it added a further 3 points and fewer tokens, but the two overlap, because both mainly remove the loops.</p>
 
-<figure><img src="fig4.jpg" alt="A balance scale with a tall stack of paper slips on the plain pan and a much shorter stack on the close-rule pan, with a meter of right answers rising." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 4.</b> The 9B result. With the close rule the same model uses far fewer tokens, runs reach their answer instead of the output limit, and the share of right answers rises.</figcaption></figure>
+<figure><img src="fig4.jpg" alt="A balance scale with a tall stack of paper slips on the plain pan and a much shorter stack on the close-rule pan, with a meter of right answers rising." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 2.</b> The 9B result. With the close rule the same model uses far fewer tokens, runs reach their answer instead of the output limit, and the share of right answers rises.</figcaption></figure>
 
 <h3>5.2 Safe on the paired runs</h3>
 
-<p>Across the 396 paired runs (360 maths and 36 code runs that were graded), the rule produced 88 additional correct answers. Counted in the other direction, 89 answers went from wrong to right and 1 from right to wrong. The rule fired on 208 of 504 generated runs (41%): 192 times through the doubt-cue trigger and 16 times through the repeat trigger. The cue trigger does nearly all the work. The repeat trigger is the backup.</p>
+<p>Across the 396 paired runs (360 maths and 36 code runs that were graded), the rule produced 88 additional correct answers. Counted in the other direction, 89 answers went from wrong to right and 1 from right to wrong. The rule fired on 208 of 504 generated runs (41%).</p>
 
 <h3>5.3 Where the gain comes from</h3>
 
-<p>On the rows where the plain model never hits the limit, every arm in this test scored 97.9%. The whole gain is in the runs that the plain model never closes. The rule does not make a correct run more correct. It closes the runs that would otherwise run out of tokens with the answer already in hand. That is also why the harm is so small: a run that was going to finish by itself is rarely cut, because the rule needs three useless doubts first.</p>
+<p>On the rows where the plain model never hits the limit, every arm in this test scored 97.9%. The whole gain is in the runs that the plain model never closes. The rule does not make a correct run more correct. It closes the runs that would otherwise run out of tokens with the answer already in hand. That is also why the harm is so small: a run that was going to finish by itself is rarely cut, because the rule waits until the model is clearly circling.</p>
 
 <h3>5.4 Other tasks on the 9B model</h3>
 
@@ -238,17 +212,17 @@
 
 <p>On the model of about 27 billion parameters, across about 1,250 runs of grade-school maths, competition maths, long arithmetic, short answers and code, every graded answer that was correct at baseline remained correct with the rule. It was safe. It did not help. That model is stuck on only about 2% of rows, and on the hardest set a gain was seen but was inside the noise of the test.</p>
 
-<figure><img src="fig5.jpg" alt="A small robot stuck in a puddle of loops being helped by a gate, while a large robot walks straight to its answer." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 5.</b> Who it helps. A small model that gets stuck is rescued by the gate. A larger model that rarely loops walks to its answer and does not need it. The rule did no harm there, and no good either.</figcaption></figure>
+<figure><img src="fig5.jpg" alt="A small robot stuck in a puddle of loops being helped by a gate, while a large robot walks straight to its answer." width="1536" height="1024" loading="lazy"><figcaption><b>Figure 3.</b> Who it helps. A small model that gets stuck is rescued by the gate. A larger model that rarely loops walks to its answer and does not need it. The rule did no harm there, and no good either.</figcaption></figure>
 
 <h2 id="s6">6. Related work</h2>
 
-<p><b>Budget forcing.</b> Muennighoff and colleagues [2] control how long a model thinks by cutting the reasoning at a token budget, or by appending "Wait" to make it think longer. A budget treats every span alike. The close rule takes the opposite side of the same dial: it ends the thinking, but only when a result is already stated and the doubts are going nowhere.</p>
+<p><b>Budget forcing.</b> Muennighoff and colleagues [2] control how long a model thinks by cutting the reasoning at a token budget, or by appending "Wait" to make it think longer. A budget treats every span alike. The close rule takes the opposite side of the same dial: it ends the thinking, but only when the model is going nowhere.</p>
 
 <p><b>Repetition penalties.</b> Repeat penalties and related training methods reduce repeated text by lowering the odds of tokens that have already appeared [3, 4, 5]. They act on every token, so they also act on the tokens that must repeat, which is why they are known to hurt code. The close rule leaves the choice of each token alone, and acts only when the model circles.</p>
 
 <p><b>Overthinking.</b> Chen and colleagues [6] showed that reasoning models spend a large share of their tokens re-checking answers they already have. The close rule is one way of cutting that share without retraining.</p>
 
-<p><b>Early exit.</b> Work on dynamic early exit in reasoning models [7] looks for the point in a chain of thought where the model could already answer, and stops there. The close rule is a plain version of this idea, with a fixed, readable test (a stated result and three useless doubts) in place of a learned or probed one. It needs no extra model and no probe, and a person can read why it fired.</p>
+<p><b>Early exit.</b> Work on dynamic early exit in reasoning models [7] looks for the point in a chain of thought where the model could already answer, and stops there. The close rule is a plain version of this idea, with a fixed, readable test in place of a learned or probed one. It needs no extra model and no probe.</p>
 
 <p><b>Training-based cures.</b> Reasoning models trained with reinforcement learning on long chains of thought [8] show the loops this paper tries to stop, especially in smaller sizes. Training for shorter thinking is a separate way to attack the same problem, and it needs data and a training run. The close rule can be run on a model that is already trained, and removed by switching it off.</p>
 
@@ -258,10 +232,7 @@
 <li><b>It only helps small models that get stuck.</b> On the 9B model the gain comes from the runs that never close. On the 27B model, which is stuck on only about 2% of rows, the rule did no harm but gave no real gain. It is a repair, not a general boost to reasoning, and it does not make a model smarter.</li>
 <li><b>Mostly maths.</b> The main test is grade-school maths. The long-sum, fact and code results are real but smaller sets, and code was 36 graded runs in the paired count. We do not know how the rule behaves on open-ended writing, planning or tool use.</li>
 <li><b>Few models.</b> The tests used one 9B model and one 27B model. We say nothing about other sizes or families.</li>
-<li><b>The repeat trigger.</b> The repeat trigger fired on lists in testing. The skip for numbered lists and tables is the correction, and we have not published a separate measurement of the rule with it. The repeat trigger also fired on only 16 of the 208 firings, so the cue trigger carries most of the result.</li>
-<li><b>Fixed cue words.</b> The cue list is in English and covers four words. A model that doubts in other words, or in another language, will slip past the count, and the backup trigger is then the only net. More cues can be added, but each addition needs its own test.</li>
-<li><b>A stated result is needed.</b> The rule only counts after a result has been stated. A model that loops without ever stating one is only caught by the repeat trigger and the budget.</li>
-<li><b>Correct doubts can be cut.</b> A model may, after three empty doubts, find a real mistake on the fourth. The rule would have closed before that. In the paired runs this cost 1 right answer against 89 gained, but on other tasks the balance could be worse. The threshold of three is a choice that should be re-tested for each kind of task.</li>
+<li><b>Correct thinking can be cut.</b> A model may find a real mistake just after the rule has closed its reasoning. In the paired runs this cost 1 right answer against 89 gained, but on other tasks the balance could be worse, and the rule's settings should be re-tested for each kind of task.</li>
 <li><b>Seeds and sizes.</b> Three seeds is enough to see a large effect, not to measure small ones. The test sets are small, and the intervals around the figures are wide on the smaller tasks.</li>
 <li><b>Tokens, not time or energy.</b> We measured tokens. A shorter output does not always mean a proportionally shorter or cheaper batch.</li>
 <li><b>Overlap with other fixes.</b> Weight edits that reduce doubt and a prompt line asking the model not to re-check act on the same loops. Used together they overlap, and the gain of stacking is smaller than the sum.</li>
@@ -269,7 +240,7 @@
 
 <h2 id="s8">8. Conclusion</h2>
 
-<p>Many of the wasted tokens in a small reasoning model come from one habit: doubting a result it already has. A short rule in the serving engine can end that habit at the right moment. Once a result is stated, three doubt cues that add nothing new close the reasoning. The same 64-token block seen a second time, outside lists and tables, is a backup. The model then writes its answer, which the rule never touches.</p>
+<p>Many of the wasted tokens in a small reasoning model come from one habit: doubting a result it already has. A short rule in the serving engine can end that habit at the right moment and let the model write its answer, which the rule never touches.</p>
 
 <p>On a 9B model this took grade-school maths from 69.4% to 93.6% right and cut tokens by 42%, with 1 answer lost for 89 gained, and no change to the model. Because it acts only when the model circles, it does not carry the cost that repeat penalties carry for code. A token budget stays in place only as a backstop.</p>
 
