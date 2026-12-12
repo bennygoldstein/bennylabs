@@ -135,6 +135,11 @@
     if(top&&main.firstElementChild&&top.compareDocumentPosition(main.querySelector(".kicker")||main.querySelector("h1"))&4){ top.parentNode.replaceChild(m,top); }
     else main.insertBefore(m,main.querySelector(".kicker")||main.querySelector("h1")||main.firstChild);
     document.querySelectorAll(".openpill,.openbadge,.tbsoon").forEach(function(e){ e.remove(); });
+    var ic=document.createElement("style");
+    ic.textContent='img[src*="-icons/"]{background:transparent!important;box-shadow:none!important;border:0!important}img.lbic2{display:block;width:56px;height:56px;margin:0 auto 4px;object-fit:contain}';
+    document.head.appendChild(ic);
+    var B="/assets/prizes/", HI={"brain-splitting":{"School test":"bs-icons/school-test.png","Messages":"bs-icons/messages.png","Bytes":"bs-icons/bytes.png","Line score":"bs-icons/line-score.png"},"fastest-brain":{"School test":"bs-icons/school-test.png","Size":"tb-icons/sec-size.png","Seconds":"gb-icons/one-clock.webp"}}[cur];
+    if(HI) document.querySelectorAll("th").forEach(function(th){ if(th.querySelector("img")) return; var t=(th.firstChild&&th.firstChild.nodeType===3?th.firstChild.nodeValue:"").trim(); if(HI[t]){ var i=document.createElement("img"); i.className="lbic2"; i.alt=""; i.src=B+HI[t]+"?v=1"; th.insertBefore(i,th.firstChild); } });
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
 })();
