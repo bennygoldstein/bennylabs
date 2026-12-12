@@ -1,4 +1,4 @@
-/* Benny Labs Prizes: Donate Now (PayPal) + Discussion boxes. */
+/* Benny Labs Prizes: Discussion boxes. */
 (function () {
   var API = "https://bennylabs-prizes.netlify.app/.netlify/functions/comments";
   var PP = "https://www.paypal.com/donate/?business=BJDAHBAE75AQ6&no_recurring=0&currency_code=USD";
@@ -111,7 +111,6 @@
     box.appendChild(el("div", { "class": "ds-card" }, [el("h2", { text: "Finish signing in" }), el("p", { text: "Click the button to sign in to Benny Labs AI Achievements on this device." }), go, msg]));
   }
 
-  [].forEach.call(document.querySelectorAll("[data-donate]"), donate);
   [].forEach.call(document.querySelectorAll("[data-discussion]"), discussion);
   [].forEach.call(document.querySelectorAll("[data-signin]"), signInPage);
 })();
