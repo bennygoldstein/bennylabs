@@ -115,3 +115,26 @@
   [].forEach.call(document.querySelectorAll("[data-discussion]"), discussion);
   [].forEach.call(document.querySelectorAll("[data-signin]"), signInPage);
 })();
+
+/* Achievement menu: round icon buttons to every achievement (Benny, Dec 12 2026) */
+(function(){
+  var A=[["growing-brain","Growing Brain","grows-brain"],["tiny-brain","Tiny Brain","tiny-brain"],["memory-in-the-weights","Never Forget","never-forget"],["long-memory","Long Memory","long-memory"],["learn-from-hurt","Learn from Hurt","learn-from-hurt"],["self-teacher","Self-Teacher","self-teacher"],["brain-splitting","Brain Splitting","brain-splitting"],["fastest-brain","Fastest Brain","fastest-brain"],["short-road","Short Road","short-road"],["good-teacher","Good Teacher","good-teacher"],["fast-learner","Fast Learner","fast-learner"]];
+  function run(){
+    var path=location.pathname, cur=null;
+    A.forEach(function(a){ if(path.indexOf("/prizes/"+a[0]+"/")===0) cur=a[0]; });
+    if(!cur) return;
+    var main=document.querySelector("main .wrap"); if(!main||document.getElementById("achmenu")) return;
+    var css=document.createElement("style");
+    css.textContent="#achmenu{margin:6px 0 22px;text-align:center}#achmenu .achall{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;color:#134e4a;font-weight:800;font-size:1rem;margin-bottom:14px}#achmenu .achall img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #0f766e;box-shadow:0 4px 14px rgba(15,118,110,.25);margin-bottom:6px;transition:transform .15s}#achmenu .achrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px}#achmenu .ach{display:flex;flex-direction:column;align-items:center;width:84px;text-decoration:none;color:#1f2937;font-size:.78rem;font-weight:700;line-height:1.15}#achmenu .ach img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #99f6e4;background:#fff;margin-bottom:5px;transition:transform .15s,border-color .15s}#achmenu a:hover img{transform:scale(1.08);border-color:#0f766e}#achmenu .ach.cur img{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}#achmenu .ach.cur{color:#92400e}";
+    document.head.appendChild(css);
+    var m=document.createElement("nav"); m.id="achmenu"; m.setAttribute("aria-label","All AI Achievements");
+    var h='<a class="achall" href="/prizes/"><img src="/assets/prizes/prizes-card.webp" alt="">All Achievements</a><div class="achrow">';
+    A.forEach(function(a){ h+='<a class="ach'+(a[0]===cur?' cur" aria-current="page':'')+'" href="/prizes/'+a[0]+'/"><img src="/assets/prizes/'+a[2]+'-card.webp" alt="" loading="lazy">'+a[1]+'</a>'; });
+    m.innerHTML=h+'</div>';
+    var top=main.querySelector(".backwrap")||main.querySelector("p.proj-note");
+    if(top&&main.firstElementChild&&top.compareDocumentPosition(main.querySelector(".kicker")||main.querySelector("h1"))&4){ top.parentNode.replaceChild(m,top); }
+    else main.insertBefore(m,main.querySelector(".kicker")||main.querySelector("h1")||main.firstChild);
+    document.querySelectorAll(".openpill,.openbadge,.tbsoon").forEach(function(e){ e.remove(); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
+})();
