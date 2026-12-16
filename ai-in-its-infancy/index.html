@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI in its Infancy | Benny Labs Foundation</title>
-<meta name="description" content="AI in its Infancy is the Benny Labs project on making AI models do less work for the same answer. Read Paper 1: why a warm prefix cache can change the output of a layer-skipping model, and two fixes that make it exact.">
+<title>Prefix Caching Bug in Layer-Skipping LLM Inference</title>
+<meta name="description" content="When a warm KV cache changes the answer: a tested correctness check for prefix caching with layer skipping in LLM inference, and two fixes.">
 <meta name="keywords" content="AI in its infancy, AI research, prefix caching, layer skipping, depth reduction, hybrid language models, vLLM, LLM serving, Benny Labs">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Benny Goldstein, Eytan Yair Goldstein">
@@ -16,39 +16,22 @@
 <meta name="citation_abstract_html_url" content="https://bennylabs.org/ai-in-its-infancy/">
 <meta name="citation_pdf_url" content="https://bennylabs.org/ai-in-its-infancy/paper.pdf">
 <meta name="citation_language" content="en">
-<meta property="og:title" content="AI in its Infancy | Benny Labs Foundation">
-<meta property="og:description" content="AI in its Infancy is the Benny Labs project on making AI models do less work for the same answer. Read Paper 1: why a warm prefix cache can change the output of a layer-skipping model, and two fixes that make it exact.">
+<meta property="og:title" content="Prefix Caching Bug in Layer-Skipping LLM Inference">
+<meta property="og:description" content="When a warm KV cache changes the answer: a tested correctness check for prefix caching with layer skipping in LLM inference, and two fixes.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://bennylabs.org/ai-in-its-infancy/">
 <meta property="og:image" content="https://bennylabs.org/assets/research/share/ai-in-its-infancy-page.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A napkin sketch: skipped layers stop at the last reusable cache block, and the tail runs at full depth">
 <meta property="article:published_time" content="2026-11-21">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AI in its Infancy | Benny Labs Foundation">
-<meta name="twitter:description" content="AI in its Infancy is the Benny Labs project on making AI models do less work for the same answer. Read Paper 1: why a warm prefix cache can change the output of a layer-skipping model, and two fixes that make it exact.">
+<meta name="twitter:title" content="Prefix Caching Bug in Layer-Skipping LLM Inference">
+<meta name="twitter:description" content="When a warm KV cache changes the answer: a tested correctness check for prefix caching with layer skipping in LLM inference, and two fixes.">
 <meta name="twitter:image" content="https://bennylabs.org/assets/research/share/ai-in-its-infancy-page.jpg">
 <meta name="theme-color" content="#15803d">
 <link rel="canonical" href="https://bennylabs.org/ai-in-its-infancy/">
 <link rel="alternate" type="text/markdown" href="https://bennylabs.org/ai-in-its-infancy/paper.md" title="Paper 1 as plain Markdown">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316a34a'/%3E%3Cpath d='M41 20h18v20l15 28a7 7 0 0 1-6 11H32a7 7 0 0 1-6-11l15-28z' fill='none' stroke='%23bef264' stroke-width='6' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='58' r='6' fill='%23bef264'/%3E%3Ccircle cx='70' cy='24' r='5' fill='%2384cc16'/%3E%3C/svg%3E">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {"@type": "ScholarlyArticle", "@id": "https://bennylabs.org/ai-in-its-infancy/#paper", "headline": "When a Warm Cache Changes the Answer in Reduced-Depth Inference", "alternativeHeadline": "A correctness note on prefix caching with document-only depth plans on a hybrid model",
-     "author": [{"@type": "Person", "name": "Benny Goldstein", "affiliation": {"@type": "NonprofitOrganization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}},
-                {"@type": "Person", "name": "Eytan Yair Goldstein", "affiliation": {"@type": "NonprofitOrganization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}],
-     "datePublished": "2026-11-21", "dateModified": "2026-11-21", "inLanguage": "en", "url": "https://bennylabs.org/ai-in-its-infancy/", "mainEntityOfPage": "https://bennylabs.org/ai-in-its-infancy/",
-     "image": "https://bennylabs.org/assets/research/share/ai-in-its-infancy-page.jpg", "abstract": "Two ways of making long-document question answering cheaper are often wanted together. Depth reduction lets most document tokens run through fewer layers. Prefix caching stores the state of a document once and reuses it for every later question. We show that one way of combining them gives different outputs depending on whether the cache is warm, and we show two ways to remove the difference.",
-     "keywords": ["prefix caching", "layer skipping", "early exit", "depth reduction", "hybrid language models", "linear attention", "vLLM", "inference correctness", "KV cache", "LLM serving"],
-     "publisher": {"@type": "NonprofitOrganization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/", "logo": "https://bennylabs.org/assets/logo.jpg"},
-     "isPartOf": {"@type": "ResearchProject", "name": "AI in its Infancy", "url": "https://bennylabs.org/ai-in-its-infancy/"}},
-    {"@type": "BreadcrumbList", "itemListElement": [
-      {"@type": "ListItem", "position": 1, "name": "Benny Labs Foundation", "item": "https://bennylabs.org/"},
-      {"@type": "ListItem", "position": 2, "name": "AI in its Infancy", "item": "https://bennylabs.org/ai-in-its-infancy/"}]}
-  ]
-}
-</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ScholarlyArticle", "@id": "https://bennylabs.org/ai-in-its-infancy/#paper", "headline": "When a Warm Cache Changes the Answer in Reduced-Depth Inference", "alternativeHeadline": "A correctness note on prefix caching with document-only depth plans on a hybrid model", "author": [{"@type": "Person", "name": "Benny Goldstein", "affiliation": {"@type": "NonprofitOrganization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}, {"@type": "Person", "name": "Eytan Yair Goldstein", "affiliation": {"@type": "NonprofitOrganization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}], "datePublished": "2026-11-21", "dateModified": "2026-12-16", "inLanguage": "en", "url": "https://bennylabs.org/ai-in-its-infancy/", "mainEntityOfPage": "https://bennylabs.org/ai-in-its-infancy/", "image": "https://bennylabs.org/assets/research/share/ai-in-its-infancy-page.jpg", "abstract": "Two ways of making long-document question answering cheaper are often wanted together. Depth reduction lets most document tokens run through fewer layers. Prefix caching stores the state of a document once and reuses it for every later question. We show that one way of combining them gives different outputs depending on whether the cache is warm, and we show two ways to remove the difference.", "keywords": ["KV cache and prefix caching", "Faster LLM inference", "Long-context AI and LLM long memory", "prefix caching", "layer skipping", "early exit", "depth reduction", "hybrid language models", "linear attention", "vLLM", "inference correctness", "KV cache", "LLM serving", "AI in its infancy", "AI research", "Benny Labs"], "publisher": {"@type": "NonprofitOrganization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/", "logo": "https://bennylabs.org/assets/logo.jpg", "@id": "https://bennylabs.org/#org"}, "isPartOf": {"@type": "ResearchProject", "name": "AI in its Infancy", "url": "https://bennylabs.org/ai-in-its-infancy/"}, "about": [{"@type": "Thing", "name": "KV cache and prefix caching"}, {"@type": "Thing", "name": "Faster LLM inference"}, {"@type": "Thing", "name": "Long-context AI and LLM long memory"}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Benny Labs Foundation", "item": "https://bennylabs.org/"}, {"@type": "ListItem", "position": 2, "name": "AI in its Infancy", "item": "https://bennylabs.org/ai-in-its-infancy/"}]}]}</script>
 <style>
 :root{--green:#16a34a;--green-deep:#15803d;--green-dark:#14532d;--ink:#0d1f14;--slate:#40614e;--line:#dcece1;--wash:#f1faf3;--paper:#fff;
 --napkin:#f7f0e1;--napkin-line:#e6d9bd;--pen:#1d2b8f;--red:#c8281c;--wood:#3a2415;--maxw:1120px;--read:760px}
@@ -135,7 +118,7 @@ article.paper{padding:26px 18px;border-radius:14px}.toc ol{columns:1}.tbl pre{fo
 </div></section>
 
 <section id="purpose"><div class="wrap">
-  <div class="section-head"><div class="kicker">Why Benny Labs does this</div><h2>Our purpose is to perfect the AI.</h2></div>
+  <div class="section-head"><div class="kicker">Why Benny Labs does this</div><!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">KV cache and prefix caching</a>, <a href="/guides/faster-llm-inference/">Faster LLM inference</a>, <a href="/guides/llm-long-memory/">Long-context AI and LLM long memory</a>.</p><!--/seo:lead--><h2>Our purpose is to perfect the AI.</h2></div>
   <div class="prose">
     <p>Benny Labs Foundation is a nonprofit for research, invention and education. In AI, our goal is simple to say and hard to do: make AI models better at what they already do, and cheaper to run, so that more people can use them.</p>
     <p>Most of the cost of an AI answer is arithmetic that changes nothing. A model with dozens of layers spends all of them on every word. Much of our work asks one question from many directions: <strong>which of those steps are really needed?</strong></p>
@@ -274,9 +257,9 @@ The planned run lost no length-by-position cell against plain or against a unifo
 </div></section>
 </main>
 
-<footer><div class="wrap foot">
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: KV cache and prefix caching, Faster LLM inference, Long-context AI and LLM long memory</h2><ul><li><a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a>. Output tokens fell from 17,235 to 2,002 with no answer lost on 82 prompts.</li><li><a href="/energy-not-tokens/paper/">Token savings vs energy savings in LLM serving</a>. Refilling the batch turned an 11.9% token cut into 19.4% less energy per correct answer.</li><li><a href="/dynamic-beads/paper/">Dynamic Beads: faster LLM prompt reading with one tag per token</a>. Prompt reading 1.41 to 1.47 times as fast on Qwen3.8-27B.</li><li><a href="/guides/faster-llm-inference/">Faster LLM inference</a>: What makes answers come back sooner, with measured results.</li><li><a href="/guides/llm-long-memory/">LLM long memory</a>: How to give an AI long-term memory, and how to test it.</li><li><a href="/prizes/long-memory/">Long Memory</a> challenge (LLM long memory): record 78.4, previous record 71.9.</li><li><a href="/prizes/fastest-brain/">Fastest Brain (Grade School)</a> challenge (faster LLM inference): record 110 s, previous record 131 s.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer><div class="wrap foot">
   <span>© 2026 Benny Labs Foundation Inc. A 501(c)(3) nonprofit public charity.</span>
   <span><a href="/">Home</a> · <a href="/#projects">Projects</a> · <a href="/contact/">Contact</a></span>
-</div></footer>
+</div><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
 </body>
 </html>
