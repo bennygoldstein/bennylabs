@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://bennylabs.org/about/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/ai-in-its-infancy/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/audited-stopping/paper/</loc><lastmod>2026-12-16</lastmod></url>
@@ -18,7 +18,7 @@
   <url><loc>https://bennylabs.org/guides/reduce-llm-token-usage/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/guides/small-efficient-ai-models/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/human-stamp/paper/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bennylabs.org/</loc><lastmod>2026-12-16</lastmod><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-blueprint-healthy-kitchen-longevity.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-cycling-trail.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-dynamic-beads-ai-architecture-book.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-gym-workout-healthy-longevity.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-inventor-cutting-steel-prototype.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-inventor-steel-parts-prototype-build.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-inventor-wearable-arm-brace-prototype.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-spartan-race-obstacle-wall.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-talking-ai-with-nephew-yonathan.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-goldstein-teaching-dynamic-beads-ai-tokens.webp</image:loc></image:image><image:image><image:loc>https://bennylabs.org/assets/benny/benny-labs-ai-research-desk-llm-experiments.webp</image:loc></image:image></url>
   <url><loc>https://bennylabs.org/learn/ai-costs/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/learn/evaluate-an-invention/</loc><lastmod>2026-10-16</lastmod></url>
   <url><loc>https://bennylabs.org/learn/</loc><lastmod>2026-10-16</lastmod></url>
