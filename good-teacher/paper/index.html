@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curriculum Learning: 9 to 12 Times Fewer Lessons</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Curriculum Learning: 9 to 12 Times Fewer Lessons">
+<meta property="og:description" content="Same student, same hidden exam, new lessons. A lesson plan, four rival brains and a mistake notebook reach 90% with 9 to 12 times fewer lessons.">
+<meta property="og:url" content="https://bennylabs.org/good-teacher/paper/">
+<meta property="og:image" content="https://bennylabs.org/good-teacher/paper/hero.jpg">
+<meta property="og:image:alt" content="A robot teacher hands lesson cards sorted from small to large to one small robot student at a school desk">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Curriculum Learning: 9 to 12 Times Fewer Lessons">
+<meta name="twitter:description" content="Same student, same hidden exam, new lessons. A lesson plan, four rival brains and a mistake notebook reach 90% with 9 to 12 times fewer lessons.">
+<meta name="twitter:image" content="https://bennylabs.org/good-teacher/paper/hero.jpg">
+<meta name="description" content="Same student, same hidden exam, new lessons. A lesson plan, four rival brains and a mistake notebook reach 90% with 9 to 12 times fewer lessons.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="curriculum learning, data-efficient training, machine teaching, sample efficiency, small language models, hard example mining, lesson order, AI efficiency benchmarks">
+<meta name="citation_title" content="The Good Teacher: Lesson Order That Trains a Language Model with 9 to 12 Times Fewer Lessons">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/good-teacher/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "The Good Teacher: Lesson Order That Trains a Language Model with 9 to 12 Times Fewer Lessons", "name": "The Good Teacher: Lesson Order That Trains a Language Model with 9 to 12 Times Fewer Lessons", "description": "Same student, same hidden exam, new lessons. A lesson plan, four rival brains and a mistake notebook reach 90% with 9 to 12 times fewer lessons.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/good-teacher/paper/", "mainEntityOfPage": "https://bennylabs.org/good-teacher/paper/", "image": "https://bennylabs.org/good-teacher/paper/hero.jpg", "keywords": ["curriculum learning", "data-efficient training", "machine teaching", "sample efficiency", "small language models", "hard example mining", "lesson order", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Curriculum learning"}, {"@type": "Thing", "name": "Data-efficient training"}, {"@type": "Thing", "name": "Machine teaching"}, {"@type": "Thing", "name": "Small language models"}]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Curriculum learning and data-efficient training</div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="A tall friendly robot teacher at a chalkboard hands a row of lesson cards, sorted from small to large, to one small robot student at a wooden school desk. A sealed exam envelope lies beside the desk. Labels read: Same student, Same hidden exam, Better lessons." width="1527" height="1024"></figure>
+<div class="kicker">Working paper &middot; Curriculum learning and data-efficient training</div>
+<h1>The Good Teacher: Lesson Order That Trains a Language Model with 9 to 12 Times Fewer Lessons</h1>
+<p class="sub">The student never changes and the exam never changes. Only the lessons, and the order they come in, decide how fast it learns</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 11 to 14, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/prizes/good-teacher/">data-efficient AI training</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>"If the pupil doesn't learn well, it's the teacher's fault." We turned that saying into a measurement. One small language model, the student, is fixed: the same brain, the same starting numbers, the same training recipe. One hidden exam is fixed. The only thing that may change is the teaching: which lessons the student is shown and in what order. The score is the number of lessons it takes to reach 90% on the hidden exam. Fewer is better.</p>
+<p>Lessons in random order needed 16.4 million. Short lessons first, then longer ones, needed <b>5.17 million</b>, about 3 times fewer. A teacher that lets a private twin of the student try the lessons first, and passes on the hard ones, needed <b>2.89 million</b>, and a later version <b>2.52 million</b> (the middle of 12 runs, all 12 passing on fresh questions).</p>
+<p>In a second set of tests we stacked three ideas: a lesson plan, four rival brains that learn side by side, and a notebook of recent mistakes. Together they reached 90% in <b>691,200 lessons</b>, against 6.1 to 8.1 million for the same plan with one ordinary brain: <b>9 to 12 times fewer</b>. On a real language model of 360 million parameters, the lesson plan alone cut the lessons to the 70% mark by about half. And in a one-hour training run, moving new facts to the end of the hour lifted the score from 71.6 to 83.4.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. Section 5 gives the main ideas. Section 6 lists what did not work. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> curriculum learning, data-efficient training, machine teaching, sample efficiency, small language models, hard example mining, lesson order, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The student, the subject and the exam</a></li>
+<li><a href="#s3">3. What the teacher may change</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. How it works, in brief</a></li>
+<li><a href="#s6">6. What did not work</a></li>
+<li><a href="#s7">7. Related work</a></li>
+<li><a href="#s8">8. Scope and limits</a></li>
+<li><a href="#s9">9. Conclusion</a></li>
+<li><a href="#s10">10. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Training an AI model costs months of rented machines, and much of that time goes to lessons that teach little. Most research answers with a better brain or more data. This paper holds the brain still and asks a teacher's question: with the same student, how much does the teaching alone matter?</p>
+<p>The answer turned out to be large. Between the worst and the best teaching we measured, the same student needed several times fewer lessons to reach the same mark on the same exam. Nothing about the student changed.</p>
+<p>Most AI contests fix the data and let people change the model. Our <a href="/prizes/good-teacher/">Good Teacher</a> benchmark does the opposite. The research field called machine teaching studies this question mostly on paper; here it is measured, with a fixed student, a hidden exam and repeat runs.</p>
+<p>This paper makes four contributions:</p>
+<ul>
+<li>A strict way to score teaching: one fixed student, one hidden exam, lessons counted with repeats (Section 2).</li>
+<li>Three steps of better teaching on that student, from 16.4 million lessons down to 2.52 million (Sections 4.1 and 4.2).</li>
+<li>A stack of plan, rivals and mistake notebook that reaches 90% in 691,200 lessons, 9 to 12 times fewer than the plan with one brain, with a check on a real 360-million-parameter model (Sections 4.3 and 4.4).</li>
+<li>An honest list of the teaching tricks that did not help (Section 6).</li>
+</ul>
+
+<h2 id="s2">2. The student, the subject and the exam</h2>
+<p><b>The student.</b> A small transformer of about 1.8 million numbers. It starts from random numbers and knows nothing. Its training recipe is fixed: 512 lessons per step, the AdamW optimizer, learning rate 0.0003. Nobody may change the student, its starting numbers or the recipe.</p>
+<p><b>The subject.</b> Tock is a tiny made-up calculator language: digits and six words (add, mul, sub, dup, swap, drop). A lesson is one Tock program with its true answer, the number left at the end. Because Tock is invented, the student cannot lean on anything learned elsewhere.</p>
+<p><b>The exam.</b> The hidden exam is made of programs 10 to 12 steps long. No exam program, and nothing copied from the exam, may appear in a lesson. There are three pass marks: 50%, 70% and 90%. This paper reports mostly the hardest one, 90%.</p>
+<table><caption><b>Table 1. How teaching is scored.</b></caption>
+<tr><th>Rule</th><th>What it means</th></tr>
+<tr><td>Score</td><td>Lessons the student has seen when it first reaches the pass mark. Repeats count.</td></tr>
+<tr><td>Checks</td><td>The exam is given every 25,600 lessons, so every score is a multiple of 25,600.</td></tr>
+<tr><td>Repeat runs</td><td>Each teacher is run several times. The middle run counts, not the best.</td></tr>
+<tr><td>Fresh questions</td><td>A record is confirmed on 1,000 fresh programs the teacher never saw.</td></tr>
+<tr><td>Record step</td><td>A new record must be at least 10% under the old one.</td></tr>
+</table>
+
+<h2 id="s3">3. What the teacher may change</h2>
+<p>A teacher hands in a lesson plan: lessons in an order. It may repeat lessons, mix easy and hard, or come back to old ones. We tested four kinds of teaching, each building on the one before.</p>
+<ul>
+<li><b>Random order.</b> Programs of all lengths, shuffled. This is the plain baseline.</li>
+<li><b>Short to long.</b> Short programs first, then longer ones, ending on the hard step.</li>
+<li><b>Shadow Teacher.</b> A private twin of the student tries candidate lessons first, and the teacher passes on the ones the twin finds hard.</li>
+<li><b>The stack.</b> A lesson plan, four rival brains that learn side by side, and a notebook that brings back recent mistakes.</li>
+</ul>
+<figure><img src="order.jpg" alt="A small robot climbs a staircase made of paper lesson strips. Each step is a little longer than the one before. At the top waits a sealed exam envelope. Labels read: Short lessons first, Then longer, Hidden exam." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Short to long. Each lesson is a small step up from the last.</figcaption></figure>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Order: short lessons first</h3>
+<p>With lessons in random order, the student needed 16.4 million lessons to reach 90%. With short programs first and longer ones after, it needed <b>5,171,200</b>, about 3 times fewer. The first marks on the three levels were 537,600 lessons for 50%, 1,587,200 for 70% and 5,171,200 for 90%.</p>
+<p>A second finding mattered as much as the order. <b>What you show matters more than when you show it.</b> Our first lesson maker wasted many lessons on programs whose answer is simply their last digit. When it stopped making those, the student scored 66.5% instead of 53% with the same effort. Clever reordering on top of that changed little (Section 6).</p>
+
+<h3>4.2 Picking: let a twin find the hard lessons</h3>
+<p>The next step came from a teacher that chooses lessons by how hard they are for this student, right now. It cannot ask the judged student, so it keeps a twin (Section 5). Table 2 and Figure 1 show the path of the 90% record.</p>
+<table><caption><b>Table 2. Lessons to reach 90% on the hidden exam. Same student, same exam, four teachers.</b></caption>
+<tr><th>Teacher</th><th>Lessons to 90%</th><th>Against random order</th><th>How it was confirmed</th></tr>
+<tr><td>Random order</td><td>16.4 million</td><td>1 time</td><td>Baseline</td></tr>
+<tr><td>Short to long</td><td>5,171,200</td><td>about 3 times fewer</td><td>First record</td></tr>
+<tr><td>Shadow Teacher</td><td>2,892,800</td><td>about 5.7 times fewer</td><td>Middle of 3 runs, 1,000 fresh programs</td></tr>
+<tr><td>Shadow Teacher, twin picks every lesson</td><td>2,521,600</td><td>about 6.5 times fewer</td><td>Middle of 12 runs; all 12 reached 90% on 1,000 fresh programs</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="Bar chart of lessons needed to reach 90 percent on the hidden exam: random order 16.4 million, short to long 5.17 million, Shadow Teacher 2.89 million, Shadow Teacher where the twin picks every lesson 2.52 million." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g font-size="13" fill="#17202b">
+<text x="170" y="46" text-anchor="end">Random order</text><rect x="180" y="30" width="460" height="24" rx="3" fill="#9aa7b4"/><text x="648" y="47" font-weight="700">16.4 million</text>
+<text x="170" y="96" text-anchor="end">Short to long</text><rect x="180" y="80" width="145" height="24" rx="3" fill="#b7791f"/><text x="333" y="97" font-weight="700">5.17 million</text>
+<text x="170" y="146" text-anchor="end">Shadow Teacher</text><rect x="180" y="130" width="81" height="24" rx="3" fill="#1e5a8a"/><text x="269" y="147" font-weight="700">2.89 million</text>
+<text x="170" y="196" text-anchor="end">Twin picks every lesson</text><rect x="180" y="180" width="71" height="24" rx="3" fill="#1e5a8a"/><text x="259" y="197" font-weight="700">2.52 million</text>
+</g>
+<line x1="180" y1="20" x2="180" y2="214" stroke="#17202b" stroke-width="1"/>
+<text x="180" y="236" font-size="12" fill="#4b5866">Lessons seen before the student first scores 90% (shorter bar is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> The same student and the same hidden exam under four teachers. Only the lessons and their order differ.</figcaption></figure>
+<p>The Shadow Teacher also set the marks on the easier levels: 256,000 lessons for 50% and 665,600 for 70%, each the middle of 3 runs and confirmed on fresh programs.</p>
+<figure><img src="shadow.jpg" alt="Behind a folding screen a small robot, the twin, tries a pile of lesson cards and sorts them into trays. A tall robot teacher carries one tray to an identical small robot at a school desk. Labels read: Twin tries first, Hard ones chosen, Real student learns." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The Shadow Teacher. A twin tries the lessons first, so the real student gets the ones worth its time.</figcaption></figure>
+<p><b>How hard should a lesson be?</b> One test compared three aims on three runs each (Table 3). Aiming at easy lessons started fast and then took about twice as long to finish, because easy lessons stop teaching. Aiming at lessons the twin gets right only some of the time was fastest early, with 47% fewer lessons to the first mark, 16% fewer to the second, and about level at the finish.</p>
+<table><caption><b>Table 3. How hard should the chosen lessons be? Lessons to each pass mark, middle of 3 runs.</b></caption>
+<tr><th>The teacher aims at</th><th>To 50%</th><th>To 70%</th><th>To 90%</th></tr>
+<tr><td>The hardest lessons</td><td>486,400</td><td>819,200</td><td>2,995,200</td></tr>
+<tr><td>Easy lessons</td><td>384,000</td><td>1,254,400</td><td>6,144,000</td></tr>
+<tr><td>Hard but doable lessons</td><td>256,000</td><td>691,200</td><td>2,918,400</td></tr>
+</table>
+
+<h3>4.3 The stack: plan, rivals and a mistake notebook</h3>
+<p>A second set of tests asked whether three separate ideas add up. These tests have their own baselines, so the numbers in Table 4 should be compared with each other, not with Table 2.</p>
+<table><caption><b>Table 4. Stacking tests. Lessons to reach 90% on the hidden exam.</b></caption>
+<tr><th>What was used</th><th>Lessons to 90%</th></tr>
+<tr><td>Lesson plan, one ordinary brain</td><td>6.1 to 8.1 million</td></tr>
+<tr><td>Four rival brains, no plan</td><td>2.2 million</td></tr>
+<tr><td>Simple short-to-long plan + four rivals</td><td>1.8 million</td></tr>
+<tr><td>Lesson plan + four rivals</td><td>870,400 (a second run: 1,254,400)</td></tr>
+<tr><td><b>Lesson plan + four rivals + mistake notebook</b></td><td><b>691,200</b></td></tr>
+</table>
+<p>The full stack reached 90% in <b>691,200 lessons</b>. The same plan with one ordinary brain needed 6.1 to 8.1 million, so the stack used <b>9 to 12 times fewer lessons</b>. The plan is the key part: the same four rivals with a simple short-to-long plan needed 1.8 million, about twice as many as with the better plan.</p>
+<p>The notebook brings back mistakes the student made recently. Adding it cut the count from 870,400 to 691,200, which is 21% fewer lessons. Of those, 518,784 were new lessons, 40% fewer new lessons than without the notebook. The rest were repeats of what had gone wrong.</p>
+<figure><img src="stack.jpg" alt="A tall robot teacher feeds one stream of lesson cards to four small robot students sitting at four desks. On the front desk lies an open notebook with entries circled in red. Labels read: Lesson plan, Four rivals, Mistake notebook." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The stack. One plan, four rivals, and a notebook of what went wrong.</figcaption></figure>
+
+<h3>4.4 A real language model</h3>
+<p>Tock is a toy subject, so we tried the lesson plan on a real language model of 360 million parameters. With lessons in random order it reached 70% after 1.05 to 1.24 million lessons. With the lesson plan it got there after 550,000 to 576,000, <b>about half</b>.</p>
+<p>The other two parts did not carry over. Plan plus notebook needed 627,000 to 781,000 lessons, more than the plan alone. Adding rivals cost four times the computing and was no better. On the larger model, the plan is the part that pays.</p>
+
+<h3>4.5 Order inside a one-hour run</h3>
+<p>Lesson order also matters when the limit is time. In our Fast Learning test a brain is trained from scratch for one hour on one rented H100 graphics card, then sits an exam whose score subtracts what guessing alone would get. The first mark was 71.6 (words 91, sense 68, newly taught facts 56).</p>
+<p>The exam includes made-up facts that are created when the timer starts, so the brain can only know them from that hour. When these facts were shown 30 times late in training, the brain got 35% of them right, against 1.7% for facts it was never taught. A few showings early in the hour were not learned at all.</p>
+<p>So we moved all the new facts into the last tenth of the hour. The score rose from <b>71.6 to 83.4</b>. A repeat run scored 87.6, and the mark counts the lower of the two. The price is visible: taught facts rose from about 69 to 89, but the words score fell to 70. Late lessons are remembered best, and they push a little of the earlier learning aside.</p>
+
+<h2 id="s5">5. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas.</p>
+<ul>
+<li><b>Do not waste lessons.</b> Before any ordering, the lesson maker stops producing problems the student can answer by a shortcut, such as programs whose answer is just their last digit. Every lesson has to need the skill.</li>
+<li><b>Short first, long last.</b> The plan starts with short programs and moves to longer ones, and it ends on the hard step. Lessons are made the same way the exam makes its questions, so nothing the student practises is off target.</li>
+<li><b>A twin behind a screen.</b> The teacher trains its own copy of the student from a different random start. The judged student never shapes the plan; only the twin does. Whatever the twin finds hard, the real student probably will too.</li>
+<li><b>Draw many, hand over some.</b> For each step the teacher draws more candidate lessons than it needs. The twin tries them, and the teacher hands over mostly the hard ones, plus some chosen at random so the student keeps seeing the whole range.</li>
+<li><b>Hard but doable.</b> The best lessons are the ones the twin gets right only some of the time. Too easy teaches nothing new, and Table 3 shows how much that slows the finish.</li>
+<li><b>Rivals.</b> Four brains learn the same lessons side by side, and the first to pass counts. The plan and the rivals multiply: each alone is far behind the two together.</li>
+<li><b>The mistake notebook.</b> Part of every step is set aside to re-teach what the student got wrong lately, an idea carried over from our <a href="/prizes/learn-from-hurt/">Learn from Hurt</a> work. We call it the hurt notebook.</li>
+<li><b>New facts go last.</b> In a run with a fixed clock, facts that must be remembered are packed near the end, where they are least likely to be overwritten.</li>
+</ul>
+
+<h2 id="s6">6. What did not work</h2>
+<p>Most of what we tried failed. These results matter as much as the wins, because they say where not to spend lessons.</p>
+<ul>
+<li><b>Reordering tricks on the first teacher.</b> Spaced review boxes cost 5 points. Stitching short programs together cost 5.5. Short review items, and moving up only when the student is ready, both tied. None passed our bar of 3 points.</li>
+<li><b>A ladder of program beginnings.</b> Teaching the first part of a program, then a longer part, needed 8.6 to 9.7 million lessons. The short beginnings crowded out practice on full-length programs.</li>
+<li><b>Warming up on plain lessons</b> before the twin starts picking was 6% worse. Bigger piles of candidates, hardest-first with no aim, wrong-answers-first and plain replay of old lessons also lost; replay was about twice as slow.</li>
+<li><b>Showing part of the answer</b> and then less of it over time was 65% worse than the plan with rivals (1,433,600 lessons).</li>
+<li><b>More on top of the stack.</b> Rivals that copy the leader (1,075,200), rivals plus picking the hard ones (1,459,200) and all three add-ons together (972,800) were worse than plan and rivals alone.</li>
+<li><b>In the one-hour run,</b> blending saved copies of the brain, a longer slow-down at the end, far more repeats of each fact and bigger batches did not help.</li>
+<li><b>Short to long has a ceiling of its own.</b> After the 5.17 million mark, new tries with order alone landed between 4.6 and 5.8 million. The next gain needed a different idea, the twin.</li>
+</ul>
+
+<h2 id="s7">7. Related work</h2>
+<p>Starting small is an old idea. Elman [1] showed that a network can learn grammar better when it begins with simple input, and Bengio and others [2] named the field curriculum learning. Self-paced learning [3] lets the learner choose easy examples first. Graves and others [4] built teachers that pick the next task automatically. The saying "hard but doable" goes back to Vygotsky's zone of proximal development [5].</p>
+<p>Choosing lessons by difficulty is also well studied. Online batch selection [6] and online hard example mining [7] train on the examples with the highest loss. Prioritized experience replay [8] brings back the experiences a learner got most wrong, the same instinct as our mistake notebook. The closest to our twin is the work of Mindermann and others [9], who use a second small model to choose points that are learnable and not yet learnt. Running several learners side by side is related to population based training [10].</p>
+<p>Machine teaching [11] and learning to teach [12] study the teacher as the thing to design. BabyLM [13] fixes the data and lets entrants change the model; dataset distillation [14] shrinks the data itself, mostly for images. None of these ideas is new here and we do not claim them as such. What we add is a fixed student, a hidden exam, a count of lessons as the single score, and a full report of which combinations helped and which did not.</p>
+
+<h2 id="s8">8. Scope and limits</h2>
+<ul>
+<li><b>The main subject is a toy.</b> Tock is a tiny made-up language and the student has about 1.8 million numbers. The 9 to 12 times saving was measured there, not on a large model.</li>
+<li><b>The real-model check is partial.</b> On the 360-million-parameter model the plan alone halved the lessons to 70%. The notebook and the rivals did not help there, and we did not measure the 90% mark.</li>
+<li><b>Lessons are not computing.</b> The score counts lessons. The twin has to be trained too, and four rivals use about four times the computing per lesson. Where data is scarce and computing is cheap this is a good trade; elsewhere it may not be.</li>
+<li><b>Few runs.</b> Most marks are the middle of 3 runs. Only the 2,521,600 mark rests on 12. The stacking tests rest on fewer runs, and the 5.17 million mark was not re-checked on fresh programs.</li>
+<li><b>Two sets of tests.</b> Tables 2 and 4 come from different test benches with different baselines. We do not multiply their savings together.</li>
+<li><b>The one-hour result has a cost.</b> It raised the total and the facts score and lowered the words score, and its exam is noisy enough that we count the lower of two runs.</li>
+<li><b>Our own tests.</b> We built the student, the subject and the exams, and the recipe is given here only in outline.</li>
+</ul>
+
+<h2 id="s9">9. Conclusion</h2>
+<p>The same small language model, facing the same hidden exam, needed 16.4 million lessons under a careless teacher and 2.52 million under a careful one. With a lesson plan, four rivals and a mistake notebook, it reached 90% in 691,200 lessons, 9 to 12 times fewer than the same plan with one brain. On a real 360-million-parameter model the plan alone cut the lessons by about half.</p>
+<p>The advice from these tests is short. First stop wasting lessons. Then go from short to long. Then let a twin find what is hard but doable, and bring back recent mistakes. A student can only learn as well as the teacher teaches, and here the teaching alone was worth several times the lessons.</p>
+<p>Related Benny Labs papers: <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>, <a href="/brain-splitting/paper/">Brain Splitting</a> and <a href="/one-brain-many-machines/paper/">One Brain, Many Machines</a>. All papers are on the <a href="/research/">research page</a>.</p>
+
+<h2 id="s10">10. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and train with fewer lessons. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>J. L. Elman, "Learning and development in neural networks: the importance of starting small," Cognition, vol. 48, no. 1, pp. 71-99, 1993.</li>
+<li>Y. Bengio, J. Louradour, R. Collobert, J. Weston, "Curriculum Learning," Proceedings of the 26th International Conference on Machine Learning (ICML), 2009.</li>
+<li>M. P. Kumar, B. Packer, D. Koller, "Self-Paced Learning for Latent Variable Models," Advances in Neural Information Processing Systems (NeurIPS), 2010.</li>
+<li>A. Graves, M. G. Bellemare, J. Menick, R. Munos, K. Kavukcuoglu, "Automated Curriculum Learning for Neural Networks," arXiv:1704.03003, 2017. <a href="https://arxiv.org/abs/1704.03003">arxiv.org/abs/1704.03003</a></li>
+<li>L. S. Vygotsky, "Mind in Society: The Development of Higher Psychological Processes," Harvard University Press, 1978.</li>
+<li>I. Loshchilov, F. Hutter, "Online Batch Selection for Faster Training of Neural Networks," arXiv:1511.06343, 2015. <a href="https://arxiv.org/abs/1511.06343">arxiv.org/abs/1511.06343</a></li>
+<li>A. Shrivastava, A. Gupta, R. Girshick, "Training Region-based Object Detectors with Online Hard Example Mining," arXiv:1604.03540, 2016. <a href="https://arxiv.org/abs/1604.03540">arxiv.org/abs/1604.03540</a></li>
+<li>T. Schaul, J. Quan, I. Antonoglou, D. Silver, "Prioritized Experience Replay," arXiv:1511.05952, 2015. <a href="https://arxiv.org/abs/1511.05952">arxiv.org/abs/1511.05952</a></li>
+<li>S. Mindermann, J. Brauner, M. Razzak, and others, "Prioritized Training on Points that are Learnable, Worth Learning, and Not Yet Learnt," arXiv:2206.07137, 2022. <a href="https://arxiv.org/abs/2206.07137">arxiv.org/abs/2206.07137</a></li>
+<li>M. Jaderberg, V. Dalibard, S. Osindero, and others, "Population Based Training of Neural Networks," arXiv:1711.09846, 2017. <a href="https://arxiv.org/abs/1711.09846">arxiv.org/abs/1711.09846</a></li>
+<li>X. Zhu, "Machine Teaching: An Inverse Problem to Machine Learning and an Approach Toward Optimal Education," Proceedings of the AAAI Conference on Artificial Intelligence, 2015.</li>
+<li>Y. Fan, F. Tian, T. Qin, X.-Y. Li, T.-Y. Liu, "Learning to Teach," arXiv:1805.03643, 2018. <a href="https://arxiv.org/abs/1805.03643">arxiv.org/abs/1805.03643</a></li>
+<li>A. Warstadt, L. Choshen, A. Mueller, and others, "Call for Papers - The BabyLM Challenge: Sample-efficient pretraining on a developmentally plausible corpus," arXiv:2301.11796, 2023. <a href="https://arxiv.org/abs/2301.11796">arxiv.org/abs/2301.11796</a></li>
+<li>T. Wang, J.-Y. Zhu, A. Torralba, A. A. Efros, "Dataset Distillation," arXiv:1811.10959, 2018. <a href="https://arxiv.org/abs/1811.10959">arxiv.org/abs/1811.10959</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "The Good Teacher: Lesson Order That Trains a Language Model with 9 to 12 Times Fewer Lessons," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/good-teacher/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests ran on rented machines paid for by Benny Labs. No model publisher or other party supported this work. The recipe is given only in outline, as stated in Section 8.</div>
+<p class="kw">Keywords: #CurriculumLearning #DataEfficientAI #MachineTeaching #SampleEfficiency #SmallLanguageModels #EfficientAI</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Curriculum learning and data-efficient training</h2><ul><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB for a small language model</a>. A brain of 33,620 bytes passes four school subjects at 95% on hidden exams.</li><li><a href="/brain-splitting/paper/">Brain Splitting: distributed LLM inference over a slow network</a>. A 32B model split over 2, 10 and 100 machines with 62 to 69% less network time.</li><li><a href="/one-brain-many-machines/paper/">One Brain, Many Machines: a split LLM that keeps answering when machines are lost</a>. Low-bit spare copies of only the missing layers bring the score back to that of the whole model.</li><li><a href="/prizes/good-teacher/">Good Teacher: the data-efficient AI training benchmark</a>.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+</main>
+</body>
+</html>

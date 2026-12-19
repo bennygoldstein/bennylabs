@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Exam You Can't Cheat: Testing What AI Learned</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="The Exam You Can't Cheat: Testing What AI Learned">
+<meta property="og:description" content="A 1,757-byte program with built-in answers passed every public exam, then scored 0 on a sealed twin school. Three checks that tell learning from cheating.">
+<meta property="og:url" content="https://bennylabs.org/sealed-exam/paper/">
+<meta property="og:image" content="https://bennylabs.org/sealed-exam/paper/hero.jpg">
+<meta property="og:image:alt" content="Two schoolhouses that look alike, one open and one closed with a wax seal. A small robot with a pencil walks to the sealed one while a wind-up toy with a long answer list is stuck outside.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Exam You Can't Cheat: Testing What AI Learned">
+<meta name="twitter:description" content="A 1,757-byte program with built-in answers passed every public exam, then scored 0 on a sealed twin school. Three checks that tell learning from cheating.">
+<meta name="twitter:image" content="https://bennylabs.org/sealed-exam/paper/hero.jpg">
+<meta name="description" content="A 1,757-byte program with built-in answers passed every public exam, then scored 0 on a sealed twin school. Three checks that tell learning from cheating.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI evaluation, benchmark integrity, data contamination, hidden test sets, benchmark overfitting, LLM benchmarks, small language models, shortcut learning">
+<meta name="citation_title" content="The Exam You Can't Cheat: A Sealed Twin School for Testing What an AI Really Learned">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/sealed-exam/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "The Exam You Can't Cheat: A Sealed Twin School for Testing What an AI Really Learned", "name": "The Exam You Can't Cheat: A Sealed Twin School for Testing What an AI Really Learned", "description": "A 1,757-byte program with built-in answers passed every public exam, then scored 0 on a sealed twin school. Three checks that tell learning from cheating.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/sealed-exam/paper/", "mainEntityOfPage": "https://bennylabs.org/sealed-exam/paper/", "image": "https://bennylabs.org/sealed-exam/paper/hero.jpg", "keywords": ["AI evaluation", "benchmark integrity", "data contamination", "hidden test sets", "benchmark overfitting", "LLM benchmarks", "small language models", "shortcut learning"], "about": [{"@type": "Thing", "name": "AI evaluation"}, {"@type": "Thing", "name": "Benchmark integrity"}, {"@type": "Thing", "name": "Data contamination in AI benchmarks"}, {"@type": "Thing", "name": "Hidden test sets"}]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI evaluation and benchmark integrity</div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="Two schoolhouses that look alike, one open and one closed with a wax seal. A small robot with a pencil walks to the sealed one while a wind-up toy with a long answer list is stuck outside." width="1527" height="1024"></figure>
+<div class="kicker">Working paper &middot; AI evaluation and benchmark integrity</div>
+<h1>The Exam You Can't Cheat: A Sealed Twin School for Testing What an AI Really Learned</h1>
+<p class="sub">Three checks that tell a model that learned the rule from a program that carries the answers, each one tried against a real cheat</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 8 to 15, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/records/">AI efficiency benchmarks</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/prizes/growing-brain/">hidden exams for small language models</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A test score says that an AI gave the right answers. It does not say how. A program with the answers built in, a model that memorized the practice questions and a model that learned the rule can all hand in the same paper. This paper reports three checks that tell them apart. Each was tried against a real cheat in December 2026.</p>
+<p><b>The sealed twin school.</b> We wrote a program of <b>1,757 bytes</b> by hand, with adding and counting built in. It answered all 1,050 questions of our public practice exams and was smaller than any brain that had learned them. We then ran it in a secret twin of the same school, where the digits mean different things, the tasks have new names and the word endings are changed. It scored <b>0 on words, 0 on numbers and 0 on puzzles</b>. A brain that learned the twin from random numbers scored 91.3% on puzzles and 97 to 100% on the other subjects.</p>
+<p><b>The lookup probe.</b> A fake student that only looks answers up in a table of the practice lines scored 3 to 24 out of 100 on fair fresh exams. On one older exam it scored about 90, which showed that the exam was too easy to trust. A second exam, written by a writer who had never seen the practice wordings, held the probe to 20.9 and 19.8.</p>
+<p><b>The coin-flip copy.</b> When a model teaches itself, we count only the gain above a copy that practised with every "right" or "wrong" replaced by a coin flip. That copy gained nothing in code. It gained up to 9 points in math, so math was taken out of the test.</p>
+<p>Every number here was tested and measured by Benny Labs. Section 6 gives the main ideas behind each check. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> AI evaluation, benchmark integrity, data contamination, hidden test sets, benchmark overfitting, LLM benchmarks, small language models, shortcut learning</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Three ways to pass without learning</a></li>
+<li><a href="#s3">3. The sealed twin school</a></li>
+<li><a href="#s4">4. Fresh exams and the lookup probe</a></li>
+<li><a href="#s5">5. The coin-flip copy</a></li>
+<li><a href="#s6">6. How it works, in brief</a></li>
+<li><a href="#s7">7. On the live record pages</a></li>
+<li><a href="#s8">8. What did not work, and limits</a></li>
+<li><a href="#s9">9. Related work</a></li>
+<li><a href="#s10">10. Conclusion</a></li>
+<li><a href="#s11">11. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Benchmarks are how the field decides which AI is better. That only works if a high score means the model can do the task. Often it means something weaker. The test questions may have leaked into the training text, which is called data contamination. The model may have found a shortcut that fits this test and nothing else. Or the method may have been tuned on the test so many times that the test has stopped measuring anything.</p>
+<p>We ran into the bluntest form of the problem while building our own tests. Benny Labs keeps public records for small language models, where the smallest brain that passes a school exam wins. In a size contest, the cheapest way to win is not to learn at all. A few lines of ordinary code can add two numbers perfectly, and code that adds is far smaller than a network that has learned to add.</p>
+<p>So we wrote that program ourselves and used it to test our exams. It passed. This paper is about what we changed until it failed, and how we checked that an honest learner did not fail with it.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A <b>sealed twin school</b> that a program with built-in rules fails completely, and that a real learner learns about as well as the public school (Section 3).</li>
+<li>A <b>lookup probe</b> and an <b>independent second exam</b> that measure how much of an exam can be passed from memory alone (Section 4).</li>
+<li>A <b>coin-flip copy</b> that removes the part of a self-taught gain that did not come from real checking (Section 5).</li>
+</ul>
+<p>All three follow one rule. Do not only ask whether the student passed. Build a cheat that should fail, and show that it does.</p>
+
+<h2 id="s2">2. Three ways to pass without learning</h2>
+<p>The three checks answer three different cheats. A test that stops one can be wide open to another.</p>
+<table><caption><b>Table 1. Three ways to get a good mark without learning, and the check for each.</b></caption>
+<tr><th>The cheat</th><th>How it passes</th><th>The check</th></tr>
+<tr><td>Built-in rules</td><td>A person writes the skill into the program, so nothing has to be learned</td><td>Sealed twin school (Section 3)</td></tr>
+<tr><td>Memory</td><td>The student stores the practice lines and matches exam questions to them</td><td>Fresh exams, lookup probe, independent second exam (Section 4)</td></tr>
+<tr><td>Empty practice</td><td>The score rises for reasons that have nothing to do with the feedback the student was given</td><td>Coin-flip copy (Section 5)</td></tr>
+</table>
+
+<h2 id="s3">3. The sealed twin school</h2>
+<h3>3.1 The setup</h3>
+<p>Our practice school is written by a computer program. It has four subjects: words, numbers, facts and puzzles. A line looks like <i>add 36 56 = 92</i> or <i>past glep = gleped</i>. The brain sees everything before the equals sign and must give what comes after it. A full exam has 1,050 questions. The school and its exams are described in <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>.</p>
+<p>The rules say that an entry may hold ways to learn, but no knowledge. A rule on paper is not a test, so we needed a way to catch a program that breaks it.</p>
+<p>The twin school is made by the same public program with secret changes. The tasks get new names. The meaning of each digit is shuffled, so the mark that stands for "3" in the public school stands for some other number in the twin. Invented words get new endings. The rules underneath stay the same: adding is still adding, and a pattern is still a pattern. Only the surface is new, and nobody outside sees it.</p>
+<figure><img src="twin.jpg" alt="Two exam desks under one chalkboard of unfamiliar symbols. A wind-up toy holding a card of ready-made answers has a sheet of red crosses. A small robot with a glowing brain has a sheet of green check marks." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> In the twin, the symbols are new and the rules are the same. A learner can learn them again. A program that carries the old answers cannot.</figcaption></figure>
+<h3>3.2 The result</h3>
+<p>The hand-written program was 1,757 bytes, with adding and counting built in. On the public practice exams it answered all 1,050 questions. Every learned brain we had at the time was more than ten times larger. On the exams alone, it would have held the record.</p>
+<p>We then ran the same program on the sealed twin. Table 2 shows both runs, next to a brain that learned the twin from random numbers.</p>
+<table><caption><b>Table 2. A hand-written program and a learned brain, in the public school and in the sealed twin. Measured December 8 to 9, 2026.</b></caption>
+<tr><th>Who</th><th>Size</th><th>School</th><th>Words</th><th>Numbers</th><th>Puzzles</th><th>Facts</th></tr>
+<tr><td>Hand-written program</td><td>1,757 bytes</td><td>Public</td><td colspan="4">All 1,050 questions right</td></tr>
+<tr><td>Hand-written program</td><td>1,757 bytes</td><td>Sealed twin</td><td>0</td><td>0</td><td>0</td><td>150 of 150</td></tr>
+<tr><td>Learned brain, trained on the twin</td><td>29,192 bytes</td><td>Sealed twin</td><td colspan="2">97 to 100%</td><td>91.3%</td><td>97 to 100%</td></tr>
+</table>
+<p>The program kept its mark only in facts. That is expected. Facts are the one subject that is memory by design: an invented fact cannot be worked out, only remembered, so the facts are in the library on purpose. In every subject that needs a rule, the program scored nothing.</p>
+<p>The learned brain is the other half of the test. A twin that everybody fails proves nothing. A brain of fixed size, trained on the twin from random numbers, scored 97 to 100% on words, numbers and facts and 91.3% on puzzles. That was the level our brains had reached in the public school at the time: a fixed brain of 28,856 bytes scored 94% on puzzles there in the same set of runs. Neither had reached the 95% pass mark on puzzles yet. What matters here is that the twin was no harder for an honest learner than the public school.</p>
+<p>Since then the twin has been part of the rules for the <a href="/prizes/growing-brain/">Growing Brain</a> record. Later work points the same way. In <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>, the same recipe was run in a second school with different words, signs and facts. Two of three brains passed all three exams there, at 24,072 and 33,220 bytes, and the third missed by a single question.</p>
+
+<h2 id="s4">4. Fresh exams and the lookup probe</h2>
+<h3>4.1 The setup</h3>
+<p>The twin stops rules that a person wrote in. It does not stop memory. A network can learn the practice lines by heart and match exam questions to them without understanding either. The next checks were built for a second, harder school of eleven lessons.</p>
+<p>Every lesson in that school now has three things.</p>
+<ul>
+<li><b>A sealed fresh exam.</b> The questions are asked in wordings that practice never used. The exam is frozen and sealed with a fingerprint, and the pass rule is written down before any brain is scored.</li>
+<li><b>A lookup probe.</b> This is a fake student with no model inside. It answers only from a table of the practice lines. A fair exam must give it a low score.</li>
+<li><b>An independent second exam.</b> A second set of questions comes from a writer who never saw the grammar that produces the practice wordings. It cannot share the habits of the first exam, because its writer did not know them.</li>
+</ul>
+<figure><img src="probe.jpg" alt="A boxy robot built from a filing cabinet searches its drawers of index cards at an exam desk. A dial on the desk points low and a sealed envelope lies beside it." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The lookup probe has a drawer for every practice line and nothing else. On a fair exam it should find very little.</figcaption></figure>
+<h3>4.2 The result</h3>
+<table><caption><b>Table 3. What the lookup probe scored, out of 100. Measured December 14 to 15, 2026. Lower is better for the exam.</b></caption>
+<tr><th>Exam</th><th>Lookup probe score</th><th>What it shows</th></tr>
+<tr><td>Older Lesson 7 exam</td><td>about 90</td><td>Too easy: memory alone nearly passes it</td></tr>
+<tr><td>Fair fresh exams</td><td>3 to 24</td><td>Memory alone gets almost nowhere</td></tr>
+<tr><td>Lesson 7, independent second exam</td><td>20.9 and 19.8</td><td>The repaired lesson now holds</td></tr>
+<tr><td>Memory lessons (facts, tables), second exam</td><td>32 at most</td><td>Even where recall is the skill, the table is not enough</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 780 300" role="img" aria-label="Bar chart of the lookup probe score out of 100. Older Lesson 7 exam about 90. Fair fresh exams 3 to 24. Lesson 7 independent second exam 20.9 and 19.8. Memory lessons second exam at most 32." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g font-size="13" fill="#17202b">
+<text x="246" y="52" text-anchor="end">Older Lesson 7 exam</text>
+<text x="246" y="108" text-anchor="end">Fair fresh exams</text>
+<text x="246" y="164" text-anchor="end">Lesson 7, second exam</text>
+<text x="246" y="220" text-anchor="end">Memory lessons, second exam</text>
+</g>
+<g stroke="#dde4ec" stroke-width="1">
+<line x1="260" y1="20" x2="260" y2="246"/><line x1="360" y1="20" x2="360" y2="246"/><line x1="460" y1="20" x2="460" y2="246"/><line x1="560" y1="20" x2="560" y2="246"/><line x1="660" y1="20" x2="660" y2="246"/><line x1="760" y1="20" x2="760" y2="246"/>
+</g>
+<rect x="260" y="34" width="450" height="28" fill="#b7791f"/>
+<rect x="260" y="90" width="15" height="28" fill="#cfdbe7"/><rect x="275" y="90" width="105" height="28" fill="#1e5a8a"/>
+<rect x="260" y="146" width="104.5" height="28" fill="#1e5a8a"/><line x1="359" y1="142" x2="359" y2="178" stroke="#17202b" stroke-width="2"/>
+<rect x="260" y="202" width="160" height="28" fill="#1e5a8a"/>
+<g font-size="13" fill="#17202b" font-weight="700">
+<text x="718" y="53">about 90</text>
+<text x="388" y="109">3 to 24</text>
+<text x="373" y="165">20.9 and 19.8</text>
+<text x="428" y="221">32 at most</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="260" y="264">0</text><text x="360" y="264">20</text><text x="460" y="264">40</text><text x="560" y="264">60</text><text x="660" y="264">80</text><text x="760" y="264">100</text>
+<text x="510" y="288">Score of a student that only looks answers up (out of 100)</text>
+</g>
+</svg>
+<figcaption><b>Figure 1.</b> The lookup probe on four kinds of exam. The amber bar is the exam that memory nearly passed. The blue bars are exams written so that memory is not enough.</figcaption></figure>
+<p>The probe did its job the first time it ran. The older Lesson 7 exam had looked fine. The probe scored about 90 on it with no model at all, so a pass on that exam was worth very little. The lesson's second exam asks the questions in reverse and uses invented names, and the probe scores about 20.</p>
+<p>The lessons that test recall needed more care. In a facts lesson, remembering is the skill, so a table of the practice lines should do well. The second exams for those lessons ask about made-up names in new wordings. The probe reaches 32 at most.</p>
+<p>New wordings are only new if they are checked. Before a wording goes into an exam or into practice, an audit compares it with the other side and drops close copies. The audits removed a large share: 1,744 of 11,003 candidate wordings in one pass, and 3,786 of 16,603 in another. Without the audit, each of those would have gone in as a "new" wording.</p>
+
+<h2 id="s5">5. The coin-flip copy</h2>
+<h3>5.1 The setup</h3>
+<p>The third cheat is the quietest, and nobody has to intend it. In our <a href="/prizes/self-teacher/">Self-Teacher</a> test, a small open model (OLMo-2 1B) gets no data. It writes its own practice problems, tries them, and a checker says which answers are right. It studies its own right answers and repeats. Afterwards it scores higher on a hidden exam.</p>
+<p>But was it the checking that taught it? Practising almost anything can lift a score a little. So the whole program is run a second time, exactly the same, except that every "right" or "wrong" from the checker is replaced by a coin flip. Whatever that copy gains did not come from real feedback. The score for each subject is the practised model's mark minus the better of two marks: the untouched model's, and the coin-flip copy's.</p>
+<figure><img src="coin.jpg" alt="Two identical robots practise at two desks. An owl teacher marks the first robot's homework with green check marks and it has a tall stack of stars. A spinning coin marks the second robot's homework and it has a short stack. A ruler measures the difference." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Same student, same practice, same hours. One gets real marking and the other gets a coin. Only the difference is counted.</figcaption></figure>
+<h3>5.2 The result</h3>
+<table><caption><b>Table 4. What the coin-flip copy and the other Self-Teacher checks found. Measured December 2026.</b></caption>
+<tr><th>Question</th><th>What happened</th></tr>
+<tr><td>Does real checking teach code?</td><td>Yes. The practised model gained about 34 to 40 points in code. The coin-flip copy never gained.</td></tr>
+<tr><td>Does it teach a made-up language?</td><td>Yes, less. It gained 8 to 13 points. The coin-flip copy never gained.</td></tr>
+<tr><td>Is math a fair subject?</td><td>Not yet. The coin-flip copy gained up to 9 points in math, so a math gain could not prove learning. Math was removed.</td></tr>
+<tr><td>Can the code checker be fooled?</td><td>No. Strong tests caught 59 of 59 secret wrong programs and accepted 81 of 81 correct ones written another way. Weak tests caught only 17%.</td></tr>
+<tr><td>Can answers hide inside the entry?</td><td>A first checker caught 18 of 20 cheat programs and wrongly flagged 5 of 8 honest ones. A limit on the information an entry carries caught all 20 and flagged none.</td></tr>
+</table>
+<p>The first record on this test is a score of <b>24.1</b>: code rose by 40.1 points and the made-up language by 8.0, both counted above the coin-flip copy, over two fresh exam editions and two runs each.</p>
+<p>The math row matters most. Without the coin-flip copy we would have reported a math gain, and part of it would not have been real.</p>
+
+<h2 id="s6">6. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas.</p>
+<ul>
+<li><b>Change the surface, keep the rule.</b> The twin comes from the same program as the public school, so it is exactly as hard. Only the things a person could write down beforehand are changed: what each digit stands for, what each task is called, how words end.</li>
+<li><b>Keep the changes sealed.</b> The twin is never published. An entrant can practise on the public school as much as they like, and still cannot know which digit will mean "3" on the day.</li>
+<li><b>Train in the twin as well as testing in it.</b> The entry learns the twin from scratch with its own program. A real learning method works again. Knowledge that was carried in is now wrong.</li>
+<li><b>Build the dumbest cheat for every exam.</b> A table of the practice lines takes minutes to make. Its score is how much of the exam is memory, and a fair exam keeps it low.</li>
+<li><b>Let a stranger write the second exam.</b> An exam writer who knows the practice grammar repeats its habits without noticing. One who never saw it cannot.</li>
+<li><b>Seal first, score second.</b> The exam is frozen with a fingerprint, and the pass rule is written before any brain sits it. The audit programs print counts only, so running one does not show anyone the questions.</li>
+<li><b>Subtract the coin.</b> For anything a model teaches itself, run the same practice with random feedback and count only what is left over.</li>
+</ul>
+
+<h2 id="s7">7. On the live record pages</h2>
+<p>These checks are in daily use on the Benny Labs record pages.</p>
+<ul>
+<li><b>Hidden exam and fresh editions.</b> A Growing Brain record must score 95% or more on the hidden exam of every stage. The current mark, 33,620 bytes, comes from three runs from scratch that all passed the hidden exam and two fresh exam editions.</li>
+<li><b>The largest run counts.</b> Each entry is run from scratch twice. Both runs must pass and the larger size is used, so one lucky run cannot take a record.</li>
+<li><b>The twin at every growth.</b> When a brain adds a new part, it is tested on the twin just before and just after. If the public score rises and the twin score does not, the new part is memorizing word shapes.</li>
+<li><b>Exams judge, they do not choose.</b> A brain picks its own best version with a separate practice check. The hidden exams are used only to judge what that check picked.</li>
+<li><b>Fresh hidden sets elsewhere.</b> The <a href="/prizes/">other record pages</a> follow the same habit: a memory record is checked on three hidden tests, and a token record is checked again on a fresh set of hidden questions.</li>
+</ul>
+
+<h2 id="s8">8. What did not work, and limits</h2>
+<ul>
+<li><b>One of our own exams was too easy.</b> The older Lesson 7 exam gave about 90 to a lookup table. We found it only because the probe exists. Any exam that has not met a probe should be treated as unproven.</li>
+<li><b>Two small leaks.</b> About 30 fresh exam questions were seen in a score file while the sealed exams were being built. We disclose it here. Sealing an exam is a matter of care, and it can fail in small ways.</li>
+<li><b>The twin needed repair.</b> Its first build had 77 lines that came out too long and had to be fixed. A twin has to be checked as carefully as the school it copies.</li>
+<li><b>Few puzzle kinds so far.</b> The practice runs in Section 3 used two kinds of puzzle. The full school has five. The twin result is measured on the smaller set.</li>
+<li><b>One cheat, one learner.</b> The twin was tried against one hand-written program and one learned brain. A cleverer cheat could carry a way to work out the secret changes from the library. That is a kind of learning, but a narrow one, and the twin alone would not catch it. Reading the code of a record-breaking entry stays part of the rules.</li>
+<li><b>Reworded leaks are hard to catch.</b> Searching a practice log for an exam question word for word is easy. Searching for the same question in new words gave false alarms 45% of the time. A stronger matching key cut that to 3% and is still being tested.</li>
+<li><b>Our own schools.</b> Everything here was measured on small schools that we wrote. The checks are simple enough to carry to larger benchmarks, but we have not done that.</li>
+</ul>
+
+<h2 id="s9">9. Related work</h2>
+<p>The worry that benchmark scores overstate ability is well documented. Recht and others [1] rebuilt the ImageNet test set with the original method and saw accuracy fall across models. Geirhos and others [2] gave the name shortcut learning to models that solve a test by a route that does not carry over. Zhang and others [3] showed that deep networks can fit labels that are pure noise, so a good fit alone proves little. Our coin-flip copy uses the same idea as a control. Dwork and others [4] showed how reusing one held-out set to make choices wears it out. That is the reason our exams only judge and never choose.</p>
+<p>Several groups have built tests that resist memory. Contrast sets [5] and CheckList [6] change test items by hand in small ways that should change the answer. Dynabench [7] keeps collecting new items against the current models. For language models, GSM1k [8] wrote fresh grade-school math problems to measure contamination, and GSM-Symbolic [9] changed the names and numbers in existing problems and saw scores drop. Chollet [10] argued that skill should be measured on tasks the developer could not prepare for.</p>
+<p>Our twin is closest to GSM-Symbolic, with two differences. It changes the meaning of the symbols themselves, not only the values in a question. And the student is retrained inside the twin, so what is tested is the method of learning. A fixed set of answers has no way to pass. We do not claim that hidden test sets or perturbed items are new. What we add is three small controls, each shown working against a cheat that had already passed.</p>
+
+<h2 id="s10">10. Conclusion</h2>
+<p>A program of 1,757 bytes with the answers built in passed every public exam we had, and it scored zero on words, numbers and puzzles in a sealed twin of the same school. A brain that really learned did about as well in the twin as in the public school. A student made of nothing but a lookup table scored about 90 on an exam we had trusted, and 3 to 24 on exams written properly. A model that practised against coin flips gained up to 9 points in math, so we stopped counting math.</p>
+<p>In each case the finding came from the cheat, not from the student. That is our advice to anyone who keeps a benchmark: for every exam, build the thing that should fail it, and publish its score beside the real ones.</p>
+
+<h2 id="s11">11. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 5. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams build tests that cannot be gamed, shrink models, cut token costs, speed up inference and test what quantization really costs in right answers. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>B. Recht, R. Roelofs, L. Schmidt, V. Shankar, "Do ImageNet Classifiers Generalize to ImageNet?" arXiv:1902.10811, 2019. <a href="https://arxiv.org/abs/1902.10811">arxiv.org/abs/1902.10811</a></li>
+<li>R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, and others, "Shortcut Learning in Deep Neural Networks," arXiv:2004.07780, 2020. <a href="https://arxiv.org/abs/2004.07780">arxiv.org/abs/2004.07780</a></li>
+<li>C. Zhang, S. Bengio, M. Hardt, B. Recht, O. Vinyals, "Understanding Deep Learning Requires Rethinking Generalization," arXiv:1611.03530, 2016. <a href="https://arxiv.org/abs/1611.03530">arxiv.org/abs/1611.03530</a></li>
+<li>C. Dwork, V. Feldman, M. Hardt, T. Pitassi, O. Reingold, A. Roth, "The Reusable Holdout: Preserving Validity in Adaptive Data Analysis," Science, vol. 349, no. 6248, 2015.</li>
+<li>M. Gardner, Y. Artzi, V. Basmova, J. Berant, and others, "Evaluating Models' Local Decision Boundaries via Contrast Sets," arXiv:2004.02709, 2020. <a href="https://arxiv.org/abs/2004.02709">arxiv.org/abs/2004.02709</a></li>
+<li>M. T. Ribeiro, T. Wu, C. Guestrin, S. Singh, "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList," arXiv:2005.04118, 2020. <a href="https://arxiv.org/abs/2005.04118">arxiv.org/abs/2005.04118</a></li>
+<li>D. Kiela, M. Bartolo, Y. Nie, D. Kaushik, and others, "Dynabench: Rethinking Benchmarking in NLP," arXiv:2104.14337, 2021. <a href="https://arxiv.org/abs/2104.14337">arxiv.org/abs/2104.14337</a></li>
+<li>H. Zhang, J. Da, D. Lee, V. Robinson, and others, "A Careful Examination of Large Language Model Performance on Grade School Arithmetic," arXiv:2405.00332, 2024. <a href="https://arxiv.org/abs/2405.00332">arxiv.org/abs/2405.00332</a></li>
+<li>I. Mirzadeh, K. Alizadeh, H. Shahrokhi, O. Tuzel, S. Bengio, M. Farajtabar, "GSM-Symbolic: Understanding the Limitations of Mathematical Reasoning in Large Language Models," arXiv:2410.05229, 2024. <a href="https://arxiv.org/abs/2410.05229">arxiv.org/abs/2410.05229</a></li>
+<li>F. Chollet, "On the Measure of Intelligence," arXiv:1911.01547, 2019. <a href="https://arxiv.org/abs/1911.01547">arxiv.org/abs/1911.01547</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "The Exam You Can't Cheat: A Sealed Twin School for Testing What an AI Really Learned," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/sealed-exam/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests ran on machines owned or rented by Benny Labs. No model publisher or other party supported this work. We wrote the schools, the exams and the cheats ourselves, and the recipe is given only in outline, as stated in Section 8.</div>
+<p class="kw">Keywords: #AIEvaluation #BenchmarkIntegrity #DataContamination #HiddenTestSets #LLMBenchmarks #SmallLanguageModels</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: AI evaluation and small language models</h2><ul><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB for a small language model</a>. The school, the hidden exam and the two fresh editions used in this paper.</li><li><a href="/brain-splitting/paper/">Brain Splitting: distributed LLM inference over a slow network</a>. A 32B model split over 2, 10 and 100 machines with 62 to 69% less network time.</li><li><a href="/one-brain-many-machines/paper/">One Brain, Many Machines: a split LLM that keeps answering when machines are lost</a>. Low-bit spare copies of only the missing layers bring the score back to that of the whole model.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+</main>
+</body>
+</html>

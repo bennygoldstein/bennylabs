@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Senses for an Old Brain: Add a Sensor, Keep the Rest</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="New Senses for an Old Brain: Add a Sensor, Keep the Rest">
+<meta property="og:description" content="A reserved sleeping slot lets a trained model take a new sensor later. Old senses stayed exactly unchanged in 10 of 10 runs, against 0 of 10 when widened.">
+<meta property="og:url" content="https://bennylabs.org/new-senses/paper/">
+<meta property="og:image" content="https://bennylabs.org/new-senses/paper/hero.jpg">
+<meta property="og:image:alt" content="A friendly old robot made of small wooden drawers plugs a new sensor into one open drawer while the other drawers stay closed">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="New Senses for an Old Brain: Add a Sensor, Keep the Rest">
+<meta name="twitter:description" content="A reserved sleeping slot lets a trained model take a new sensor later. Old senses stayed exactly unchanged in 10 of 10 runs, against 0 of 10 when widened.">
+<meta name="twitter:image" content="https://bennylabs.org/new-senses/paper/hero.jpg">
+<meta name="description" content="A reserved sleeping slot lets a trained model take a new sensor later. Old senses stayed exactly unchanged in 10 of 10 runs, against 0 of 10 when widened.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="multimodal AI, sensor fusion, continual learning, catastrophic forgetting, model editing, sensor grounding, modular neural networks, AI reliability">
+<meta name="citation_title" content="New Senses for an Old Brain: Adding a Sensor to a Trained Model Without Changing What It Knows">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/new-senses/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "New Senses for an Old Brain: Adding a Sensor to a Trained Model Without Changing What It Knows", "name": "New Senses for an Old Brain: Adding a Sensor to a Trained Model Without Changing What It Knows", "description": "A reserved sleeping slot lets a trained model take a new sensor later. Old senses stayed exactly unchanged in 10 of 10 runs, against 0 of 10 when widened.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/new-senses/paper/", "mainEntityOfPage": "https://bennylabs.org/new-senses/paper/", "image": "https://bennylabs.org/new-senses/paper/hero.jpg", "keywords": ["multimodal AI", "sensor fusion", "continual learning", "catastrophic forgetting", "model editing", "sensor grounding", "modular neural networks", "AI reliability"], "about": [{"@type": "Thing", "name": "Multimodal AI"}, {"@type": "Thing", "name": "Continual learning"}, {"@type": "Thing", "name": "Sensor fusion"}, {"@type": "Thing", "name": "Catastrophic forgetting"}]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Multimodal AI and continual learning</div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="A friendly old robot sits at a wooden workbench. Its head and chest are small wooden cabinets of glowing drawers, and it plugs a new sensor probe into one open drawer while the other drawers stay closed." width="1527" height="1024"></figure>
+<div class="kicker">Working paper &middot; Multimodal AI and continual learning</div>
+<h1>New Senses for an Old Brain: Adding a Sensor to a Trained Model Without Changing What It Knows</h1>
+<p class="sub">A trained model gets a sensor it never had, and every answer it gave before stays exactly the same</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 15 to 17, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/research/">multimodal AI and sensor grounding</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A trained model knows the senses it was trained with. What happens when a new sensor arrives later? The usual answer is to make the model wider and train again, and that changes what the model already knew. This paper tests a different answer: give the model a spare, switched-off place for a sense on its first day, and switch it on when the sensor arrives.</p>
+<p>With this <b>sleeping sense slot</b>, every old sense stayed exactly unchanged in <b>10 of 10 runs</b>. When the model was widened instead, the old senses stayed unchanged in <b>0 of 10 runs</b>. Five more tests cover what a new sense needs to be useful. A reading kept in its own "drawer" beat the same reading written out as text on real foods the model was never told about, 86% against 69%, with 3 to 4 times fewer words in each question. Practice on simulated readings, before the real sensor existed, raised early accuracy from 23% to 40% on foods. A dead-sensor flag made the model answer "unknown" on 100% of dead readings, with no wrong guesses. And re-asking 20 fixed questions after a change caught 153 of 153 harmful changes.</p>
+<p>The weak spot is stated plainly: switching a sense on late does not teach it. Both methods learned the new sense in only about one run in three, so a late sense needs extra training.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026, on a very small model. Section 4 gives the main ideas. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> multimodal AI, sensor fusion, continual learning, catastrophic forgetting, model editing, sensor grounding, modular neural networks, AI reliability</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. How it was measured</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. How it works, in brief</a></li>
+<li><a href="#s5">5. What did not work, and limits</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. What comes next</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A model that works with the real world reads sensors: a scale, a thermometer, a camera, a chemical probe. The list of sensors is never final. A device gets a new part, a factory adds a probe, a robot gets a better hand. The model behind it was trained before that part existed.</p>
+<p>There are two common ways to deal with this. One is to write the new reading into the question as text, such as "protein: 12 grams". That needs no change to the model, but it makes every question longer, and the model reads the number as words. The other is to make the model wider and train it on the new sense. That gives the reading a real place inside the model, but training moves the old numbers too. Things the model answered correctly last week may come out differently this week, and nobody is told.</p>
+<p>For a product, that second problem is the serious one. A team that has tested a model does not want to test all of it again because one sensor was added.</p>
+<p>This paper asks a narrow question: can a sense be added later so that <i>nothing</i> the model already knows changes? And if so, what else is needed to make the late sense worth having? We report six small tests. Each one has a count of runs and a plain result, including the results that went against us.</p>
+<p>The paper makes four contributions:</p>
+<ul>
+<li>A sleeping sense slot that left the old senses exactly unchanged in 10 of 10 runs, against 0 of 10 for widening.</li>
+<li>A measured comparison of a reading stored in a drawer against the same reading written as text, on real foods.</li>
+<li>Two additions that make a late sense safer to use: practice on simulated readings, and a dead-sensor flag.</li>
+<li>Two checks for after any change: a read-back of the other senses after steering one, and a fixed list of 20 questions that caught every harmful change.</li>
+</ul>
+
+<h2 id="s2">2. How it was measured</h2>
+<p>All tests used a very small model that we call a sense brain. Each object it knows has a name, and next to the meaning of that name sit separate sections of numbers, one for each sense. We call these sections <b>drawers</b>. A sensor reading goes into its drawer. Questions are then asked about the object: what is its exact level right now, which of eight items is highest, how much protein does it have.</p>
+<p>We used two worlds. The first is a made-up world, where every object and every reading is invented, so the brain cannot lean on anything learned elsewhere. The second is real foods, with real readings such as protein, sodium, fat and food group. In both worlds the questions that count are about objects the brain was <b>never told about</b> in training. It has to use the reading, because it has nothing to remember.</p>
+<p>Each test was run many times from different random starts. All of them ran on rented machines on December 15 and 17, 2026. Table 1 lists them.</p>
+<table><caption><b>Table 1. The six tests in this paper.</b></caption>
+<tr><th>Test</th><th>Question asked</th><th>Runs</th></tr>
+<tr><td>1. Sleeping slot</td><td>Do the old senses change when a new one is added?</td><td>10 for each method</td></tr>
+<tr><td>2. Drawer or text</td><td>Is a reading better in a drawer or written into the question?</td><td>80</td></tr>
+<tr><td>3. Phantom practice</td><td>Does practice on simulated readings help before the sensor exists?</td><td>60</td></tr>
+<tr><td>4. Dead-sensor flag</td><td>Does the brain say "unknown" when a sensor is dead?</td><td>60</td></tr>
+<tr><td>5. Steer and read back</td><td>Can one sense be pushed without moving the others?</td><td>40</td></tr>
+<tr><td>6. Damage check</td><td>Which check catches a harmful change?</td><td>40</td></tr>
+</table>
+<p>In Test 2, both versions of the brain were trained the same way, including the same name-swapping method, so the only difference was where the reading was put.</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 A sleeping slot leaves the old senses untouched</h3>
+<figure><img src="slot.jpg" alt="A wooden cabinet shaped like a brain with many small drawers. Three open drawers glow and are labelled Old senses. One closed drawer with a crescent moon is labelled Sleeping slot, and a small key beside it is labelled Wake it later." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The spare drawer is built in on the first day and stays shut until its sensor arrives.</figcaption></figure>
+<p>We trained a brain, finished its training, and then added a sense in two ways. In the first, a drawer had been reserved from day one and left switched off; we switched it on. In the second, the brain had no spare drawer, so we widened it to make one.</p>
+<p>With the sleeping slot, every old sense was <b>exactly unchanged in 10 of 10 runs</b>. Not close: the same. With widening, the old drawers were unchanged in <b>0 of 10 runs</b>. The whole test cost $2.65 in machine time.</p>
+<p>The second number in this test is less kind. Both methods learned the new sense in only about one run in three. So the sleeping slot solves the safety problem, not the learning problem. Section 3.3 is our first answer to that.</p>
+
+<h3>3.2 A drawer beats the same reading written as text</h3>
+<p>Is a drawer worth the trouble? The fair rival is plain text: write the same reading into the question and let the brain read it. We ran both, 80 runs in all, and asked about real foods the brain had never been told about.</p>
+<table><caption><b>Table 2. Drawer against plain text on real foods the brain was never told about. Share of right answers.</b></caption>
+<tr><th>Question</th><th>Reading in a drawer</th><th>Reading as text</th><th>Difference</th></tr>
+<tr><td>Exact level of a live item, right now</td><td>86%</td><td>69%</td><td>+17 points</td></tr>
+<tr><td>Which of eight items is highest</td><td>79%</td><td>66%</td><td>+13 points</td></tr>
+<tr><td>Protein</td><td>94%</td><td>86%</td><td>+8 points</td></tr>
+<tr><td>Sodium</td><td colspan="2">drawer ahead</td><td>+4 points</td></tr>
+<tr><td>Fat, food group</td><td colspan="2">tie</td><td>0</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart. Exact level of a live item: drawer 86 percent, text 69 percent. Highest of eight: drawer 79 percent, text 66 percent. Protein: drawer 94 percent, text 86 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="70" y1="270" x2="730" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="70" y1="220" x2="730" y2="220"/><line x1="70" y1="170" x2="730" y2="170"/><line x1="70" y1="120" x2="730" y2="120"/><line x1="70" y1="70" x2="730" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="62" y="274">0%</text><text x="62" y="224">25%</text><text x="62" y="174">50%</text><text x="62" y="124">75%</text><text x="62" y="74">100%</text></g>
+<g fill="#1e5a8a"><rect x="120" y="98" width="70" height="172"/><rect x="340" y="112" width="70" height="158"/><rect x="560" y="82" width="70" height="188"/></g>
+<g fill="#b7791f"><rect x="200" y="132" width="70" height="138"/><rect x="420" y="138" width="70" height="132"/><rect x="640" y="98" width="70" height="172"/></g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle"><text x="155" y="92">86%</text><text x="235" y="126">69%</text><text x="375" y="106">79%</text><text x="455" y="132">66%</text><text x="595" y="76">94%</text><text x="675" y="92">86%</text></g>
+<g font-size="13" fill="#17202b" text-anchor="middle"><text x="195" y="290">Exact level, live item</text><text x="415" y="290">Highest of eight</text><text x="635" y="290">Protein</text></g>
+<rect x="250" y="306" width="14" height="14" fill="#1e5a8a"/><text x="270" y="318" font-size="13" fill="#17202b">Reading in a drawer</text>
+<rect x="420" y="306" width="14" height="14" fill="#b7791f"/><text x="440" y="318" font-size="13" fill="#17202b">Reading as text</text>
+</svg>
+<figcaption><b>Figure 1.</b> Right answers on real foods the brain was never told about. The drawer questions were also 3 to 4 times shorter.</figcaption></figure>
+<p>The drawer won where the reading changes from moment to moment, and it did so with <b>3 to 4 times fewer words in each question</b>, because the reading is not spelled out. Shorter questions mean less to process on every call.</p>
+<p>In the made-up world the picture was different: mostly a tie, with plain text slightly ahead on sweetness. We report that as it is. The gain showed up on real foods, not everywhere.</p>
+
+<h3>3.3 Phantom practice: learn the sense before the sensor exists</h3>
+<p>A late sense is learned poorly (Section 3.1). One fix is to start early. Before the real sensor is built or delivered, the reserved slot practises on <b>simulated readings</b>. We call this a phantom sense.</p>
+<p>After the real sensor arrived and the brain had taken 250 training steps on it, accuracy on objects it was never told about rose from 10% to 39% in the made-up world, and from 23% to 40% on foods, across 60 runs. This held even when we made the simulator inaccurate on purpose. The practice does not need to be right about the world. It needs to teach the brain how to use the slot.</p>
+
+<h3>3.4 A dead sensor gets an honest answer</h3>
+<figure><img src="flag.jpg" alt="A small robot with a row of sensor probes in its chest. One probe has a snapped wire and is labelled Dead sensor, a small red flag above it is labelled Flag goes up, and the robot shrugs with a question mark, labelled I don't know." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> When a sensor dies, its flag goes up and the brain stops guessing.</figcaption></figure>
+<p>An earlier test showed a real danger in drawers. When a sensor died, the drawer version quietly guessed, while the text version at least answered "unknown". A confident wrong reading is worse than no reading.</p>
+<p>The fix is a separate dead-sensor flag for each sense. With it, across 60 runs, the brain answered "unknown" on <b>100% of dead readings</b>, with zero wrong guesses, and with zero false "unknown" answers on healthy readings.</p>
+
+<h3>3.5 Steer one sense, then read back the others</h3>
+<p>Sometimes a sense is changed on purpose: "the same food, but with more protein". The risk is that the push moves other things too. We pushed one sense of a food upward and then read back the other senses to see whether anything else had moved. We compared brains with a separate section for each sense against brains with one shared drawer, at four strengths of push, in 40 of 40 completed runs for $0.87.</p>
+<ul>
+<li>With separate sections, 0.76 to 0.83 of the edits were clean. With one shared drawer, 0.51 to 0.63.</li>
+<li>On real foods, separate sections won by 20 to 40 points at every strength. In the made-up world the two tied, at 0.90 to 0.94.</li>
+<li>Without the read-back, a strong push changed other facts 82% to 100% of the time.</li>
+<li>Small pushes worked best.</li>
+</ul>
+
+<h3>3.6 Twenty fixed questions catch every harmful change</h3>
+<figure><img src="check.jpg" alt="A small robot with a clipboard stands between two identical glowing brains, labelled Before the change and After the change. It shows both the same list of question cards, labelled Same 20 questions, and compares their answers with check marks and one cross." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The same questions are asked before and after. Any answer that moves is a warning.</figcaption></figure>
+<p>After any change to a sense brain, how do you know whether it did harm? We made 280 changes, 153 harmful and 127 harmless, and tried three checks on each (40 runs).</p>
+<table><caption><b>Table 3. Three ways to check a brain after a change: 153 harmful changes and 127 harmless ones.</b></caption>
+<tr><th>Check</th><th>Harmful changes caught</th><th>False alarms on harmless changes</th></tr>
+<tr><td>Re-ask 20 fixed questions</td><td>153 of 153</td><td>2 of 127</td></tr>
+<tr><td>Sense-swap test</td><td>139 of 153</td><td>0 of 127</td></tr>
+<tr><td>Fingerprint of the stored numbers</td><td>not useful alone</td><td>87 of 127</td></tr>
+</table>
+<p>Re-asking 20 fixed questions caught every harmful change. The sense-swap test missed 14 but never raised a false alarm. So the best order is to ask the fixed questions first and confirm with the swap test. A fingerprint of the numbers says only that something changed, not whether it matters, and it flagged 87 of the 127 harmless changes.</p>
+
+<h2 id="s4">4. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas, one for each part.</p>
+<ul>
+<li><b>Room that waits.</b> From the first day, the numbers that stand for each object are split into named sections, one per sense, and a few spare sections are built in and switched off. A sleeping section adds nothing, so the rest of the brain never comes to depend on it.</li>
+<li><b>Waking without rewriting.</b> When the sensor arrives, the spare section is switched on and trained by itself. The old sections are not part of that training, which is why the old senses come out exactly the same and not just nearly the same.</li>
+<li><b>A drawer, not a sentence.</b> A reading is placed straight into its section instead of being spelled out in the question. The brain gets the value as a number in a known place, and the question stays short.</li>
+<li><b>Practice on a phantom.</b> Before the hardware exists, the slot is trained on readings from a simulator. The brain learns how to use the slot early, and the real sensor later corrects the details.</li>
+<li><b>A flag beside every sense.</b> Each sense carries its own small flag that says the sensor is dead. The brain is taught that a raised flag means the right answer is "unknown", so an empty drawer is never mistaken for a reading.</li>
+<li><b>Push, then look around.</b> To steer one sense, the brain nudges that section and then reads back all the others. If something else moved, it tries a gentler nudge, and if that still does harm it leaves the object alone.</li>
+<li><b>The same questions, every time.</b> A short fixed list of questions is answered before any change and again after it. Answers that move are a warning, and a second test that swaps senses confirms it.</li>
+</ul>
+
+<h2 id="s5">5. What did not work, and limits</h2>
+<ul>
+<li><b>Switching on is not learning.</b> Both the sleeping slot and widening learned the new sense in only about one run in three. A late sense needs extra training. Phantom practice helps, but 39% and 40% after early training are a start, not a finished sense.</li>
+<li><b>The drawer did not win everywhere.</b> In the made-up world, drawer and text mostly tied, and text was slightly ahead on sweetness. On fat and food group for real foods, they tied.</li>
+<li><b>Drawers guessed on dead sensors until they were given a flag.</b> The flag in Section 3.4 covers a sensor that is known to be dead. Sensors that fail in quieter ways are a separate problem (Section 7).</li>
+<li><b>Steering is only as clean as the sections.</b> With one shared drawer, up to about half of the edits moved something else. Strong pushes did harm almost every time without the read-back.</li>
+<li><b>A fingerprint of the numbers is not a safety check.</b> It raised 87 false alarms in 127 harmless changes.</li>
+<li><b>A very small model.</b> All six tests used a tiny brain and two small worlds. We do not know yet how much carries over to a large language model.</li>
+<li><b>The slot must be planned.</b> A sleeping slot has to be reserved before training. A model that was trained without spare room cannot be given one afterwards by this method.</li>
+<li><b>Our own tests.</b> We made the worlds and the questions ourselves, and the recipe is given here only in outline.</li>
+</ul>
+
+<h2 id="s6">6. Related work</h2>
+<p>Changing a trained network without losing what it knows is an old goal. Net2Net [1] widens or deepens a network while keeping its function at the moment of the change. Progressive neural networks [2] freeze the old network and add new columns beside it. Elastic weight consolidation [3] slows down changes to the numbers that matter most for old tasks. Adapters [4] add small new modules and leave the original model frozen. Our sleeping slot belongs to this family. The difference is that the room is reserved inside the model from the start, for one named sense, and that we count whether the old senses are exactly the same afterwards.</p>
+<p>Adding a new kind of input to a frozen language model has also been done. Frozen [5] trains a vision encoder whose output a frozen language model can read, and Flamingo [6] links frozen vision and language models with new layers between them. These attach a large new encoder. We look at the small case: one scalar sensor, one drawer.</p>
+<p>Practising on simulated data before meeting real data is the idea behind sim-to-real transfer and domain randomization [7]. Letting a model decline to answer is studied as selective classification [8]. Pushing a model's internal numbers to change its output is known as activation steering [9], and direct edits of stored facts, with tests for side effects, are studied in model editing [10]. Fixed question lists as a regression test follow the spirit of behavioural testing [11].</p>
+<p>None of the parts is new as a broad idea, and we do not claim them as such. What we add is the combination for one job, adding a sensor late, and a count for each part.</p>
+
+<h2 id="s7">7. What comes next</h2>
+<ul>
+<li><b>A bigger brain.</b> The first step is to repeat the drawer tests on a larger model.</li>
+<li><b>Sensors that fail quietly.</b> A sensor can drift or turn noisy instead of dying. We are testing how drawers hold up, and whether a dead reading can be filled in from similar healthy items.</li>
+<li><b>More about each reading.</b> A reading could carry its source, its units, its age and how much to trust it, and not only a dead-or-alive flag.</li>
+<li><b>One object in front of the sensor.</b> A temporary entry for a single object being sensed right now, which expires afterwards so that stored meaning never changes.</li>
+<li><b>Figures of speech.</b> A "cold reception" has no temperature. A sense brain that reads text needs a way to tell the two apart.</li>
+<li><b>More senses.</b> The tests here used readings from foods. Sight, sound and touch are the obvious next drawers.</li>
+</ul>
+<p>Related Benny Labs papers: <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>, on brains that are born with sleeping room and wake it when learning stalls, and <a href="/one-brain-many-machines/paper/">One Brain, Many Machines</a>, on a model that keeps answering when parts of it are lost.</p>
+
+<h2 id="s8">8. Conclusion</h2>
+<p>A sensor can be added to a trained model without changing what it knows, if room for it was reserved from the start. With a sleeping sense slot, the old senses were exactly unchanged in 10 of 10 runs; with widening, in 0 of 10. A reading in a drawer beat the same reading as text on real foods, 86% against 69%, with 3 to 4 times fewer words. Simulated practice gave the new sense an early start, a flag made a dead sensor answer "unknown" every time, and 20 fixed questions caught all 153 harmful changes.</p>
+<p>The honest summary has two halves. Keeping the old knowledge safe is solved in these tests. Teaching the new sense well is not: it worked in about one run in three without help. The advice from six tests is simple. Leave an empty drawer, practise before the sensor arrives, flag it when it dies, and ask the same questions after every change.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what quantization really costs in right answers. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>T. Chen, I. Goodfellow, J. Shlens, "Net2Net: Accelerating Learning via Knowledge Transfer," arXiv:1511.05641, 2015. <a href="https://arxiv.org/abs/1511.05641">arxiv.org/abs/1511.05641</a></li>
+<li>A. A. Rusu, N. C. Rabinowitz, G. Desjardins, H. Soyer, and others, "Progressive Neural Networks," arXiv:1606.04671, 2016. <a href="https://arxiv.org/abs/1606.04671">arxiv.org/abs/1606.04671</a></li>
+<li>J. Kirkpatrick, R. Pascanu, N. Rabinowitz, J. Veness, and others, "Overcoming catastrophic forgetting in neural networks," arXiv:1612.00796, 2016. <a href="https://arxiv.org/abs/1612.00796">arxiv.org/abs/1612.00796</a></li>
+<li>N. Houlsby, A. Giurgiu, S. Jastrzebski, B. Morrone, and others, "Parameter-Efficient Transfer Learning for NLP," arXiv:1902.00751, 2019. <a href="https://arxiv.org/abs/1902.00751">arxiv.org/abs/1902.00751</a></li>
+<li>M. Tsimpoukelli, J. Menick, S. Cabi, S. M. A. Eslami, O. Vinyals, F. Hill, "Multimodal Few-Shot Learning with Frozen Language Models," arXiv:2106.13884, 2021. <a href="https://arxiv.org/abs/2106.13884">arxiv.org/abs/2106.13884</a></li>
+<li>J.-B. Alayrac, J. Donahue, P. Luc, A. Miech, and others, "Flamingo: a Visual Language Model for Few-Shot Learning," arXiv:2204.14198, 2022. <a href="https://arxiv.org/abs/2204.14198">arxiv.org/abs/2204.14198</a></li>
+<li>J. Tobin, R. Fong, A. Ray, J. Schneider, W. Zaremba, P. Abbeel, "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World," arXiv:1703.06907, 2017. <a href="https://arxiv.org/abs/1703.06907">arxiv.org/abs/1703.06907</a></li>
+<li>Y. Geifman, R. El-Yaniv, "Selective Classification for Deep Neural Networks," arXiv:1705.08500, 2017. <a href="https://arxiv.org/abs/1705.08500">arxiv.org/abs/1705.08500</a></li>
+<li>A. M. Turner, L. Thiergart, G. Leech, D. Udell, and others, "Steering Language Models With Activation Engineering," arXiv:2308.10248, 2023. <a href="https://arxiv.org/abs/2308.10248">arxiv.org/abs/2308.10248</a></li>
+<li>E. Mitchell, C. Lin, A. Bosselut, C. Finn, C. D. Manning, "Fast Model Editing at Scale," arXiv:2110.11309, 2021. <a href="https://arxiv.org/abs/2110.11309">arxiv.org/abs/2110.11309</a></li>
+<li>M. T. Ribeiro, T. Wu, C. Guestrin, S. Singh, "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList," arXiv:2005.04118, 2020. <a href="https://arxiv.org/abs/2005.04118">arxiv.org/abs/2005.04118</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "New Senses for an Old Brain: Adding a Sensor to a Trained Model Without Changing What It Knows," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/new-senses/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests ran on rented machines paid for by Benny Labs. No model publisher or other party supported this work. The recipe is given only in outline, as stated in Section 5.</div>
+<p class="kw">Keywords: #MultimodalAI #ContinualLearning #SensorFusion #CatastrophicForgetting #ModelEditing #EfficientAI</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Continual learning and small language models</h2><ul><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB for a small language model</a>. A brain that wakes sleeping room when learning stalls, then compresses itself and checks every step.</li><li><a href="/one-brain-many-machines/paper/">One Brain, Many Machines: a split LLM that keeps answering when machines are lost</a>. Low-bit spare copies of only the missing layers bring the score back to that of the whole model.</li><li><a href="/brain-splitting/paper/">Brain Splitting: distributed LLM inference over a slow network</a>. A 32B model split over 2, 10 and 100 machines with 62 to 69% less network time.</li><li><a href="/guides/ai-that-doesnt-forget/">Continual learning: AI that does not forget</a>.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+</main>
+</body>
+</html>

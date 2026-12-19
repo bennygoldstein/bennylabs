@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Brain: Peak Memory, Not File Size, Limits LLMs</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Tiny Brain: Peak Memory, Not File Size, Limits LLMs">
+<meta property="og:description" content="Peak memory, not file size, decides where a language model can run. Tiny Brain passes a hidden school test in 0.632 GB, 68% less than its first record.">
+<meta property="og:url" content="https://bennylabs.org/tiny-brain/paper/">
+<meta property="og:image" content="https://bennylabs.org/tiny-brain/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot fits a tiny glowing brain into a pocket-sized device while a giant overstuffed suitcase is stuck in a doorway behind it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tiny Brain: Peak Memory, Not File Size, Limits LLMs">
+<meta name="twitter:description" content="Peak memory, not file size, decides where a language model can run. Tiny Brain passes a hidden school test in 0.632 GB, 68% less than its first record.">
+<meta name="twitter:image" content="https://bennylabs.org/tiny-brain/paper/hero.jpg">
+<meta name="description" content="Peak memory, not file size, decides where a language model can run. Tiny Brain passes a hidden school test in 0.632 GB, 68% less than its first record.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="peak memory, model compression, LLM quantization, small language models, on-device AI, edge AI, efficient AI, mixed-precision quantization">
+<meta name="citation_title" content="Tiny Brain: Peak Memory, Not File Size, Decides Where a Language Model Can Run">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/tiny-brain/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Tiny Brain: Peak Memory, Not File Size, Decides Where a Language Model Can Run", "name": "Tiny Brain: Peak Memory, Not File Size, Decides Where a Language Model Can Run", "description": "Peak memory, not file size, decides where a language model can run. Tiny Brain passes a hidden school test in 0.632 GB, 68% less than its first record.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/tiny-brain/paper/", "mainEntityOfPage": "https://bennylabs.org/tiny-brain/paper/", "image": "https://bennylabs.org/tiny-brain/paper/hero.jpg", "keywords": ["peak memory", "model compression", "LLM quantization", "small language models", "on-device AI", "edge AI", "efficient AI", "mixed-precision quantization"], "about": [{"@type": "Thing", "name": "Model compression"}, {"@type": "Thing", "name": "LLM quantization (4-bit and 8-bit)"}, {"@type": "Thing", "name": "Small language models"}, {"@type": "Thing", "name": "On-device AI and peak memory"}]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Model compression and on-device language models</div>
+<main>
+<figure class="hero"><img src="hero.jpg" alt="A small friendly robot at a workbench lowers a tiny glowing brain into a pocket-sized device. Behind it, a giant overstuffed suitcase of number cards is stuck in a doorway that is too small for it." width="1536" height="1024"></figure>
+<div class="kicker">Working paper &middot; Model compression and on-device language models</div>
+<h1>Tiny Brain: Peak Memory, Not File Size, Decides Where a Language Model Can Run</h1>
+<p class="sub">A language model that passes a hidden school test while using 0.632 GB of memory, 68% less than our first record, on an ordinary computer with no graphics card</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 9 to 15, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A language model can be a small file and still need a great deal of memory to run. Our first brain was a file of about 1.2 GB. Opened the usual way, it took <b>7.17 GB</b> of memory. A phone, a car or a toy does not care how small the download was. It has to find the memory, or the model does not run. So this paper scores a model by its <b>peak memory</b>: the most memory it uses at any moment while it loads and answers.</p>
+<p>Under that score, we brought a brain that passes a four-section school test from <b>2.02 GB</b> to <b>0.632 GB</b> of peak memory in six days, a drop of 68%. Every record passed all four sections on three hidden tests, on an ordinary computer with 8 processor cores and no graphics card.</p>
+<p>The largest single gain came from one idea: <b>keep the weights packed in memory and unpack only one small piece at a time</b>. A 4-bit brain run this way answered in 1.25 GB, less than a fifth of 7.17 GB, with the same answers as the same brain opened in full. The rest came from a leaner program around the brain, fewer bits for the parts that do the least work, and grouping those quiet parts so they pack more tightly.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. We also report what failed, and what the saving costs in time. Section 5 gives the main ideas. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> peak memory, model compression, LLM quantization, small language models, on-device AI, edge AI, efficient AI, mixed-precision quantization</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test and the score</a></li>
+<li><a href="#s3">3. Where the memory goes</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. How it works, in brief</a></li>
+<li><a href="#s6">6. What did not work</a></li>
+<li><a href="#s7">7. Related work</a></li>
+<li><a href="#s8">8. Scope and limits</a></li>
+<li><a href="#s9">9. Conclusion</a></li>
+<li><a href="#s10">10. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>When people say a language model is "small", they usually mean its file is small. That number is easy to read off a download page, and it is the number most compression work reports. But a file is how a model is stored, not how it works. To answer a question, the model has to be opened in memory, and an opened model can be several times the size of its file.</p>
+<p>This matters most on small devices. A phone, a car or a toy has a fixed amount of memory. If the model needs more than is free, it does not run slowly. It does not run at all.</p>
+<p>So we asked a different question from the usual one. We fix what a brain must be able to do, by a test with pass marks. Then we ask: what is the least memory it can use while doing it?</p>
+<h3>1.1 Model compression, quantization and peak memory</h3>
+<p>LLM quantization stores each number of a model in fewer bits, and model compression packs what is left. Both make the file smaller. Neither says how much memory the model needs when it runs, because a packed file is often unpacked in full before the first word is read. Peak memory counts everything: the weights, the program that runs them, and every temporary copy.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A plain and strict score for an on-device model: peak memory while answering, under a time limit, with no reading from disk after loading.</li>
+<li>A path of ten records under that score, from 2.02 GB to 0.632 GB, each one passing all four sections on three hidden tests.</li>
+<li>A report of which ideas gave the gains, which ones failed, and what the gains cost in time.</li>
+</ul>
+
+<h2 id="s2">2. The test and the score</h2>
+<p>The brain sits the Grade School level of the Tiny Brain test. It has 850 questions in four sections, pitched at about what a good 4th to 6th grader can do.</p>
+<table><caption><b>Table 1. The four sections. A pass needs the mark in every section.</b></caption>
+<tr><th>Section</th><th>What is asked</th><th>Questions</th><th>Pass mark</th></tr>
+<tr><td>Reading</td><td>Short everyday stories: where did someone go last, who has the ball now</td><td>250</td><td>75</td></tr>
+<tr><td>Facts</td><td>Common knowledge about the world, asked plainly</td><td>100</td><td>69</td></tr>
+<tr><td>Math</td><td>Sums and simple word problems</td><td>250</td><td>54</td></tr>
+<tr><td>Puzzles</td><td>Number patterns, letters, short logic</td><td>250</td><td>40</td></tr>
+</table>
+<p><b>Every question is asked twice, in two different wordings,</b> and it counts only if both answers are right. That is why the marks look low. The best guessing programs we could write score under 10. Each pass mark is what a well-known small open model, Qwen2.5-1.5B-Instruct [9], scores on average across five fresh tests, minus how much its own score swings from one test to the next.</p>
+<p>The test is hidden: each official run draws fresh questions. Every record here passed every section on three hidden tests, and the scores shown are the averages of the three.</p>
+<p>The score is the most memory the brain's program uses at any moment while it loads and answers the whole test, in bytes, as counted by the operating system. Four rules keep that number honest:</p>
+<ul>
+<li><b>One machine.</b> 8 ordinary processor cores, no graphics card, 16 GB of memory, no internet.</li>
+<li><b>A time limit.</b> Each answer must come within 2 minutes.</li>
+<li><b>No reading from disk after loading.</b> Otherwise a brain could leave its weights on disk, read a little at a time, and look tiny without being small.</li>
+<li><b>Same every time.</b> The test is run twice with the questions in two different orders, and both runs must give the same answers.</li>
+</ul>
+<p>The brain starts from an open model. Everything it needs, including its word list and the program that runs it, counts toward the score. Only Python and NumPy are provided.</p>
+
+<h2 id="s3">3. Where the memory goes</h2>
+<p>A running language model fills memory with the stored weights, the opened copies the arithmetic works on, the program itself, and the notes the model keeps about the text it has read.</p>
+<p>The usual way to run a packed model is to open every weight at start-up and keep it open. Then the opened copies are by far the largest part. That is what happened to our first brain: 1.2 GB packed, 7.17 GB opened.</p>
+<figure><img src="suitcase.jpg" alt="On the left a small closed suitcase sits on a scale. On the right the same suitcase is open and a mountain of number cards fills the room while a small robot looks up at it." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A small file can open into something much larger. The room it needs when open is its real size.</figcaption></figure>
+<p>Once the opened copies are dealt with, the other parts come into view. In our early runs about 0.45 GB of the footprint was the program itself, not the brain. Later, with the program trimmed, the packed brain became the floor: 0.919 GB at load. Later still, at 0.764 GB, memory after loading sat near 725 MB and the peak rose about 40 MB above that while the largest blocks were being unpacked. Each stage of the work went after whichever part was largest at the time.</p>
+
+<h2 id="s4">4. Results</h2>
+<p>Figure 1 and Table 2 show all ten records. The numbers are the ones on the public <a href="/prizes/tiny-brain/">Tiny Brain record page</a>.</p>
+<figure><svg viewBox="0 0 790 350" role="img" aria-labelledby="f1t f1d" style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"><title id="f1t">Peak memory of each Tiny Brain record</title><desc id="f1d">Bar chart. Record 0: 2.02 GB. Record 1: 1.37. Record 2: 1.13. Record 3: 1.03. Record 4: 0.970. Record 5: 0.921. Record 6: 0.812. Record 7: 0.764. Record 8: 0.720. Record 9: 0.632 GB.</desc><line x1="46" y1="231" x2="776" y2="231" stroke="#dde4ec" stroke-width="1"/><text x="40" y="235" font-size="11" fill="#4b5866" text-anchor="end">0.5</text><line x1="46" y1="172" x2="776" y2="172" stroke="#dde4ec" stroke-width="1"/><text x="40" y="176" font-size="11" fill="#4b5866" text-anchor="end">1.0</text><line x1="46" y1="113" x2="776" y2="113" stroke="#dde4ec" stroke-width="1"/><text x="40" y="117" font-size="11" fill="#4b5866" text-anchor="end">1.5</text><line x1="46" y1="54" x2="776" y2="54" stroke="#dde4ec" stroke-width="1"/><text x="40" y="58" font-size="11" fill="#4b5866" text-anchor="end">2.0</text><line x1="46" y1="290" x2="776" y2="290" stroke="#17202b" stroke-width="1.5"/><rect x="56" y="52" width="50" height="238" rx="3" fill="#1e5a8a"/><text x="81" y="46" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">2.02</text><text x="81" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 0</text><rect x="128" y="128" width="50" height="162" rx="3" fill="#1e5a8a"/><text x="153" y="122" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">1.37</text><text x="153" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 1</text><rect x="200" y="157" width="50" height="133" rx="3" fill="#1e5a8a"/><text x="225" y="151" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">1.13</text><text x="225" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 2</text><rect x="272" y="168" width="50" height="122" rx="3" fill="#1e5a8a"/><text x="297" y="162" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">1.03</text><text x="297" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 3</text><rect x="344" y="176" width="50" height="114" rx="3" fill="#1e5a8a"/><text x="369" y="170" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">0.970</text><text x="369" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 4</text><rect x="416" y="181" width="50" height="109" rx="3" fill="#1e5a8a"/><text x="441" y="175" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">0.921</text><text x="441" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 5</text><rect x="488" y="194" width="50" height="96" rx="3" fill="#1e5a8a"/><text x="513" y="188" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">0.812</text><text x="513" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 6</text><rect x="560" y="200" width="50" height="90" rx="3" fill="#1e5a8a"/><text x="585" y="194" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">0.764</text><text x="585" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 7</text><rect x="632" y="205" width="50" height="85" rx="3" fill="#1e5a8a"/><text x="657" y="199" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">0.720</text><text x="657" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 8</text><rect x="704" y="215" width="50" height="75" rx="3" fill="#b7791f"/><text x="729" y="209" font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">0.632</text><text x="729" y="307" font-size="12" fill="#4b5866" text-anchor="middle">Rec. 9</text><line x1="56" y1="317" x2="106" y2="317" stroke="#9aa7b4" stroke-width="1.5"/><text x="81" y="333" font-size="11.5" fill="#4b5866" text-anchor="middle">Dec 9</text><line x1="128" y1="317" x2="322" y2="317" stroke="#9aa7b4" stroke-width="1.5"/><text x="225" y="333" font-size="11.5" fill="#4b5866" text-anchor="middle">Dec 11</text><line x1="344" y1="317" x2="538" y2="317" stroke="#9aa7b4" stroke-width="1.5"/><text x="441" y="333" font-size="11.5" fill="#4b5866" text-anchor="middle">Dec 12</text><line x1="560" y1="317" x2="682" y2="317" stroke="#9aa7b4" stroke-width="1.5"/><text x="621" y="333" font-size="11.5" fill="#4b5866" text-anchor="middle">Dec 14</text><line x1="704" y1="317" x2="754" y2="317" stroke="#9aa7b4" stroke-width="1.5"/><text x="729" y="333" font-size="11.5" fill="#4b5866" text-anchor="middle">Dec 15</text><text x="14" y="165" font-size="11.5" fill="#4b5866" transform="rotate(-90 14 165)" text-anchor="middle">Peak memory, GB</text></svg><figcaption><b>Figure 1.</b> Peak memory of each record, in GB, with the day it was set in December 2026. Every bar passed all four sections on three hidden tests. The last bar is the current record.</figcaption></figure>
+<table><caption><b>Table 2. The ten records. Scores are averages over three hidden tests. Time is seconds per answer on 8 processor cores (Record 8: 6 cores).</b></caption>
+<tr><th>Record</th><th>Day</th><th>Peak memory</th><th>Below Record 0</th><th>Reading</th><th>Facts</th><th>Math</th><th>Puzzles</th><th>Time: usual / slowest</th></tr>
+<tr><td>0</td><td>Dec 9</td><td>2.02 GB</td><td></td><td>79.9</td><td>75.3</td><td>61.6</td><td>45.2</td><td>29 / 52</td></tr>
+<tr><td>1</td><td>Dec 11</td><td>1.37 GB</td><td>32%</td><td>79.5</td><td>75.7</td><td>56.5</td><td>45.2</td><td>46 / 83</td></tr>
+<tr><td>2</td><td>Dec 11</td><td>1.13 GB</td><td>44%</td><td>79.5</td><td>75.7</td><td>56.5</td><td>45.2</td><td>32 / 55</td></tr>
+<tr><td>3</td><td>Dec 11</td><td>1.03 GB</td><td>49%</td><td>79.9</td><td>78.0</td><td>58.5</td><td>44.0</td><td>32 / 56</td></tr>
+<tr><td>4</td><td>Dec 12</td><td>0.970 GB</td><td>52%</td><td>79.9</td><td>78.0</td><td>58.5</td><td>44.0</td><td>39 / 58</td></tr>
+<tr><td>5</td><td>Dec 12</td><td>0.921 GB</td><td>54%</td><td>78.9</td><td>77.7</td><td>60.4</td><td>41.7</td><td>45 / 86</td></tr>
+<tr><td>6</td><td>Dec 12</td><td>0.812 GB</td><td>60%</td><td>77.9</td><td>74.3</td><td>60.8</td><td>41.5</td><td>42 / 72</td></tr>
+<tr><td>7</td><td>Dec 14</td><td>0.764 GB</td><td>62%</td><td>77.9</td><td>74.3</td><td>60.8</td><td>41.5</td><td>65 / 83</td></tr>
+<tr><td>8</td><td>Dec 14</td><td>0.720 GB</td><td>64%</td><td>76.9</td><td>76.7</td><td>60.5</td><td>44.4</td><td>69 / 94</td></tr>
+<tr><td><b>9</b></td><td>Dec 15</td><td><b>0.632 GB</b></td><td><b>68%</b></td><td>78.0</td><td>78.7</td><td>59.3</td><td>42.8</td><td>46 / 58</td></tr>
+<tr><td>Pass mark</td><td></td><td></td><td></td><td>75</td><td>69</td><td>54</td><td>40</td><td>120 at most</td></tr>
+</table>
+<p>Several pairs of records have exactly the same scores: 1 and 2, 3 and 4, 6 and 7. In each pair the brain is the same and only the way of running it changed. Memory fell and the answers did not move. Puzzles is the tightest section throughout.</p>
+
+<h3>4.1 The file size said 1.2 GB. The memory said 7.17 GB.</h3>
+<p>Our first brain was a packed file of about 1.2 GB. Opened in full, it needed 7.17 GB, about six times its file. We rebuilt the program to open one layer at a time, use it and let it go. The same brain then answered in <b>2,023,378,944 bytes</b>, about 2.02 GB, less than a third of 7.17 GB. That became Record 0.</p>
+
+<h3>4.2 Keep it packed, open one piece at a time</h3>
+<p>The next step carried the same idea further. The weights are loaded once, in packed form, and they stay packed in memory. At each step the program unpacks only the small piece it is about to use, does the arithmetic, and moves on.</p>
+<figure><img src="unpack.jpg" alt="A tall shelf of tightly rolled paper scrolls, all tied shut. A small robot at a small desk has unrolled a single scroll to read it." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The scrolls stay rolled on the shelf. Only the one being read is open, so a small desk is enough.</figcaption></figure>
+<p>A 4-bit brain with a 0.79 GB file, run this way, answered in <b>1.25 GB</b> of memory. That is about 38% under Record 0, and less than a fifth of the 7.17 GB we started from. Its answers were the same as those of the same brain opened in full: on a check set of 48 questions, 48 of 48 matched.</p>
+<p>That 4-bit brain did not become a record. It passed on average, but it scored 53.2 in math on one of the three hidden tests, just under the mark of 54. The brain that did pass everything, run the same way, needed 1.37 GB. That is Record 1, 32% under Record 0.</p>
+<p>The price is time. Each piece is unpacked every time it is needed, so answers come more slowly. The usual answer went from 29 seconds to 46, and the slowest rose to 83 seconds. The time limit on the test was raised from 60 seconds to 2 minutes to make room for it.</p>
+
+<h3>4.3 A leaner program, and smaller pieces</h3>
+<p>Record 2 is the same brain as Record 1, with the same answers. Only the program around it changed. It loads the weights straight into their final place instead of through temporary copies. Peak memory fell 17%, to 1.13 GB, and answers became faster, not slower. Trimming the program was the cheapest gain of the whole path.</p>
+<p>Record 4 is the same brain as Record 3, unpacked in smaller pieces. Peak memory fell from 1.03 GB to 0.970 GB with the same answers, at about 39 seconds for a usual answer.</p>
+
+<h3>4.4 Fewer bits for the parts that do the least</h3>
+<p>By Record 5 the packed brain was nearly all of the footprint, so the brain itself had to shrink. Not every part of a brain needs the same detail. Record 6 kept full detail where the brain is busy and stored the quiet parts in fewer bits.</p>
+<figure><img src="quiet.jpg" alt="A library with a few thick, detailed books in use at the front and many thin booklets at the back. A small robot librarian gathers the thin booklets into one tidy box." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Busy parts keep their detail. Quiet parts are stored more briefly and kept together.</figcaption></figure>
+<p>Two kinds of quiet part passed the tests (Table 3). The first is the rows of the word table that belong to rare words. The second is the attention heads the brain uses least, stored at 4 bits. Together they made the brain 31.9 MB smaller. Alongside them, the weights were held more tightly packed in memory. That change alone brought Record 5 from 0.921 GB to about 0.860 GB with identical answers and no loss of speed. The whole stack measured <b>0.812 GB</b>, twice, on fresh machines. On the 48-question check, 46 of 48 answers matched the brain before the cuts, and it passed all three hidden tests.</p>
+<table><caption><b>Table 3. Cuts tried on the way to Record 6. "Saved" is how much smaller the brain became.</b></caption>
+<tr><th>What was stored in fewer bits</th><th>Saved</th><th>Result</th></tr>
+<tr><td>Rows of the word table for rare words (three versions)</td><td>9.1 to 18.2 MB</td><td>Passed</td></tr>
+<tr><td>The least-used attention heads, at 4 bits</td><td>8.3 MB</td><td>Passed</td></tr>
+<tr><td>Quiet heads and rare word rows together</td><td>31.9 MB</td><td>Passed; used in Record 6</td></tr>
+<tr><td>The quietest neurons</td><td>24 MB</td><td>Failed</td></tr>
+<tr><td>Whole layers that looked safest</td><td></td><td>Failed a hidden test</td></tr>
+<tr><td>Everything at once</td><td>37 MB</td><td>Failed</td></tr>
+</table>
+
+<h3>4.5 Grouping the quiet parts, and one shared work area</h3>
+<p>Record 8 added two things. First, the quiet parts of the brain were moved next to each other. Parts that are alike pack more tightly when they sit together, and a whole group can then be unpacked or skipped in one go. This squeeze passed all three hidden tests and made the packed brain about 27 MB smaller than Record 6. Second, the program stopped paying for memory it only needed at start-up, and it reused one work area for every piece it unpacked.</p>
+<p>The second change went wrong before it went right. A first version kept a separate spare work area for each shape of block. The spares added up to about 70 MB and the peak rose to 0.804 GB, worse than before. With one shared work area the peak came down to 0.719 GB on the eight longest questions, with all answers matching. The record run measured <b>0.720 GB</b>, 6% under Record 7 and 64% under Record 0, with the slowest answer at 94 seconds.</p>
+
+<h3>4.6 The current record: 0.632 GB</h3>
+<p>Record 9, set on December 15, 2026, stands at <b>632,176,640 bytes</b>, about 0.632 GB. It is 12% under Record 8 and 68% under Record 0. It is a smaller brain, squeezed more carefully, and it passed every section on all three hidden tests. A usual answer takes about 46 seconds and the slowest took 58. This paper reports that result but not its method; the same goes for Records 3, 5 and 7.</p>
+
+<h2 id="s5">5. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas.</p>
+<ul>
+<li><b>Stay packed.</b> The weights are loaded once, in their packed form, and are never all open at the same time. What sits in memory is close to what sat in the file.</li>
+<li><b>One piece at a time.</b> When the brain needs a block of weights, only that block is unpacked into a work area. It is used and then written over by the next one. The smaller the pieces, the lower the peak and the longer each answer takes.</li>
+<li><b>A program on a diet.</b> The program builds each part of the brain directly in its final place, so nothing is held twice, and it gives back the memory it only needed while starting up.</li>
+<li><b>One work area for all.</b> Every block is unpacked into the same shared space, sized for the largest one. Keeping a spare space per kind of block costs more than it saves.</li>
+<li><b>Detail where the work is.</b> We measure which parts of the brain are busy on ordinary text. Rows for rare words and attention heads that are seldom used are stored in fewer bits. When a number loses bits it is rounded again to the nearest value it can still hold, never simply cut short.</li>
+<li><b>One tag per block.</b> Each block carries a small tag that says how much detail it keeps, how tightly it is packed and when it is unpacked. One tag sets all three together.</li>
+<li><b>Quiet parts sit together.</b> Parts stored the same way are placed side by side, so they pack more tightly and can be handled as one group.</li>
+<li><b>Check every step.</b> A change that only moves numbers around must give identical answers. A change that drops detail must first pass practice tests and then all three hidden tests.</li>
+</ul>
+
+<h2 id="s6">6. What did not work</h2>
+<ul>
+<li><b>The quietest neurons were not quiet enough.</b> Storing them in fewer bits would have saved 24 MB, but the brain then failed. They were quiet on everyday text and only half as quiet on quiz text.</li>
+<li><b>Whole layers in fewer bits failed.</b> The layers that looked safest in our measurements still failed a hidden test.</li>
+<li><b>Stacking everything failed.</b> Cuts that each pass alone do not always pass together. The 37 MB stack failed. Later, at 0.764 GB, a stack of 30.2 MB passed all three hidden tests on screening runs, while a larger one of 35.7 MB failed reading on one test, 73.2 against the mark of 75.</li>
+<li><b>Slower, tighter packers were not worth it.</b> They saved less than expected and ran 13 times slower.</li>
+<li><b>No duplicate blocks to share.</b> We looked for blocks of weights that repeat and could be stored once. There were none.</li>
+<li><b>Guessing the topic had little to offer.</b> We hoped to keep open only the parts a given topic needs. But 80% of the busy cells are busy for every topic.</li>
+<li><b>Storing scale numbers as differences</b> saved only 0.04 MB.</li>
+</ul>
+
+<h2 id="s7">7. Related work</h2>
+<p>Deep Compression [1] showed that pruning, shared values and coding together can make a network many times smaller on disk. Integer quantization [2] made low-bit arithmetic practical on phones. For language models, LLM.int8() [3], GPTQ [4] and AWQ [5] store weights at 8, 4 or fewer bits with little loss. Mixed-precision methods such as HAWQ [6] give different layers different numbers of bits, and Michel and others [7] showed that many attention heads can be removed with small effect. Fewer bits for quiet parts is therefore not new, and we do not claim it as such.</p>
+<p>Two lines of work are closest to our question. MCUNet [8] treats peak memory, not model size, as the limit on microcontrollers, and plans image models around it. "LLM in a flash" [10] runs language models larger than the free memory by reading weights from flash storage when they are needed. Our rule set points the other way: no reading from disk after loading, so the whole brain must truly fit in memory. Qwen2.5 [9] is the open model family behind the pass marks.</p>
+<p>What we add is a strict score for peak memory, ten records measured under it, and a report of what held up and what did not.</p>
+
+<h2 id="s8">8. Scope and limits</h2>
+<ul>
+<li><b>Memory was bought with time.</b> The current record takes about 46 seconds for a usual answer, and a full test run takes about 22 hours. A product would need a different balance.</li>
+<li><b>One level, one test.</b> All results are on the Grade School level, in English, with short answers that a program can mark. Harder levels will need larger brains.</li>
+<li><b>One machine.</b> Memory was counted on our standard machine with our scoring program. We have not yet run these brains on a phone or a low-cost chip.</li>
+<li><b>Close to the marks.</b> The pass marks allow for the swing between tests, and every record passed three hidden tests. Still, the puzzles score is within a few points of its mark.</li>
+<li><b>Our own test.</b> We wrote the test and the rules ourselves, and the methods are given here only in outline.</li>
+</ul>
+
+<h2 id="s9">9. Conclusion</h2>
+<p>File size is the wrong ruler for a model that has to run on a small device. Our first brain was 1.2 GB on disk and 7.17 GB in memory. Measured by peak memory, the same school test went from 2.02 GB to 0.632 GB in six days, 68% less, with every record passing three hidden tests on an ordinary computer.</p>
+<p>The lesson is in the order of the gains. First, stop opening the whole model: keep it packed and unpack one piece at a time. Second, trim the program around it, which costs no answers at all. Only then cut detail from the brain, and only from parts that are quiet on the work it will really do. Check every step against a test the brain has never seen.</p>
+<p>For a far smaller brain on a far narrower school, see <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>. For models spread over several machines, see <a href="/brain-splitting/paper/">Brain Splitting</a> and <a href="/one-brain-many-machines/paper/">One Brain, Many Machines</a>. All papers are listed on the <a href="/research/">research page</a>.</p>
+
+<h2 id="s10">10. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what quantization really costs in right answers. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>S. Han, H. Mao, W. J. Dally, "Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding," arXiv:1510.00149, 2015. <a href="https://arxiv.org/abs/1510.00149">arxiv.org/abs/1510.00149</a></li>
+<li>B. Jacob, S. Kligys, B. Chen, M. Zhu, and others, "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference," arXiv:1712.05877, 2017. <a href="https://arxiv.org/abs/1712.05877">arxiv.org/abs/1712.05877</a></li>
+<li>T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer, "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale," arXiv:2208.07339, 2022. <a href="https://arxiv.org/abs/2208.07339">arxiv.org/abs/2208.07339</a></li>
+<li>E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh, "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers," arXiv:2210.17323, 2022. <a href="https://arxiv.org/abs/2210.17323">arxiv.org/abs/2210.17323</a></li>
+<li>J. Lin, J. Tang, H. Tang, S. Yang, and others, "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration," arXiv:2306.00978, 2023. <a href="https://arxiv.org/abs/2306.00978">arxiv.org/abs/2306.00978</a></li>
+<li>Z. Dong, Z. Yao, A. Gholami, M. W. Mahoney, K. Keutzer, "HAWQ: Hessian AWare Quantization of Neural Networks with Mixed-Precision," arXiv:1905.03696, 2019. <a href="https://arxiv.org/abs/1905.03696">arxiv.org/abs/1905.03696</a></li>
+<li>P. Michel, O. Levy, G. Neubig, "Are Sixteen Heads Really Better than One?" arXiv:1905.10650, 2019. <a href="https://arxiv.org/abs/1905.10650">arxiv.org/abs/1905.10650</a></li>
+<li>J. Lin, W.-M. Chen, Y. Lin, J. Cohn, and others, "MCUNet: Tiny Deep Learning on IoT Devices," arXiv:2007.10319, 2020. <a href="https://arxiv.org/abs/2007.10319">arxiv.org/abs/2007.10319</a></li>
+<li>Qwen Team, "Qwen2.5 Technical Report," arXiv:2412.15115, 2024. <a href="https://arxiv.org/abs/2412.15115">arxiv.org/abs/2412.15115</a></li>
+<li>K. Alizadeh, I. Mirzadeh, D. Belenko, K. Khatamifard, and others, "LLM in a flash: Efficient Large Language Model Inference with Limited Memory," arXiv:2312.11514, 2023. <a href="https://arxiv.org/abs/2312.11514">arxiv.org/abs/2312.11514</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Tiny Brain: Peak Memory, Not File Size, Decides Where a Language Model Can Run," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/tiny-brain/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests ran on rented machines paid for by Benny Labs. No model publisher or other party supported this work. The methods are given only in outline, as stated in Section 8.</div>
+<p class="kw">Keywords: #ModelCompression #LLMQuantization #OnDeviceAI #EdgeAI #SmallLanguageModels #EfficientAI</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Model compression and small language models</h2><ul><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB for a small language model</a>. A brain of 33,620 bytes that passes four school subjects on hidden exams.</li><li><a href="/one-brain-many-machines/paper/">One Brain, Many Machines: a split LLM that keeps answering when machines are lost</a>. Low-bit spare copies of only the missing layers bring the score back to that of the whole model.</li><li><a href="/brain-splitting/paper/">Brain Splitting: distributed LLM inference over a slow network</a>. A 32B model split over 2, 10 and 100 machines with 62 to 69% less network time.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>.</li><li><a href="/guides/llm-quantization/">LLM quantization: 4-bit vs 8-bit</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+</main>
+</body>
+</html>
