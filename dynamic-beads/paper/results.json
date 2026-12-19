@@ -1,0 +1,1238 @@
+{
+ "title": "Dynamic Beads: measured numbers used in the working paper (draft)",
+ "note": "Every number in the paper is listed here with the run, job and record it came from. Counted work (layer-steps, code bits, table sizes) is kept apart from clock time. 'teacher_forced' marks scores read from forced answer tokens rather than generated answers. File paths are on the authors' build machine; the runs are not yet published.",
+ "sources": {
+  "SUM": "Dynamic-Beads-Build/SUMMARY-for-review.md",
+  "R3T": "Dynamic-Beads-Build/results-round3.md",
+  "RR1": "Dynamic-Beads-Build/real-results-1.md",
+  "RR2": "Dynamic-Beads-Build/real-results-2.md",
+  "RR4": "Dynamic-Beads-Build/real-results-4.md",
+  "TOK": "Dynamic-Beads-Build/tokenizer-comparison.md",
+  "Q35": "Dynamic-Beads-Build/qwen3/results-qwen35.md",
+  "TR": "PATENTS/11-Nested Run Plus/md files/13-Test Results - All Rounds.md",
+  "D5": "Dynamic-Beads-Build/qwen3/Nested-Run-Run5-Results-and-Run6-Core-Plan.docx",
+  "D6": "Dynamic-Beads-Build/qwen3/Nested-Run-Run6-Results-and-Run7-Plan.docx",
+  "R78": "Dynamic-Beads-Build/qwen3/Nested-Run-Run7-8-Results.md",
+  "J219": "Dynamic-Beads-Build/qwen3/gpu-results/27b-round12/replication/219.md",
+  "J601": "Dynamic-Beads-Build/qwen3/run20-results/601/real_score_output.txt",
+  "J604": "Dynamic-Beads-Build/qwen3/run20-results/604/real_score_output.txt",
+  "J604acc": "Dynamic-Beads-Build/qwen3/run23-builds/717/README.md (line 51, Job 604 pooled accuracies)",
+  "R21": "Dynamic-Beads-Build/qwen3/gpu-results/27b-round21/results/<job>/.../score_real.json",
+  "R22": "Dynamic-Beads-Build/qwen3/gpu-results/27b-round22/results/<job>/.../score_real.json (886: real27/score.json)",
+  "R23": "Dynamic-Beads-Build/qwen3/run23-builds/<job>/score.log and MyBoard/core/roundtables.json (Run 23 follow-up)",
+  "J717": "Dynamic-Beads-Build/qwen3/run23-builds/717/real/sA,sB,sC/rows.jsonl (600 prompts x 10 arms, tallied: share of rows with correct = true)"
+ },
+ "results": [
+  {
+   "id": "toy2_not_plain",
+   "value": 99.8,
+   "unit": "% correct on the 'not' test",
+   "what": "Toy test 2 (128 beads, 7 tiers, 7 layers), plain model, fixed 7-bit code, all layers",
+   "run": "Toy tests, Oct 26 2026 (PC, numpy, 3 seeds)",
+   "src": "SUM line 92"
+  },
+  {
+   "id": "toy2_not_noguard",
+   "value": 53.7,
+   "unit": "%",
+   "what": "Toy test 2, one tag without the depth guard (33.5% layer trips)",
+   "run": "Toy tests",
+   "src": "SUM line 93"
+  },
+  {
+   "id": "toy2_not_guard",
+   "value": 99.9,
+   "unit": "%",
+   "what": "Toy test 2, one tag with the depth guard",
+   "run": "Toy tests",
+   "src": "SUM line 94"
+  },
+  {
+   "id": "toy2_trips_guard",
+   "value": 55.8,
+   "unit": "% of layer trips",
+   "what": "Toy test 2, one tag with guard, counted layer work",
+   "run": "Toy tests",
+   "src": "SUM line 94"
+  },
+  {
+   "id": "toy2_bits_guard",
+   "value": 4.66,
+   "unit": "code bits per bead",
+   "what": "Toy test 2, tag plus payload, against 7.00 for the fixed code; best possible 4.52",
+   "run": "Toy tests",
+   "src": "SUM lines 92-97"
+  },
+  {
+   "id": "toy2_quality_guard",
+   "value": 1.001,
+   "unit": "loss (lower is better)",
+   "what": "Toy test 2 quality, one tag + guard, against 1.010 plain",
+   "run": "Toy tests",
+   "src": "SUM lines 92-94"
+  },
+  {
+   "id": "toy2_random_trips",
+   "value": 83.0,
+   "unit": "% of layer trips",
+   "what": "Same tiers with beads placed at random (6.91 bits)",
+   "run": "Toy tests",
+   "src": "SUM line 95"
+  },
+  {
+   "id": "toy2_not_router",
+   "value": 53.7,
+   "unit": "%",
+   "what": "Learned router (separate rules) at the same work, 56.4% layer trips, 4.54 bits",
+   "run": "Toy tests",
+   "src": "SUM line 119"
+  },
+  {
+   "id": "toy_dyn_bits",
+   "value": [
+    5.33,
+    4.67
+   ],
+   "unit": "code bits per bead before/after",
+   "what": "Dynamic tiers: version-2 bundle moved 52 beads; layer trips 61.1% to 55.9%; quality 1.004; 'not' 98.6% vs 99.8%",
+   "run": "Toy tests",
+   "src": "SUM lines 211-213"
+  },
+  {
+   "id": "toy_hysteresis_moves",
+   "value": [
+    186,
+    12
+   ],
+   "unit": "tier moves without/with hysteresis",
+   "what": "12 counting periods of steady use; 20% lead for 3 periods",
+   "run": "Toy tests",
+   "src": "R3T lines 56-57"
+  },
+  {
+   "id": "toy_lockstep",
+   "value": {
+    "with_check": [
+     899,
+     0
+    ],
+    "without_check": [
+     595,
+     304
+    ]
+   },
+   "unit": "messages decoded right, wrong",
+   "what": "900 messages, message 250 lost; both sides update their dictionaries by the same rule",
+   "run": "Toy tests",
+   "src": "R3T lines 67-68"
+  },
+  {
+   "id": "rt1_bpb",
+   "value": [
+    1.021,
+    1.024
+   ],
+   "unit": "bits per byte plain, one tag + floor",
+   "what": "Real test 1, TinyStories, 11-layer model from scratch, 1 seed",
+   "run": "Real test 1, Oct 26 2026 (PC)",
+   "src": "RR1 lines 7-8"
+  },
+  {
+   "id": "rt1_table",
+   "value": [
+    343296,
+    153472
+   ],
+   "unit": "embedding numbers stored, plain vs tiered",
+   "what": "Real test 1, 55% fewer embedding numbers",
+   "run": "Real test 1",
+   "src": "RR1 lines 7-8"
+  },
+  {
+   "id": "rt1_trips",
+   "value": 50.8,
+   "unit": "% of layer trips",
+   "what": "Real test 1, one tag + depth floor",
+   "run": "Real test 1",
+   "src": "RR1 line 8"
+  },
+  {
+   "id": "rt1_speed",
+   "value": 1.37,
+   "unit": "x prompt-reading speed (17.7 to 12.9 ms per 1,000 characters)",
+   "what": "Real test 1, skipped work really skipped, CPU",
+   "run": "Real test 1",
+   "src": "RR1 lines 16-17"
+  },
+  {
+   "id": "rt2_bpb",
+   "value": {
+    "plain": 1.022,
+    "tag_floor": 1.025,
+    "separate_rules": 1.024,
+    "learned_router": 1.036,
+    "confidence_exit": 1.155
+   },
+   "unit": "bits per byte, 3 seeds, same layer budget",
+   "what": "Real test 2, three rivals",
+   "run": "Real test 2, Oct 27 2026 (PC)",
+   "src": "RR2 lines 7-12"
+  },
+  {
+   "id": "rt4_retrofit",
+   "value": {
+    "speed": 1.31,
+    "layer_work": 50.5,
+    "bpb_C": 0.667,
+    "bpb_A": 0.6
+   },
+   "unit": "x, %, bits per byte",
+   "what": "Real test 4: retrofit of SmolLM2-135M to beads and per-tier depths; 'not' test 100% for all versions",
+   "run": "Real test 4, Oct 27 2026 (PC)",
+   "src": "RR4 lines 18-20"
+  },
+  {
+   "id": "tok_bits_char",
+   "value": {
+    "beads_v1": 2.39,
+    "bpe": 2.24,
+    "beads_v2": 2.25
+   },
+   "unit": "bits per character with one-tag tiers",
+   "what": "Dictionary v1 vs byte-level BPE of the same size (3,582 entries), 2,763 unseen stories; dictionary v2 (built the BPE way): 2.25",
+   "run": "Tokenizer comparison, Oct 26 2026",
+   "src": "TOK lines 7-9; Dynamic-Beads-Build/dictionary-v2.md lines 8-9"
+  },
+  {
+   "id": "r1_speed_1k",
+   "value": 1.21,
+   "unit": "x",
+   "what": "Prompt reading 1,024 tokens, 126.2 to 104.1 ms",
+   "run": "Run 1 (27B round 1), Oct 28 2026, Qwen3.8-27B, 1x H100 80 GB",
+   "src": "Q35 line 281"
+  },
+  {
+   "id": "r1_speed_4k",
+   "value": 1.26,
+   "unit": "x",
+   "what": "Prompt reading 4,096 tokens, 487.3 to 385.6 ms",
+   "run": "Run 1",
+   "src": "Q35 line 282"
+  },
+  {
+   "id": "r1_speed_16k",
+   "value": 1.27,
+   "unit": "x",
+   "what": "Prompt reading 16,384 tokens, 2,048.0 to 1,617.3 ms",
+   "run": "Run 1",
+   "src": "Q35 line 283"
+  },
+  {
+   "id": "r1_token_layers",
+   "value": [
+    60,
+    63
+   ],
+   "unit": "% of token-layers used (range over prompts)",
+   "what": "Run 1 speed test, tuned; same top token as plain on 9 of 9 prompts",
+   "run": "Run 1",
+   "src": "Q35 line 285"
+  },
+  {
+   "id": "r1_cost_16k",
+   "value": [
+    0.1385,
+    0.1094
+   ],
+   "unit": "US$ per million prompt tokens, plain vs Nested Run",
+   "what": "Derived from measured time and the hourly rental rate",
+   "run": "Run 1",
+   "src": "Q35 line 283"
+  },
+  {
+   "id": "r1_matrix_ms",
+   "value": [
+    1019,
+    676
+   ],
+   "unit": "GPU ms of matrix products at 16k, plain vs Nested Run",
+   "what": "Profile, untuned weights",
+   "run": "Run 1",
+   "src": "Q35 lines 292-293"
+  },
+  {
+   "id": "ladder_run1_note",
+   "value": "see ladder_run1",
+   "unit": "",
+   "what": "Tune-up ladder, LoRA rank 16, 64 held-out FineWeb-Edu windows",
+   "run": "Run 1",
+   "src": "Q35 lines 262-274"
+  },
+  {
+   "id": "r3_speed_1k",
+   "value": 0.91,
+   "unit": "x",
+   "what": "Prompt reading 1,024 tokens, 112 to 124 ms, all speed fixes on both sides",
+   "run": "Run 3 (27B round 3), Oct 29 2026, 1x H100",
+   "src": "TR line 146"
+  },
+  {
+   "id": "r3_speed_4k",
+   "value": 1.37,
+   "unit": "x",
+   "what": "4,096 tokens, 384 to 281 ms",
+   "run": "Run 3",
+   "src": "TR line 147"
+  },
+  {
+   "id": "r3_speed_16k",
+   "value": 1.41,
+   "unit": "x",
+   "what": "16,384 tokens, 1,617 to 1,143 ms",
+   "run": "Run 3",
+   "src": "TR line 148"
+  },
+  {
+   "id": "r3_speed_32k",
+   "value": 1.43,
+   "unit": "x",
+   "what": "32,768 tokens, 3,672 to 2,574 ms",
+   "run": "Run 3",
+   "src": "TR line 149"
+  },
+  {
+   "id": "r3_speed_64k",
+   "value": 1.47,
+   "unit": "x",
+   "what": "65,536 tokens, 8,826 to 6,013 ms",
+   "run": "Run 3",
+   "src": "TR line 150"
+  },
+  {
+   "id": "r3_cost_16k",
+   "value": [
+    0.1094,
+    0.0777
+   ],
+   "unit": "US$ per million prompt tokens",
+   "what": "Derived from time x hourly rate, 16k",
+   "run": "Run 3",
+   "src": "TR line 148"
+  },
+  {
+   "id": "r3_h2h_work",
+   "value": 63.5,
+   "unit": "% of prompt layers",
+   "what": "Equal work for every method in the head-to-head",
+   "run": "Run 3",
+   "src": "TR line 166"
+  },
+  {
+   "id": "r3_h2h_ours_untrained",
+   "value": 91.1,
+   "unit": "% same next word (KL 0.050)",
+   "what": "Nested Run word rules, untuned",
+   "run": "Run 3",
+   "src": "TR line 160"
+  },
+  {
+   "id": "r3_h2h_random_untrained",
+   "value": 90.9,
+   "unit": "% (KL 0.052)",
+   "what": "Random skipping, untuned",
+   "run": "Run 3",
+   "src": "TR line 161"
+  },
+  {
+   "id": "r3_h2h_calm_untrained",
+   "value": 90.7,
+   "unit": "% (KL 0.056)",
+   "what": "Confidence-based exit (CALM family), untuned",
+   "run": "Run 3",
+   "src": "TR line 162"
+  },
+  {
+   "id": "r3_h2h_ours_trained",
+   "value": 93.5,
+   "unit": "% (KL 0.022)",
+   "what": "Nested Run word rules, 1,300 tune-up steps",
+   "run": "Run 3",
+   "src": "TR line 163"
+  },
+  {
+   "id": "r3_h2h_router_trained",
+   "value": 92.8,
+   "unit": "% (KL 0.027)",
+   "what": "Learned router (Mixture-of-Depths style), same 1,300 steps",
+   "run": "Run 3",
+   "src": "TR line 164"
+  },
+  {
+   "id": "r3_code_bits",
+   "value": [
+    12.1,
+    18
+   ],
+   "unit": "bits per token, tiered vs fixed-length ids",
+   "what": "729,930 held-out tokens, Qwen3.8 vocabulary",
+   "run": "Run 3",
+   "src": "TR line 181"
+  },
+  {
+   "id": "r3_crossed_saved",
+   "value": 73.2,
+   "unit": "% of the input embedding table (931M numbers)",
+   "what": "Crossed tiers: rare tokens get smaller embeddings; KL 0.009 at full depth; 90.3% same next word with depths; untrained",
+   "run": "Run 3",
+   "src": "TR line 185"
+  },
+  {
+   "id": "r3_common_smaller_saved",
+   "value": 1.1,
+   "unit": "% of table (KL 0.205)",
+   "what": "The opposite direction: common tokens smaller",
+   "run": "Run 3",
+   "src": "TR line 186"
+  },
+  {
+   "id": "r3_kv4",
+   "value": 43,
+   "unit": "% smaller key-value cache (KL 0.050 vs 0.050)",
+   "what": "4-bit keys and values for early-stopping tokens (8-bit: 28% smaller)",
+   "run": "Run 3",
+   "src": "TR line 197"
+  },
+  {
+   "id": "r3_needle",
+   "value": [
+    18,
+    18
+   ],
+   "unit": "needle found / asked (16k, 32k, 64k)",
+   "what": "Same as the original; also with far-back skimming at 56.8% work",
+   "run": "Run 3",
+   "src": "TR lines 201, 209-211"
+  },
+  {
+   "id": "r3_not",
+   "value": [
+    60,
+    60
+   ],
+   "unit": "correct / asked",
+   "what": "60 yes/no questions after about 1,000 tokens, half with 'not'; original 60/60",
+   "run": "Run 3",
+   "src": "TR line 215"
+  },
+  {
+   "id": "r3_sums",
+   "value": {
+    "original": 26,
+    "untrained": 5,
+    "tuned": 13,
+    "of": 40
+   },
+   "unit": "correct of 40",
+   "what": "Add two numbers about 500 tokens apart in a document",
+   "run": "Run 3",
+   "src": "TR line 216"
+  },
+  {
+   "id": "r4_guard_sums",
+   "value": {
+    "original": 349,
+    "round3_rule": 295,
+    "guard": 347,
+    "of": 440,
+    "guard_work": 74.7
+   },
+   "unit": "correct of 440, digits",
+   "what": "Meaning guard (question tail, number scope, sentence floor) on 440 sums",
+   "run": "Run 4, Oct 29 2026, 8x H100",
+   "src": "TR lines 319-323",
+   "teacher_forced": true
+  },
+  {
+   "id": "r4_rollback",
+   "value": [
+    5,
+    5
+   ],
+   "unit": "cases exact",
+   "what": "Verified drafts with layer-aware rollback gave exactly the normal greedy output (one 195-token prompt)",
+   "run": "Run 4",
+   "src": "TR line 301"
+  },
+  {
+   "id": "r5_speed_128k",
+   "value": 1.51,
+   "unit": "x",
+   "what": "128k-token prompt fits one 80 GB card (67 GB peak)",
+   "run": "Run 5, Oct 29 2026",
+   "src": "D5 paragraphs 47-48"
+  },
+  {
+   "id": "r5_speed_64k",
+   "value": 1.46,
+   "unit": "x",
+   "what": "Reading speed at 64k (1.32x at 4k, 1.39x at 16k)",
+   "run": "Run 5",
+   "src": "D5 paragraph 33"
+  },
+  {
+   "id": "r6_vllm_exact",
+   "value": [
+    20,
+    20
+   ],
+   "unit": "exact at full depth",
+   "what": "Inside vLLM 0.32 on one H100",
+   "run": "Run 6, Oct 30 2026",
+   "src": "D6 paragraph 56 (gauge G15)"
+  },
+  {
+   "id": "r6_vllm_ttft_4k",
+   "value": 1.28,
+   "unit": "x time to first token",
+   "what": "vLLM 0.32, 4k",
+   "run": "Run 6",
+   "src": "D6 paragraph 56"
+  },
+  {
+   "id": "r6_vllm_ttft_16k",
+   "value": 1.3,
+   "unit": "x",
+   "what": "vLLM 0.32, 16k (4 concurrent 16k requests 1.32x)",
+   "run": "Run 6",
+   "src": "D6 paragraph 56"
+  },
+  {
+   "id": "r6_vllm_ttft_64k",
+   "value": 1.25,
+   "unit": "x",
+   "what": "vLLM 0.32, 64k",
+   "run": "Run 6",
+   "src": "D6 paragraph 56"
+  },
+  {
+   "id": "r6_gsm8k",
+   "value": [
+    95.0,
+    93.9
+   ],
+   "unit": "% GSM8K, 1,319 questions, generated",
+   "what": "Frozen core vs original: +1.1 (95% +0.2 to +2.0); 3 seeds mean +1.0",
+   "run": "Run 6",
+   "src": "D6 paragraph 65"
+  },
+  {
+   "id": "r6_hellaswag",
+   "value": 2.4,
+   "unit": "points",
+   "what": "HellaSwag-10 (3,000 items); ARC-25 -0.5 (-1.2 to +0.2)",
+   "run": "Run 6",
+   "src": "D6 paragraph 68"
+  },
+  {
+   "id": "r6_price_128k",
+   "value": [
+    0.334,
+    0.441
+   ],
+   "unit": "US$ per million input tokens at 128k, 68 GB peak",
+   "what": "Raw prompts 1.29-1.38x cheaper",
+   "run": "Run 6",
+   "src": "D6 paragraph 83"
+  },
+  {
+   "id": "r6_vs_uniform",
+   "value": {
+    "long_context": 13.4,
+    "gsm8k": 0.7,
+    "mmlu": -0.5
+   },
+   "unit": "points vs a uniform layer cut at matched work",
+   "what": "Gauge G25, uniform cut in the style of SwiftKV; ARC and HellaSwag tied",
+   "run": "Run 6",
+   "src": "D6 paragraph 86"
+  },
+  {
+   "id": "r6_mmlu",
+   "value": -1.0,
+   "unit": "points (95% -1.4 to -0.6) at 0.96 work",
+   "what": "Full MMLU, 14,042 questions",
+   "run": "Run 6",
+   "src": "D6 paragraph 62"
+  },
+  {
+   "id": "r6_chat",
+   "value": -0.145,
+   "unit": "net (10 wins, 151 ties, 39 losses)",
+   "what": "Blind chat, 200 pairs",
+   "run": "Run 6",
+   "src": "D6 paragraph 74"
+  },
+  {
+   "id": "r6_whole_request",
+   "value": 1.03,
+   "unit": "x end to end",
+   "what": "Whole request including the answer",
+   "run": "Run 6",
+   "src": "D6 paragraph 77"
+  },
+  {
+   "id": "r78_vllm",
+   "value": [
+    1.23,
+    1.23,
+    1.15
+   ],
+   "unit": "x first-token speed at 4k, 16k, 64k",
+   "what": "vLLM serving candidate G45c",
+   "run": "Runs 7-8, Oct 30 2026",
+   "src": "R78 line 16"
+  },
+  {
+   "id": "r78_plain_path",
+   "value": [
+    64,
+    64
+   ],
+   "unit": "MMLU logits bit-identical",
+   "what": "True plain path (GSM8K tokens 16/16)",
+   "run": "Runs 7-8",
+   "src": "R78 line 84"
+  },
+  {
+   "id": "r78_vt",
+   "value": [
+    84.4,
+    82.7
+   ],
+   "unit": "variable-tracking recall, guard vs original",
+   "what": "Backward-slice guard, 360 fresh items, +0.0005 work",
+   "run": "Runs 7-8",
+   "src": "R78 line 86"
+  },
+  {
+   "id": "r78_needle",
+   "value": [
+    100,
+    100
+   ],
+   "unit": "found / asked",
+   "what": "Needle, Core v2, fresh set, equal to the original",
+   "run": "Runs 7-8",
+   "src": "R78 line 95"
+  },
+  {
+   "id": "j219_raw_saved",
+   "value": [
+    27.98,
+    16.68,
+    5.16
+   ],
+   "unit": "% gross GPU watt-hours saved at 25, 50, 80% load",
+   "what": "Full package (candidate 6aff17f580762e5d: end-of-answer stop with reduced-depth reading), fixed traffic, idle included, raw document questions (189), Qwen3.8-27B, 1x H200",
+   "run": "Run 12, Job 219, Nov 2-3 2026",
+   "src": "J219 results table"
+  },
+  {
+   "id": "j219_mix_saved",
+   "value": [
+    2.01,
+    2.06,
+    1.53
+   ],
+   "unit": "% saved",
+   "what": "Full package, mixed traffic (320): failed the 5% bar",
+   "run": "Run 12, Job 219",
+   "src": "J219 results table"
+  },
+  {
+   "id": "j219_rule_alone",
+   "value": {
+    "raw189": [
+     28.95,
+     19.78,
+     8.72
+    ],
+    "mix320": [
+     2.24,
+     1.38,
+     1.08
+    ]
+   },
+   "unit": "% gross GPU watt-hours saved at 25, 50, 80% load",
+   "what": "Original model with the end-of-answer stop only (row 'Original + rule'); raw189 passed 3 of 3, mix320 failed 3 of 3",
+   "run": "Run 12, Job 219",
+   "src": "J219 results table"
+  },
+  {
+   "id": "j601_shuffled",
+   "value": {
+    "real_tag": 85.7,
+    "shuffled_tag": 85.3
+   },
+   "unit": "% accuracy, Qwen3.5-9B",
+   "what": "One-tag gate: a shuffled tag tied the real tag",
+   "run": "Run 20, Job 601, Nov 13 2026",
+   "src": "J601 and memory note run20-one-tag-gate"
+  },
+  {
+   "id": "j604_list",
+   "value": 2.8,
+   "unit": "points (95% +1.5 to +4.3)",
+   "what": "Qwen3.5-9B, 600 prompts: tier depths with the protection list vs without, at matched work",
+   "run": "Run 20, Job 604",
+   "src": "J604"
+  },
+  {
+   "id": "j604_vs_fewer",
+   "value": 3.7,
+   "unit": "points (95% +1.3 to +6.1)",
+   "what": "List plus per-word skip vs fewer layers for every token, same layer-steps",
+   "run": "Run 20, Job 604",
+   "src": "J604"
+  },
+  {
+   "id": "j604_acc",
+   "value": {
+    "plain": 83.3,
+    "real": 85.5,
+    "no_list": 82.7,
+    "random_list": 83.2,
+    "fewer_layers": 81.8,
+    "random": 70.8
+   },
+   "unit": "% accuracy",
+   "what": "Qwen3.5-9B pooled accuracy by arm: original; tier depths with the depth guard (protection list); same without the guard (at 0.977x of the work); guard at random places (same number of positions); fewer layers for every token; depths shuffled with no guard",
+   "run": "Run 20, Job 604",
+   "src": "J604acc"
+  },
+  {
+   "id": "j604_work",
+   "value": 63.6,
+   "unit": "% of plain layer-steps (plain = 1.5727x)",
+   "what": "Work of every skipping arm",
+   "run": "Run 20, Job 604",
+   "src": "J604 'work vs real'"
+  },
+  {
+   "id": "j851_9b",
+   "value": [
+    270,
+    270
+   ],
+   "unit": "rows cold = warm",
+   "what": "Block rounding on Qwen3.5-9B (unrounded 137/246 exposed rows)",
+   "run": "Run 21, Job 851",
+   "src": "R21 851"
+  },
+  {
+   "id": "j835_9b",
+   "value": {
+    "crossed": 79.47,
+    "plan_only": 78.67,
+    "uniform": 39.47,
+    "uncrossed": 16.53,
+    "plain": 78.4
+   },
+   "unit": "% accuracy",
+   "what": "Crossed tiers on Qwen3.5-9B at equal memory and work",
+   "run": "Run 21, Job 835",
+   "src": "R21 835"
+  },
+  {
+   "id": "j841",
+   "value": [
+    225,
+    225
+   ],
+   "unit": "rows with delta exactly zero",
+   "what": "Adapters excluded from full-depth rows",
+   "run": "Run 21, Job 841",
+   "src": "R21 841"
+  },
+  {
+   "id": "j881_rounded_ident",
+   "value": 270,
+   "unit": "rows",
+   "what": "Qwen3.8-27B: cold answer identical to warm (cache) answer when the reduced-depth end is rounded to a cache block",
+   "run": "Run 22, Job 881",
+   "src": "R22 881 identity.round.all_rows"
+  },
+  {
+   "id": "j881_rounded_rows",
+   "value": 270,
+   "unit": "rows",
+   "what": "",
+   "run": "Run 22, Job 881",
+   "src": "R22 881"
+  },
+  {
+   "id": "j881_unrounded_ident",
+   "value": 118,
+   "unit": "rows",
+   "what": "Unrounded control, exposed rows identical",
+   "run": "Run 22, Job 881",
+   "src": "R22 881 identity.ctrl.exposed_rows"
+  },
+  {
+   "id": "j881_unrounded_rows",
+   "value": 246,
+   "unit": "rows",
+   "what": "",
+   "run": "Run 22, Job 881",
+   "src": "R22 881"
+  },
+  {
+   "id": "j881_cost",
+   "value": 0.38,
+   "unit": "% of layer-steps given up (5.8 of 889 reduced tokens)",
+   "what": "Cost of rounding; accuracy +0.7 points (95% -1.1 to +2.7)",
+   "run": "Run 22, Job 881",
+   "src": "R22 881 cost_of_rounding, accuracy_round_vs_ctrl"
+  },
+  {
+   "id": "j882",
+   "value": [
+    0,
+    96
+   ],
+   "unit": "rows differing / prompts",
+   "what": "Stored state byte-identical whenever the plan arrives (overlap 0, 1, 10, 100, 400)",
+   "run": "Run 22, Job 882",
+   "src": "R22 882"
+  },
+  {
+   "id": "j883_qaware",
+   "value": 100.0,
+   "unit": "% accuracy",
+   "what": "Plan made with the question, 480 follow-ups",
+   "run": "Run 22, Job 883",
+   "src": "R22 883 accuracy_points"
+  },
+  {
+   "id": "j883_qblind",
+   "value": 99.38,
+   "unit": "%",
+   "what": "One plan made without the question, reused (loss 0.62, p = 0.125)",
+   "run": "Run 22, Job 883",
+   "src": "R22 883"
+  },
+  {
+   "id": "j883_flat",
+   "value": 84.79,
+   "unit": "%",
+   "what": "Flat layer cut at equal work",
+   "run": "Run 22, Job 883",
+   "src": "R22 883"
+  },
+  {
+   "id": "j884_crossed",
+   "value": 59.47,
+   "unit": "% accuracy",
+   "what": "Crossed tiers, equal embedding memory and work, 375 rows",
+   "run": "Run 22, Job 884",
+   "src": "R22 884 accuracy_points"
+  },
+  {
+   "id": "j884_uniform",
+   "value": 45.87,
+   "unit": "%",
+   "what": "Same embedding size for every token",
+   "run": "Run 22, Job 884",
+   "src": "R22 884"
+  },
+  {
+   "id": "j884_uncrossed",
+   "value": 27.47,
+   "unit": "%",
+   "what": "Uncrossed (common tokens smaller)",
+   "run": "Run 22, Job 884",
+   "src": "R22 884"
+  },
+  {
+   "id": "j884_plain",
+   "value": 80.53,
+   "unit": "%",
+   "what": "Original model",
+   "run": "Run 22, Job 884",
+   "src": "R22 884"
+  },
+  {
+   "id": "j884_plan_only",
+   "value": 65.6,
+   "unit": "%",
+   "what": "Depth plan alone, full embeddings",
+   "run": "Run 22, Job 884",
+   "src": "R22 884"
+  },
+  {
+   "id": "j884_sum_crossed",
+   "value": [
+    4.0,
+    90.7
+   ],
+   "unit": "% on the sums category, crossed vs original",
+   "what": "Weak category under crossed tiers",
+   "run": "Run 22, Job 884",
+   "src": "R22 884 accuracy_by_category.sum"
+  },
+  {
+   "id": "j885",
+   "value": {
+    "rows": 1200,
+    "prompts": 200,
+    "cells_lost": 0,
+    "plan_work": 0.6376
+   },
+   "unit": "",
+   "what": "Needle retrieval at 16k, 32k, 64k: no cell lost against the original or the flat cut",
+   "run": "Run 22, Job 885",
+   "src": "R22 885"
+  },
+  {
+   "id": "j886_plain_32k",
+   "value": 100.0,
+   "unit": "%",
+   "what": "Original, 32k, 30 rows",
+   "run": "Run 22, Job 886",
+   "src": "R22 886 per_length.32768",
+   "teacher_forced": true
+  },
+  {
+   "id": "j886_half_32k",
+   "value": 96.7,
+   "unit": "%",
+   "what": "Half of the document tokens stopped early, 32k",
+   "run": "Run 22, Job 886",
+   "src": "R22 886",
+   "teacher_forced": true
+  },
+  {
+   "id": "j886_uniform_32k",
+   "value": 70.0,
+   "unit": "%",
+   "what": "Uniform cut at equal work, 32k",
+   "run": "Run 22, Job 886",
+   "src": "R22 886",
+   "teacher_forced": true
+  },
+  {
+   "id": "j886_plain_131k",
+   "value": 100.0,
+   "unit": "%",
+   "what": "Original, 131k, 15 rows",
+   "run": "Run 22, Job 886",
+   "src": "R22 886 per_length.131072",
+   "teacher_forced": true
+  },
+  {
+   "id": "j886_half_131k",
+   "value": 100.0,
+   "unit": "%",
+   "what": "Half stopped, 131k",
+   "run": "Run 22, Job 886",
+   "src": "R22 886",
+   "teacher_forced": true
+  },
+  {
+   "id": "j886_uniform_131k",
+   "value": 73.3,
+   "unit": "%",
+   "what": "Uniform cut at equal work, 131k",
+   "run": "Run 22, Job 886",
+   "src": "R22 886",
+   "teacher_forced": true
+  },
+  {
+   "id": "j886_mem",
+   "value": [
+    80.9,
+    81.6
+   ],
+   "unit": "GB peak of GB available",
+   "what": "131k with half stopped fit one H100",
+   "run": "Run 22, Job 886",
+   "src": "memory note run22-outcome; R22 886"
+  },
+  {
+   "id": "j712",
+   "value": {
+    "block": 784,
+    "rounded_784_identical": 240,
+    "of": 240,
+    "rounded_16_answers_differ": 18
+   },
+   "unit": "",
+   "what": "Real vLLM prefix cache on Qwen3.8-27B: engine block 784 tokens; no cold-read speed-up shown",
+   "run": "Run 23, Job 712",
+   "src": "R23 712 score.log"
+  },
+  {
+   "id": "j713",
+   "value": [
+    269,
+    270
+   ],
+   "unit": "prompts identical after rounding",
+   "what": "Second model family, Mistral-Nemo-Base-2407 (booked falsified by one row)",
+   "run": "Run 23, Job 713",
+   "src": "R23 713"
+  },
+  {
+   "id": "j714_32k",
+   "value": {
+    "half": 98.0,
+    "plain": 100.0,
+    "flat": 80.5,
+    "prompts": 200
+   },
+   "unit": "%",
+   "what": "Half stopped at 32k on 200 prompts; 131k rows ran out of memory, so the job has no overall verdict",
+   "run": "Run 23, Job 714",
+   "src": "R23 714"
+  },
+  {
+   "id": "j715",
+   "value": {
+    "plan": 86.67,
+    "plain": 87.67,
+    "flat": 87.67
+   },
+   "unit": "% QuALITY, 300 questions",
+   "what": "Plan within 1 point of the original; ties a flat cut",
+   "run": "Run 23, Job 715",
+   "src": "R23 715"
+  },
+  {
+   "id": "j716",
+   "value": {
+    "blocks": [
+     16,
+     32,
+     64
+    ],
+    "identical": [
+     270,
+     270,
+     270
+    ],
+    "cost_pct_of_skipped": [
+     0.67,
+     1.36,
+     2.86
+    ]
+   },
+   "unit": "",
+   "what": "Block-size sweep, reference runner",
+   "run": "Run 23, Job 716",
+   "src": "R23 716"
+  },
+  {
+   "id": "j717_plain",
+   "value": 85.0,
+   "unit": "% accuracy",
+   "what": "Qwen3.8-27B, 600 prompts (negation, sum, needle, continuation at 512-2,048 tokens), original model",
+   "run": "Run 23, Job 717",
+   "src": "J717"
+  },
+  {
+   "id": "j717_tier_list",
+   "value": 69.33,
+   "unit": "%",
+   "what": "Per-word tier depths with the depth guard (protection list)",
+   "run": "Run 23, Job 717",
+   "src": "J717"
+  },
+  {
+   "id": "j717_no_list",
+   "value": 70.5,
+   "unit": "%",
+   "what": "Per-word tier depths, list off",
+   "run": "Run 23, Job 717",
+   "src": "J717"
+  },
+  {
+   "id": "j717_fewer_layers",
+   "value": 70.33,
+   "unit": "%",
+   "what": "Every token one reduced depth (fewer layers for everyone)",
+   "run": "Run 23, Job 717",
+   "src": "J717"
+  },
+  {
+   "id": "j717_work",
+   "value": 0.635,
+   "unit": "fraction of the original's token-layer work, every skipping arm",
+   "what": "Mean work_token_layers_mean over 600 rows (tier-depth arms and the uniform cut)",
+   "run": "Run 23, Job 717",
+   "src": "J717"
+  },
+  {
+   "id": "r3_tier_table",
+   "value": {
+    "share_of_text_pct": [
+     53.1,
+     19.8,
+     14.0,
+     6.0,
+     4.8,
+     2.2
+    ],
+    "tag_bits": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     5
+    ],
+    "payload_bits": [
+     8,
+     11,
+     13,
+     13,
+     14,
+     18
+    ],
+    "code_length_bits": [
+     9,
+     13,
+     16,
+     17,
+     19,
+     23
+    ]
+   },
+   "unit": "per tier 1-6",
+   "what": "Tier table built for the Qwen3.8 vocabulary (248,320 tokens x 5,120 input width)",
+   "run": "Run 3",
+   "src": "TR lines 174-179, 188"
+  },
+  {
+   "id": "r3_depths",
+   "value": [
+    26,
+    38,
+    51,
+    64
+   ],
+   "unit": "exit layers of 64",
+   "what": "Depth table used on Qwen3.8-27B",
+   "run": "Run 1 to Run 23",
+   "src": "Q35 line 274; run23-builds/717/README.md line 25"
+  },
+  {
+   "id": "j712_speed",
+   "value": {
+    "2k": 0.94,
+    "8k": [
+     0.94,
+     0.97
+    ],
+    "32k": [
+     1.0,
+     1.02
+    ]
+   },
+   "unit": "x cold-read speed vs plain inside vLLM (plain vs itself 0.94-1.06)",
+   "what": "No cold-read speed-up shown; plain against itself 0.94-1.06; card throttled",
+   "run": "Run 23, Job 712",
+   "src": "MyBoard/core/roundtables.json (Run 23 follow-up)"
+  },
+  {
+   "id": "j479_fires",
+   "value": [
+    0,
+    224
+   ],
+   "unit": "rows where the stop rule fired / rows",
+   "what": "Natural answers at 4k-64k on Qwen3.8-27B; median saving -0.3%",
+   "run": "Run 19, Job 479",
+   "src": "MyBoard/core/jobsummaries/479.md"
+  },
+  {
+   "id": "j601_sums_08b",
+   "value": [
+    79,
+    27
+   ],
+   "unit": "% sums correct, without vs with the code table",
+   "what": "Qwen3.5-0.8B, one-tag gate",
+   "run": "Run 20, Job 601",
+   "src": "memory note run20-one-tag-gate (from qwen3/run20-results/601)"
+  }
+ ],
+ "ladder_run1": [
+  {
+   "stage": 0,
+   "work": 100.0,
+   "agree": 100.0,
+   "kl": 0.0
+  },
+  {
+   "stage": 1,
+   "work": 95.4,
+   "agree": 98.2,
+   "kl": 0.0013
+  },
+  {
+   "stage": 2,
+   "work": 90.8,
+   "agree": 98.0,
+   "kl": 0.0021
+  },
+  {
+   "stage": 3,
+   "work": 86.2,
+   "agree": 97.4,
+   "kl": 0.0041
+  },
+  {
+   "stage": 4,
+   "work": 82.2,
+   "agree": 96.5,
+   "kl": 0.0076
+  },
+  {
+   "stage": 5,
+   "work": 78.3,
+   "agree": 95.7,
+   "kl": 0.0097
+  },
+  {
+   "stage": 6,
+   "work": 74.4,
+   "agree": 95.2,
+   "kl": 0.0124
+  },
+  {
+   "stage": 7,
+   "work": 71.0,
+   "agree": 95.0,
+   "kl": 0.0134
+  },
+  {
+   "stage": 8,
+   "work": 68.2,
+   "agree": 94.3,
+   "kl": 0.0169
+  },
+  {
+   "stage": 9,
+   "work": 65.3,
+   "agree": 93.7,
+   "kl": 0.0205
+  },
+  {
+   "stage": 10,
+   "work": 63.9,
+   "agree": 93.5,
+   "kl": 0.0223
+  }
+ ],
+ "ladder_run1_src": "Q35 lines 262-274: Run 1, Qwen3.8-27B, 1x H100, LoRA rank 16, 64 held-out FineWeb-Edu windows; agreement = same next token as the original on 256-token continuations read at full depth after a 1,024-token prompt read at reduced depth"
+}
