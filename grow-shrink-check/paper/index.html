@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Compression to 33 KB: A Tiny Language Model</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Model Compression to 33 KB: A Tiny Language Model">
+<meta property="og:description" content="A small language model of 33,620 bytes, trained from random numbers, passes four school subjects at 95% on hidden exams. Eighteen runs show compression does the saving.">
+<meta property="og:url" content="https://bennylabs.org/grow-shrink-check/paper/">
+<meta property="og:image" content="https://bennylabs.org/assets/research/share/grow-shrink-check.jpg">
+<meta property="og:image:alt" content="A small friendly robot at a school desk holding a tiny glowing brain in its hand, with a stack of books beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Model Compression to 33 KB: A Tiny Language Model">
+<meta name="twitter:description" content="A small language model of 33,620 bytes, trained from random numbers, passes four school subjects at 95% on hidden exams. Eighteen runs show compression does the saving.">
+<meta name="twitter:image" content="https://bennylabs.org/assets/research/share/grow-shrink-check.jpg">
+<meta name="description" content="A small language model of 33,620 bytes, trained from random numbers, passes four school subjects at 95% on hidden exams. Eighteen runs show compression does the saving.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="small language models, model compression, LLM quantization, efficient AI, growing neural networks, AI efficiency benchmarks">
+<meta name="citation_title" content="Grow, Shrink, Check: Model Compression to 33 KB for a Small Language Model That Passes Hidden Exams">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/grow-shrink-check/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Grow, Shrink, Check: Model Compression to 33 KB for a Small Language Model That Passes Hidden Exams", "name": "Grow, Shrink, Check: Model Compression to 33 KB for a Small Language Model That Passes Hidden Exams", "description": "A small language model of 33,620 bytes, trained from random numbers, passes four school subjects at 95% on hidden exams. Eighteen runs show compression does the saving.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-18", "inLanguage": "en", "url": "https://bennylabs.org/grow-shrink-check/paper/", "mainEntityOfPage": "https://bennylabs.org/grow-shrink-check/paper/", "image": "https://bennylabs.org/assets/research/share/grow-shrink-check.jpg", "video": {"@type": "VideoObject", "name": "Grow, Shrink, Check explained", "description": "Six ideas behind a small language model of about 33 KB that passes a small school on hidden exams.", "thumbnailUrl": "https://bennylabs.org/assets/videos/grow-shrink-check.jpg", "contentUrl": "https://bennylabs.org/assets/videos/grow-shrink-check.mp4", "uploadDate": "2026-12-18", "duration": "PT1M47S"}, "keywords": ["small language models", "model compression", "LLM quantization", "efficient AI", "growing neural networks", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Small language models"}, {"@type": "Thing", "name": "Model compression"}, {"@type": "Thing", "name": "LLM quantization (4-bit and 8-bit)"}, {"@type": "Thing", "name": "Growing neural networks"}]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Model compression and small language models</div>
+<main>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/grow-shrink-check.jpg" width="1280" height="720"><source src="/assets/videos/grow-shrink-check.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Grow, Shrink, Check in under two minutes: watch it first, then read on.</figcaption></figure>
+<figure class="hero"><img src="hero.jpg" alt="A small friendly robot sits at a wooden school desk and holds a tiny glowing brain in its open hand. A stack of books lies beside it and large machines fade into the background." width="1536" height="864"></figure>
+<div class="kicker">Working paper &middot; Model compression and small language models</div>
+<h1>Grow, Shrink, Check: Model Compression to 33 KB for a Small Language Model That Passes Hidden Exams</h1>
+<p class="sub">A small language model that starts from random numbers, learns four school subjects and passes hidden exams, in a file smaller than a single phone photo</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 9 to 16, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>How small can a language model be and still pass a school exam? This paper brings the answer down to about <b>33 kilobytes</b>, smaller than a single phone photo. We built a practice school with four subjects: words, numbers, facts and puzzles. A brain passes only if it scores 95% or more in every subject on a hidden exam, and again on two fresh editions of that exam.</p>
+<p>Our small language model starts from random numbers, gets more room when its learning stalls, and then compresses itself, checking after every step that it has not forgotten anything. The record counts the largest of three runs from scratch: <b>33,620 bytes</b>. That is 38% smaller than our first mark of 54,412 bytes. Across six runs, the finished brains took 24,428 to 38,004 bytes. Five of the six passed all three exams, and the sixth missed one subject on one exam by two questions out of 300.</p>
+<p>Twelve more brains then showed which stage does the work. Six brains that had all their room from the first step did just as well as the grown ones: five of the six passed, at 22,588 to 32,216 bytes. So <b>the saving comes from the compression, not from the growing</b>. In a second school with new words and new facts, two of three brains passed all three exams, and the third missed one by a single question.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. Section 5 gives the main ideas behind each stage. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> small language models, model compression, LLM quantization, efficient AI, growing neural networks, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The school and the exams</a></li>
+<li><a href="#s3">3. How the brain is made</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. How it works, in brief</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. Scope and limits</a></li>
+<li><a href="#s8">8. What comes next</a></li>
+<li><a href="#s9">9. Conclusion</a></li>
+<li><a href="#s10">10. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Most work on artificial intelligence makes models larger. This paper goes the other way. We fix what a brain must know, then ask how few bytes it needs to know it.</p>
+<p>The question is practical. A model of a few tens of kilobytes could sit beside a sensor, a toy or a household device, with no internet line and nothing sent to a server. It is also a clean scientific question, because size in bytes is easy to measure and hard to argue with.</p>
+<p>There are two simple ways to get a small model. One is to start small and hope it learns. The other is to start large and cut. We tried a third way, closer to how a child's brain develops: start small, add room where it is needed, then trim what is not used. The last part of the title matters most. Every cut is followed by a check, and the final brain has to pass exams that it never saw while it was being made.</p>
+<h3>1.1 Model compression, quantization and small language models</h3>
+<p>Model compression and LLM quantization usually begin with a large, finished model and make it lighter. Here the brain learns and then compresses itself in one process, and every step has to pass a test. These are the fields Benny Labs specializes in, because every byte saved is memory, money and waiting time saved.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A strict, fixed way to say that a tiny brain "passed": four subjects, one fixed mark, a hidden exam and two fresh editions.</li>
+<li>A result of 33,620 bytes under that rule, with all six runs shown, including the one that missed.</li>
+<li>A twelve-run comparison of what each stage adds, with the rules written before the results (Section 4.3).</li>
+</ul>
+
+<h2 id="s2">2. The school and the exams</h2>
+<p>The school is made by a computer program, so every brain gets the same books. The library has 30,000 lines for each subject: 120,000 lines, about 435,000 words. Many of the words are invented, so a brain cannot lean on anything learned elsewhere. Every brain starts from random numbers and sees only this library.</p>
+<table><caption><b>Table 1. The four subjects. A pass needs 95% or more in each one.</b></caption>
+<tr><th>Subject</th><th>What is asked</th><th>Example</th><th>Questions per exam</th></tr>
+<tr><td>Words</td><td>Plural or past form of an invented word</td><td>past glep = gleped</td><td>300</td></tr>
+<tr><td>Numbers</td><td>Add two numbers, or pick the larger</td><td>add 36 56 = 92</td><td>300</td></tr>
+<tr><td>Facts</td><td>Recall one of 150 invented facts</td><td>capital pirumdop = tun</td><td>150</td></tr>
+<tr><td>Puzzles</td><td>Spell letters backwards, or continue a number pattern</td><td>seq 21 32 43 54 = 65</td><td>300</td></tr>
+</table>
+<p>Each brain sits three exams: the hidden exam and two fresh editions, 1,050 questions each. None of the questions in words, numbers and puzzles appears in the library. Facts are different. An invented fact cannot be worked out, only remembered, so all 150 fact questions are in the library on purpose, and the same 150 facts come back in every edition. The facts exam tests memory. The other three test whether the brain learned the rule. A few questions repeat inside an exam (6 to 30 of 300).</p>
+<p>The brain also has its own practice check, separate from the exams and with a stricter mark. Only that check decides which version of a brain is kept. The exams never choose; they only judge.</p>
+<p>For a record, we run the whole process from scratch several times and count the largest brain, not the luckiest one.</p>
+
+<h2 id="s3">3. How the brain is made</h2>
+<p>This section says what happens at each stage. Section 5 gives the main idea behind each one. The full recipe is available for license.</p>
+<ul>
+<li><b>Start.</b> The brain is a small transformer that reads one character at a time. It starts as random numbers, with about two thirds of the room it may ever use.</li>
+<li><b>Grow.</b> It studies one subject at a time. It gets more room only when its learning stalls.</li>
+<li><b>Shrink.</b> After the last subject it becomes smaller, step by step.</li>
+<li><b>Check.</b> After each step it takes its own practice check. A smaller version is kept only if it still passes.</li>
+</ul>
+<figure><img src="grow.jpg" alt="The small robot kneels in a garden and moves a plant shaped like a brain from a small clay pot into a bigger one." width="1536" height="864" loading="lazy"><figcaption><b>Illustration.</b> Growing. The brain gets a bigger pot when it needs one.</figcaption></figure>
+<p>One full run took 4.2 to 5.8 hours on a rented computer with no graphics card, using four processor threads.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 The record</h3>
+<p>Figure 1 shows the mark over time. The first mark came from a brain that did not grow and was shrunk with a simpler method: 54,412 bytes. Three rounds of growing and shrinking brought it to <b>33,620 bytes</b>, 38% smaller. The three runs behind that record finished at 24,428, 25,696 and 33,620 bytes, and all three passed all three exams.</p>
+<figure><img src="fig1.png" alt="Bar chart of the finished brain file size: 54,412 bytes on December 9 with no growing, then 46,576, 39,532 and 33,620 bytes for three grown versions." width="1430" height="517" loading="lazy"><figcaption><b>Figure 1.</b> Our mark over time. Each bar is the largest finished brain of its group of runs from scratch. The methods changed between bars in more than one way, so this figure does not show the effect of growing alone.</figcaption></figure>
+
+<h3>4.2 Six runs, every one shown</h3>
+<p>Three runs are few, so we repeated the same recipe with three new random starts. Table 2 and Figure 2 show all six.</p>
+<table><caption><b>Table 2. All six runs of the same recipe, sizes in bytes. Runs 1, 4 and 5 are the record.</b></caption>
+<tr><th>Run</th><th>Fully grown</th><th>Finished</th><th>Lowest mark on any exam</th><th>Result</th></tr>
+<tr><td>1</td><td>89,932</td><td>24,428</td><td>97.3% (puzzles)</td><td>Pass</td></tr>
+<tr><td>2</td><td>93,100</td><td>32,220</td><td>96.3% (puzzles)</td><td>Pass</td></tr>
+<tr><td>3</td><td>92,968</td><td>38,004</td><td>96.3% (puzzles)</td><td>Pass</td></tr>
+<tr><td>4</td><td>93,736</td><td>33,620</td><td>95.3% (puzzles)</td><td>Pass</td></tr>
+<tr><td>5</td><td>94,776</td><td>25,696</td><td>96.7% (puzzles)</td><td>Pass</td></tr>
+<tr><td>6</td><td>93,108</td><td>25,196</td><td>94.3% (puzzles)</td><td>Miss by two questions</td></tr>
+</table>
+<figure><img src="fig2.png" alt="For each of six runs, a line from the fully grown size (about 90,000 to 95,000 bytes) down to the finished size (24,428 to 38,004 bytes)." width="1430" height="638" loading="lazy"><figcaption><b>Figure 2.</b> Size when fully grown, with each number stored in one byte, and size when finished. The hollow dot is run 6, which missed the pass mark.</figcaption></figure>
+<p>Run 6 scored 283 of 300 on puzzles in the hidden exam; a pass needs 285. It passed every other subject and both fresh editions. The version of that brain from just before the last shrinking step, 27,584 bytes, passed everything. We count the run as a miss, because the rule was to judge the brain that its own check picked.</p>
+<p>So the recipe gives a passing brain of 24 to 38 KB about five times in six. The record rests on the three runs entered for it. A record that counted all six would not have passed, because of that one miss.</p>
+<p>Figure 3 shows that the risk sits in one subject. Words, numbers and facts are nearly perfect. Puzzles are close to the line, and within puzzles the loss is in number patterns: before the last shrinking step, all six brains spelled every letter string backwards correctly on the hidden exam, and got 91% to 97% of the number patterns right.</p>
+<figure><img src="fig3.png" alt="Dot chart of every exam mark by subject. Words, numbers and facts sit between 98% and 100%. Puzzles sit between 94% and 99%, with one mark below the 95% pass line." width="1430" height="550" loading="lazy"><figcaption><b>Figure 3.</b> Every mark of every finished brain on every exam. One of the 72 marks is below the line.</figcaption></figure>
+
+<h3>4.3 What each stage adds</h3>
+<figure><img src="shrink.jpg" alt="The small robot trims a little tree shaped like a brain with scissors. A balance scale and a magnifying glass stand on the table beside it." width="1536" height="864" loading="lazy"><figcaption><b>Illustration.</b> Shrinking. Trim a little, then check.</figcaption></figure>
+<p>Five of the six grown brains used all the room they were allowed before shrinking began, and the sixth used most of it. So is it the growing that matters, or only the shrinking? We ran twelve more brains on December 16, 2026, to find out, and wrote the rules before any result.</p>
+<p><b>The saving comes from compression, not from growing</b> (Table 3 and Figure 4). Our rule said growing helps only if the middle grown brain is at least 10% smaller. It was 15% larger. With six runs of each kind, a gap that size could still be luck (exact rank test, p = 0.18), so we do not say that growing hurts. We say it did not help here.</p>
+<p><b>The simpler recipe did just as well.</b> Five of the six brains with full room passed all three exams, the same count as the grown ones. The sixth missed puzzles on one fresh edition by two questions. The largest of the six, 32,216 bytes, passed everything and is smaller than our record. It does not replace the record, because the <a href="/prizes/growing-brain/">Growing Brain</a> record is kept for brains that start small and grow.</p>
+<table><caption><b>Table 3. Eighteen brains, four ways to start, sizes in bytes. The middle size is the median.</b></caption>
+<tr><th>How the brain starts</th><th>Runs</th><th>Passed all three exams</th><th>Finished size</th><th>Middle size</th><th>Study steps before shrinking (middle)</th></tr>
+<tr><td>Full room from the start</td><td>6</td><td>5</td><td>22,588 to 32,216</td><td>25,178</td><td>18,000</td></tr>
+<tr><td>Grows when stuck (Table 2)</td><td>6</td><td>5</td><td>24,428 to 38,004</td><td>28,958</td><td>59,250</td></tr>
+<tr><td>Stays small</td><td>3</td><td>3</td><td>28,676 to 62,372</td><td>28,956</td><td>73,500</td></tr>
+<tr><td>Grows when stuck, new school</td><td>3</td><td>2</td><td>22,180 to 33,220</td><td>24,072</td><td>59,000</td></tr>
+</table>
+<figure><img src="fig4.png" alt="Dot chart of the finished size of eighteen brains in four groups, with a line at the middle size of each group: 25,178, 28,958, 28,956 and 24,072 bytes." width="1430" height="770" loading="lazy"><figcaption><b>Figure 4.</b> The finished size of all eighteen brains. A line marks the middle size of each group. Hollow dots missed the pass mark.</figcaption></figure>
+<p><b>Room makes learning faster.</b> We noticed this afterwards; it was not one of the questions we set. Brains with full room learned all four subjects in 13,500 to 33,000 steps. Grown brains needed 41,500 to 69,500. Of the three brains that stayed small, two finished at about 29 KB. The third took 134,500 steps and could not be shrunk at all, so a small start can work but is less dependable.</p>
+<p><b>The recipe carried over to a new school.</b> Two of the three brains passed all three exams, at 24,072 and 33,220 bytes, which meets the mark we had set. The third scored 284 of 300 on puzzles in the hidden exam, one question short.</p>
+<p>In four of the twelve runs (two with full room, two others) the last shrinking step left no version that kept the brain's own check. On the two with full room, the step itself broke down with a calculation error. In all four we count the brain from just before that step, as the rules said. One machine reached its time limit during that step, so we finished its four brains on a second machine with the same program.</p>
+
+<h3>4.4 On a harder school, grown brains kept up</h3>
+<p>We also used a harder school with 11 lessons and larger brains, with two runs of each kind. Growing brains averaged 83.2 and 84.5 over the lessons. Brains that had the full size from the start averaged 85.0 and 84.8. The gap is about one point, no bigger than the difference between two runs of the same kind. Growing did not make a brain smarter, and Section 4.3 shows that it did not make one smaller. What it can still offer is not having to guess the right size beforehand.</p>
+
+<h2 id="s5">5. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas, one for each stage.</p>
+<ul>
+<li><b>Room that waits.</b> The brain is born with spare units that are asleep: they are there, but switched off. When its practice score on a subject stops rising, some of them are woken, so room is added only where learning has stalled.</li>
+<li><b>Folding.</b> After the last subject, many units do nearly the same job. Units that are alike are folded together into one, so the brain gets smaller before anything is cut away.</li>
+<li><b>Fewer bits.</b> The numbers in the brain are then stored with fewer bits. The brain keeps small shared tables of values, and each number points to an entry in a table instead of being written out in full.</li>
+<li><b>Back to sleep.</b> Units that the brain no longer uses are put back to sleep and are not stored in the file.</li>
+<li><b>Healing.</b> Every cut does a little harm. After each one the brain studies for a short while with its own earlier answers as the teacher. A copy saved before the cut shows what it used to say, and the smaller brain learns to say the same.</li>
+<li><b>The check.</b> Then the brain sits its own practice check in all four subjects. A cut is kept only if every subject still passes. If one fails, the brain goes back to the copy from before the cut.</li>
+</ul>
+
+<h2 id="s6">6. Related work</h2>
+<p>Growing and cutting networks are both old ideas. Net2Net [1] makes a trained network wider or deeper without losing what it knows. Dynamically expandable networks [2] add units when new tasks arrive. GradMax [3] chooses new units by looking at the training signal. On the cutting side, Han and others [4] removed most of the connections of large networks with little loss, and the lottery ticket work [5] showed that small parts of a network can often learn alone. RigL [6] drops and adds connections during training while the total stays fixed. NeST [7] is the closest in spirit: it grows a network and then prunes it. Growing followed by shrinking is therefore not new, and we do not claim it as such.</p>
+<p>Others have asked how small a useful model can be. TinyStories [8] showed that models far smaller than usual can write simple, coherent English. MCUNet [9] fits image models onto microcontrollers. Our models are smaller still, and what they know is far narrower.</p>
+<p>What we add is a fixed, strict definition of passing, a record in bytes under that definition, and a full report of the runs.</p>
+
+<h2 id="s7">7. Scope and limits</h2>
+<ul>
+<li><b>The school is small on purpose.</b> It has short questions, invented words and four narrow subjects. A brain that passes it cannot hold a conversation or read a story.</li>
+<li><b>Facts are memory.</b> The fact questions are in the library by design (Section 2).</li>
+<li><b>Exams have luck in them.</b> A brain whose true level is 96% would still fall below the 95% line on about 15% of 300-question exams. Near the line, one pass or one miss says little.</li>
+<li><b>Few runs.</b> Six runs of a kind can show a large difference, not a small one. The new school was tried three times, and it has the same four subjects with different words, signs and facts.</li>
+<li><b>Size means the brain file.</b> The program that runs it is not counted, and a running brain needs more memory than its file.</li>
+<li><b>Our own tests.</b> We made the school and the exams ourselves, and the recipe is given here only in outline.</li>
+</ul>
+
+<h2 id="s8">8. What comes next</h2>
+<figure><img src="sensor.jpg" alt="The small robot stands in a garden beside a wooden fence post with a tiny sensor box on top of it, among flowers." width="1536" height="864" loading="lazy"><figcaption><b>Illustration.</b> A brain this small could one day sit inside a garden sensor.</figcaption></figure>
+<p>These are the next steps we are working toward.</p>
+<ul>
+<li><b>Bigger schools.</b> High School and College levels are planned, with about 20 and 40 million more words. Does the saving hold when there is much more to know, and does growing start to pay when nobody can guess the right size?</li>
+<li><b>School more than once.</b> Can a finished brain take on a new subject, grow for it, shrink again, and still pass the old exams?</li>
+<li><b>Real text.</b> Everything here uses invented words. The next step up is simple real English.</li>
+<li><b>Real devices.</b> A file of 24 to 38 KB is small enough to be worth trying on a low-cost chip. We have not run it on one.</li>
+</ul>
+
+<h2 id="s9">9. Conclusion</h2>
+<p>A small language model of about 33 KB, trained from random numbers, passes four school subjects at 95% on hidden exams, with facts tested as memory. The recipe did so in five runs out of six. The big saving comes from model compression at the end, when the brain goes from about 93 KB to between 24 and 38 KB and still passes. Brains that had all their room from the start did just as well: five out of six passed, at 22,588 to 32,216 bytes. So the advice from eighteen brains is simple. Give a brain enough room to learn, then compress it and check every step.</p>
+<p>AI does not have to be huge to be useful. Our tests show how far careful compression can go when every step has to prove itself.</p>
+
+<h2 id="s10">10. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what quantization really costs in right answers. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>T. Chen, I. Goodfellow, J. Shlens, "Net2Net: Accelerating Learning via Knowledge Transfer," arXiv:1511.05641, 2015. <a href="https://arxiv.org/abs/1511.05641">arxiv.org/abs/1511.05641</a></li>
+<li>J. Yoon, E. Yang, J. Lee, S. J. Hwang, "Lifelong Learning with Dynamically Expandable Networks," arXiv:1708.01547, 2017. <a href="https://arxiv.org/abs/1708.01547">arxiv.org/abs/1708.01547</a></li>
+<li>U. Evci, B. van Merri&euml;nboer, T. Unterthiner, M. Vladymyrov, and others, "GradMax: Growing Neural Networks using Gradient Information," arXiv:2201.05125, 2022. <a href="https://arxiv.org/abs/2201.05125">arxiv.org/abs/2201.05125</a></li>
+<li>S. Han, J. Pool, J. Tran, W. J. Dally, "Learning both Weights and Connections for Efficient Neural Networks," arXiv:1506.02626, 2015. <a href="https://arxiv.org/abs/1506.02626">arxiv.org/abs/1506.02626</a></li>
+<li>J. Frankle, M. Carbin, "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks," arXiv:1803.03635, 2018. <a href="https://arxiv.org/abs/1803.03635">arxiv.org/abs/1803.03635</a></li>
+<li>U. Evci, T. Gale, J. Menick, P. S. Castro, and others, "Rigging the Lottery: Making All Tickets Winners," arXiv:1911.11134, 2019. <a href="https://arxiv.org/abs/1911.11134">arxiv.org/abs/1911.11134</a></li>
+<li>X. Dai, H. Yin, N. K. Jha, "NeST: A Neural Network Synthesis Tool Based on a Grow-and-Prune Paradigm," arXiv:1711.02017, 2017. <a href="https://arxiv.org/abs/1711.02017">arxiv.org/abs/1711.02017</a></li>
+<li>R. Eldan, Y. Li, "TinyStories: How Small Can Language Models Be and Still Speak Coherent English?" arXiv:2305.07759, 2023. <a href="https://arxiv.org/abs/2305.07759">arxiv.org/abs/2305.07759</a></li>
+<li>J. Lin, W.-M. Chen, Y. Lin, J. Cohn, and others, "MCUNet: Tiny Deep Learning on IoT Devices," arXiv:2007.10319, 2020. <a href="https://arxiv.org/abs/2007.10319">arxiv.org/abs/2007.10319</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Grow, Shrink, Check: Model Compression to 33 KB for a Small Language Model That Passes Hidden Exams," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/grow-shrink-check/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests ran on rented machines paid for by Benny Labs. No model publisher or other party supported this work. The recipe is given only in outline, as stated in Section 7.</div>
+<p class="kw">Keywords: #SmallLanguageModels #ModelCompression #LLMQuantization #EfficientAI #GrowingNeuralNetworks #TinyML</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Model compression and small language models</h2><ul><li><a href="/one-brain-many-machines/paper/">One Brain, Many Machines: a split LLM that keeps answering when machines are lost</a>. Low-bit spare copies of only the missing layers bring the score back to that of the whole model.</li><li><a href="/brain-splitting/paper/">Brain Splitting: distributed LLM inference over a slow network</a>. A 32B model split over 2, 10 and 100 machines with 62 to 69% less network time.</li><li><a href="/ghost-rows/paper/">Ghost Rows: fewer reasoning tokens from tiny, removable weight edits</a>. A weight edit that kept its whole saving after 4-bit quantization.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>.</li><li><a href="/guides/llm-quantization/">LLM quantization: 4-bit vs 8-bit</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+</main>
+</body>
+</html>
