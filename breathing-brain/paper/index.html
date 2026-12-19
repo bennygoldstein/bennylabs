@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breathing Brain: A Model That Grows and Shrinks</title>
+<link rel="canonical" href="https://bennylabs.org/breathing-brain/paper/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Breathing Brain: A Model That Grows and Shrinks">
+<meta property="og:description" content="A small AI model, born compressed, that grows when stuck, shrinks after every lesson, and keeps a change only if every earlier lesson still passes.">
+<meta property="og:url" content="https://bennylabs.org/breathing-brain/paper/">
+<meta property="og:image" content="https://bennylabs.org/assets/research/share/breathing-brain.jpg">
+<meta property="og:image:alt" content="A small glowing brain in a glass chest, drawn breathing in and breathing out">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Breathing Brain: A Model That Grows and Shrinks">
+<meta name="twitter:description" content="A small AI model, born compressed, that grows when stuck, shrinks after every lesson, and keeps a change only if every earlier lesson still passes.">
+<meta name="twitter:image" content="https://bennylabs.org/assets/research/share/breathing-brain.jpg">
+<meta name="description" content="A small AI model, born compressed, that grows when stuck, shrinks after every lesson, and keeps a change only if every earlier lesson still passes.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Breathing Brain: One Model That Grows and Shrinks Through Every Lesson">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_public_url" content="https://bennylabs.org/breathing-brain/paper/">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Breathing Brain: One Model That Grows and Shrinks Through Every Lesson", "name": "Breathing Brain: One Model That Grows and Shrinks Through Every Lesson", "description": "A small AI model, born compressed, that grows when stuck, shrinks after every lesson, and keeps a change only if every earlier lesson still passes.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/breathing-brain/paper/", "mainEntityOfPage": "https://bennylabs.org/breathing-brain/paper/", "image": "https://bennylabs.org/assets/research/share/breathing-brain.jpg", "keywords": ["continual learning", "model compression", "LLM quantization", "growing neural networks", "small language models", "catastrophic forgetting", "distributed LLM inference", "fault-tolerant AI", "mixed-precision quantization", "neural network pruning", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Continual learning"}, {"@type": "Thing", "name": "Model compression"}, {"@type": "Thing", "name": "Growing neural networks"}, {"@type": "Thing", "name": "LLM quantization"}, {"@type": "Thing", "name": "Distributed LLM inference"}], "isPartOf": {"@type": "CollectionPage", "url": "https://bennylabs.org/research/"}}</script>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/breathing-brain/paper/hero.jpg", "name": "Breathing Brain: continual learning, model compression (hero illustration) | Benny Labs", "description": "A small glowing brain in a glass chest, drawn twice: breathing in, larger with many lit cells, and breathing out, smaller and tidy", "caption": "A small glowing brain in a glass chest, drawn twice: breathing in, larger with many lit cells, and breathing out, smaller and tidy", "keywords": "continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/breathing-brain/paper/fig1.jpg", "name": "Breathing Brain: continual learning, model compression (fig1 illustration) | Benny Labs", "description": "The breathing cycle drawn as a loop of stepping stones around a robot student: born small, learn a lesson, grow when stuck, shrink after, check every lesson", "caption": "The breathing cycle drawn as a loop of stepping stones around a robot student: born small, learn a lesson, grow when stuck, shrink after, check every lesson", "keywords": "continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/breathing-brain/paper/fig2.jpg", "name": "Breathing Brain: continual learning, model compression (fig2 illustration) | Benny Labs", "description": "Two nearly identical paper lanterns being pressed together into one brighter lantern", "caption": "Two nearly identical paper lanterns being pressed together into one brighter lantern", "keywords": "continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/breathing-brain/paper/fig3.jpg", "name": "Breathing Brain: continual learning, model compression (fig3 illustration) | Benny Labs", "description": "A tower of three layer blocks joined by two narrow hourglass necks, with dotted cut lines at each neck", "caption": "A tower of three layer blocks joined by two narrow hourglass necks, with dotted cut lines at each neck", "keywords": "continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/breathing-brain/paper/fig4.jpg", "name": "Breathing Brain: continual learning, model compression (fig4 illustration) | Benny Labs", "description": "A row of five computers passing a glowing thread; the middle one is dark and a faint sketched shadow copy carries the thread in its place", "caption": "A row of five computers passing a glowing thread; the middle one is dark and a faint sketched shadow copy carries the thread in its place", "keywords": "continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Results from the <a href="/records/">Benny Labs AI efficiency records</a></div>
+<main>
+
+<figure class="hero"><img title="Breathing Brain: continual learning, model compression (hero illustration) | Benny Labs" src="hero.jpg" width="1536" height="1024" alt="A small glowing brain in a glass chest, drawn twice: breathing in, larger with many lit cells, and breathing out, smaller and tidy"></figure>
+<div class="kicker">Working paper &middot; Continual learning and model compression</div>
+<h1>Breathing Brain: One Model That Grows and Shrinks Through Every Lesson</h1>
+<p class="sub">Eleven measured AI efficiency records, rolled into one small model that is born compressed, grows only where it is stuck, shrinks after every lesson, and keeps a change only if nothing it learned before is lost</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 10 to 16, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Most AI models are trained once at a fixed size and compressed once at the end. Breathing Brain is a design for a model that never holds more than its lessons need. It is born already compressed, with every weight stored as a short code into a small shared table of values and most of its units asleep. When learning stalls it breathes in: it wakes the units its own mistakes point to, or adds precision to the weights whose rounding holds it back. At the end of every lesson it breathes out: it puts unused units back to sleep, lowers precision, heals itself by copying its own answers from just before the breath, and keeps the breath only if every lesson learned so far still passes. Otherwise it restores the saved copy.</p>
+<p>The design gathers the winning methods of eleven public Benny Labs challenges into one model: smaller files (Growing Brain, 33,620 bytes; Tiny Brain, 0.632 GB peak memory), faster answers (Fastest Brain, 110 s per 1,000 questions), less talk between machines (Brain Splitting, 50.1 s of line time per 1,000 words on two machines), memory that lasts (Never Forget 40.5, Long Memory 78.4) and faster learning (Fast Learner, Good Teacher, Self-Teacher, Learn from Hurt, Short Road). Inside the breathing design itself, folding alike units before cutting brought a passing brain from 46,576 to 32,020 bytes, a narrow internal channel cut the data passed between layer groups from 128 to 42 bytes per letter, and a 3-bit shadow copy of missing layers kept a 32B model at its intact score. We also report what did not work: no growth move raised the ceiling of a stuck brain, and small brains that never grew matched a growing one in a fair-looking race. Breathing is therefore a working design with strong parts and an unproven whole.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The methods are described in brief; the full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> continual learning, model compression, LLM quantization, growing neural networks, small language models, catastrophic forgetting, distributed LLM inference, fault-tolerant AI, mixed-precision quantization, neural network pruning, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<div class="note"><b>Companion papers.</b> This paper builds on three earlier Benny Labs papers and links to them instead of repeating them: <a href="/brain-splitting/paper/">Brain Splitting</a> (one model split across machines over a slow line), <a href="/one-brain-many-machines/paper/">One Brain, Many Machines</a> (a split model that keeps answering when machines are lost) and <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a> (a 33 KB brain that passes hidden exams).</div>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. What breathes</a></li>
+<li><a href="#s3">3. Breathing in: growth</a></li>
+<li><a href="#s4">4. Breathing out: shrinking</a></li>
+<li><a href="#s5">5. Splitting and self-healing</a></li>
+<li><a href="#s6">6. Memory</a></li>
+<li><a href="#s7">7. The eleven records it builds on</a></li>
+<li><a href="#s8">8. What did not work</a></li>
+<li><a href="#s9">9. Related work</a></li>
+<li><a href="#s10">10. Limits</a></li>
+<li><a href="#s11">11. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Today a model is usually made in two separate steps. First it is trained, large, for as long as the budget allows. Then, if it must run on a phone or a cheap server, it is compressed: its numbers are rounded to fewer bits (LLM quantization) and its least useful parts are cut (pruning). Training and compression rarely talk to each other, and the model is at its largest exactly when it is learning.</p>
+<p>Living brains do not work that way. They grow connections where they are needed and prune the rest, again and again, all through life. Breathing Brain asks whether a model can do the same: hold only as much room and precision as its lessons need at each moment, and prove after every change that it has not forgotten anything.</p>
+<p>Over December 2026, Benny Labs ran eleven public challenges, each scoring one kind of efficiency with a hidden exam: file size, peak memory, speed, network talk, long memory, not forgetting, and how few lessons or questions a model needs to learn. Each challenge produced a record and a method behind it. Breathing Brain is the plan to put those methods into a single model. This paper describes the design, reports every measured result that bears on it, and says plainly which combinations are still to be run.</p>
+<p>Our contributions are: (1) a model life cycle in which growth and compression alternate at every lesson, each step kept only if every earlier lesson still passes; (2) measured results for the parts of that cycle, on small models trained from random numbers and on a 32B model split across machines; and (3) two negative results that limit what growth alone can be expected to do.</p>
+
+<h2 id="s2">2. What breathes</h2>
+<p>A breathing model changes along four axes. Each one can grow and each one can shrink.</p>
+<table><caption><b>Table 1. The four things that breathe.</b></caption>
+<tr><th>Axis</th><th>Breathing in (grow)</th><th>Breathing out (shrink)</th></tr>
+<tr><td>Units</td><td>Wake sleeping units</td><td>Put little-used units back to sleep; fold alike units together</td></tr>
+<tr><td>Precision</td><td>Add a bit to a weight matrix, or a value to its shared table</td><td>Remove a bit; merge the two closest table values</td></tr>
+<tr><td>Channels between layer groups</td><td>Widen a narrow internal channel, or give it more bits</td><td>Narrow the channel again at the end of a lesson</td></tr>
+<tr><td>Machines</td><td>Rebuild a lost part from a cheap copy</td><td>Run a missing part on a low-bit shadow while it is away</td></tr>
+</table>
+<p>Every change, in either direction, goes through the same gate: the model is tested on held-back questions from every lesson learned so far, and the change is kept only if all of them still pass. A rejected change is undone by restoring a saved copy.</p>
+<figure><img title="Breathing Brain: continual learning, model compression (fig1 illustration) | Benny Labs" src="fig1.jpg" width="1536" height="1024" loading="lazy" alt="The breathing cycle drawn as a loop of stepping stones around a robot student: born small, learn a lesson, grow when stuck, shrink after, check every lesson"><figcaption><b>Figure 1.</b> The breathing cycle. The model grows only when a lesson stalls, shrinks at the end of every lesson, and keeps each change only if every earlier lesson still passes.</figcaption></figure>
+
+<h3>2.1 Born compressed</h3>
+<p>The model starts life already compressed. Its weights are stored as short codes that point into small shared tables of values, and most of its units start asleep: they are there, but they change no answer until they are needed. Room for later growth is set aside from the very start.</p>
+
+<h3>2.2 The gate: keep a change only if every lesson still passes</h3>
+<p>Before each change the model saves a copy of itself. After the change it heals for a short while by copying its own earlier answers, then sits a check on held-back questions from every lesson so far. If any lesson slips, the saved copy comes back in full. A finished model must also pass a fresh edition of the exam that it has never seen.</p>
+
+<h2 id="s3">3. Breathing in: growth</h2>
+<h3>3.1 Sleeping units, woken by their own mistakes</h3>
+<p>When a lesson stops improving, the model wakes the sleeping units that its own mistakes point to: the ones that would help most if they were switched on. A woken unit fades in gently from zero, so no answer changes at the moment it wakes.</p>
+<p><b>Measured.</b> In a first test of the idea (December 10, 2026), brains born big with most parts asleep passed the four-subject Growing Brain exam at about 40 KB. Four repeat runs of the 3-layer version all passed, at 51.8 to 58.4 KB; growth worked every time, and the weak point was shrinking, since 3 of the 4 never put a unit back to sleep. In a larger test with five growth moves on stuck brains, every move was confirmed to change no answer at the moment of growth (measured drift 0).</p>
+
+<h3>3.2 Growing bits</h3>
+<p>Growth can add precision instead of units. A bit is added in a way that keeps every value a weight could hold before, the way 0.3 becomes 0.30 rather than something new, and the new digit starts at zero, so no answer changes when it is added. The model measures how much of its error comes from rounding, and uses that to decide whether it needs more units or more bits. Bits can be taken away again later, under the same check.</p>
+<p><b>Measured.</b> A test brain with a zero-start added digit learned all four Growing Brain subjects and stood at about 24,700 bytes before final shrinking. A brain with bits fixed at 3, 4 and 6 from birth also learned all subjects and entered shrinking at about 34,000 bytes. Removing a digit by simply chopping it off failed a hidden puzzles mark (39.6), while re-rounding the weight to the coarser grid passed. The rule that follows: never truncate, always re-round.</p>
+
+<h3>3.3 Reading deeper only when needed</h3>
+<p>Because a breathing model's weights carry their precision as leading digits and later digits, they can be stored digit by digit. The model answers with the leading digits and reads deeper only where the choice of the next word is too close to call.</p>
+<p><b>Measured.</b> With the word table stored this way and the next word picked from 3 digits, all 48 test answers matched the full-precision answers. The first cut-off for "too close to call" was too cautious: it read deeper on more than half the words, and peak memory rose to 2.19 GB. A tighter cut-off is still to be built.</p>
+
+<h2 id="s4">4. Breathing out: shrinking</h2>
+<h3>4.1 Shrinking after every lesson</h3>
+<p>The central difference from ordinary compression is timing. A breathing model shrinks at the end of <i>every</i> lesson, not once at the end of training, so it never carries more room than it has used.</p>
+<p><b>Measured.</b> A brain that breathed in and out with no other method finished at 41,068 bytes and passed all four fresh exams (words 100, numbers 99.7, facts 100, puzzles 96), against the Growing Brain record of the time, 46,576 bytes.</p>
+
+<h3>4.2 Folding twins before cutting</h3>
+<p>After growth, many units end up doing nearly the same job. Before anything is cut, the model folds the most alike units together, so that one merged unit carries the work of both. Each fold is healed and kept only if every lesson still passes; ordinary cutting starts only after folding is done.</p>
+<p><b>Measured.</b> Without folding, three runs of the same recipe finished at 27,192, 36,988 and 46,576 bytes. With folding, two runs finished at 24,732 and 32,020 bytes, both passing their hidden exam. Units per layer fell from 128 to as few as 11 to 17 before the final cuts (the full Growing Brain study is in <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>). On fresh editions, the 32,020-byte brain passed both, and the 24,732-byte brain passed one and missed the other by a hair (puzzles 94 against a mark of 95). Folding cut the larger-of-two size by 31%, but the smallest brains need a wider safety margin.</p>
+<figure><img title="Breathing Brain: continual learning, model compression (fig2 illustration) | Benny Labs" src="fig2.jpg" width="1536" height="1024" loading="lazy" alt="Two nearly identical paper lanterns being pressed together into one brighter lantern"><figcaption><b>Figure 2.</b> Folding alike units. After growth, units that do nearly the same job are folded into one before anything is cut.</figcaption></figure>
+<table><caption><b>Table 2. Effect of breathing parts on a small brain trained from random numbers (Growing Brain exam: words, numbers, facts, puzzles; pass = 95% in every subject).</b></caption>
+<tr><th>Configuration</th><th>Final size (bytes)</th><th>Result</th></tr>
+<tr><td>Earlier recipe, no folding (three runs)</td><td>27,192 / 36,988 / 46,576</td><td>Record of the time: 46,576</td></tr>
+<tr><td>Breathing only</td><td>41,068</td><td>Passed all four fresh exams</td></tr>
+<tr><td>With folding (two runs)</td><td>24,732 / 32,020</td><td>32,020 passed both fresh editions; 24,732 missed one by a hair</td></tr>
+<tr><td>Narrow internal channel, first full pass</td><td>29,996</td><td>Passed two fresh exams</td></tr>
+<tr><td>Current Growing Brain record (December 14, 2026)</td><td>33,620</td><td>Every stage of the hidden exam passed at 95%</td></tr>
+</table>
+
+<h2 id="s5">5. Splitting and self-healing</h2>
+<h3>5.1 Born splittable: narrow channels inside one model</h3>
+<p>The Brain Splitting challenge showed that when a model is spread across machines, the talk between the pieces, not the computing, sets the speed [see the <a href="/brain-splitting/paper/">Brain Splitting paper</a>]. Breathing Brain brings that lesson inside a single model.</p>
+<p>The model is built as groups of layers joined by narrow, low-bit channels. These channels breathe like everything else: they widen or get finer when learning stalls and narrow again at the end of each lesson, under the same check. A model built this way is born ready to be split across machines at its narrow channels, which are already the cheapest places to cut, with no retraining.</p>
+<p><b>Measured.</b> In a small model with a waist after its first block, born at 32 channels of 4 bits (16 bytes per letter), the waist breathed out at the end of the first lesson to 24 channels of 3 bits (9 bytes per letter) with that lesson still at 100%. The first full pass produced a 29,996-byte brain that sent 42 bytes per letter across its waist instead of 128 and passed two fresh exams. Two practical rules came out of the side tests: freezing the upper side of a waist nearly stopped learning (19% against 95%), while freezing the lower side was slow but still moved (65%).</p>
+<figure><img title="Breathing Brain: continual learning, model compression (fig3 illustration) | Benny Labs" src="fig3.jpg" width="1536" height="1024" loading="lazy" alt="A tower of three layer blocks joined by two narrow hourglass necks, with dotted cut lines at each neck"><figcaption><b>Figure 3.</b> Born splittable. Layer groups talk through narrow channels that breathe. The same channels are the natural places to split the model across machines later.</figcaption></figure>
+
+<h3>5.2 Self-healing when a machine is lost</h3>
+<p>A split model has a second weakness: when one machine drops out, a hole opens in the middle of the model. On Qwen2.5-32B-Instruct split by layers, losing 7 of 64 layers scattered through the model dropped the exam score from 72.2 to 57.8 when the missing layers were simply skipped.</p>
+<p>Each machine keeps a low-bit shadow copy of the layers of a neighbour it backs up. Making a shadow needs no extra training. If the neighbour drops out, the shadow runs in its place, and because a shadow is simply a breathed-out copy of the real layer, it follows the same precision rules as the rest of the model.</p>
+<p><b>Measured.</b> With 7 scattered layers missing, 3-bit shadows scored 73.3, the same as the intact model (72.2 to 73.3 across runs) and above the best fitted linear stand-in (67.8). With one third of the model on 4-bit shadows the score was 73.3; with half of it, 71.1. Making the <i>whole</i> model 3-bit instead scored only 63.3: the gain comes from keeping full precision everywhere except where a part is missing. The full study is in the companion paper, <a href="/one-brain-many-machines/paper/">One Brain, Many Machines</a>.</p>
+
+<figure><img title="Breathing Brain: continual learning, model compression (fig4 illustration) | Benny Labs" src="fig4.jpg" width="1536" height="1024" loading="lazy" alt="A row of five computers passing a glowing thread; the middle one is dark and a faint sketched shadow copy carries the thread in its place"><figcaption><b>Figure 4.</b> Self-healing. When a machine is lost, a low-bit shadow copy of its layers, kept by a neighbour, runs in its place.</figcaption></figure>
+
+<h2 id="s6">6. Memory</h2>
+<p>A model that changes shape after every lesson must not lose what it already knows. Breathing Brain uses three layers of protection.</p>
+<p><b>The healing target.</b> After each breath the model heals by copying its own answers from just before the breath. This holds it close to what it already knew without slowing the learning of a new lesson.</p>
+<p><b>Protected units.</b> The units that matter most to earlier lessons are marked and left alone by every shrinking step, and a small fingerprint proves after each lesson and each shrink that they are unchanged.</p>
+<p><b>Review of every lesson seen.</b> Part of each batch revisits earlier lessons, with more time on the ones the model gets wrong most.</p>
+<p><b>Measured.</b> In a 12-hour run of an 11-lesson school, lessons that had not yet passed fell to near zero after the next lesson, because only passed lessons were reviewed. Reviewing every lesson seen kept lesson 1 at 80 to 82 after lessons 2 and 3. The Never Forget challenge record (see the <a href="/never-forget/paper/">Never Forget paper</a>), which measures new facts learned in the weights with no side notes while everyday knowledge is kept, stands at 40.5 (December 16, 2026), up from 38.3, with everyday knowledge held at 90.0.</p>
+
+<h2 id="s7">7. The eleven records it builds on</h2>
+<p>Each Benny Labs challenge scores one kind of efficiency on hidden tests, and each record was set by a Benny Labs method. Table 3 lists the records and the role each method plays in a breathing model. The record numbers are public on the <a href="/records/">records page</a>.</p>
+<table><caption><b>Table 3. Public records (as of December 16, 2026) and their place in Breathing Brain.</b></caption>
+<tr><th>Challenge</th><th>Record (previous)</th><th>Date</th><th>Role in Breathing Brain</th></tr>
+<tr><td>Growing Brain</td><td>33,620 bytes (39,532)</td><td>Dec 14</td><td>Growth when stuck and shrinking with a check: the core breath</td></tr>
+<tr><td>Tiny Brain</td><td>0.632 GB peak memory (0.720)</td><td>Dec 15</td><td>Precision by matrix role; memory-lean running</td></tr>
+<tr><td>Fastest Brain</td><td>110 s per 1,000 questions (131)</td><td>Dec 14</td><td>Fast answering of the finished model</td></tr>
+<tr><td>Brain Splitting</td><td>50.1 s line time per 1,000 words, 2 machines (81.5)</td><td>Dec 10</td><td>Waists; split across machines</td></tr>
+<tr><td>Never Forget</td><td>40.5 (38.3)</td><td>Dec 16</td><td>Memory protection during every breath</td></tr>
+<tr><td>Long Memory</td><td>78.4 (71.9)</td><td>Dec 16</td><td>Reading and keeping a million words</td></tr>
+<tr><td>Fast Learner</td><td>1,689,600 lessons to 90% (2,201,600)</td><td>Dec 12</td><td>When and how often new facts are shown</td></tr>
+<tr><td>Good Teacher</td><td>2,521,600 lessons to 90% (2,892,800)</td><td>Dec 14</td><td>Which lessons to show next</td></tr>
+<tr><td>Self-Teacher</td><td>0.80 million checker questions to 75% (0.88 million)</td><td>Dec 15</td><td>Learning from a yes/no checker only</td></tr>
+<tr><td>Learn from Hurt</td><td>17 hurts across 24 new worlds (20)</td><td>Dec 15</td><td>Learning safely from mistakes</td></tr>
+<tr><td>Short Road</td><td>1,163 tokens plus misses per right answer (1,397)</td><td>Dec 14</td><td>Spending as few words as possible per answer</td></tr>
+</table>
+<p><b>How the methods map onto a breath.</b> Each record method enters at the stage where it first matters: the teacher from Good Teacher picks which lesson comes next, the memory methods guard every breath, the precision rules from Tiny Brain and Fastest Brain set how many bits each part keeps, and the Short Road method keeps answers short. The exact settings for each stage are part of the full recipe, which is available for license.</p>
+<p>Most of these methods have been measured inside their own challenge, not yet inside one breathing model. Section 10 says exactly which combinations are untested.</p>
+
+<h2 id="s8">8. What did not work</h2>
+<p>Breathing has strong parts. Its central bet, that growing while learning beats simply being the right size, is not yet proven, and two tests point the other way.</p>
+<h3>8.1 Growth sped learning but did not raise the ceiling</h3>
+<p>We took brains that were stuck on a lesson and tried every growth move we had: waking 32 or 128 units, adding a layer, running a block one more time, adding a parallel expert, adding an attention head, and stronger weight decay (195 tries over two rounds, three seeds each). Every move was confirmed to change no answer at the moment of growth. No move made a stuck lesson pass. The only large jump, an expert that lifted lesson 11 from 59.1 to 69.9, faded when the plain copy was simply given three times as long to practise: it reached 68.8. A new layer never helped (&minus;0.5 to +0.5). The lesson: growth should be judged against a "wait twin" given equal training, and judged by the ceiling it reaches, not by how fast it gets there.</p>
+<h3>8.2 Small brains that never grew kept up</h3>
+<p>In a 12-hour race through an 11-lesson school (three seeds), the breathing baby passed 2, 2 and 2 lessons; a plain full-size brain passed 1, 1 and 1; and plain small brains fixed at the baby's final size passed 2, 3 and 1. The baby's mean score over all lessons (31.2, 28.7, 27.7) beat the full-size brain (16.3, 15.0, 24.1) at about half its final size (1.54 to 1.97 million numbers against 3.28 million). But the small fixed twins matched the baby, and the race was uneven in other ways. So far, being small seems to help more than growing. A fairer rematch with equal lessons, review and time was running at the time of writing.</p>
+<p>For context, plain non-growing brains on the same school pass 6 of 11 lessons, and their failures come from carrying a rule to new cases, not from running out of room: on fresh questions from families they had practised they were near perfect, and they failed only on families they had never seen.</p>
+<figure><svg viewBox="0 0 760 330" role="img" aria-label="Bar chart: lessons passed out of 11 in the 12-hour race, three seeds each. Breathing baby 2, 2, 2; plain full-size 1, 1, 1; small never-growing twin 2, 3, 1." style="max-width:100%;height:auto;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#fbf8f1;border:1px solid #dde4ec;border-radius:8px">
+<text x="380" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#17202b">Lessons passed out of 11 (three seeds each)</text>
+<line x1="70" y1="270" x2="730" y2="270" stroke="#4b5866"/>
+<g font-size="12" fill="#4b5866"><text x="60" y="274" text-anchor="end">0</text><text x="60" y="214" text-anchor="end">1</text><text x="60" y="154" text-anchor="end">2</text><text x="60" y="94" text-anchor="end">3</text></g>
+<g stroke="#dde4ec"><line x1="70" y1="210" x2="730" y2="210"/><line x1="70" y1="150" x2="730" y2="150"/><line x1="70" y1="90" x2="730" y2="90"/></g>
+<rect x="100" y="150" width="44" height="120" rx="4" fill="#5c8060"/><text x="122" y="144" text-anchor="middle" font-size="13" fill="#17202b">2</text>
+<rect x="152" y="150" width="44" height="120" rx="4" fill="#5c8060"/><text x="174" y="144" text-anchor="middle" font-size="13" fill="#17202b">2</text>
+<rect x="204" y="150" width="44" height="120" rx="4" fill="#5c8060"/><text x="226" y="144" text-anchor="middle" font-size="13" fill="#17202b">2</text>
+<rect x="325" y="210" width="44" height="60" rx="4" fill="#8a97a6"/><text x="347" y="204" text-anchor="middle" font-size="13" fill="#17202b">1</text>
+<rect x="377" y="210" width="44" height="60" rx="4" fill="#8a97a6"/><text x="399" y="204" text-anchor="middle" font-size="13" fill="#17202b">1</text>
+<rect x="429" y="210" width="44" height="60" rx="4" fill="#8a97a6"/><text x="451" y="204" text-anchor="middle" font-size="13" fill="#17202b">1</text>
+<rect x="550" y="150" width="44" height="120" rx="4" fill="#d68c28"/><text x="572" y="144" text-anchor="middle" font-size="13" fill="#17202b">2</text>
+<rect x="602" y="90" width="44" height="180" rx="4" fill="#d68c28"/><text x="624" y="84" text-anchor="middle" font-size="13" fill="#17202b">3</text>
+<rect x="654" y="210" width="44" height="60" rx="4" fill="#d68c28"/><text x="676" y="204" text-anchor="middle" font-size="13" fill="#17202b">1</text>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle"><text x="175" y="296">Breathing baby</text><text x="400" y="296">Plain full-size</text><text x="625" y="296">Small, never grew</text></g>
+<text x="380" y="320" text-anchor="middle" font-size="12" fill="#4b5866">Mean score over all lessons: baby 31.2 / 28.7 / 27.7 against full-size 16.3 / 15.0 / 24.1, at about half the full-size model's final size</text>
+</svg><figcaption><b>Figure 5.</b> The 12-hour race. The breathing model beat a full-size plain model at half its size, but small models that never grew kept up with it.</figcaption></figure>
+
+<h2 id="s9">9. Related work</h2>
+<p><b>Growing networks.</b> Net2Net [1] widens or deepens a trained network without changing its outputs. GradMax [2] and Firefly [3] choose new units from the training signal. Dynamically expandable networks [4] and progressive networks [5] add capacity as new tasks arrive. NeST [6] grows and then prunes. Stacking methods grow transformers during pre-training to save compute [7]. These works aim to save training time or add capacity; we use growth as one half of a repeated cycle and judge it by the final size and by what is kept.</p>
+<p><b>Pruning and sparse training.</b> Han et al. [8] and Deep Compression [9] cut most connections of trained networks. The lottery ticket work [10] showed that small sub-networks can learn on their own, which is part of why "big, then trimmed" beats "small from the start". RigL [11] drops and regrows connections at a fixed budget. Merging alike units before removal has been studied as neuron merging and model folding [12].</p>
+<p><b>Quantization and precision that changes.</b> Low-bit training from scratch [13], learned weight tables [14], Bayesian Bits [15] and adaptive-precision training [16] change or learn precision during training. Matryoshka Quantization [17] and Any-Precision LLM [18] store one model usable at several bit widths. Our use of nested grids differs in that precision is added and removed in both directions over a model's life, under a keep-or-restore check.</p>
+<p><b>Continual learning.</b> Learning without Forgetting [19] holds a model to its earlier outputs; elastic weight consolidation [20] protects important weights. PackNet-style and piggyback methods reserve parts of a network per task; CPG [21] compacts, picks and grows across tasks, which is the closest prior cycle we know of.</p>
+<p><b>Distributed inference and fault tolerance.</b> Petals [22] runs large models across volunteer machines and reroutes around failures. Studies of layer removal show that many middle layers of an LLM can be skipped with modest loss [23, 24]. Bamboo [25] keeps redundant layers on neighbours for training on preemptible machines. Our shadows apply that idea to inference with low-bit copies.</p>
+<p>Most building blocks above are public. What we have not found published is the combination: a model born compressed that alternates growth and shrinking at every lesson, chooses between units and bits by a measured rounding share, and keeps each change only if every earlier lesson still passes.</p>
+
+<h2 id="s10">10. Limits</h2>
+<ul>
+<li><b>The whole has not been run.</b> The full plan, all eleven record methods in one model across a full school, has not been trained end to end. Results in this paper come from the parts, measured separately.</li>
+<li><b>Growth is unproven.</b> Section 8 reports that growth moves did not raise the ceiling of stuck brains, and that small fixed brains kept up with a growing one. A fair rematch was still running. Growth from birth, as opposed to growth on an already-stuck brain, is the next test.</li>
+<li><b>Small schools.</b> The breathing tests use small models on generated schools with invented words. A brain that passes them cannot hold a conversation. Whether the savings hold on real text and larger models is open.</li>
+<li><b>Short exams.</b> Pass marks are close to the measured scores in several results (for example, puzzles 94 against 95). Near the line, one pass or one miss says little.</li>
+<li><b>Shadows tested one way.</b> In the 32B shadow tests, shadows were in place from the start of each answer. Switching a machine off in the middle of an answer with shadows in place is the next test.</li>
+<li><b>Deeper reading too cautious.</b> The digit-plane reader kept answers exact but read too deep and raised memory; a better cut-off is needed.</li>
+<li><b>Our own exams.</b> Benny Labs made the schools and exams. The exams are public, so the same claims can be checked by anyone.</li>
+</ul>
+
+<h2 id="s11">11. Conclusion</h2>
+<p>Breathing Brain treats size and precision as things a model should earn, lesson by lesson, and give back when it no longer needs them. Its parts are measured: folding alike units cut a passing brain by 31%; a narrow internal channel cut internal traffic from 128 to 42 bytes per letter; a zero-start added bit changes no answer when it is added; and low-bit shadows let a 32B model lose a third of its layers with no loss on our exam. Its central promise is not yet proven: in our tests, growing did not beat simply being small. The next step is the fair rematch and a full run of the combined model, judged on the same hidden exams as the eleven records it is built from.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>T. Chen, I. Goodfellow and J. Shlens, "Net2Net: Accelerating Learning via Knowledge Transfer," ICLR 2016. <a href="https://arxiv.org/abs/1511.05641">arxiv.org/abs/1511.05641</a></li>
+<li>U. Evci et al., "GradMax: Growing Neural Networks using Gradient Information," ICLR 2022. <a href="https://arxiv.org/abs/2201.05125">arxiv.org/abs/2201.05125</a></li>
+<li>L. Wu et al., "Firefly Neural Architecture Descent: a General Approach for Growing Neural Networks," NeurIPS 2020. <a href="https://arxiv.org/abs/2102.08574">arxiv.org/abs/2102.08574</a></li>
+<li>J. Yoon et al., "Lifelong Learning with Dynamically Expandable Networks," ICLR 2018. <a href="https://arxiv.org/abs/1708.01547">arxiv.org/abs/1708.01547</a></li>
+<li>A. Rusu et al., "Progressive Neural Networks," arXiv:1606.04671, 2016. <a href="https://arxiv.org/abs/1606.04671">arxiv.org/abs/1606.04671</a></li>
+<li>X. Dai, H. Yin and N. K. Jha, "NeST: A Neural Network Synthesis Tool Based on a Grow-and-Prune Paradigm," arXiv:1711.02017, 2017. <a href="https://arxiv.org/abs/1711.02017">arxiv.org/abs/1711.02017</a></li>
+<li>W. Du et al., "Stacking Your Transformers: A Closer Look at Model Growth for Efficient LLM Pre-Training," NeurIPS 2024. <a href="https://arxiv.org/abs/2405.15319">arxiv.org/abs/2405.15319</a></li>
+<li>S. Han, J. Pool, J. Tran and W. J. Dally, "Learning both Weights and Connections for Efficient Neural Networks," NeurIPS 2015. <a href="https://arxiv.org/abs/1506.02626">arxiv.org/abs/1506.02626</a></li>
+<li>S. Han, H. Mao and W. J. Dally, "Deep Compression," ICLR 2016. <a href="https://arxiv.org/abs/1510.00149">arxiv.org/abs/1510.00149</a></li>
+<li>J. Frankle and M. Carbin, "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks," ICLR 2019. <a href="https://arxiv.org/abs/1803.03635">arxiv.org/abs/1803.03635</a></li>
+<li>U. Evci et al., "Rigging the Lottery: Making All Tickets Winners," ICML 2020. <a href="https://arxiv.org/abs/1911.11134">arxiv.org/abs/1911.11134</a></li>
+<li>W. Kim et al., "Neuron Merging: Compensating for Pruned Neurons," NeurIPS 2020. <a href="https://arxiv.org/abs/2010.13160">arxiv.org/abs/2010.13160</a></li>
+<li>S. Ma et al., "The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits," arXiv:2402.17764, 2024. <a href="https://arxiv.org/abs/2402.17764">arxiv.org/abs/2402.17764</a></li>
+<li>M. Cho et al., "DKM: Differentiable K-Means Clustering Layer for Neural Network Compression," ICLR 2022. <a href="https://arxiv.org/abs/2108.12659">arxiv.org/abs/2108.12659</a></li>
+<li>M. van Baalen et al., "Bayesian Bits: Unifying Quantization and Pruning," NeurIPS 2020. <a href="https://arxiv.org/abs/2005.07093">arxiv.org/abs/2005.07093</a></li>
+<li>T. Huang et al., "Adaptive Precision Training for Resource Constrained Devices," arXiv:2012.12775, 2020. <a href="https://arxiv.org/abs/2012.12775">arxiv.org/abs/2012.12775</a></li>
+<li>P. Nair et al., "Matryoshka Quantization," arXiv:2502.06786, 2025. <a href="https://arxiv.org/abs/2502.06786">arxiv.org/abs/2502.06786</a></li>
+<li>Y. Park et al., "Any-Precision LLM: Low-Cost Deployment of Multiple, Different-Sized LLMs," ICML 2024. <a href="https://arxiv.org/abs/2402.10517">arxiv.org/abs/2402.10517</a></li>
+<li>Z. Li and D. Hoiem, "Learning without Forgetting," ECCV 2016. <a href="https://arxiv.org/abs/1606.09282">arxiv.org/abs/1606.09282</a></li>
+<li>J. Kirkpatrick et al., "Overcoming Catastrophic Forgetting in Neural Networks," PNAS 2017. <a href="https://arxiv.org/abs/1612.00796">arxiv.org/abs/1612.00796</a></li>
+<li>C.-Y. Hung et al., "Compacting, Picking and Growing for Unforgetting Continual Learning," NeurIPS 2019. <a href="https://arxiv.org/abs/1910.06562">arxiv.org/abs/1910.06562</a></li>
+<li>A. Borzunov et al., "Petals: Collaborative Inference and Fine-tuning of Large Models," ACL 2023 (demo). <a href="https://arxiv.org/abs/2209.01188">arxiv.org/abs/2209.01188</a></li>
+<li>X. Men et al., "ShortGPT: Layers in Large Language Models are More Redundant Than You Expect," arXiv:2403.03853, 2024. <a href="https://arxiv.org/abs/2403.03853">arxiv.org/abs/2403.03853</a></li>
+<li>A. Gromov et al., "The Unreasonable Ineffectiveness of the Deeper Layers," arXiv:2403.17887, 2024. <a href="https://arxiv.org/abs/2403.17887">arxiv.org/abs/2403.17887</a></li>
+<li>J. Thorpe et al., "Bamboo: Making Preemptible Instances Resilient for Affordable Training of Large DNNs," NSDI 2023. <a href="https://arxiv.org/abs/2204.12013">arxiv.org/abs/2204.12013</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Breathing Brain: One Model That Grows and Shrinks Through Every Lesson," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/breathing-brain/paper/</p>
+
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what quantization really costs in right answers. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+<div class="note"><b>Disclosure.</b> All tests ran on rented machines paid for by Benny Labs. No model publisher or other party supported this work. The main ideas are described in brief; the full recipe is available for license.</div>
+<p class="kw">Keywords: #ContinualLearning #ModelCompression #LLMQuantization #GrowingNeuralNetworks #SmallLanguageModels #CatastrophicForgetting #DistributedLLMInference #FaultTolerantAI #MixedPrecisionQuantization #NeuralNetworkPruning #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: continual learning and model compression</h2><ul><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB for a small language model</a>. A brain of 33,620 bytes passes four school subjects at 95% on hidden exams.</li><li><a href="/one-brain-many-machines/paper/">One Brain, Many Machines: a split LLM that keeps answering when machines are lost</a>. Low-bit spare copies of only the missing layers bring the score back to that of the whole model.</li><li><a href="/brain-splitting/paper/">Brain Splitting: distributed LLM inference over a slow network</a>. A 32B model split over 2, 10 and 100 machines with 62 to 69% less network time.</li><li><a href="/never-forget/paper/">Never Forget</a>. New facts learned in the weights while everyday knowledge is kept.</li><li><a href="/guides/ai-that-doesnt-forget/">AI that does not forget: continual learning</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related-->
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+<footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+</main>
+</body>
+</html>
