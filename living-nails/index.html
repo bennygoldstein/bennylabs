@@ -51,7 +51,7 @@
     --shadow:0 24px 70px -30px rgba(55,10,62,.42);--maxw:1160px;
   }
   *{box-sizing:border-box}html{scroll-behavior:smooth}
-  #how,#difference,#patent,#participate{scroll-margin-top:88px}
+  #how,#difference,#patent,#participate,#invest{scroll-margin-top:88px}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.62;-webkit-font-smoothing:antialiased}
   a{color:inherit}img{display:block;max-width:100%}.wrap{width:min(var(--maxw),calc(100% - 48px));margin:0 auto}
   .nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(234,219,234,.9)}
@@ -115,6 +115,7 @@
   footer{background:#130716;color:rgba(255,255,255,.64);padding:38px 0;font-size:.86rem}.foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.foot a{color:#fff;text-decoration:none}.foot a:hover{text-decoration:underline}
   @media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}.step:last-child{grid-column:span 2}.pillars{grid-template-columns:repeat(2,1fr)}.problem-grid,.patent-panel{grid-template-columns:1fr}.scope-grid{grid-template-columns:1fr 1fr}}
   @media(max-width:760px){.wrap{width:min(100% - 32px,var(--maxw))}.nav-actions>a:not(.btn){display:none}.nav-actions .btn{padding:9px 15px;font-size:.88rem}.brand small{display:none}.hero{min-height:670px}.hero::before{background:linear-gradient(90deg,rgba(24,6,27,.96),rgba(24,6,27,.62))}.hero-bg{object-position:63% center}.hero-content{padding:82px 0 116px}section{padding:72px 0}.steps,.pillars,.scope-grid{grid-template-columns:1fr}.step:last-child{grid-column:auto}.patent-panel{padding:28px}.distinction{padding:25px 20px}.compare-row{grid-template-columns:1fr;gap:10px}.compare-arrow{transform:rotate(90deg);margin:0 auto}.participate-panel{padding:36px 26px}.foot{align-items:flex-start;flex-direction:column}}
+  .invest-panel{border-radius:28px;background:#fff;border:1px solid rgba(139,28,132,.18);padding:46px 54px;box-shadow:var(--shadow)}.invest-panel p{font-size:1.07rem;margin:0 0 22px;max-width:780px}.invest-contact{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.invest-name{font-weight:760;font-size:1.15rem;color:var(--plum)}@media(max-width:760px){.invest-panel{padding:30px 24px}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 <link rel="stylesheet" href="/improvements.css">
@@ -123,7 +124,7 @@
 
 <header class="nav"><div class="wrap nav-inner">
   <a class="brand" href="../"><img src="../assets/logo.jpg" alt="Benny Labs Foundation logo" width="42" height="42"><span>Benny Labs Foundation<small>501(c)(3) nonprofit · R&amp;D &amp; education</small></span></a>
-  <nav class="nav-actions" aria-label="Page navigation"><a href="/learn/">Free learning</a><a href="#how">How it works</a><a href="#difference">What is different</a><a href="#patent">Patent</a><a class="btn btn-outline" href="../#projects">← All projects</a></nav>
+  <nav class="nav-actions" aria-label="Page navigation"><a href="/learn/">Free learning</a><a href="#how">How it works</a><a href="#difference">What is different</a><a href="#patent">Patent</a><a href="#invest">Investors</a><a class="btn btn-outline" href="../#projects">← All projects</a></nav>
 </div></header>
 
 <main>
@@ -209,6 +210,12 @@
     <div class="partner-tags"><span>Flexible displays</span><span>Wearable electronics</span><span>Jewelry design</span><span>Power &amp; data</span><span>Gesture sensing</span><span>Rapid prototyping</span></div>
     <a class="btn btn-primary" href="mailto:b@bennylabs.org?subject=Living%20Nails%20collaboration">Get involved →</a>
   </div></div></div></section>
+
+  <section class="invest" id="invest"><div class="wrap"><div class="invest-panel">
+    <div class="kicker">Investors</div><h2>Living Nails is going to production.</h2>
+    <p>We are taking Living Nails from concept to production and are now seeking investors. For investment information, please reach out to Stephen Marks.</p>
+    <div class="invest-contact"><span class="invest-name">Stephen Marks</span><a class="btn btn-primary" href="tel:+15165824117">Call +1 (516) 582-4117</a></div>
+  </div></div></section>
 
   <section class="patent" id="patent"><div class="wrap"><div class="patent-panel">
     <div><div class="kicker">Intellectual property</div><h2>Protected while the work moves forward.</h2><p>Living Nails is the subject of a pending United States patent application. The public concept centers on passive display nails, body-worn jewelry hubs, ornamental power-and-data conductors, releasable connections, gesture-responsive operation, and coordinated multi-nail display behavior.</p><p>The page intentionally presents the invention at a public, educational level while development and prototyping continue.</p></div>
