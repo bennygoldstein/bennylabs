@@ -90,17 +90,17 @@
 @media print{.blbar,.blbar-sub{display:none}}
 </style>
 <link rel="canonical" href="https://bennylabs.org/human-stamp/paper/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment", "name": "Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment", "description": "A working paper on Human Stamp: before a person is asked to approve a payment an AI agent requested, the bank switches the agent off, then signs a Freeze Receipt that others can check. On a test bench the agent got 0 of 950 payments through while 950 of 950 genuine approvals went through. Patent pending; available for license.", "author": {"@type": "Person", "name": "Benny Goldstein", "affiliation": {"@type": "Organization", "name": "Benny Labs Foundation"}}, "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/", "logo": {"@type": "ImageObject", "url": "https://bennylabs.org/assets/logo.jpg"}}, "datePublished": "2026-12-05", "dateModified": "2026-12-10", "url": "https://bennylabs.org/human-stamp/paper/", "mainEntityOfPage": "https://bennylabs.org/human-stamp/paper/", "inLanguage": "en", "isAccessibleForFree": true, "image": "https://bennylabs.org/assets/research/share/human-stamp.jpg"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment", "name": "Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment", "description": "A working paper on Human Stamp: before a person is asked to approve a payment an AI agent requested, the bank switches the agent off, then signs a Freeze Receipt that others can check. On a test bench the agent got 0 of 950 payments through while 950 of 950 genuine approvals went through. Available for license.", "author": {"@type": "Person", "name": "Benny Goldstein", "affiliation": {"@type": "Organization", "name": "Benny Labs Foundation"}}, "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/", "logo": {"@type": "ImageObject", "url": "https://bennylabs.org/assets/logo.jpg"}}, "datePublished": "2026-12-05", "dateModified": "2026-12-10", "url": "https://bennylabs.org/human-stamp/paper/", "mainEntityOfPage": "https://bennylabs.org/human-stamp/paper/", "inLanguage": "en", "isAccessibleForFree": true, "image": "https://bennylabs.org/assets/research/share/human-stamp.jpg"}</script>
 </head>
 <body>
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
-<div class="blbar-sub">Working Paper &middot; Patent pending &middot; <a href="Human-Stamp-Paper.pdf">Download PDF</a> &middot; DOI <a href="https://doi.org/10.5281/zenodo.25072084">10.5281/zenodo.25072084</a> &middot; <a href="https://zenodo.org/records/25072084/files/human-stamp.pdf?download=1">Download PDF</a></div>
+<div class="blbar-sub">Working Paper &middot; <a href="Human-Stamp-Paper.pdf">Download PDF</a> &middot; DOI <a href="https://doi.org/10.5281/zenodo.25072084">10.5281/zenodo.25072084</a> &middot; <a href="https://zenodo.org/records/25072084/files/human-stamp.pdf?download=1">Download PDF</a></div>
 <main>
 <figure class="film"><video controls playsinline preload="metadata" poster="video-poster.jpg" width="1280" height="720"><source src="video.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Human Stamp in three and a half minutes: watch it first, then read on.</figcaption></figure>
 <div class="kicker">Working paper &middot; Payments, security and AI agents</div>
 <h1>Human Stamp</h1>
 <p class="sub">Bank-signed proof that a person, not the AI agent, approved a payment: the agent is switched off before the person is asked, and the record travels with the money to the merchant</p>
-<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · <b>Patent pending · Available for license · Full details under NDA:</b> <a href="mailto:b@bennylabs.org">b@bennylabs.org</a></div>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · <b>Available for license · Full details under NDA:</b> <a href="mailto:b@bennylabs.org">b@bennylabs.org</a></div>
 
 <section class="abstract">
 <h2>Abstract</h2>
@@ -109,7 +109,7 @@
 
 <p>Human Stamp answers with an order of events. Before the person is asked, the bank switches off every credential the agent could use. The person approves that exact payment on a registered phone. The bank then signs one record, the <b>Freeze Receipt</b>, which states how far the switch-off reached and that it held for the whole approval. The payment runs only if the record holds. Two further parts extend the record. One binds it to evidence the bank cannot write alone, including its own ledger and a log kept outside the bank. The other carries it to the merchant, who is paid with a single-use ticket for that one shop and that one amount, with the receipt inside.</p>
 
-<p>On a test bench where a simulated bank, phone, merchants and hostile agents exchanged real digital signatures, an agent using its own key got 0 of 950 payments through, and remote-control and input tools on the genuine phone got 0 of 1,900, while 950 of 950 genuine approvals went through. A copied approval key gave itself away at its first test. Ledger checks found 13,230 of 13,230 planted extra debits. Across 150 hostile shopping runs at three merchants, nothing outside the approved basket was paid. This paper sets out the idea, the results and the limits. It holds back the implementation, which is patent pending and available to banks, networks and payment companies under license; the full technical package is available under a non-disclosure agreement.</p>
+<p>On a test bench where a simulated bank, phone, merchants and hostile agents exchanged real digital signatures, an agent using its own key got 0 of 950 payments through, and remote-control and input tools on the genuine phone got 0 of 1,900, while 950 of 950 genuine approvals went through. A copied approval key gave itself away at its first test. Ledger checks found 13,230 of 13,230 planted extra debits. Across 150 hostile shopping runs at three merchants, nothing outside the approved basket was paid. This paper sets out the idea, the results and the limits. It holds back the implementation, which is available to banks, networks and payment companies under license; the full technical package is available under a non-disclosure agreement.</p>
 
 <div class="cta"><p><b>More than a paper.</b> This overview is only the visible part of a larger body of work. Behind it is a working, plug-and-play system, running in a hosted sandbox that banks and payment companies can try, and a set of hard problems, found while building and testing it, that have been solved and are deliberately not described here. Those solutions are part of what is licensed.</p></div>
 
@@ -172,7 +172,7 @@
 
 <h2 id="s4">4. One design in three parts</h2>
 
-<p>The work is covered by three U.S. patent applications, filed in November and December 2026, that are designed to fit together. The first does the core job at the bank and on the phone. The second makes the record stand on evidence the bank cannot write alone. The third carries the record out to the merchant. This section describes what each part achieves, with hints of how; Section 8 lists what is held back.</p>
+<p>The work has three parts that are designed to fit together. The first does the core job at the bank and on the phone. The second makes the record stand on evidence the bank cannot write alone. The third carries the record out to the merchant. This section describes what each part achieves, with hints of how; Section 8 lists what is held back.</p>
 
 <h3>4.1 At the bank and on the phone</h3>
 
@@ -317,7 +317,7 @@
 <li>the test benches, attack scripts and full logs behind every number above.</li>
 </ul>
 
-<p>These are set out in the three patent applications and in a technical package. Both are available to qualified parties under a non-disclosure agreement.</p>
+<p>These are set out in a technical package, available to qualified parties under a non-disclosure agreement.</p>
 
 <p>Much of the real work sits in this held-back part. Building and testing the system raised problems that the idea alone does not reveal, around timing, failures, concurrent requests and how each party checks the others. They have been worked through, and their solutions are not disclosed in this paper. They are available, together with a working hosted sandbox, to licensees and to parties under a non-disclosure agreement.</p>
 
@@ -337,8 +337,7 @@
 
 <div class="cta">
 <p><b>We are open to conversations</b> with banks, issuer processors, card networks, wallets, agent platforms and payment companies about this concept.</p>
-<p><b>What we offer:</b> non-exclusive licenses, or licenses limited to a field or a region; a first pilot in a bank's sandbox; and the full technical package, including the three applications, record formats, test benches and logs, under a non-disclosure agreement.</p>
-<p><b>Patent pending:</b> three U.S. applications filed in November and December 2026.</p>
+<p><b>What we offer:</b> non-exclusive licenses, or licenses limited to a field or a region; a first pilot in a bank's sandbox; and the full technical package, including record formats, test benches and logs, under a non-disclosure agreement.</p>
 <p><b>Contact:</b> Benny Goldstein, <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>. If you would like to see the rest, we are glad to sign an NDA and walk you through it.</p>
 </div>
 
@@ -376,8 +375,9 @@
 
 <p>B. Goldstein, "Human Stamp: Bank-Signed Proof That a Person, Not an AI Agent, Approved a Payment," Benny Labs Foundation working paper, December 2026.</p>
 
-<div class="note"><b>Disclosure.</b> Patent pending: three U.S. applications filed in November and December 2026. Available for license: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>. The author has a financial interest in this work. Company and product names are used only to describe the market; no company named here has endorsed, reviewed or supported this work. Quotations without a reference number are from the author's own patent applications.</div>
+<div class="note"><b>Disclosure.</b> Available for license: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>. The author has a financial interest in this work. Company and product names are used only to describe the market; no company named here has endorsed, reviewed or supported this work. Quotations without a reference number are from the author's own technical documents.</div>
 <footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
 </main>
 </body>
 </html>
