@@ -242,6 +242,16 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas, one for each step.</p>
+<ul>
+<li><b>Spot the circling.</b> The rule reads the model's thinking as it is written and notices when the model keeps going over the same ground without getting anywhere new.</li>
+<li><b>Close the thinking.</b> When that happens, it ends the thinking section once, and the model then writes its answer from the reasoning it already has.</li>
+<li><b>Leave the model alone.</b> No weights are changed, and the rule does not push down single words, which would hurt code that must repeat names and brackets.</li>
+<li><b>Never touch the answer.</b> The rule only acts while the model is still thinking, and it is off as soon as the answer begins.</li>
+<li><b>A last backstop.</b> A plain token limit remains, but only as a final safety net for the rare run the rule misses.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s8">8. Conclusion</h2>
 

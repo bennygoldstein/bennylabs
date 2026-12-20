@@ -348,6 +348,18 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<p>These are the main ideas, one for each part.</p>
+<ul>
+<li><b>Switch off first.</b> Before the person is asked, every credential the agent holds is switched off, so the agent cannot approve by itself.</li>
+<li><b>Signed record.</b> After the person approves on their own phone, the server signs a record that the switch-off held, and the merchant receives its fingerprint with the token.</li>
+<li><b>Token born unarmed.</b> The token is made early but is declined everywhere until that record has been checked.</li>
+<li><b>Pointers only.</b> The agent can pass on only a shop ID and a charge number, and the server fetches the signed bill from the address it has on file, so text planted where the agent reads cannot change the bill.</li>
+<li><b>Short code.</b> Two words made from the signed bill show on the phone and at the till, so a swapped bill is easy to see.</li>
+<li><b>One basket.</b> One approval covers a whole basket, and each shop gets its own token and sees only its own line.</li>
+<li><b>Limits on asking.</b> One open approval at a time, a time limit and a waiting period stop an agent from keeping the account switched off.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full design behind this paper is available for license. Benny Labs also offers consulting to companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s8">8. Conclusion</h2>
 

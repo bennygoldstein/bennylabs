@@ -228,6 +228,17 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<ul>
+<li>The model is split into pieces across ordinary machines, and each machine's loss leaves a hole in the middle of it.</li>
+<li>The simplest answer is to skip the lost layers, which costs a clear drop in the score and sets the floor that any repair must beat.</li>
+<li>One repair is a small stand-in, prepared in advance, that imitates what a lost layer does to the signal.</li>
+<li>The better repair is a low-bit spare copy: each machine keeps a smaller copy of the layers of the machine it backs up, made with no training.</li>
+<li>When a machine drops out, its neighbor runs that copy in its place.</li>
+<li>Spare copies are spares, not a replacement: it is the mix of mostly full layers and a few rough ones that holds up.</li>
+<li>For the pieces that matter most, a second machine holds an exact copy, follows every step and takes over in the middle of an answer.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s11">11. Conclusion</h2>
 <p>A split model does not have to be fragile. On a real line between two data centers, a 32B model wrote 14 tokens a second. With a tenth of its layers lost it dropped about 15 points when the gap was skipped, and came all the way back with a 3-bit spare copy that needs no training. With a third of its layers on 4-bit copies it scored 70.3 against 70.7 on 300 questions, while the same model with every layer at 3 bits scored 63.3. And an exact standby took over in the middle of an answer with no pause. The two obstacles to running strong AI on machines people already own, too much talk and too easy to break, both look beatable.</p>

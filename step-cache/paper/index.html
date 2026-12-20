@@ -241,6 +241,17 @@ video = pipe(prompt, num_inference_steps=30).frames[0]</pre>
 <p>Anyone can run these. The code is one small file, and results of any kind, for or against, are welcome at the address above.</p>
 
 
+<h2>How it works, in brief</h2>
+<ul>
+<li>A video model makes a clip by running a large stack of layers at every denoising step.</li>
+<li>From one step to the next, the change the stack makes to its input moves only a little.</li>
+<li>So on some steps the model skips the whole stack and adds back the one change it stored the last time the stack ran.</li>
+<li>Only the change is borrowed, and the input is always the fresh one for that step, so the clip stays on the same path as the full run.</li>
+<li>The first steps set the layout and the last steps set the fine detail, so those always run in full and reuse happens only in the middle.</li>
+<li>The schedule depends only on the step number, so nothing is trained, measured at run time or fitted to the model.</li>
+<li>One stored change for the whole stack is kept, not one for every layer, which keeps the extra memory small.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s11">11. Conclusion</h2>
 <p>A large video model repeats most of its work from one step to the next. Skipping the layer stack on a fixed schedule and adding back one stored change is enough to recover a third to nearly half of the generation time on Wan 2.1 14B, for 0.6 GB of memory and about forty lines of code. The result is the same clip as the full run, its measured quality holds, and the saving adds to compilation and 4-bit weights. The method is open. We hope others will test it on the models they use.</p>

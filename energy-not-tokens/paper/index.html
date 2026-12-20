@@ -273,6 +273,17 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<ul>
+<li>When a stop rule ends a request early, the freed seat in the batch is treated as a choice, not left to chance.</li>
+<li>If another request is waiting, it takes the freed seat on the very next step.</li>
+<li>If none is waiting and steady answers matter, an inert row holds the seat so the other rows keep the same numbers.</li>
+<li>If steady answers are not needed, the batch simply shrinks.</li>
+<li>Energy is read from the accelerator's own counter, with the idle draw taken off, and every comparison is made against a repeat of the same requests to see the noise.</li>
+<li>A table of energy per complete and correct answer, by kind of request and load, is read to decide which route to use.</li>
+<li>The server also stops waiting for slow depth plans, so running requests keep stepping while a plan is prepared.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s8">8. Conclusion</h2>
 <p>An early-stop rule saves tokens first and energy second, and the second depends on what the server does with the seat the rule frees. In fixed batches, a rule that removed 11.9% of the tokens left the energy within noise. With the freed seat refilled at once, a similar rule removed 12.7% of the tokens and saved 4.9% of the energy per request. Energy per complete and correct answer fell by 19.4%, in part because answers ended on their own. Across output limits, tokens fell by 37% to 64% while energy per request fell by 1% to 9%.</p>

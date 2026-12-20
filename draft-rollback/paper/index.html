@@ -252,6 +252,17 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas, one for each step.</p>
+<ul>
+<li><b>The problem.</b> When a model checks a batch of guessed words and rejects some, its internal state must go back exactly to where it was before the guesses, or the text could change.</li>
+<li><b>Two kinds of layer.</b> Attention layers only add to their memory, so undoing is just moving a marker back. Running-memory layers overwrite themselves, so the old state has to be saved.</li>
+<li><b>Save just in time.</b> The design copies a running-memory layer only at the moment the batch is about to overwrite it, so layers the batch never reaches cost nothing.</li>
+<li><b>Keep the original values.</b> Undoing copies the saved originals straight back, rather than trying to run the arithmetic in reverse, so the restored state is identical.</li>
+<li><b>Check the copy.</b> Each saved copy is checked against a list of what it should contain, and if the check fails the model simply decodes one word at a time, so the output never changes.</li>
+<li><b>Save the small things too.</b> Position counters, stopping state and the random-number state are restored as well, so a replay writes the same text.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s7">7. Conclusion</h2>
 <p>Speculative decoding asks the server to be able to forget a few tokens perfectly. In attention layers that costs a number. In running-memory layers it costs a copy, and the whole design above is an effort to make that copy small, certain and rarely needed: copy only the layers the block writes, copy only the first time, store the original bytes rather than trying to run the arithmetic backward, check that nothing was left out, keep the random draws replayable, and skip the copy altogether when the checksums say the work is already done.</p>

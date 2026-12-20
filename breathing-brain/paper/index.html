@@ -272,6 +272,17 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas, one for each stage.</p>
+<ul>
+<li><b>Born small.</b> The brain starts already compressed, with its numbers stored as short codes into small shared tables and most of its units asleep.</li>
+<li><b>Breathe in.</b> When learning stalls, the brain wakes the sleeping units that its own mistakes point to, or adds precision where rounding holds it back.</li>
+<li><b>Breathe out.</b> At the end of every lesson it folds alike units together, puts unused ones back to sleep and lowers precision, so it never carries more than it has used.</li>
+<li><b>Heal.</b> After each change the brain studies a little from its own earlier answers, so it keeps what it knew.</li>
+<li><b>The gate.</b> A change is kept only if the brain still passes every lesson it has learned so far. If not, the saved copy from before the change comes back.</li>
+<li><b>Ready to split.</b> Narrow channels between groups of layers breathe too, which makes natural places to cut the model across machines, and a low-bit shadow copy can stand in when a machine is lost.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s11">11. Conclusion</h2>
 <p>Breathing Brain treats size and precision as things a model should earn, lesson by lesson, and give back when it no longer needs them. Its parts are measured: folding alike units cut a passing brain by 31%; a narrow internal channel cut internal traffic from 128 to 42 bytes per letter; a zero-start added bit changes no answer when it is added; and low-bit shadows let a 32B model lose a third of its layers with no loss on our exam. Its central promise is not yet proven: in our tests, growing did not beat simply being small. The next step is the fair rematch and a full run of the combined model, judged on the same hidden exams as the eleven records it is built from.</p>

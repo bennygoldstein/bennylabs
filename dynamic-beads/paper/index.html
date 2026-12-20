@@ -225,6 +225,17 @@
 </ol>
 
 
+<h2>How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas, one for each part of the design.</p>
+<ul>
+<li><b>Beads with codes.</b> Each vocabulary unit, called a bead, gets a code. Common beads get short codes and rare ones get longer codes, with a short tag at the front that names the tier.</li>
+<li><b>One tag, three jobs.</b> The same tag sets how many bits a bead takes, how large its embedding is and how many layers it passes through.</li>
+<li><b>The depth guard.</b> Words that must not be treated lightly, such as negations and numbers, are sent deeper whatever their tier, and so are places where the model is unsure.</li>
+<li><b>Tiers that move.</b> Beads are promoted or demoted as their use changes, and a bead must keep beating the weakest member for a while before it moves.</li>
+<li><b>A personal tier.</b> One range of codes means something different for each person, so a phrase they repeat can take a single place, over the same shared model.</li>
+<li><b>Reserve room.</b> Spare parts are built in advance and left asleep, then switched on only if they pass a test.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="refs">References</h2>
 <ol class="refs">

@@ -431,6 +431,18 @@
 </ul>
 
 
+<h2>How it works, in brief</h2>
+<ul>
+<li>A finder picks about a hundred hidden units in the late layers whose write vectors push the model toward the habit of second-guessing.</li>
+<li>Each of those vectors is turned by a small angle away from the habit's direction, with its length kept and nothing else changed.</li>
+<li>The turns are saved as a short list, kept apart from the model.</li>
+<li>Because the turn is computed from the stored vectors, removing it puts them back exactly.</li>
+<li>On a shared server, each request uses its own agent's list on one loaded copy of the model, and the stored weights are never modified.</li>
+<li>The edit is made before compression, and the turn is then measured again to confirm it survived.</li>
+<li>The angle works as a dial in both directions, turning away from the habit to weaken it or toward it to strengthen it.</li>
+<li>The edit can also be stacked with a one-line instruction and a loop rule, since they work at different points.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s9">9. Conclusion</h2>
 

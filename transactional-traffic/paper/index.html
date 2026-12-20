@@ -298,6 +298,17 @@
 <p><b>Fairness.</b> The guardrails in Section 11 limit how much one participant's gain may cost everyone else. Choosing the thresholds is a public question, not only an engineering one.</p>
 
 
+<h2>How it works, in brief</h2>
+<ul>
+<li>Each vehicle is placed in its lane by fusing satellite positioning, motion data, the map and radio ranging to its neighbors.</li>
+<li>A planner then picks two or more assisting vehicles and gives each a different small maneuver, which together open one temporary corridor for the priority vehicle within spacing and speed limits.</li>
+<li>Each helper is offered its own value and may accept, decline or counter, and every maneuver is only a suggestion that the vehicle's own safety controller can veto.</li>
+<li>Afterwards the system checks that the maneuver really happened, by measuring the gap before and after and by distance checks witnessed by nearby devices.</li>
+<li>A token is credited only when that check passes, so accepting an offer or tapping a button earns nothing.</li>
+<li>Tokens are recorded in a chained ledger, where any later change shows.</li>
+<li>No money moves for each maneuver; the tokens are netted and settled once per period in a single batch, because a fee per maneuver would swamp its value.</li>
+</ul>
+
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full design behind this paper is available for license. Benny Labs also offers consulting to companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s15">15. Conclusion</h2>
 <p>Small acts of cooperation between vehicles have always existed and have never been organised. The Transactional Traffic Mediator makes them requestable, by planning a set of different maneuvers that together open one corridor; provable, by measuring the gap before and after and having the measurement witnessed; and payable, by crediting a token only on proof and settling once per period. The principle that runs through the design is that value follows verification. A promise earns nothing. A measured physical result does.</p>
