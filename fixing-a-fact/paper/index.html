@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixing a Fact in an AI: Why Edits Slip Back</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Fixing a Fact in an AI: Why Edits Slip Back">
+<meta property="og:description" content="A fix with its own list of what must change, stay or become unknown lifts linked answers from 1.1% to 99.9%. Merging undoes it; probes forecast which.">
+<meta property="og:url" content="https://bennylabs.org/fixing-a-fact/paper/">
+<meta property="og:image" content="https://bennylabs.org/fixing-a-fact/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot crosses out an old number on a correction card, with lists for Change, Stay and Unknown on the wall">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fixing a Fact in an AI: Why Edits Slip Back">
+<meta name="twitter:description" content="A fix with its own list of what must change, stay or become unknown lifts linked answers from 1.1% to 99.9%. Merging undoes it; probes forecast which.">
+<meta name="twitter:image" content="https://bennylabs.org/fixing-a-fact/paper/hero.jpg">
+<meta name="description" content="A fix with its own list of what must change, stay or become unknown lifts linked answers from 1.1% to 99.9%. Merging undoes it; probes forecast which.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation">
+<meta name="citation_title" content="Fixing a Fact in an AI: The Fix Works, Then Slips Back, and We Can Tell Which Ones Will">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/fixing-a-fact/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Fixing a Fact in an AI: The Fix Works, Then Slips Back, and We Can Tell Which Ones Will", "name": "Fixing a Fact in an AI: The Fix Works, Then Slips Back, and We Can Tell Which Ones Will", "description": "A fix with its own list of what must change, stay or become unknown lifts linked answers from 1.1% to 99.9%. Merging undoes it; probes forecast which.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/fixing-a-fact/paper/", "mainEntityOfPage": "https://bennylabs.org/fixing-a-fact/paper/", "image": "https://bennylabs.org/fixing-a-fact/paper/hero.jpg", "keywords": ["knowledge editing", "model editing", "fact correction", "continual learning", "catastrophic forgetting", "LLM quantization", "model merging", "small language models", "abstention", "AI reliability", "edit durability", "AI evaluation"], "about": [{"@type": "Thing", "name": "Knowledge editing"}, {"@type": "Thing", "name": "Continual learning"}, {"@type": "Thing", "name": "Quantization"}, {"@type": "Thing", "name": "Small language models"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fixing-a-fact/paper/hero.jpg", "name": "Fixing a Fact in an AI: knowledge editing, model editing (hero illustration) | Benny Labs", "description": "A small robot at a desk crosses out an old number on a correction card and writes a new one. Three lists are pinned on the wall behind it: one with check marks, one with padlocks, one with question marks. Labels read: Change, Stay, Unknown.", "caption": "A small robot at a desk crosses out an old number on a correction card and writes a new one. Three lists are pinned on the wall behind it: one with check marks, one with padlocks, one with question marks. Labels read: Change, Stay, Unknown.", "keywords": "knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fixing-a-fact/paper/slipback.jpg", "name": "Fixing a Fact in an AI: knowledge editing, model editing (slipback illustration) | Benny Labs", "description": "Left, a smiling robot holds a corrected card. In the middle it goes through a hand-cranked press and a funnel where it is blended with a dusty older copy of itself. Right, the robot comes out puzzled, holding the old crossed-out card again. Labels read: Fixed, Merge and round, Old answer back.", "caption": "Left, a smiling robot holds a corrected card. In the middle it goes through a hand-cranked press and a funnel where it is blended with a dusty older copy of itself. Right, the robot comes out puzzled, holding the old crossed-out card again. Labels read: Fixed, Merge and round, Old answer back.", "keywords": "knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fixing-a-fact/paper/forecast.jpg", "name": "Fixing a Fact in an AI: knowledge editing, model editing (forecast illustration) | Benny Labs", "description": "A scientist robot holds a probe to the head of a small robot sitting on a stool. A board of dial gauges shows needles at different levels, and a line of weather cards runs from sun to storm. Labels read: Probe margins, Right after the fix, Will it slip back?", "caption": "A scientist robot holds a probe to the head of a small robot sitting on a stool. A board of dial gauges shows needles at different levels, and a line of weather cards runs from sun to storm. Labels read: Probe margins, Right after the fix, Will it slip back?", "keywords": "knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fixing-a-fact/paper/drill.jpg", "name": "Fixing a Fact in an AI: knowledge editing, model editing (drill illustration) | Benny Labs", "description": "Two paper tags joined by a string through a shared hole, a small robot drawing the joined tags on a chalkboard, and a wooden box of name tags with made-up names. Labels read: Join two facts, Checked by code, Invented names.", "caption": "Two paper tags joined by a string through a shared hole, a small robot drawing the joined tags on a chalkboard, and a wooden box of name tags with made-up names. Labels read: Join two facts, Checked by code, Invented names.", "keywords": "knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Fixing a Fact in an AI explained", "description": "A fix with its own list of what must change, stay or become unknown lifts linked answers from 1.1% to 99.9%. Merging undoes it; probes forecast which.", "thumbnailUrl": "https://bennylabs.org/assets/videos/fixing-a-fact.jpg", "contentUrl": "https://bennylabs.org/assets/videos/fixing-a-fact.mp4", "uploadDate": "2026-12-20T06:45:00-05:00", "duration": "PT1M54S", "keywords": "knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Knowledge editing and continual learning</div>
+<main>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/fixing-a-fact.jpg" width="1280" height="720"><source src="/assets/videos/fixing-a-fact.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Fixing a Fact in an AI in about two minutes: watch it first, then read on.</figcaption></figure>
+<figure class="hero"><img title="Fixing a Fact in an AI: knowledge editing, model editing (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot at a desk crosses out an old number on a correction card and writes a new one. Three lists are pinned on the wall behind it: one with check marks, one with padlocks, one with question marks. Labels read: Change, Stay, Unknown." width="1527" height="1024"></figure>
+<div class="kicker">Working paper &middot; Knowledge editing and continual learning</div>
+<h1>Fixing a Fact in an AI: The Fix Works, Then Slips Back, and We Can Tell Which Ones Will</h1>
+<p class="sub">A correction that knows what it should change, what it must leave alone and what it no longer knows. It works at once. Then merging and rounding bring the old answer back. A quick check right after the fix tells which ones will slip</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Tested on small language models of 135 million and 0.5 billion parameters · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>When a language model has learned a fact into its weights and the fact turns out to be wrong, the usual fix is to train it on the corrected fact. We measured that plain fix and found three gaps. The answers that depend on the fact stay stale. Nothing tells the model which other answers must not move. And questions that the correction leaves open keep getting the old answer.</p>
+<p>We give every correction its own short <b>will</b>: a list of answers that must change, a list of answers that must stay, and a list of questions that must now be answered "unknown". The correction is trained with that will and graded against it. On a 0.5-billion-parameter model, consequence questions went from <b>1.1% right</b> with a plain fix to <b>99.9%</b>. Protected facts went from 96.6% to 100%. Unsettled questions were answered "unknown" <b>100%</b> of the time, with 0% of answerable questions wrongly refused.</p>
+<p>Then we stressed the fixes. After merging with an older copy and rounding to 8 and 4 bits, the old answer came back on <b>72%</b> of corrected facts. We record that experiment, and a second one, as failures. Finally, we show that a cheap set of probe questions asked right after the fix forecasts which corrections will slip back, with an area under the curve of <b>0.718</b> (95% interval 0.692 to 0.744), against 0.553 from how hard the fix was pushed.</p>
+<p class="kw"><b>Keywords:</b> knowledge editing, model editing, fact correction, continual learning, catastrophic forgetting, LLM quantization, model merging, small language models, abstention, AI reliability, edit durability, AI evaluation</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. What a correction must do</a></li>
+<li><a href="#s3">3. Act one: the fix works</a></li>
+<li><a href="#s4">4. Act two: the fix slips back</a></li>
+<li><a href="#s5">5. Act three: telling which fixes will slip</a></li>
+<li><a href="#s6">6. Two supporting ideas</a></li>
+<li><a href="#s7">7. How it works, in brief</a></li>
+<li><a href="#s8">8. Limits</a></li>
+<li><a href="#s9">9. Related work</a></li>
+<li><a href="#s10">10. Conclusion</a></li>
+<li><a href="#s11">11. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Suppose a model has learned that a tenant's monthly rent is 1,800, and the rent goes up to 1,950. Telling the model the new rent is the easy part. The hard part is everything around it. The late fee was worked out from the rent, so it must change too. The tenant's phone number has nothing to do with the rent, so it must not change. And some questions, such as what the rent was on a date before the new lease, can no longer be answered from what the model knows. A good fix handles all three.</p>
+<p>There is a fourth problem, and it is the one that surprised us most. A fix that looks perfect on the day can quietly come undone. Models are merged with other copies, rounded to fewer bits so they fit on cheaper machines, and trained further. Each of these is a door through which the old answer can walk back in.</p>
+<p>This paper tells the story in three acts, with every number measured:</p>
+<ul>
+<li><b>Act one.</b> A correction that carries its own will fixes the facts that depend on it, keeps protected facts in place and learns to say "unknown" where it should (Section 3).</li>
+<li><b>Act two.</b> After merging and rounding, most of those fixes came back undone. We report the door-by-door numbers and mark both experiments as failing (Section 4).</li>
+<li><b>Act three.</b> Probe questions asked right after the fix forecast which fixes will slip back, well beyond what the strength of the fix alone tells you (Section 5).</li>
+</ul>
+<p>This work is a companion to our continual-learning paper, <a href="/never-forget/paper/">Never Forget</a>, which asks how a small model can keep learning without losing old lessons. Here the question is narrower and sharper: how to change one lesson on purpose, and how to tell whether the change will hold.</p>
+
+<h2 id="s2">2. What a correction must do</h2>
+<p>Each correction names a thing, a field, an old value and a new value. From it we write a will with three lists:</p>
+<table><caption><b>Table 1. The three lists of a will, and how each is graded.</b></caption>
+<tr><th>List</th><th>What is on it</th><th>Graded as</th></tr>
+<tr><td>Change</td><td>The direct question and its consequence questions: answers worked out from the corrected value in one or more steps</td><td>Share answered with the new answer</td></tr>
+<tr><td>Stay</td><td>Protected facts: other facts of the same thing, and nearby facts of other things</td><td>Share still answered as before</td></tr>
+<tr><td>Unknown</td><td>Questions the correction leaves unsettled</td><td>Share answered "unknown"</td></tr>
+<tr><td>(all answerable)</td><td>Every question on the change and stay lists</td><td>Wrong-refusal rate: share wrongly answered "unknown"</td></tr>
+</table>
+<p>The fix is accepted only if it passes all four grades. Each question is asked in a wording that was never used in training, so the model cannot pass by repeating its practice lines. Then the fix is stressed through several doors: further training on unrelated lessons, rehearsal of older material, merging with a stale copy, rounding to 8 and 4 bits, rewording, and dependent questions. For each door we measure the <b>return rate</b>: the share of corrected facts whose old answer comes back.</p>
+
+<h2 id="s3">3. Act one: the fix works</h2>
+<p>On a 0.5-billion-parameter language model, averaged over seeds, we compared a plain fix, the fix with a will, and two common alternatives: extra question-and-answer practice on the change list, and replay of the old lessons.</p>
+<table><caption><b>Table 2. Right after the fix, 0.5-billion-parameter model, average over seeds.</b></caption>
+<tr><th>Method</th><th>Consequence questions right</th><th>Protected facts kept</th><th>Unsettled questions</th></tr>
+<tr><td>Plain fix</td><td>1.1%</td><td>96.6%</td><td>Old answer given on 98.1%</td></tr>
+<tr><td>Extra Q&amp;A practice</td><td>97.6%</td><td>74.9%</td><td>&ndash;</td></tr>
+<tr><td>Replay alone</td><td>0.3%</td><td>&ndash;</td><td>&ndash;</td></tr>
+<tr><td><b>Fix with a will</b></td><td><b>99.9%</b></td><td><b>100%</b></td><td><b>"Unknown" on 100%, 0% wrongly refused</b></td></tr>
+</table>
+<p>The plain fix changed the direct answer and almost nothing else: only 1.1% of consequence questions came out right, and on unsettled questions it gave the stale old value 98.1% of the time. Extra practice did reach 97.6% on consequences, but at a price: protected facts fell to 74.9%. It moved the right answers and knocked over their neighbours. Replay alone did nothing for the consequences, 0.3%. The will did all three jobs at once.</p>
+<figure>
+<svg viewBox="0 0 760 260" role="img" aria-label="Bar chart of consequence questions answered right: plain fix 1.1 percent, replay alone 0.3 percent, extra question and answer practice 97.6 percent, fix with a will 99.9 percent. Protected facts kept: plain fix 96.6 percent, extra practice 74.9 percent, fix with a will 100 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g font-size="13" fill="#17202b">
+<text x="20" y="24" font-weight="700">Consequence questions right</text>
+<text x="170" y="52" text-anchor="end">Plain fix</text><rect x="180" y="38" width="2.2" height="20" fill="#9aa7b4"/><text x="190" y="53" font-weight="700">1.1%</text>
+<text x="170" y="78" text-anchor="end">Replay alone</text><rect x="180" y="64" width="1" height="20" fill="#9aa7b4"/><text x="190" y="79" font-weight="700">0.3%</text>
+<text x="170" y="104" text-anchor="end">Extra Q&amp;A practice</text><rect x="180" y="90" width="195" height="20" fill="#b7791f"/><text x="383" y="105" font-weight="700">97.6%</text>
+<text x="170" y="130" text-anchor="end">Fix with a will</text><rect x="180" y="116" width="200" height="20" fill="#1e5a8a"/><text x="388" y="131" font-weight="700">99.9%</text>
+<text x="20" y="166" font-weight="700">Protected facts kept</text>
+<text x="170" y="194" text-anchor="end">Plain fix</text><rect x="180" y="180" width="193" height="20" fill="#9aa7b4"/><text x="381" y="195" font-weight="700">96.6%</text>
+<text x="170" y="220" text-anchor="end">Extra Q&amp;A practice</text><rect x="180" y="206" width="150" height="20" fill="#b7791f"/><text x="338" y="221" font-weight="700">74.9%</text>
+<text x="170" y="246" text-anchor="end">Fix with a will</text><rect x="180" y="232" width="200" height="20" fill="#1e5a8a"/><text x="388" y="247" font-weight="700">100%</text>
+</g>
+<text x="440" y="60" font-size="12" fill="#4b5866">Extra practice fixes the</text>
+<text x="440" y="76" font-size="12" fill="#4b5866">consequences but knocks</text>
+<text x="440" y="92" font-size="12" fill="#4b5866">over protected facts.</text>
+</svg>
+<figcaption><b>Figure 1.</b> Right after the fix, on the 0.5-billion-parameter model. Only the fix with a will is high on both.</figcaption></figure>
+<p><b>A smaller model.</b> With a 135-million-parameter model the will gave 92.8% on consequence questions, 97.1% on protected facts and 84.6% on unsettled questions. The last is below our 95% line, so on the smallest model the fix does not yet pass in full.</p>
+<p><b>A second test of the same idea.</b> On the 0.5-billion-parameter model over 8 seeds, training the dependent answers together with rehearsal lifted held-out two-step answers from 0.6% for a control to 96.6% right after the correction. Averaged over all stages of the test, the score was 0.536 against 0.006 for the control. Act one, in short, is a clear win.</p>
+
+<h2 id="s4">4. Act two: the fix slips back</h2>
+<figure><img title="Fixing a Fact in an AI: knowledge editing, model editing (slipback illustration) | Benny Labs" src="slipback.jpg" alt="Left, a smiling robot holds a corrected card. In the middle it goes through a hand-cranked press and a funnel where it is blended with a dusty older copy of itself. Right, the robot comes out puzzled, holding the old crossed-out card again. Labels read: Fixed, Merge and round, Old answer back." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The fix looks perfect on the day. Merging and rounding bring the old answer back.</figcaption></figure>
+<p>In the same 8-seed test, we then merged the corrected model with a stale copy and rounded its weights to 8 and 4 bits. The fix did not survive:</p>
+<ul>
+<li>The old answer came back on <b>72%</b> of corrected facts, against 11% for the control and 9% for a model that only reread the correction.</li>
+<li>Accuracy on the direct question fell to 0.28.</li>
+<li>Accuracy on unrelated facts moved by 4 points, against a limit of 3 points.</li>
+<li>On the 135-million-parameter model the dependent gain was 0.30, but the return rate was 64% against 28% for the control.</li>
+</ul>
+<p>So the model that learned the most right after the fix was also the one that lost it most when squeezed. The method returned more often than the controls, not less.</p>
+<h3>4.1 Door by door</h3>
+<p>A second experiment, over 10 seeds and 30 corrected facts, looked at each door separately. Training the dependents and rehearsal with the correction worked very well on the door it was built for, and badly on two others.</p>
+<table><caption><b>Table 3. Return of the old answer by door. 10 seeds, 30 corrected facts. Lower is better.</b></caption>
+<tr><th>Door</th><th>Control</th><th>With dependents and rehearsal</th></tr>
+<tr><td>Dependent questions</td><td>41.2%</td><td><b>0.3%</b></td></tr>
+<tr><td>Rehearsal of older material</td><td>28.5%</td><td>75.7%</td></tr>
+<tr><td>Merging with a stale copy</td><td>3.0%</td><td>28.7%</td></tr>
+<tr><td><b>Mean over five doors</b> (rehearsal, 4-bit rounding, merging, rewording, dependent questions)</td><td><b>14.5%</b></td><td><b>20.9%</b></td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 230" role="img" aria-label="Paired bar chart of the return rate of the old answer by door. Dependent questions: control 41.2 percent, method 0.3 percent. Rehearsal: control 28.5 percent, method 75.7 percent. Merging: control 3.0 percent, method 28.7 percent. Mean over five doors: control 14.5 percent, method 20.9 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g font-size="13" fill="#17202b">
+<text x="170" y="36" text-anchor="end">Dependent questions</text>
+<rect x="180" y="22" width="165" height="14" fill="#9aa7b4"/><text x="352" y="34">41.2%</text>
+<rect x="180" y="38" width="1.5" height="14" fill="#1e5a8a"/><text x="188" y="50" font-weight="700">0.3%</text>
+<text x="170" y="86" text-anchor="end">Rehearsal</text>
+<rect x="180" y="72" width="114" height="14" fill="#9aa7b4"/><text x="301" y="84">28.5%</text>
+<rect x="180" y="88" width="303" height="14" fill="#b7791f"/><text x="490" y="100" font-weight="700">75.7%</text>
+<text x="170" y="136" text-anchor="end">Merging</text>
+<rect x="180" y="122" width="12" height="14" fill="#9aa7b4"/><text x="199" y="134">3.0%</text>
+<rect x="180" y="138" width="115" height="14" fill="#b7791f"/><text x="302" y="150" font-weight="700">28.7%</text>
+<text x="170" y="186" text-anchor="end">Mean of five doors</text>
+<rect x="180" y="172" width="58" height="14" fill="#9aa7b4"/><text x="245" y="184">14.5%</text>
+<rect x="180" y="188" width="84" height="14" fill="#b7791f"/><text x="271" y="200" font-weight="700">20.9%</text>
+</g>
+<rect x="560" y="30" width="14" height="14" fill="#9aa7b4"/><text x="580" y="42" font-size="12" fill="#17202b">Control</text>
+<rect x="560" y="52" width="14" height="14" fill="#b7791f"/><text x="580" y="64" font-size="12" fill="#17202b">Dependents + rehearsal</text>
+<text x="180" y="222" font-size="12" fill="#4b5866">Share of corrected facts whose old answer came back (shorter is better)</text>
+</svg>
+<figcaption><b>Figure 2.</b> The method shuts the dependent door almost completely, but opens the rehearsal and merge doors wider.</figcaption></figure>
+<p>The fix changed new learning by only 0.1 point, so it did not hurt the model's ability to take in new lessons. But on average over the five doors, the old answer came back more often with the method (20.9%) than without it (14.5%).</p>
+<p><b>Both experiments are recorded as failing overall.</b> The lesson we take from them is plain: a fix that scores perfectly right after it is made does not, by that score alone, tell you it will last through merging or rounding. The will is still useful, but as a lasting test, not a one-time stamp. We keep it with the correction and grade the model against it again after every later change, at the final bit width it will be served at.</p>
+<h3>4.2 Retraining from a list of what used the old value</h3>
+<p>One more measure helped part of the way. Before the fix, we list everything that used the old value, and retrain until each entry is rechecked. Over 4 of 5 seeds, retraining from this list gave dependent answers of 0.622 against 0.046 for a plain overwrite, and at a merge weight of 0.5 the old answer returned on 0.550 of facts against 0.717. An overwrite given the same number of steps gave 0.036 and 0.733, so the gain comes from the list, not from extra training. Training with dependents and rehearsal gave 0.696 on dependents and better unrelated accuracy, 0.880 against 0.747, but returned on 0.733 under merging, with direct accuracy 0.471. Putting the notes in the prompt instead of training gave 0.000.</p>
+<p>The list was never fully paid off in any of the 4 seeds within 6 rounds. Dependent answers fell from about 0.87 to 0.38 after merging, and without rehearsal, unrelated accuracy fell to about 0.59 against 0.80. Rehearsal is best used together with the list.</p>
+
+<h2 id="s5">5. Act three: telling which fixes will slip</h2>
+<figure><img title="Fixing a Fact in an AI: knowledge editing, model editing (forecast illustration) | Benny Labs" src="forecast.jpg" alt="A scientist robot holds a probe to the head of a small robot sitting on a stool. A board of dial gauges shows needles at different levels, and a line of weather cards runs from sun to storm. Labels read: Probe margins, Right after the fix, Will it slip back?" width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A quick check-up right after the fix, read like a weather forecast.</figcaption></figure>
+<p>If many fixes slip back, and stressing every one of them is costly, the next best thing is to know in advance which ones will. Right after a fix, before any merging or rounding, we ask the model a small set of probe questions about the corrected fact: the direct question, rewordings, a consequence, a question naming the old value, and one about a neighbouring fact. For each we read how strongly the model prefers the new answer over the old one. That pattern of margins goes into a simple forecaster.</p>
+<p>On a 135-million-parameter model, over 20 seeds, 596 corrected facts and 7 valid stress settings (each one door at one strength), the probe pattern predicted which corrected facts would come back:</p>
+<table><caption><b>Table 4. How well each signal ranks the fixes that will slip back (area under the curve; 0.5 is a coin toss, 1.0 is perfect).</b></caption>
+<tr><th>Signal</th><th>Area under the curve</th></tr>
+<tr><td>Dose alone (how hard the fix was pushed)</td><td>0.553</td></tr>
+<tr><td><b>Probe pattern, mean over all 7 settings</b></td><td><b>0.718</b> (95% interval 0.692 to 0.744)</td></tr>
+<tr><td>Probe pattern within the same dose</td><td>0.717</td></tr>
+<tr><td>Best setting: 4-bit rounding</td><td>0.803</td></tr>
+<tr><td>Best setting: merging at weight 0.3</td><td>0.804</td></tr>
+<tr><td>0.5-billion-parameter model</td><td>0.588</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="Bar chart of forecast quality as area under the curve: dose alone 0.553, probe pattern 0.718, 4-bit rounding 0.803, merging at weight 0.3 0.804, larger 0.5-billion-parameter model 0.588. A dashed line marks the pass line of 0.70 and a gray line marks a coin toss at 0.5." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g font-size="13" fill="#17202b">
+<text x="200" y="40" text-anchor="end">Dose alone</text><rect x="210" y="26" width="276" height="20" fill="#9aa7b4"/><text x="494" y="41" font-weight="700">0.553</text>
+<text x="200" y="76" text-anchor="end">Probe pattern (all settings)</text><rect x="210" y="62" width="359" height="20" fill="#1e5a8a"/><text x="577" y="77" font-weight="700">0.718</text>
+<text x="200" y="112" text-anchor="end">4-bit rounding</text><rect x="210" y="98" width="401" height="20" fill="#1e5a8a"/><text x="619" y="113" font-weight="700">0.803</text>
+<text x="200" y="148" text-anchor="end">Merging at weight 0.3</text><rect x="210" y="134" width="402" height="20" fill="#1e5a8a"/><text x="620" y="149" font-weight="700">0.804</text>
+<text x="200" y="184" text-anchor="end">0.5B model</text><rect x="210" y="170" width="294" height="20" fill="#b7791f"/><text x="512" y="185" font-weight="700">0.588</text>
+</g>
+<line x1="460" y1="18" x2="460" y2="200" stroke="#9aa7b4" stroke-width="1"/>
+<text x="460" y="214" font-size="11" fill="#4b5866" text-anchor="middle">coin toss 0.5</text>
+<line x1="560" y1="18" x2="560" y2="200" stroke="#4b5866" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="560" y="214" font-size="11" fill="#4b5866" text-anchor="middle">pass line 0.70</text>
+<line x1="210" y1="18" x2="210" y2="200" stroke="#17202b" stroke-width="1"/>
+<text x="210" y="238" font-size="12" fill="#4b5866">Bars start at 0. Higher is better; 0.5 would be a coin toss.</text>
+</svg>
+<figcaption><b>Figure 3.</b> Probe margins read right after the fix rank the fixes that will slip back far better than the dose of the fix alone.</figcaption></figure>
+<p>The mean of 0.718 clears our pass line of 0.70, and its whole interval sits above 0.5. The probes are not just measuring how hard the fix was pushed: dose alone gave 0.553, while the probes within the same dose still gave 0.717. The forecast was sharpest for the doors that hurt most, 4-bit rounding at 0.803 and merging at weight 0.3 at 0.804. On the larger 0.5-billion-parameter model it was weaker, 0.588. The area under the curve measures how well the forecaster ranks fixes, not whether its odds are calibrated.</p>
+<p>In use, this turns a costly problem into a cheap one. Instead of stressing every fix, you probe each one for a few questions, and spend your protection budget, such as extra teaching or a record kept outside the weights that blocks the old answer, on the fixes ranked most likely to slip.</p>
+<p><b>Canary facts.</b> A related early warning watches harmless made-up facts trained only lightly into the same layers. In a first test with one seed, a 135-million-parameter model and 10 lessons, the canaries were trained too firmly: on harsh runs they fell only from 0.93 to 0.83, while real facts fell from 0.97 to 0.74 by lesson 2, so they gave no early alarm. In a retry with lighter training, in 4 of 5 rounds the canaries fell 2 to 3 lessons before the real facts began to slip, and stayed steady under gentle training.</p>
+
+<h2 id="s6">6. Two supporting ideas</h2>
+<p>Two ideas feed the will. We describe them for completeness and say plainly which are not yet measured on their own.</p>
+<p><b>Checked practice lines.</b> Models that learn facts into their weights rarely say that they were not told something, and they do not learn that a value was replaced. So besides ordinary fact lines, practice includes lines stating that the notes do not hold a field ("The file does not say when the lease ends"), and lines that pair an old value with the new one that replaced it. Every line is checked by plain code against the notes before use, and lines that fail are thrown away. <b>Not yet measured alone.</b> The only measured result is the will's own unknown list, built the same way: 100% "unknown" on unsettled questions, 0% wrongly refused.</p>
+<figure><img title="Fixing a Fact in an AI: knowledge editing, model editing (drill illustration) | Benny Labs" src="drill.jpg" alt="Two paper tags joined by a string through a shared hole, a small robot drawing the joined tags on a chalkboard, and a wooden box of name tags with made-up names. Labels read: Join two facts, Checked by code, Invented names." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The joining drill practises the skill of linking two facts, on names that exist nowhere else.</figcaption></figure>
+<p><b>The joining drill.</b> Small models often answer single facts well and still fail to join two of them. After each lesson, code finds pairs of sentences that share a middle term, swaps every name for an invented one, and adds the joined conclusion with the middle term left out. "Ana lives in Brill" and "Brill is in the Oster region" become "Kelo lives in Varn", "Varn is in the Tesh region", and "Kelo lives in the Tesh region". The invented names are never tested and never kept, so any gain on real questions would come from the skill, not from memorised answers. <b>Only the code is checked so far:</b> on three made-up lesson sets, no real name was left in the invented sentences. Whether the drill lifts real two-step answers is not yet measured, and a published negative result for drills of this kind warns that it may fail on some models.</p>
+
+<h2 id="s7">7. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas.</p>
+<ul>
+<li><b>Every fix writes its own will.</b> From the correction, a short list is drawn up of what must change, what must stay and what becomes unknown. It can be written by rules from a map of which facts feed which, by a model and then checked by code, or by a person.</li>
+<li><b>Teach the consequences, not just the fact.</b> The update trains on the direct fact, its consequences, the protected facts and the unknowns together, mixed with rehearsal of unrelated facts the model already holds, so the neighbours are not knocked over.</li>
+<li><b>Grade on wordings it never saw.</b> Each question has a training wording and a held-back test wording. The fix passes only on the test wordings, and only if all four grades pass; otherwise it is retrained on the failing list or refused.</li>
+<li><b>Unknown is a real answer.</b> Questions that the fix leaves unsettled are trained toward "unknown", and a separate grade punishes refusing questions that still have an answer.</li>
+<li><b>Stress it through every door.</b> The accepted fix is merged, rounded, reworded and trained further, and the return rate is read door by door.</li>
+<li><b>Keep the will forever.</b> The will is stored with the correction and replayed after every later change, at the final bit width. A fix that fails is retrained, or the old answer is blocked by a record outside the weights until a later model passes.</li>
+<li><b>Probe, then protect.</b> Right after the fix, a handful of probe questions give a pattern of margins. A small forecaster, fitted on earlier fixes, ranks the new ones by their chance of slipping, and protection goes to the top of that list.</li>
+</ul>
+
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Limits</h2>
+<p>We think honest limits are part of the result. Here they are.</p>
+<ul>
+<li><b>Small models only.</b> Every number comes from models of 135 million and 0.5 billion parameters. We have not tested large models.</li>
+<li><b>Our own test sets.</b> The corrected facts, the wills and the stress settings were built by us, in controlled conditions, not on facts from a live product.</li>
+<li><b>Durability failed.</b> Both durability experiments were recorded as failing overall. The will makes a fix spread right away; it does not by itself make the fix survive merging and rounding.</li>
+<li><b>The smallest model does not fully pass.</b> On the 135-million-parameter model, unsettled questions reached 84.6%, below our 95% line.</li>
+<li><b>The forecast is weaker on the larger model.</b> 0.718 on the small model, 0.588 on the 0.5-billion-parameter model. It ranks fixes; it does not give calibrated odds.</li>
+<li><b>Unmeasured parts.</b> Checked practice lines are not yet measured on their own. The joining drill is checked only for leaked names, not for its effect.</li>
+<li><b>The retraining list was never fully paid</b> within 6 rounds in any of 4 seeds.</li>
+</ul>
+
+<h2 id="s9">9. Related work</h2>
+<p>Changing a fact inside a trained model is the field of knowledge editing. ROME [1] and MEMIT [2] locate and rewrite the weights that store a fact; MEND [3] learns to turn a correction into a weight change; SERAC [4] keeps edits in a memory outside the model. Benchmarks such as MQuAKE [5] and RippleEdits [6] showed that edited models often fail on questions that depend on the edit, the same gap our plain fix showed at 1.1%. Our will differs in that each correction carries its own list of what must change, stay and become unknown, and is graded on it.</p>
+<p>Keeping old knowledge while learning new is the field of continual learning; elastic weight consolidation [7] and experience replay [8] are standard tools, and rehearsal is part of our recipe. Merging models by averaging their weights [9, 10] and rounding weights to 8 or 4 bits [11, 12] are now routine before a model is served, which is why we treat them as doors through which an old answer can return. On knowing what a model does not know, Kadavath and others [13] study whether models can tell what they know. The gap between answering single facts and joining them was measured by Press and others [14]. For the forecast we use the area under the ROC curve, as described by Hanley and McNeil [15]. Related Benny Labs work on learning without forgetting is in <a href="/never-forget/paper/">Never Forget</a>.</p>
+
+<h2 id="s10">10. Conclusion</h2>
+<p>A correction that carries its own will does what a plain fix cannot: on a 0.5-billion-parameter model it lifted consequence questions from 1.1% to 99.9%, kept protected facts at 100%, and answered "unknown" on every unsettled question without wrongly refusing a single answerable one. That is act one.</p>
+<p>Act two is the honest part. After merging and rounding, the old answer came back on 72% of corrected facts, and the method was worse than the controls on the rehearsal and merge doors. A perfect score on the day of the fix is not a promise that it will last.</p>
+<p>Act three is the way forward. A few probe questions asked right after the fix forecast which corrections will slip back, with an area under the curve of 0.718, and up to 0.804 for merging. That lets a team spend its protection where it is needed, and grade every fix again, against its own will, on the model that is actually served.</p>
+<p>Related Benny Labs papers: <a href="/never-forget/paper/">Never Forget</a> and <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>. All papers are on the <a href="/research/">research page</a>.</p>
+
+<h2 id="s11">11. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams correct what their models know, check that corrections survive compression, shrink models and cut token costs. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>K. Meng, D. Bau, A. Andonian, Y. Belinkov, "Locating and Editing Factual Associations in GPT," arXiv:2202.05262, 2022. <a href="https://arxiv.org/abs/2202.05262">arxiv.org/abs/2202.05262</a></li>
+<li>K. Meng, A. S. Sharma, A. Andonian, Y. Belinkov, D. Bau, "Mass-Editing Memory in a Transformer," arXiv:2210.07229, 2022. <a href="https://arxiv.org/abs/2210.07229">arxiv.org/abs/2210.07229</a></li>
+<li>E. Mitchell, C. Lin, A. Bosselut, C. Finn, C. D. Manning, "Fast Model Editing at Scale," arXiv:2110.11309, 2021. <a href="https://arxiv.org/abs/2110.11309">arxiv.org/abs/2110.11309</a></li>
+<li>E. Mitchell, C. Lin, A. Bosselut, C. D. Manning, C. Finn, "Memory-Based Model Editing at Scale," arXiv:2206.06520, 2022. <a href="https://arxiv.org/abs/2206.06520">arxiv.org/abs/2206.06520</a></li>
+<li>Z. Zhong, Z. Wu, C. D. Manning, C. Potts, D. Chen, "MQuAKE: Assessing Knowledge Editing in Language Models via Multi-Hop Questions," arXiv:2305.14795, 2023. <a href="https://arxiv.org/abs/2305.14795">arxiv.org/abs/2305.14795</a></li>
+<li>R. Cohen, E. Biran, O. Yoran, A. Globerson, M. Geva, "Evaluating the Ripple Effects of Knowledge Editing in Language Models," arXiv:2307.12976, 2023. <a href="https://arxiv.org/abs/2307.12976">arxiv.org/abs/2307.12976</a></li>
+<li>J. Kirkpatrick, R. Pascanu, N. Rabinowitz, and others, "Overcoming catastrophic forgetting in neural networks," arXiv:1612.00796, 2016. <a href="https://arxiv.org/abs/1612.00796">arxiv.org/abs/1612.00796</a></li>
+<li>D. Rolnick, A. Ahuja, J. Schwarz, T. P. Lillicrap, G. Wayne, "Experience Replay for Continual Learning," arXiv:1811.11682, 2018. <a href="https://arxiv.org/abs/1811.11682">arxiv.org/abs/1811.11682</a></li>
+<li>M. Wortsman, G. Ilharco, S. Y. Gadre, and others, "Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time," arXiv:2203.05482, 2022. <a href="https://arxiv.org/abs/2203.05482">arxiv.org/abs/2203.05482</a></li>
+<li>G. Ilharco, M. T. Ribeiro, M. Wortsman, and others, "Editing Models with Task Arithmetic," arXiv:2212.04089, 2022. <a href="https://arxiv.org/abs/2212.04089">arxiv.org/abs/2212.04089</a></li>
+<li>T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer, "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale," arXiv:2208.07339, 2022. <a href="https://arxiv.org/abs/2208.07339">arxiv.org/abs/2208.07339</a></li>
+<li>E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh, "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers," arXiv:2210.17323, 2022. <a href="https://arxiv.org/abs/2210.17323">arxiv.org/abs/2210.17323</a></li>
+<li>S. Kadavath, T. Conerly, A. Askell, and others, "Language Models (Mostly) Know What They Know," arXiv:2207.05221, 2022. <a href="https://arxiv.org/abs/2207.05221">arxiv.org/abs/2207.05221</a></li>
+<li>O. Press, M. Zhang, S. Min, L. Schmidt, N. A. Smith, M. Lewis, "Measuring and Narrowing the Compositionality Gap in Language Models," arXiv:2210.03350, 2022. <a href="https://arxiv.org/abs/2210.03350">arxiv.org/abs/2210.03350</a></li>
+<li>J. A. Hanley, B. J. McNeil, "The meaning and use of the area under a receiver operating characteristic (ROC) curve," Radiology, vol. 143, no. 1, pp. 29-36, 1982.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Fixing a Fact in an AI: The Fix Works, Then Slips Back, and We Can Tell Which Ones Will," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/fixing-a-fact/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests ran on machines paid for by Benny Labs. No model publisher or other party supported this work. The recipe is given only in outline, as stated in Section 7.</div>
+<p class="kw">Keywords: #KnowledgeEditing #ModelEditing #FactCorrection #ContinualLearning #CatastrophicForgetting #LLMQuantization #ModelMerging #SmallLanguageModels #Abstention #AIReliability #EditDurability #AIEvaluation</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Knowledge editing and continual learning</h2><ul><li><a href="/never-forget/paper/">Never Forget: continual learning in a small model</a>. A small language model that learns new lessons without losing old ones.</li><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB</a>. A small language model trained from random numbers that passes four school subjects on hidden exams.</li><li><a href="/guides/ai-that-doesnt-forget/">AI that doesn't forget</a>: continual learning without catastrophic forgetting.</li><li><a href="/guides/llm-quantization/">LLM quantization</a>: 4-bit and 8-bit models, and how to test them.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>

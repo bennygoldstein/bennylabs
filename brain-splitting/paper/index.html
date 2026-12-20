@@ -198,6 +198,8 @@
 <li><b>Partial disclosure.</b> Methods A, B and C are withheld, so their part of the results cannot be reproduced yet. The disclosed parts (Record 0, packing, 8-bit messages) can be.</li>
 </ul>
 
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s9">9. Conclusion</h2>
 <p>Splitting a large model over ordinary machines is held back by talking, not by thinking. On the Brain Splitting benchmark we cut network time by 68% on 2 machines, 69% on 10 and 62% on 100, with a 32B model that still passes the same exam. The disclosed half of the recipe is simple: check several guessed words per trip, read the question like an assembly line, and pack every message. The most useful negative result is that rounding which is free at 2 or 10 cuts is not free at 99. The benchmark is open: beat any of these numbers by 5% and pass the exam, and your name goes above ours on the <a href="/prizes/brain-splitting/">leaderboard</a>. You never have to reveal how your entry works.</p>
 

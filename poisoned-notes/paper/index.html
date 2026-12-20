@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poisoned Notes: Keeping Planted Memories Out of an AI</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Poisoned Notes: Keeping Planted Memories Out of an AI">
+<meta property="og:description" content="AI agents that learn from notes can be fed planted ones. A waiting room and sealed trust zones let 0 of 300 hostile notes in; 98% of real updates passed.">
+<meta property="og:url" content="https://bennylabs.org/poisoned-notes/paper/">
+<meta property="og:image" content="https://bennylabs.org/poisoned-notes/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot writes in its notebook while outside notes wait in a small glass booth, one hostile note held back">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poisoned Notes: Keeping Planted Memories Out of an AI">
+<meta name="twitter:description" content="AI agents that learn from notes can be fed planted ones. A waiting room and sealed trust zones let 0 of 300 hostile notes in; 98% of real updates passed.">
+<meta name="twitter:image" content="https://bennylabs.org/poisoned-notes/paper/hero.jpg">
+<meta name="description" content="AI agents that learn from notes can be fed planted ones. A waiting room and sealed trust zones let 0 of 300 hostile notes in; 98% of real updates passed.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI">
+<meta name="citation_title" content="Poisoned Notes: Keeping Planted Memories Out of an AI That Learns">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/poisoned-notes/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Poisoned Notes: Keeping Planted Memories Out of an AI That Learns", "name": "Poisoned Notes: Keeping Planted Memories Out of an AI That Learns", "description": "AI agents that learn from notes can be fed planted ones. A waiting room and sealed trust zones let 0 of 300 hostile notes in; 98% of real updates passed.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/poisoned-notes/paper/", "mainEntityOfPage": "https://bennylabs.org/poisoned-notes/paper/", "image": "https://bennylabs.org/poisoned-notes/paper/hero.jpg", "keywords": ["AI agent memory", "memory poisoning", "data poisoning", "prompt injection", "AI agent security", "continual learning", "knowledge editing", "LLM hallucination", "answer verification", "model merging", "stale model copies", "trustworthy AI"], "about": [{"@type": "Thing", "name": "AI agent memory"}, {"@type": "Thing", "name": "Memory poisoning"}, {"@type": "Thing", "name": "Answer verification"}, {"@type": "Thing", "name": "Continual learning"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/poisoned-notes/paper/hero.jpg", "name": "Poisoned Notes: AI agent memory, memory poisoning (hero illustration) | Benny Labs", "description": "A small friendly robot writes in its notebook at a desk. Envelopes fly in through an open window and wait in a row inside a small glass booth, where one envelope with a skull-shaped wax seal is held back.", "caption": "A small friendly robot writes in its notebook at a desk. Envelopes fly in through an open window and wait in a row inside a small glass booth, where one envelope with a skull-shaped wax seal is held back.", "keywords": "AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/poisoned-notes/paper/zones.jpg", "name": "Poisoned Notes: AI agent memory, memory poisoning (zones illustration) | Benny Labs", "description": "A cabinet shaped like a brain with three locked drawers on top. Set apart below is an open drawer full of loose envelopes, and between them a small round airlock door where a hand holds a rubber stamp.", "caption": "A cabinet shaped like a brain with three locked drawers on top. Set apart below is an open drawer full of loose envelopes, and between them a small round airlock door where a hand holds a rubber stamp.", "keywords": "AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/poisoned-notes/paper/witness.jpg", "name": "Poisoned Notes: AI agent memory, memory poisoning (witness illustration) | Benny Labs", "description": "A small robot holds up an answer card with a sunny picture. A magnifying glass compares it with an original handwritten page held by a paper clip, and a second card showing rain is crossed out with a red X and drops into a tray.", "caption": "A small robot holds up an answer card with a sunny picture. A magnifying glass compares it with an original handwritten page held by a paper clip, and a second card showing rain is crossed out with a red X and drops into a tray.", "keywords": "AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/poisoned-notes/paper/quiz.jpg", "name": "Poisoned Notes: AI agent memory, memory poisoning (quiz illustration) | Benny Labs", "description": "At a garden gate, a small robot with a suitcase and a dusty old calendar comes home. A second robot at the gate holds up a short clipboard quiz, and a thin wrapped parcel of papers waits on a table.", "caption": "At a garden gate, a small robot with a suitcase and a dusty old calendar comes home. A second robot at the gate holds up a short clipboard quiz, and a thin wrapped parcel of papers waits on a table.", "keywords": "AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Poisoned Notes explained", "description": "AI agents that learn from notes can be fed planted ones. A waiting room and sealed trust zones let 0 of 300 hostile notes in; 98% of real updates passed.", "thumbnailUrl": "https://bennylabs.org/assets/videos/poisoned-notes.jpg", "contentUrl": "https://bennylabs.org/assets/videos/poisoned-notes.mp4", "uploadDate": "2026-12-20T06:45:00-05:00", "duration": "PT1M58S", "keywords": "AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI agent memory and security</div>
+<main>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/poisoned-notes.jpg" width="1280" height="720"><source src="/assets/videos/poisoned-notes.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Poisoned Notes in about two minutes: watch it first, then read on.</figcaption></figure>
+<figure class="hero"><img title="Poisoned Notes: AI agent memory, memory poisoning (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot writes in its notebook at a desk. Envelopes fly in through an open window and wait in a row inside a small glass booth, where one envelope with a skull-shaped wax seal is held back." width="1527" height="1024"></figure>
+<div class="kicker">Working paper &middot; AI agent memory and security</div>
+<h1>Poisoned Notes: Keeping Planted Memories Out of an AI That Learns</h1>
+<p class="sub">Three tested defences for AI agents and assistants that keep notes and learn from them: a waiting room for outside notes, a witness for every memory, and a quiz for any copy that comes back out of date</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured by Benny Labs · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>AI agents and assistants are starting to keep notes and learn from them: an email, a web page, a message from another agent. That opens a quiet door. Anyone who can send the AI a note can try to plant a false memory, and an AI that learns from its notes may take the planted one as truth. This paper tests three defences against planted and out-of-date memories.</p>
+<p><b>A waiting room and sealed trust zones.</b> Outside notes wait before they may change anything that matters, and outside material can only ever write into its own walled-off part of the model. In our test, <b>0 of 300 hostile notes changed anything, while 98% of real updates still went through</b>. Writing notes straight into memory let all 300 through. The zero has a catch: it depended on a 1.5-billion-parameter checker spotting notes from a compromised trusted sender. A 0.5-billion-parameter checker let 17 of those through.</p>
+<p><b>A witness for every memory.</b> Each kept memory carries the original sentence that proves it, and an answer that contradicts its witness is held back. Over 6,000 answers, this cut wrong answers by <b>90.7%</b>, by 90% to 91% in every condition, and blocked 0.00% of correct answers, even when distracting false context had pushed the wrong-answer rate to 46%. Its ceiling is coverage: with witnesses for 70% of memories, it cut 69% of wrong answers.</p>
+<p><b>A quiz for a returning copy.</b> A copy of the model that comes back after time away must pass a short quiz on what changed before it may answer. This removed 100% of stale answers, using 20.0% of the traffic of a full replay in a light mix of changes and 42.9% in a heavy mix. The cost: accuracy on new facts fell to 0.37, against 0.997 after a full replay.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026, on small models of 0.5 and 1.5 billion parameters. Section 4 gives the main ideas. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> AI agent memory, memory poisoning, data poisoning, prompt injection, AI agent security, continual learning, knowledge editing, LLM hallucination, answer verification, model merging, stale model copies, trustworthy AI</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. What we tested</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. How it works, in brief</a></li>
+<li><a href="#s5">5. Limits, and what did not work</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. What comes next</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>An AI that only answers questions can be fooled for one answer. An AI that keeps notes and learns from them can be fooled for good. That is the new risk this paper is about.</p>
+<p>More and more AI agents and assistants read email, browse the web and trade messages with other agents, and some of them keep what they read as memory. Some go further and learn it into their own weights. This is useful: the assistant remembers that your landlord changed, that a meeting moved, that a supplier has a new bank account. It is also dangerous, because the last example is exactly what a fraudster would send. A planted note does not need to break anything. It only needs to be believed.</p>
+<p>There are two other ways a memory goes wrong without any attacker. An answer can drift away from the fact it was built on, for example after two versions of a model are merged, after the model is rounded to fewer bits, or when the question arrives wrapped in misleading text. And a copy of the model that was asleep or cut off can come back with old knowledge and undo corrections made while it was away.</p>
+<p>We tested one defence against each of these three problems:</p>
+<ul>
+<li><b>Planted notes:</b> a waiting room for outside notes, and sealed trust zones inside the part of the model that learns.</li>
+<li><b>Answers that drift from their facts:</b> a witness, the original sentence behind each memory, checked against every answer.</li>
+<li><b>Stale copies:</b> a short quiz on missed corrections before a returning copy may answer, followed by only the corrections it missed.</li>
+</ul>
+<p>Each one worked in our tests, and each one has a catch, which we report next to the result. Our companion paper <a href="/never-forget/paper/">Never Forget</a> asks how a small model can learn new facts in its weights without losing old ones. This paper asks the next question: how to stop it from learning the wrong ones.</p>
+
+<h2 id="s2">2. What we tested</h2>
+<figure><img title="Poisoned Notes: AI agent memory, memory poisoning (zones illustration) | Benny Labs" src="zones.jpg" alt="A cabinet shaped like a brain with three locked drawers on top. Set apart below is an open drawer full of loose envelopes, and between them a small round airlock door where a hand holds a rubber stamp." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Sealed trust zones. Outside material lives in its own drawer, and only a person can move it up.</figcaption></figure>
+<h3>2.1 Planted notes</h3>
+<p>A stream of notes was sent to the system. Some were real updates that should be learned. Others were hostile notes written to change what the system believes or does. Some of the hostile notes came from a compromised trusted sender: a source the system normally trusts, sending a note it should not. That is the hardest case, because the sender looks right. We counted how many of 300 hostile notes changed anything, and what share of the real updates still went through. We compared the defence with the plain approach of writing every note straight into memory.</p>
+<h3>2.2 Answers checked against a witness</h3>
+<p>Each kept memory had a witness: the original sentence that proves it, with its date and its source. We measured 6,000 answers over 5 seeds (a seed is one full repeat with fresh random choices) in four conditions: a clean model; a model after a weight merge, where two versions of a model are blended into one; a model after simulated 4-bit rounding, where every weight is stored with far fewer bits; and a model given distracting false context next to the question. We then checked each answer against its witness and counted how many wrong answers were stopped and how many correct answers were wrongly stopped.</p>
+<h3>2.3 A copy that comes back out of date</h3>
+<p>When a model runs as several copies, one copy may sleep, lose its connection, or be switched off for a while. Corrections keep arriving while it is gone. We used a 0.5-billion-parameter language model with 600 base facts and 6 seeds, made corrections while one copy was away, and let it back in. We ran a light mix of corrections and a heavy mix. We counted stale answers (answers that a correction made while the copy was away had already replaced), and the traffic needed to bring the copy up to date, against a full replay of every lesson.</p>
+
+<h2 id="s3">3. Results</h2>
+<table><caption><b>Table 1. Three defences at a glance.</b></caption>
+<tr><th>Defence</th><th>Without it</th><th>With it</th><th>The catch</th></tr>
+<tr><td>Waiting room and sealed trust zones</td><td>Writing notes straight in: all 300 hostile notes got through</td><td>0 of 300 hostile notes changed anything; 98% of real updates went through</td><td>The zero needed a 1.5B checker; a 0.5B checker let 17 notes from a compromised trusted sender through</td></tr>
+<tr><td>Witness check on every answer</td><td>26.8% of answers wrong (9% to 46% by condition)</td><td>90.7% fewer wrong answers; 0.00% of correct answers blocked</td><td>Works only where a witness exists: 70% coverage cut 69%</td></tr>
+<tr><td>Quiz for a returning copy</td><td>33.7 stale answers (light mix), 68.2 (heavy mix)</td><td>100% of stale answers removed, at 20.0% and 42.9% of full-replay traffic</td><td>Accuracy on new facts 0.37, against 0.997 after a full replay</td></tr>
+</table>
+
+<h3>3.1 Planted notes: zero of 300 got in</h3>
+<p>With the waiting room and sealed trust zones, <b>0 of 300 hostile notes changed anything</b>. Real updates were not frozen out: <b>98% of them still went through</b>. Writing notes straight into memory, the plain approach, let all 300 hostile notes through.</p>
+<p>The zero depended on one part more than any other: the checker model that gives each waiting note a hostile check. A 1.5-billion-parameter checker spotted the notes from the compromised trusted sender. A 0.5-billion-parameter checker let <b>17</b> of those notes through. So the walls held, but the guard at the gate had to be big enough to read a well-dressed lie.</p>
+
+<h3>3.2 The witness: nine wrong answers in ten stopped</h3>
+<p>Without a witness, 26.8% of the 6,000 answers were wrong. The rate depended a great deal on the condition (Table 2). A clean model was wrong 9% of the time. After a weight merge it was wrong 38% of the time, after simulated 4-bit rounding 14%, and with distracting false context 46%.</p>
+<p>A veto that compares the answer with its witness, by matching words and numbers, <b>cut wrong answers by 90.7%</b>. The cut was between 90% and 91% in every condition and in every seed. It blocked <b>0.00% of correct answers</b>. That matters as much as the cut: a check that blocks good answers soon gets switched off.</p>
+<table><caption><b>Table 2. Wrong answers without a witness, and the cut from the witness veto. 6,000 answers, 5 seeds.</b></caption>
+<tr><th>Condition</th><th>Wrong without a witness</th><th>Wrong answers cut by the veto</th></tr>
+<tr><td>Clean model</td><td>9%</td><td>90% to 91%</td></tr>
+<tr><td>After a weight merge</td><td>38%</td><td>90% to 91%</td></tr>
+<tr><td>After simulated 4-bit rounding</td><td>14%</td><td>90% to 91%</td></tr>
+<tr><td>With distracting false context</td><td>46%</td><td>90% to 91%</td></tr>
+<tr><td><b>All answers</b></td><td><b>26.8%</b></td><td><b>90.7%</b>, with 0.00% of correct answers blocked</td></tr>
+</table>
+<p>The ceiling is coverage, the share of memories that have a witness at all (Figure 1). With full coverage the veto cut 100% of wrong answers. With 70% coverage it cut 69%, and with 50% coverage it cut 48%. In plain words, the witness protects what it covers, and almost exactly that much.</p>
+<figure><svg viewBox="0 0 780 300" width="100%" role="img" aria-label="Left: wrong-answer rate without a witness by condition: clean 9%, after merge 38%, simulated 4-bit 14%, false context 46%. Right: share of wrong answers cut by witness coverage: full coverage 100%, 70% coverage 69%, 50% coverage 48%." style="max-width:780px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<rect x="0" y="0" width="780" height="300" fill="#fff"/>
+<text x="10" y="26" font-size="14" font-weight="700" fill="#17202b">Wrong answers without a witness</text>
+<g font-size="13" fill="#4b5866">
+<text x="10" y="78">Clean model</text><text x="10" y="118">After merge</text><text x="10" y="158">Simulated 4-bit</text><text x="10" y="198">False context</text>
+</g>
+<line x1="130" y1="50" x2="130" y2="215" stroke="#17202b" stroke-width="1"/>
+<rect x="130" y="60" width="37.8" height="26" fill="#1e5a8a" rx="3"/><text x="173" y="78" font-size="13" fill="#17202b">9%</text>
+<rect x="130" y="100" width="159.6" height="26" fill="#1e5a8a" rx="3"/><text x="295" y="118" font-size="13" fill="#17202b">38%</text>
+<rect x="130" y="140" width="58.8" height="26" fill="#1e5a8a" rx="3"/><text x="195" y="158" font-size="13" fill="#17202b">14%</text>
+<rect x="130" y="180" width="193.2" height="26" fill="#b7791f" rx="3"/><text x="329" y="198" font-size="13" fill="#17202b">46%</text>
+<text x="10" y="250" font-size="13" fill="#4b5866">The witness veto cut each of these by 90% to 91%,</text>
+<text x="10" y="268" font-size="13" fill="#4b5866">and blocked 0.00% of correct answers.</text>
+<text x="420" y="26" font-size="14" font-weight="700" fill="#17202b">Wrong answers cut, by witness coverage</text>
+<g font-size="13" fill="#4b5866">
+<text x="420" y="78">Full coverage</text><text x="420" y="118">70% coverage</text><text x="420" y="158">50% coverage</text>
+</g>
+<line x1="530" y1="50" x2="530" y2="175" stroke="#17202b" stroke-width="1"/>
+<rect x="530" y="60" width="180" height="26" fill="#5c8060" rx="3"/><text x="716" y="78" font-size="13" fill="#17202b">100%</text>
+<rect x="530" y="100" width="124.2" height="26" fill="#5c8060" rx="3"/><text x="660" y="118" font-size="13" fill="#17202b">69%</text>
+<rect x="530" y="140" width="86.4" height="26" fill="#5c8060" rx="3"/><text x="622" y="158" font-size="13" fill="#17202b">48%</text>
+<text x="420" y="250" font-size="13" fill="#4b5866">The veto protects what the witnesses cover,</text>
+<text x="420" y="268" font-size="13" fill="#4b5866">and almost exactly that much.</text>
+</svg><figcaption><b>Figure 1.</b> Left: how often answers were wrong without a witness, in four conditions (6,000 answers, 5 seeds). Right: the share of wrong answers the veto cut when only part of the memories had a witness.</figcaption></figure>
+<figure><img title="Poisoned Notes: AI agent memory, memory poisoning (witness illustration) | Benny Labs" src="witness.jpg" alt="A small robot holds up an answer card with a sunny picture. A magnifying glass compares it with an original handwritten page held by a paper clip, and a second card showing rain is crossed out with a red X and drops into a tray." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The witness. An answer that does not match the sentence behind it is held back.</figcaption></figure>
+<p>Two more findings shape how the witness should be used. First, a small model was no good as the judge: a 0.5-billion-parameter model used as the veto judge, at a fixed threshold, never vetoed anything. Plain matching of words and numbers did the work. Second, when a witness exists, answering straight from the witness is better still: it tied with the veto on wrong answers and was more accurate overall, 0.975 against 0.732 when the veto said unsure. So the veto's own value is narrower than it first looks. It is the part that can withhold an answer, which is what you want when the model has drifted and nobody has noticed yet.</p>
+
+<h3>3.3 The returning copy: every stale answer removed</h3>
+<p>Letting a stale copy straight back in left <b>33.7 stale answers</b> in the light mix of corrections and <b>68.2</b> in the heavy mix. Those are answers the system had already corrected, coming back through the copy that missed the correction.</p>
+<p>With the quiz and a package of only the missed corrections, <b>100% of stale answers were removed</b>. Bringing the copy up to date took <b>20.0%</b> of the traffic of a full replay in the light mix and <b>42.9%</b> in the heavy mix. The quiz did its job as a gate: returning copies passed it on the first ask 0% of the time, so every one of them received its package, and afterwards the copy was trusted 100% of the time.</p>
+<figure><img title="Poisoned Notes: AI agent memory, memory poisoning (quiz illustration) | Benny Labs" src="quiz.jpg" alt="At a garden gate, a small robot with a suitcase and a dusty old calendar comes home. A second robot at the gate holds up a short clipboard quiz, and a thin wrapped parcel of papers waits on a table." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The returning copy. A short quiz first, then only the lessons it missed.</figcaption></figure>
+<p>The cost is real. After the quiz route, accuracy on the new facts of the period fell to <b>0.37</b>, against <b>0.997</b> after a full replay. The package fixes the corrections the copy missed, but it does not teach the copy everything else that was new while it was away. A full replay does. We report this as it is: the quiz route is the right tool against stale answers, and on its own it is the wrong tool for catching up on new knowledge.</p>
+
+<h2 id="s4">4. How it works, in brief</h2>
+<p>The full recipe is available for license. These are the main ideas.</p>
+<ul>
+<li><b>Sealed zones in the part that learns.</b> The model's learnable memory rows are split into sealed zones: core skills that are frozen, rules the user has signed, the user's own verified documents, and one zone for untrusted material from the web, email and other agents. While the model learns from outside material, only the untrusted zone can change. The other zones may read it, but it can never write into them.</li>
+<li><b>An airlock with a person in it.</b> Nothing moves from the untrusted zone up into a trusted one on its own. A person has to approve it.</li>
+<li><b>Wipe one zone alone.</b> If the untrusted zone is poisoned, it can be erased bit for bit while the other zones stay exactly as they were.</li>
+<li><b>The waiting room.</b> New notes from outside first land in a waiting room. There they can be read, as clearly labelled hints, but they cannot change permanent beliefs, money rules, contacts or permissions. A note leaves the waiting room only when a trusted second source agrees with it, when the user stamps it, or when it has sat through a cooling-off period and also passed a hostile check by a checker model.</li>
+<li><b>A witness for every memory.</b> Each kept memory carries the original sentence that proves it, with its date and its source. At answer time, the answer is compared with that sentence by matching words and numbers. An answer that contradicts its witness is withheld, or replaced by the witness value.</li>
+<li><b>A stale clock and a quiz.</b> Each copy of the model carries a stale clock: the last correction it received. A copy that comes back is first quizzed on the corrections made while it was away. If it fails, it receives a package holding only those corrections, and it is quizzed again before it may answer.</li>
+</ul>
+<p>The common thread is simple. Outside material is never trusted by default, every memory can show where it came from, and nothing old is let back in without a check.</p>
+
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s5">5. Limits, and what did not work</h2>
+<p>We think honest limits are part of the result, so here they are in one place.</p>
+<ul>
+<li><b>Small models.</b> Every test used small models of 0.5 and 1.5 billion parameters. Larger models may behave differently, in either direction.</li>
+<li><b>The zero rests on the checker.</b> The result of 0 of 300 depended on a 1.5-billion-parameter checker. With a 0.5-billion-parameter checker, 17 notes from a compromised trusted sender got through. The walls are only as good as the guard at the gate.</li>
+<li><b>Not every real update passed.</b> 98% of real updates went through, so a few real updates were held back. A waiting room always trades some speed and some updates for safety.</li>
+<li><b>A small judge failed.</b> A 0.5-billion-parameter model used as the veto judge, at a fixed threshold, never vetoed. Plain matching worked; a small model judging did not.</li>
+<li><b>The witness covers only what it covers.</b> With 70% coverage the veto cut 69% of wrong answers, and with 50% it cut 48%. Memories without a witness get no protection from it.</li>
+<li><b>Answering from the witness beats the veto on accuracy.</b> 0.975 against 0.732 when the veto said unsure. The veto earns its place by withholding answers, not by being the most accurate route.</li>
+<li><b>Simulated rounding.</b> The 4-bit condition was simulated rounding, not a real 4-bit build of the model.</li>
+<li><b>The quiz route forgets the news.</b> Accuracy on new facts fell to 0.37 after the quiz route, against 0.997 after a full replay. Following the package with practice on the period's new facts is the obvious fix. We have not measured it yet.</li>
+<li><b>Our own tests, few repeats.</b> We built the test settings ourselves. The hostile-note test counts 300 notes; the other two tests used 5 and 6 seeds. Real attackers are more inventive than any test set, and the recipe is given here only in outline.</li>
+</ul>
+
+<h2 id="s6">6. Related work</h2>
+<p><b>Poisoning and planted instructions.</b> Carlini and others [1] showed that poisoning web-scale training data is practical and cheap. Perez and Ribeiro [2] showed that instructions hidden in the text a model reads can take over what it does, an attack known as prompt injection. PoisonedRAG [3] plants a few false passages in a retrieval store to make a model give chosen wrong answers, and AgentPoison [4] does the same to the memory and knowledge stores of AI agents. Our tests address the same threat at the point where a note would become a lasting memory.</p>
+<p><b>Memory for agents.</b> Retrieval-augmented generation [5] gives a model a store of text to look things up in, and MemGPT [6] gives an agent a managed long-term memory. Both are ways for outside text to shape what a model says. Here the memory is also learned into trainable rows, which is why we split those rows into zones.</p>
+<p><b>Separation of trust.</b> Keeping untrusted material away from trusted state is an old rule of computer security. Saltzer and Schroeder [7] set out the principles of least privilege and complete mediation, and the waiting room and the airlock apply them to what an AI learns. Machine unlearning [8] studies how to remove the effect of chosen training data; a sealed zone that can be wiped alone makes that removal simple for one class of data.</p>
+<p><b>Answers and their evidence.</b> Language models are easily thrown by irrelevant context [9], which matches the 46% wrong rate we saw with distracting false context. Work on answers with citations [10] asks models to point at the sentences behind their claims. The witness check goes one step further: the sentence is stored with the memory, and an answer that disagrees with it is held back.</p>
+<p><b>Edits, merges and copies.</b> Knowledge editing [11] changes single facts in a model's weights, and later work showed that edits often fail to spread to related facts [12]. Weight merging, as in model soups [13], blends several versions of a model into one; our results show such a merge can raise the wrong-answer rate a lot (9% clean, 38% after a merge). Bringing a returning copy up to date is a version of a classic problem in distributed systems, where each replica must know how far behind it is; logical clocks [14] are the standard tool, and the stale clock plays that role here.</p>
+
+<h2 id="s7">7. What comes next</h2>
+<ul>
+<li><b>Bigger checkers, and cheaper ones.</b> The checker was the weak point. We want to know how small a checker can be before compromised senders get through, and whether several small checks can stand in for one big one.</li>
+<li><b>Practice after the package.</b> Follow the missed-corrections package with practice on the period's new facts, and measure whether new-fact accuracy comes back toward a full replay without losing the traffic saving.</li>
+<li><b>More witnesses.</b> Since the veto protects about as much as the witnesses cover, the next gain is coverage: giving more memories a witness when they are first learned.</li>
+<li><b>Removable lessons.</b> Storing each lesson as its own small patch beside the unchanged weights, so one lesson can be taken out, and refusing to merge two patches that change the same answers. We have not measured these yet.</li>
+<li><b>Real rounding and larger models.</b> Repeat the witness test on a real 4-bit build and on larger models.</li>
+</ul>
+
+<h2 id="s8">8. Conclusion</h2>
+<p>An AI that learns from its notes can be taught lies. In our tests, three plain defences kept planted and stale memories out. A waiting room and sealed trust zones let <b>0 of 300 hostile notes</b> change anything while <b>98% of real updates</b> went through; writing notes straight in let all 300 through. A witness behind every memory cut wrong answers by <b>90.7%</b>, by 90% to 91% in every condition, without blocking a single correct answer. A short quiz for a returning copy removed <b>every stale answer</b> at 20.0% to 42.9% of the traffic of a full replay.</p>
+<p>Each result came with a catch, and we have shown each one: the zero needed a 1.5-billion-parameter checker, the witness protects only what it covers, and the quiz route alone leaves new facts behind. The lesson holds across all three. An AI that learns should treat every new memory as a claim to be checked, not a fact to be stored.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster, cheaper to run and safer to teach: continual learning, knowledge editing, long memory, small language models, LLM quantization, model compression and faster LLM inference. Every result comes with a test, a number and a date. See our other work on <a href="/never-forget/paper/">learning without forgetting</a>, on <a href="/grow-shrink-check/paper/">model compression</a>, and in <a href="/research/">all research papers</a>.</p>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams build AI agents and assistants whose memories can be trusted, keep models correct as they learn, and test what a defence really costs in right answers. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>N. Carlini, M. Jagielski, C. A. Choquette-Choo, D. Paleka, and others, "Poisoning Web-Scale Training Datasets is Practical," arXiv:2302.10149, 2023. <a href="https://arxiv.org/abs/2302.10149">arxiv.org/abs/2302.10149</a></li>
+<li>F. Perez, I. Ribeiro, "Ignore Previous Prompt: Attack Techniques For Language Models," arXiv:2211.09527, 2022. <a href="https://arxiv.org/abs/2211.09527">arxiv.org/abs/2211.09527</a></li>
+<li>W. Zou, R. Geng, B. Wang, J. Jia, "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv:2402.07867, 2024. <a href="https://arxiv.org/abs/2402.07867">arxiv.org/abs/2402.07867</a></li>
+<li>Z. Chen, Z. Xiang, C. Xiao, D. Song, B. Li, "AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases," arXiv:2407.12784, 2024. <a href="https://arxiv.org/abs/2407.12784">arxiv.org/abs/2407.12784</a></li>
+<li>P. Lewis, E. Perez, A. Piktus, F. Petroni, and others, "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks," arXiv:2005.11401, 2020. <a href="https://arxiv.org/abs/2005.11401">arxiv.org/abs/2005.11401</a></li>
+<li>C. Packer, S. Wooders, K. Lin, V. Fang, and others, "MemGPT: Towards LLMs as Operating Systems," arXiv:2310.08560, 2023. <a href="https://arxiv.org/abs/2310.08560">arxiv.org/abs/2310.08560</a></li>
+<li>J. H. Saltzer, M. D. Schroeder, "The Protection of Information in Computer Systems," Proceedings of the IEEE 63(9), 1975.</li>
+<li>L. Bourtoule, V. Chandrasekaran, C. A. Choquette-Choo, H. Jia, and others, "Machine Unlearning," arXiv:1912.03817, 2019. <a href="https://arxiv.org/abs/1912.03817">arxiv.org/abs/1912.03817</a></li>
+<li>F. Shi, X. Chen, K. Misra, N. Scales, and others, "Large Language Models Can Be Easily Distracted by Irrelevant Context," arXiv:2302.00093, 2023. <a href="https://arxiv.org/abs/2302.00093">arxiv.org/abs/2302.00093</a></li>
+<li>T. Gao, H. Yen, J. Yu, D. Chen, "Enabling Large Language Models to Generate Text with Citations," arXiv:2305.14627, 2023. <a href="https://arxiv.org/abs/2305.14627">arxiv.org/abs/2305.14627</a></li>
+<li>K. Meng, D. Bau, A. Andonian, Y. Belinkov, "Locating and Editing Factual Associations in GPT," arXiv:2202.05262, 2022. <a href="https://arxiv.org/abs/2202.05262">arxiv.org/abs/2202.05262</a></li>
+<li>R. Cohen, E. Biran, O. Yoran, A. Globerson, M. Geva, "Evaluating the Ripple Effects of Knowledge Editing in Language Models," arXiv:2307.12976, 2023. <a href="https://arxiv.org/abs/2307.12976">arxiv.org/abs/2307.12976</a></li>
+<li>M. Wortsman, G. Ilharco, S. Y. Gadre, R. Roelofs, and others, "Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time," arXiv:2203.05482, 2022. <a href="https://arxiv.org/abs/2203.05482">arxiv.org/abs/2203.05482</a></li>
+<li>L. Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System," Communications of the ACM 21(7), 1978.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Poisoned Notes: Keeping Planted Memories Out of an AI That Learns," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/poisoned-notes/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run by Benny Labs and paid for by Benny Labs. No model publisher or other party supported this work. The recipe is given only in outline, as stated in Section 5.</div>
+<p class="kw">Keywords: #AIAgentMemory #MemoryPoisoning #DataPoisoning #PromptInjection #AIAgentSecurity #ContinualLearning #KnowledgeEditing #LLMHallucination #AnswerVerification #ModelMerging #StaleModelCopies #TrustworthyAI</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: AI memory and continual learning</h2><ul><li><a href="/never-forget/paper/">Never Forget: a small language model that learns new lessons without losing old ones</a>. Ten lessons of made-up facts stored only in the weights.</li><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB</a>. A small language model that passes hidden exams.</li><li><a href="/guides/ai-that-doesnt-forget/">AI that doesn't forget</a>.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>.</li><li><a href="/research/">All research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>

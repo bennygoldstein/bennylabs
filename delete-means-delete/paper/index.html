@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete Means Delete: Proving an AI Forgot a Fact</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Delete Means Delete: Proving an AI Forgot a Fact">
+<meta property="og:description" content="A fact deleted only from a model&#x27;s weights came back 74 to 80% of the time. Deleting weights, log and relearning together: 0% at cycles 1, 10 and 26.">
+<meta property="og:url" content="https://bennylabs.org/delete-means-delete/paper/">
+<meta property="og:image" content="https://bennylabs.org/delete-means-delete/paper/hero.jpg">
+<meta property="og:image:alt" content="A small friendly robot holds a big pink eraser over an open logbook, between a glass jar with a glowing brain inside and a small night-time school desk under a crescent moon. The labels read the weights, the log and nightly relearning.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Delete Means Delete: Proving an AI Forgot a Fact">
+<meta name="twitter:description" content="A fact deleted only from a model&#x27;s weights came back 74 to 80% of the time. Deleting weights, log and relearning together: 0% at cycles 1, 10 and 26.">
+<meta name="twitter:image" content="https://bennylabs.org/delete-means-delete/paper/hero.jpg">
+<meta name="description" content="A fact deleted only from a model&#x27;s weights came back 74 to 80% of the time. Deleting weights, log and relearning together: 0% at cycles 1, 10 and 26.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation">
+<meta name="citation_title" content="Delete Means Delete: Proving a Language Model Has Really Forgotten a Fact">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table{break-inside:avoid}h2,h3{break-after:avoid}}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/delete-means-delete/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Delete Means Delete: Proving a Language Model Has Really Forgotten a Fact", "name": "Delete Means Delete: Proving a Language Model Has Really Forgotten a Fact", "description": "A fact deleted only from a model's weights came back 74 to 80% of the time. Deleting weights, log and relearning together: 0% at cycles 1, 10 and 26.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-19", "inLanguage": "en", "url": "https://bennylabs.org/delete-means-delete/paper/", "mainEntityOfPage": "https://bennylabs.org/delete-means-delete/paper/", "image": "https://bennylabs.org/delete-means-delete/paper/hero.jpg", "keywords": ["machine unlearning", "right to be forgotten", "data deletion", "LLM privacy", "GDPR right to erasure", "knowledge unlearning", "continual learning", "model release verification"], "about": [{"@type": "Thing", "name": "Machine unlearning"}, {"@type": "Thing", "name": "Data deletion and the right to erasure"}, {"@type": "Thing", "name": "Continual learning"}, {"@type": "Thing", "name": "Model release verification"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/delete-means-delete/paper/hero.jpg", "name": "Delete Means Delete: machine unlearning, right to be forgotten (hero illustration) | Benny Labs", "description": "A small friendly robot holds a big pink eraser over an open logbook, between a glass jar with a glowing brain inside and a small night-time school desk under a crescent moon. The labels read the weights, the log and nightly relearning.", "caption": "A small friendly robot holds a big pink eraser over an open logbook, between a glass jar with a glowing brain inside and a small night-time school desk under a crescent moon. The labels read the weights, the log and nightly relearning.", "keywords": "machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/delete-means-delete/paper/comeback.jpg", "name": "Delete Means Delete: machine unlearning, right to be forgotten (comeback illustration) | Benny Labs", "description": "A puzzled small robot holds a weed it has just pulled from a brain-shaped flower pot, while roots from an open notebook beside the pot grow a new sprout of the same weed.", "caption": "A puzzled small robot holds a weed it has just pulled from a brain-shaped flower pot, while roots from an open notebook beside the pot grow a new sprout of the same weed.", "keywords": "machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/delete-means-delete/paper/panel.jpg", "name": "Delete Means Delete: machine unlearning, right to be forgotten (panel illustration) | Benny Labs", "description": "A robot teacher holds up a quiz card in front of a small squeezed metal box with a brain inside, next to a scroll with a red wax seal and a magnifying glass over a fingerprint.", "caption": "A robot teacher holds up a quiz card in front of a small squeezed metal box with a brain inside, next to a scroll with a red wax seal and a magnifying glass over a fingerprint.", "keywords": "machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/delete-means-delete/paper/tombstone.jpg", "name": "Delete Means Delete: machine unlearning, right to be forgotten (tombstone illustration) | Benny Labs", "description": "A conveyor belt carries cards from an open logbook toward a robot asleep at a desk under the moon. A small tombstone and a wooden gate lift one matching card into a bin.", "caption": "A conveyor belt carries cards from an open logbook toward a robot asleep at a desk under the moon. A small tombstone and a wooden gate lift one matching card into a bin.", "keywords": "machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Delete Means Delete explained", "description": "A fact deleted only from a model's weights came back 74 to 80% of the time. Deleting weights, log and relearning together: 0% at cycles 1, 10 and 26.", "thumbnailUrl": "https://bennylabs.org/assets/videos/delete-means-delete.jpg", "contentUrl": "https://bennylabs.org/assets/videos/delete-means-delete.mp4", "uploadDate": "2026-12-20T06:45:00-05:00", "duration": "PT1M57S", "keywords": "machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Machine unlearning and data deletion</div>
+<main>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/delete-means-delete.jpg" width="1280" height="720"><source src="/assets/videos/delete-means-delete.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Delete Means Delete in about two minutes: watch it first, then read on.</figcaption></figure>
+<figure class="hero"><img title="Delete Means Delete: machine unlearning, right to be forgotten (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot holds a big pink eraser over an open logbook, between a glass jar with a glowing brain inside and a small night-time school desk under a crescent moon. The labels read the weights, the log and nightly relearning." width="1527" height="1024"></figure>
+<div class="kicker">Working paper &middot; Machine unlearning and data deletion</div>
+<h1>Delete Means Delete: Proving a Language Model Has Really Forgotten a Fact</h1>
+<p class="sub">A fact deleted from one place comes back from another. Delete it from the weights, the log and the nightly relearning together, then prove it on the final file</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: machine unlearning, data deletion and privacy, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Privacy rules give people the right to have their data deleted. For a company that runs a language model, deleting a fact is harder than it sounds. The fact may sit in three places at once: in the model's weights, in the log of conversations and notes, and in the nightly learning step that rereads that log and trains the model again. Delete it from one place and it comes back from another.</p>
+<p>We measured this in a simulated 30-day run of a small model with a plain-text log and a nightly learning step, over 5 seeds. When only the log was deleted, the fact came back <b>25% of the time at cycle 1, rising to 99% at cycle 26</b>. When only the weights were deleted, it came back <b>74 to 80%</b> of the time. With no delete, 100%. When the weights, the log and the relearning were deleted together as one act, it came back <b>0% of the time at cycles 1, 10 and 26</b>, and accuracy on ordinary questions afterwards was 0.999, against 0.992 for a control.</p>
+<p>A second problem comes at release time. A compressed or merged model has different weights from its source even when it behaves the same, so a weight fingerprint cannot tell a harmless rebuild from one where a deleted fact has returned. We replaced the fingerprint with a signed behaviour quiz run on the final compressed file. With a 0.5-billion-parameter model, over 5 seeds, the quiz caught <b>100 of 100 harmful builds</b> and flagged <b>0 of 100 harmless ones</b>. A plain weight hash flagged all 100 harmless builds as changed.</p>
+<p>Section 5 gives the main ideas. The full recipe is available for license.</p>
+<p class="kw"><b>Keywords:</b> machine unlearning, right to be forgotten, data deletion, LLM privacy, GDPR right to erasure, knowledge unlearning, continual learning, model release verification, behavioral testing, LLM quantization, model compression, AI safety evaluation</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Three places a fact lives</a></li>
+<li><a href="#s3">3. How it was measured</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. How it works, in brief</a></li>
+<li><a href="#s6">6. Keeping the skill, dropping the client</a></li>
+<li><a href="#s7">7. Limits</a></li>
+<li><a href="#s8">8. Related work</a></li>
+<li><a href="#s9">9. Conclusion</a></li>
+<li><a href="#s10">10. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>In Europe, the GDPR gives every person a right to erasure [1]. Similar rules exist in many places. A customer asks a firm to forget their address or their account number, and the firm must do it. With an ordinary database this is one line of code. With a language model that learns from its own work, it is not.</p>
+<p>Researchers have studied machine unlearning for years [2, 3, 4]. Most of that work asks one question: can we change the weights so the model no longer knows a fact? That is a real and hard question. But a model in daily use is more than its weights. It keeps a log. It writes notes and summaries. Many systems also run a learning step every night that rereads the day's log and trains what it finds back into the weights.</p>
+<p>So a fact can hide in three places, and each one can bring it back. Delete it from the weights, and tonight's learning step reads it from the log and trains it back in. Delete it from the log, and the model still knows it, and may write it into tomorrow's notes. Published work has already shown that facts removed from the weights can return after more training or after rounding the model to fewer bits [10, 11].</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A measured test of fact resurrection over repeated learning cycles, comparing a delete from the log only, from the weights only, from nowhere, and from all three places at once.</li>
+<li>A release check that tests what the final compressed file does, not what its bytes look like, with measured catch and false-alarm counts.</li>
+<li>An honest list of what this does and does not prove, and one further idea, keeping a skill while dropping a client's facts, that we describe but have not yet measured.</li>
+</ul>
+<p>This work sits beside our paper on <a href="/never-forget/paper/">Never Forget</a>, which asks the opposite question: how a small model can learn new facts in its weights without losing old ones. Learning and deleting are two sides of the same problem. Both are about controlling exactly what a model knows.</p>
+
+<h2 id="s2">2. Three places a fact lives</h2>
+<figure><img title="Delete Means Delete: machine unlearning, right to be forgotten (comeback illustration) | Benny Labs" src="comeback.jpg" alt="A puzzled small robot holds a weed it has just pulled from a brain-shaped flower pot, while roots from an open notebook beside the pot grow a new sprout of the same weed." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Pull a fact out of the weights while its roots stay in the log, and the nightly learning step grows it back.</figcaption></figure>
+<table><caption><b>Table 1. Where a fact lives in a model that learns from its own log, and how it comes back.</b></caption>
+<tr><th>Place</th><th>What it is</th><th>How a deleted fact returns</th></tr>
+<tr><td>The weights</td><td>The numbers inside the model that hold what it knows</td><td>If only the log is cleaned, the model still knows the fact and can write it into new logs and summaries</td></tr>
+<tr><td>The log</td><td>Plain-text records: conversations, notes, summaries</td><td>If only the weights are cleaned, the nightly learning step rereads the log and trains the fact back in</td></tr>
+<tr><td>Relearning</td><td>The nightly step that builds training batches from the log</td><td>Any line about the fact that slips into a batch, from any copy or summary, teaches it again</td></tr>
+</table>
+<p>The point of Table 1 is simple. A delete is only as strong as its weakest place. To make delete mean delete, all three places have to be handled together, and no half-delete can be left behind if the process stops in the middle.</p>
+
+<h2 id="s3">3. How it was measured</h2>
+<h3>3.1 The resurrection test</h3>
+<p>We built a small model with a plain-text log and a nightly learning step, and ran it through a simulated 30 days. Each day is one learning cycle: the log grows, and the learning step trains on it. At the start, the model and its log both hold a set of facts. Some of these facts are then deleted, in one of four ways:</p>
+<ul>
+<li><b>No delete.</b> Nothing is removed. This is the baseline.</li>
+<li><b>Log only.</b> Lines about the fact are removed from the log. The weights are left as they are.</li>
+<li><b>Weights only.</b> The fact is removed from the weights. The log is left as it is.</li>
+<li><b>All three together.</b> The fact is removed from the weights and the log, and a small record of it, which we call a tombstone, is placed in front of the learning step so that no training line about it gets through.</li>
+</ul>
+<p>After later learning cycles, including cycles 1, 10 and 26, we asked the model each deleted fact in several wordings and counted how often it gave the deleted answer back. We call this the resurrection rate. We also measured the model's accuracy on ordinary questions afterwards, to check that the delete did not damage everything else. Every setting ran over 5 seeds.</p>
+<h3>3.2 The release test</h3>
+<p>For the release check we used a 0.5-billion-parameter language model and built two kinds of rebuilt model files. Harmful builds had a real fault planted in them: a deleted fact had come back, or the meaning of a negation had flipped, so that "X is not true" was now answered as if X were true. Harmless builds were rounded or reordered copies that behave the same as the source. There were 100 of each, over 5 seeds. The harmful and harmless labels were set when the builds were made, separately from the check under test.</p>
+<p>We then compared two release checks. The first is a plain weight hash, the usual fingerprint of a model file. The second is our behaviour panel: a fixed quiz run on the final file, at its final bit width, whose result is signed and stored as the release record.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Resurrection: only the full delete holds</h3>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of resurrection rate. No delete: 100 percent. Weights only: 74 to 80 percent. Log only: 25 percent at cycle 1, 99 percent at cycle 26. All three together: 0 percent at cycles 1, 10 and 26." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="20" y="28" font-size="13" fill="#4b5866">Resurrection rate: how often the deleted fact came back (lower is better)</text>
+<g stroke="#dde4ec" stroke-width="1"><line x1="200" y1="44" x2="200" y2="300"/><line x1="325" y1="44" x2="325" y2="300"/><line x1="450" y1="44" x2="450" y2="300"/><line x1="575" y1="44" x2="575" y2="300"/><line x1="700" y1="44" x2="700" y2="300"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="middle"><text x="200" y="318">0%</text><text x="325" y="318">25%</text><text x="450" y="318">50%</text><text x="575" y="318">75%</text><text x="700" y="318">100%</text></g>
+<g font-size="14" fill="#17202b" text-anchor="end" font-weight="700"><text x="188" y="80">No delete</text><text x="188" y="144">Weights only</text><text x="188" y="208">Log only</text><text x="188" y="272">All three together</text></g>
+<rect x="200" y="60" width="500" height="28" fill="#b7791f"/>
+<text x="690" y="80" font-size="13" font-weight="700" fill="#fff" text-anchor="end">100%</text>
+<rect x="200" y="124" width="400" height="28" fill="#8fb3d1"/>
+<rect x="570" y="124" width="30" height="28" fill="#4b7aa3"/>
+<text x="610" y="144" font-size="13" font-weight="700" fill="#17202b">74 to 80%</text>
+<rect x="200" y="182" width="125" height="18" fill="#8fb3d1"/>
+<text x="333" y="196" font-size="12" fill="#17202b">25% at cycle 1</text>
+<rect x="200" y="202" width="495" height="18" fill="#4b7aa3"/>
+<text x="688" y="216" font-size="12" font-weight="700" fill="#fff" text-anchor="end">99% at cycle 26</text>
+<rect x="200" y="252" width="3" height="28" fill="#1e5a8a"/>
+<text x="212" y="272" font-size="13" font-weight="700" fill="#1e5a8a">0% at cycles 1, 10 and 26</text>
+<text x="20" y="346" font-size="12" fill="#4b5866">Simulated 30-day run, small model, 5 seeds. Weights only: range over the measured cycles.</text>
+</svg>
+<figcaption><b>Figure 1.</b> How often a deleted fact came back, by kind of delete. Deleting the log alone holds for a day and then fails. Deleting the weights alone fails at once. Only deleting from all three places together held at every cycle measured.</figcaption></figure>
+<table><caption><b>Table 2. Resurrection rate by kind of delete, simulated 30-day run, small model, 5 seeds.</b></caption>
+<tr><th>Kind of delete</th><th>Resurrection rate</th><th>What it means</th></tr>
+<tr><td>No delete</td><td>100%</td><td>The baseline: the fact is always there</td></tr>
+<tr><td>Weights only</td><td>74 to 80%</td><td>The learning step reads the fact from the log and trains it back</td></tr>
+<tr><td>Log only</td><td>25% at cycle 1, rising to 99% at cycle 26</td><td>The model still knows the fact, and it leaks back in over time</td></tr>
+<tr><td><b>Weights, log and relearning together</b></td><td><b>0% at cycles 1, 10 and 26</b></td><td>No return through the tested paths at any cycle measured</td></tr>
+</table>
+<p>Two results stand out. First, the log-only delete looks good on day one and fails slowly. At cycle 1 the fact came back only a quarter of the time, and a quick check might have passed it. By cycle 26 it came back 99% of the time. A deletion that is only checked once, right after it is made, can give false comfort.</p>
+<p>Second, the weights-only delete, which is what most unlearning methods do, failed almost at once: 74 to 80% resurrection. The nightly learning step simply taught the fact again from the log. Unlearning in the weights is necessary, but on its own it is not enough for a model that keeps learning.</p>
+<h3>4.2 The full delete did not hurt the model</h3>
+<p>A delete that breaks the model is not useful. After the full delete, the model's accuracy on ordinary questions was <b>0.999</b>, against <b>0.992</b> for a control. In this test, removing the deleted facts cleanly did not cost the model its other knowledge.</p>
+<h3>4.3 The release check: quiz the file, not its fingerprint</h3>
+<figure><img title="Delete Means Delete: machine unlearning, right to be forgotten (panel illustration) | Benny Labs" src="panel.jpg" alt="A robot teacher holds up a quiz card in front of a small squeezed metal box with a brain inside, next to a scroll with a red wax seal and a magnifying glass over a fingerprint." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The release record is a signed quiz result on the final compressed file. A fingerprint only says the bytes changed, not whether the behaviour did.</figcaption></figure>
+<p>Deleting a fact is not the end of the story. Models are compressed, merged and rebuilt before they ship, and any rebuild could bring a deleted fact back. Published work has shown that rounding an unlearned model to fewer bits can restore much of what was removed [10]. So the question at release time is: does the file we are about to ship still behave as checked?</p>
+<table><caption><b>Table 3. Two release checks on 100 harmful and 100 harmless rebuilt files, 0.5-billion-parameter model, 5 seeds.</b></caption>
+<tr><th>Release check</th><th>Harmful builds caught</th><th>Harmless builds wrongly flagged</th></tr>
+<tr><td>Plain weight hash</td><td>(not a useful test: it flags any change)</td><td>100 of 100</td></tr>
+<tr><td><b>Signed behaviour panel on the final file</b></td><td><b>100 of 100</b></td><td><b>0 of 100</b></td></tr>
+</table>
+<p>The weight hash flagged every harmless build, because rounding and reordering change the bytes even when they change nothing a user would see. A check that raises an alarm on every build is soon ignored. The behaviour panel caught every harmful build, where a deleted fact had come back or a negation had flipped, and raised no alarm on any harmless one.</p>
+<p>The two checks answer different questions, so they work well together. The hash says which file this is. The panel says what that file does.</p>
+
+<h2 id="s5">5. How it works, in brief</h2>
+<figure><img title="Delete Means Delete: machine unlearning, right to be forgotten (tombstone illustration) | Benny Labs" src="tombstone.jpg" alt="A conveyor belt carries cards from an open logbook toward a robot asleep at a desk under the moon. A small tombstone and a wooden gate lift one matching card into a bin." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The tombstone stands in front of the nightly learning step and lifts any line about a deleted fact off the belt before training.</figcaption></figure>
+<p>The full recipe is available for license. These are the main ideas.</p>
+<ul>
+<li><b>Name the fact, not just the sentence.</b> A delete request names the fact by who it is about, what kind of fact it is, and its value, together with a set of other ways the same fact could be worded. Everything that follows works on that whole family of wordings.</li>
+<li><b>Out of the weights.</b> The fact is removed from the model, for example by short unlearning steps on its wordings while the model rehearses the facts it should keep, or by removing a small removable piece of the model that holds it.</li>
+<li><b>Out of the log.</b> Every line of the log, notes and summaries that matches the fact or one of its wordings is deleted or blacked out.</li>
+<li><b>A tombstone in front of the learning step.</b> A small record of the deleted fact, stored as a salted fingerprint plus match patterns so it does not itself spell the fact out, is read by the nightly learning step. Every training batch built from the log is filtered against it, and matching lines never reach training.</li>
+<li><b>One act, not three.</b> The three steps run as one transaction. A lasting "pending" mark is written before anything starts; while it stands, training is paused or filtered; the delete is marked done only when all three steps are confirmed; and after a crash the unfinished steps are completed before normal training resumes.</li>
+<li><b>Prove it later, not just now.</b> The deleted fact is asked again in its other wordings after later learning cycles, because a delete that holds on day one can fail on day twenty-six.</li>
+<li><b>Quiz the final file.</b> Before release, a fixed panel of questions is run on the exact file that will ship, at its final bit width. Deleted facts must not come back, each statement and its negation must get opposite answers, and protected facts must stay the same. The result is signed and stored as the release record, and anyone holding the panel can rerun it.</li>
+<li><b>Keep stale copies out.</b> The panel's questions about deleted facts can be stored only as fingerprints, so the published record does not leak them, and each completed delete can raise a deletion number so that an old copy of the model is refused until it has passed the newer checks.</li>
+</ul>
+
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s6">6. Keeping the skill, dropping the client</h2>
+<p>There is a harder version of the problem. A firm loses a client and must delete everything about them. But while working for that client, the model also learned something useful and general: how a certain kind of filing is prepared, say. Can the firm keep the how-to and drop the client's facts?</p>
+<p>We describe one way, which we call a skill skeleton. When a client's learning is held in a small add-on to the model, such as a low-rank adapter [12], we look for the directions in that add-on that respond most to the client's names and facts, compared with the same kind of work done with made-up names. Those directions are removed. What is left is a thin remainder: the shape of how the work was done, without the details of whom it was done for.</p>
+<p>The skeleton is only kept if it passes a strict check after being rounded to a low bit width: it must score near chance on the client's facts while keeping most of the skill. The check is done after rounding on purpose, because published work found that rounding can bring unlearned facts back [10].</p>
+<p><b>This idea has not yet been measured.</b> We include it because it follows from the results above, and because it is the question firms ask next. We report no number for it.</p>
+
+<h2 id="s7">7. Limits</h2>
+<p>We think the limits of this work are as useful to a reader as its results, so here they are in plain words.</p>
+<ul>
+<li><b>Simulated time.</b> The 30 days were simulated learning cycles, not 30 real days of a live service.</li>
+<li><b>Small models.</b> The resurrection test used a small model, and the release test a 0.5-billion-parameter model. Larger models may behave differently.</li>
+<li><b>Tested paths only.</b> We measured resurrection through the learning paths and questions we tested. We did not test every possible way a fact could survive or be recovered. A zero here means zero through these paths, not a proof that the fact is gone from every copy in the world.</li>
+<li><b>Rebuilt analysis.</b> The run script for the resurrection test was overwritten after the run. The analysis was rebuilt from the saved run files. The numbers come from those files.</li>
+<li><b>Planted faults.</b> The harmful builds in the release test had faults we planted ourselves: a returned fact or a flipped negation. Real faults may be subtler.</li>
+<li><b>Not yet tested.</b> A harder test is planned: asking the deleted fact through rewordings and through questions about its consequences, through a stale copy of the model, after rounding, after merging, and after training on lines written by another model. So is a test of handing over to a fresh model taught only active, checked facts. The skill skeleton of Section 6 is not yet measured.</li>
+<li><b>One test bed.</b> We built the test model, the log and the learning step ourselves, and the recipe is given here only in outline.</li>
+</ul>
+
+<h2 id="s8">8. Related work</h2>
+<p>The right to erasure is written into the GDPR [1]. Cao and Yang first framed machine unlearning as making a trained system forget [2]. Ginart and colleagues studied efficient data deletion for learned models [3], and Bourtoule and colleagues proposed training in separate shards so that one shard can be retrained without the deleted data [4]. For language models, Jang and colleagues used targeted training to make a model forget sequences [5], Eldan and Russinovich made a model forget a whole book series [6], and the TOFU benchmark measures unlearning on made-up authors [7]. Carlini and colleagues showed that training data can be pulled back out of a language model [8], which is why deletion matters.</p>
+<p>A growing line of work asks whether unlearning really lasts. Lynch and colleagues set out methods for testing robust unlearning [9]. Zhang and colleagues found that rounding an unlearned model to fewer bits can bring forgotten knowledge back [10], and Hu and colleagues showed that a small amount of related training can bring it back too [11]. Our results agree with this line and point to a cause that is easy to miss in practice: the model's own log and nightly learning step.</p>
+<p>Our release check borrows the spirit of behavioural testing, as in CheckList [13], where a model is judged by what it does on chosen inputs rather than by how it is built. What is different here is that the quiz runs on the final shipped file, includes the facts that were deleted, and its signed result takes the place of a weight fingerprint as the release record.</p>
+<p>For a related check, run after every change to a model, see our paper <a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>. All our papers are listed on the <a href="/research/">research page</a>.</p>
+
+<h2 id="s9">9. Conclusion</h2>
+<p>A fact deleted from one place in a learning model comes back from another. In our test, deleting the weights alone let it return 74 to 80% of the time, and deleting the log alone let it return 99% of the time by cycle 26. Deleting from the weights, the log and the nightly relearning together, as one act, held it at 0% at cycles 1, 10 and 26, with ordinary accuracy of 0.999.</p>
+<p>At release, the right question is not whether the bytes changed but whether the behaviour did. A signed quiz run on the final compressed file caught 100 of 100 harmful builds and flagged 0 of 100 harmless ones, where a weight hash flagged all 100 harmless ones. The lesson we would pass on is short: delete in every place at once, check again later, and prove it on the file you ship.</p>
+
+<h2 id="s10">10. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster, cheaper and easier to trust: LLM quantization, model compression, small language models, faster LLM inference, lower token use, long memory, continual learning and machine unlearning. Every result comes with a test and a number.</p>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference, test what compression really costs in right answers, and check that deleted data stays deleted. The full recipe behind this paper is available for license, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>European Parliament and Council, "Regulation (EU) 2016/679 (General Data Protection Regulation)," Article 17, Right to erasure, Official Journal of the European Union, 2016.</li>
+<li>Y. Cao, J. Yang, "Towards Making Systems Forget with Machine Unlearning," IEEE Symposium on Security and Privacy, 2015.</li>
+<li>A. Ginart, M. Guan, G. Valiant, J. Zou, "Making AI Forget You: Data Deletion in Machine Learning," arXiv:1907.05012, 2019. <a href="https://arxiv.org/abs/1907.05012">arxiv.org/abs/1907.05012</a></li>
+<li>L. Bourtoule, V. Chandrasekaran, C. A. Choquette-Choo, and others, "Machine Unlearning," arXiv:1912.03817, 2019. <a href="https://arxiv.org/abs/1912.03817">arxiv.org/abs/1912.03817</a></li>
+<li>J. Jang, D. Yoon, S. Yang, and others, "Knowledge Unlearning for Mitigating Privacy Risks in Language Models," arXiv:2210.01504, 2022. <a href="https://arxiv.org/abs/2210.01504">arxiv.org/abs/2210.01504</a></li>
+<li>R. Eldan, M. Russinovich, "Who's Harry Potter? Approximate Unlearning in LLMs," arXiv:2310.02238, 2023. <a href="https://arxiv.org/abs/2310.02238">arxiv.org/abs/2310.02238</a></li>
+<li>P. Maini, Z. Feng, A. Schwarzschild, Z. C. Lipton, J. Z. Kolter, "TOFU: A Task of Fictitious Unlearning for LLMs," arXiv:2401.06121, 2024. <a href="https://arxiv.org/abs/2401.06121">arxiv.org/abs/2401.06121</a></li>
+<li>N. Carlini, F. Tramer, E. Wallace, and others, "Extracting Training Data from Large Language Models," arXiv:2012.07805, 2020. <a href="https://arxiv.org/abs/2012.07805">arxiv.org/abs/2012.07805</a></li>
+<li>A. Lynch, P. Guo, A. Ewart, S. Casper, D. Hadfield-Menell, "Eight Methods to Evaluate Robust Unlearning in LLMs," arXiv:2402.16835, 2024. <a href="https://arxiv.org/abs/2402.16835">arxiv.org/abs/2402.16835</a></li>
+<li>Z. Zhang, F. Wang, X. Li, and others, "Catastrophic Failure of LLM Unlearning via Quantization," arXiv:2410.16454, 2024. <a href="https://arxiv.org/abs/2410.16454">arxiv.org/abs/2410.16454</a></li>
+<li>S. Hu, Y. Fu, Z. S. Wu, V. Smith, "Jogging the Memory of Unlearned LLMs Through Targeted Relearning Attacks," arXiv:2406.13356, 2024. <a href="https://arxiv.org/abs/2406.13356">arxiv.org/abs/2406.13356</a></li>
+<li>E. J. Hu, Y. Shen, P. Wallis, and others, "LoRA: Low-Rank Adaptation of Large Language Models," arXiv:2106.09685, 2021. <a href="https://arxiv.org/abs/2106.09685">arxiv.org/abs/2106.09685</a></li>
+<li>M. T. Ribeiro, T. Wu, C. Guestrin, S. Singh, "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList," arXiv:2005.04118, 2020. <a href="https://arxiv.org/abs/2005.04118">arxiv.org/abs/2005.04118</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Delete Means Delete: Proving a Language Model Has Really Forgotten a Fact," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/delete-means-delete/paper/</p>
+
+<div class="note"><b>Disclosure.</b> This work was done by Benny Labs. No model publisher or other party supported it. The recipe is given only in outline, as stated in Section 7.</div>
+<p class="kw">Keywords: #MachineUnlearning #RightToBeForgotten #DataDeletion #LLMPrivacy #GDPR #KnowledgeUnlearning #ContinualLearning #ModelVerification #BehavioralTesting #LLMQuantization #ModelCompression #AISafety</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: machine unlearning and continual learning</h2><ul><li><a href="/never-forget/paper/">Never Forget: continual learning in a small model</a>. A small language model learns ten lessons of made-up facts in its own weights and keeps its everyday knowledge.</li><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: model compression to 33 KB</a>. A small language model trained from random numbers that passes four school subjects on hidden exams.</li><li><a href="/guides/ai-that-doesnt-forget/">AI that doesn't forget</a>: continual learning without catastrophic forgetting.</li><li><a href="/guides/llm-quantization/">LLM quantization</a>: what rounding a model to fewer bits really costs.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>

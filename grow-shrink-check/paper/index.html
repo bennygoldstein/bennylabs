@@ -217,6 +217,8 @@
 <li><b>The check.</b> Then the brain sits its own practice check in all four subjects. A cut is kept only if every subject still passes. If one fails, the brain goes back to the copy from before the cut.</li>
 </ul>
 
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s6">6. Related work</h2>
 <p>Growing and cutting networks are both old ideas. Net2Net [1] makes a trained network wider or deeper without losing what it knows. Dynamically expandable networks [2] add units when new tasks arrive. GradMax [3] chooses new units by looking at the training signal. On the cutting side, Han and others [4] removed most of the connections of large networks with little loss, and the lottery ticket work [5] showed that small parts of a network can often learn alone. RigL [6] drops and adds connections during training while the total stays fixed. NeST [7] is the closest in spirit: it grows a network and then prunes it. Growing followed by shrinking is therefore not new, and we do not claim it as such.</p>
 <p>Others have asked how small a useful model can be. TinyStories [8] showed that models far smaller than usual can write simple, coherent English. MCUNet [9] fits image models onto microcontrollers. Our models are smaller still, and what they know is far narrower.</p>

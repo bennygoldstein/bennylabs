@@ -231,6 +231,8 @@
 <li><b>Not measured here.</b> The code-block check and the receipt were not measured. The checker was qualified on 3 known changes and 229 clean outputs, a small sample.</li>
 </ul>
 
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s8">8. Conclusion</h2>
 <p>A stop rule is only as safe as the evidence behind it, and a wrong stop removes that evidence. The approach here is to have the rule earn its scope on live traffic in a shadow arm, with a count fixed in advance and a stated statistical limit, and to keep checking it afterwards by continuing a random share of stopped requests from their own stored state, comparing values rather than tokens, with a receipt for every stop. On one prompt format the rule cut output tokens from 17,235 to 2,002 at one request at a time, with no loss in 82 distinct prompts and a 95% upper bound of 3.6%. The next step is to run the full loop on live traffic, across more formats and more models, and to report the bound for each format on its own.</p>
 
