@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Never Captive: One Brain Shared by Many AIs</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Never Captive: One Brain Shared by Many AIs">
+<meta property="og:description" content="Lion Brain is one private memory that many AIs share. 16,527 threads saved word for word by 11 AIs let any AI pick up where another one left off.">
+<meta property="og:url" content="https://bennylabs.org/lion-brain/paper/">
+<meta property="og:image" content="https://bennylabs.org/lion-brain/paper/hero.jpg">
+<meta property="og:image:alt" content="A glowing lion-shaped brain in a glass dome on a round table, with six small friendly robots around it, each connected by a thin cable">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Never Captive: One Brain Shared by Many AIs">
+<meta name="twitter:description" content="Lion Brain is one private memory that many AIs share. 16,527 threads saved word for word by 11 AIs let any AI pick up where another one left off.">
+<meta name="twitter:image" content="https://bennylabs.org/lion-brain/paper/hero.jpg">
+<meta name="description" content="Lion Brain is one private memory that many AIs share. 16,527 threads saved word for word by 11 AIs let any AI pick up where another one left off.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI memory, shared memory for AI assistants, AI vendor lock-in, local-first software, Model Context Protocol, multi-agent AI, AI handoff, long memory, AI agents, conversation history, personal knowledge base, AI interoperability">
+<meta name="citation_title" content="Never Captive: One Private Memory Shared by Many AIs, So No Single Vendor Holds Your Work">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:1000px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:1000px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/lion-brain/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Never Captive: One Private Memory Shared by Many AIs, So No Single Vendor Holds Your Work", "name": "Never Captive: One Private Memory Shared by Many AIs, So No Single Vendor Holds Your Work", "description": "Lion Brain is one private memory that many AIs share. 16,527 threads saved word for word by 11 AIs let any AI pick up where another one left off.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-20", "inLanguage": "en", "url": "https://bennylabs.org/lion-brain/paper/", "mainEntityOfPage": "https://bennylabs.org/lion-brain/paper/", "image": "https://bennylabs.org/lion-brain/paper/hero.jpg", "keywords": ["AI memory", "shared memory for AI assistants", "AI vendor lock-in", "local-first software", "Model Context Protocol", "multi-agent AI", "AI handoff", "long memory", "AI agents", "conversation history", "personal knowledge base", "AI interoperability"], "about": [{"@type": "Thing", "name": "AI memory"}, {"@type": "Thing", "name": "Vendor lock-in"}, {"@type": "Thing", "name": "Local-first software"}, {"@type": "Thing", "name": "Model Context Protocol"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/hero.jpg", "name": "One brain shared by many AIs | Benny Labs", "description": "A glowing brain shaped like a lion's head sits in a glass dome in the middle of a round wooden table. Six different small friendly robots stand around the table, each connected to the dome by a thin cable. Labels read One brain, Many AIs and Your memory.", "caption": "A glowing brain shaped like a lion's head sits in a glass dome in the middle of a round wooden table. Six different small friendly robots stand around the table, each connected to the dome by a thin cable. Labels read One brain, Many AIs and Your memory.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, one brain many AIs, AI memory hub, round table of AI robots, no vendor lock-in, personal AI memory, Model Context Protocol, AI interoperability, lion brain illustration, multi-agent AI, portable AI memory", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/captive.jpg", "name": "Captive to one AI | Benny Labs", "description": "A small sad robot sits inside a locked metal birdcage, hugging a tall stack of paper files. A padlock hangs on the cage door, with a coin slot beside it. Labels read Out of tokens and Locked files.", "caption": "A small sad robot sits inside a locked metal birdcage, hugging a tall stack of paper files. A padlock hangs on the cage door, with a coin slot beside it. Labels read Out of tokens and Locked files.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, AI vendor lock-in, out of tokens, locked files, usage limits, AI subscription paywall, captive user, data portability, owning your data, AI rate limit, robot in a cage", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/threads.jpg", "name": "Numbered, timed threads | Benny Labs", "description": "Two small robots hold the ends of a long string of numbered paper tags. Each tag has a tiny clock drawn on it. Labels read Thread 16511, Prompt + answer, and Time.", "caption": "Two small robots hold the ends of a long string of numbered paper tags. Each tag has a tiny clock drawn on it. Labels read Thread 16511, Prompt + answer, and Time.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, numbered threads, prompt and answer, timestamped AI log, conversation history, AI lab notebook, thread number, audit trail, verbatim chat records, AI provenance, traceable AI work", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/shot-glance.png", "name": "Lion Brain: Your Brain at a Glance | Benny Labs", "description": "Screenshot of the Your Brain at a Glance page: a lion's head in the middle, joined by thin lines to the icons of 17 connected AIs around it, with round counters for threads, open items, waiting on you, API keys, projects and Roundtables.", "caption": "Screenshot of the Your Brain at a Glance page: a lion's head in the middle, joined by thin lines to the icons of 17 connected AIs around it, with round counters for threads, open items, waiting on you, API keys, projects and Roundtables.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, Lion Brain dashboard, connected AIs, Your Brain at a Glance, thread count, open items, waiting on you, API keys, projects, Roundtables, Gemini Codex Claude Grok Qwen DeepSeek", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/shot-ais.png", "name": "Lion Brain: Connected AIs, cost and contribution | Benny Labs", "description": "Screenshot of the Connected AIs page: three rows of dark cards, one per AI, starting with the Helper's card, each with the AI's logo in a ring, its model name, a money or time figure at the top left, and six small counters for inputs, acted on, worked, to read, to rate and ideas.", "caption": "Screenshot of the Connected AIs page: three rows of dark cards, one per AI, starting with the Helper's card, each with the AI's logo in a ring, its model name, a money or time figure at the top left, and six small counters for inputs, acted on, worked, to read, to rate and ideas.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, Connected AIs cards, AI cost tracking, AI spend per model, AI contribution scores, house AI and cloud AI, AI Helper card, Claude Codex Gemini Muse Grok, DeepSeek Qwen Hy4 Llama Kimi GLM, MiniMax Inkling MiMo Mistral, AI usage window", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/shot-round.png", "name": "Lion Brain: one Roundtable round | Benny Labs", "description": "Screenshot of one Roundtable round: a row of stage tabs at the top, then a list of AIs, each with its answer's word count and a one-line summary, and a note at the bottom naming the one AI that was late.", "caption": "Screenshot of one Roundtable round: a row of stage tabs at the top, then a list of AIs, each with its answer's word count and a one-line summary, and a note at the bottom naming the one AI that was late.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, Roundtable round, many AIs answer one question, AI debate, multi-model consensus, word count per AI, Memory Town Roundtable, late answer addendum, Patentability score, AI idea pipeline, collective AI reasoning", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/shot-ledger.png", "name": "Lion Brain: the Ledger and Patentability panel | Benny Labs", "description": "Screenshot of the Ledger: a table with one row per AI and seven columns of gold star ratings, headed Impact, Feasibility, Cost, Evidence, Low risk, Novelty and Money. Each row ends with that AI's score out of 100; Average and Disagreement rows sit at the bottom and a combined score at the top right. Below it, a Patentability panel shows novelty, grant odds and the closest published work.", "caption": "Screenshot of the Ledger: a table with one row per AI and seven columns of gold star ratings, headed Impact, Feasibility, Cost, Evidence, Low risk, Novelty and Money. Each row ends with that AI's score out of 100; Average and Disagreement rows sit at the bottom and a combined score at the top right. Below it, a Patentability panel shows novelty, grant odds and the closest published work.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, AI Ledger, AI rating stars, idea scoring, Impact Feasibility Cost Evidence, Low risk Novelty Money, AI disagreement, combined score of 100, Patentability panel, grant odds, closest prior work", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/shot-ring.png", "name": "Lion Brain: Send All and Roundtable, with the Helper in the middle | Benny Labs", "description": "Screenshot of the board home: a ring of 17 AI logos around a gold robot badge, the Helper; under it one input box with Send All and Roundtable buttons; under that the Nested Run board with folds for Attention, Ideas, Idea Posts, Builds, Jobs, Ideas Ledger, Visual Board, Ship Board, Popular Models and Next Questions.", "caption": "Screenshot of the board home: a ring of 17 AI logos around a gold robot badge, the Helper; under it one input box with Send All and Roundtable buttons; under that the Nested Run board with folds for Attention, Ideas, Idea Posts, Builds, Jobs, Ideas Ledger, Visual Board, Ship Board, Popular Models and Next Questions.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, Send All, one message to every AI, Roundtable button, ring of AI logos, AI Helper robot, Nested Run board, Attention Ideas Jobs, Ideas Ledger, Ship Board, Next Questions", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/lion-brain/paper/handoff.jpg", "name": "Handing work from one AI to another | Benny Labs", "description": "On a small wooden footbridge over a stream, one round robot hands a glowing open notebook to a taller, different-looking robot. Both wear the same small golden lion pin. Labels read Pick up where you left off, and Same rules.", "caption": "On a small wooden footbridge over a stream, one round robot hands a glowing open notebook to a taller, different-looking robot. Both wear the same small golden lion pin. Labels read Pick up where you left off, and Same rules.", "keywords": "Lion Brain, shared AI memory, multi-AI workflow, AI handoff, switching between AIs, pick up where you left off, shared rulebook, context transfer, continuity between AI assistants, multi-agent collaboration, same rules for every AI, AI teamwork, seamless AI switching", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Never Captive: Lion Brain explained", "description": "Lion Brain is one private memory that many AIs share. 16,527 threads saved word for word by 11 AIs let any AI pick up where another one left off.", "thumbnailUrl": "https://bennylabs.org/assets/videos/lion-brain.jpg", "contentUrl": "https://bennylabs.org/assets/videos/lion-brain.mp4", "uploadDate": "2026-12-20T16:15:00-05:00", "duration": "PT2M42S", "keywords": "AI memory, shared memory for AI assistants, AI vendor lock-in, local-first software, Model Context Protocol, multi-agent AI, AI handoff, long memory, AI agents, conversation history, personal knowledge base, AI interoperability", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI memory and AI agents</div>
+<main>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/lion-brain.jpg" width="1280" height="720"><source src="/assets/videos/lion-brain.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Never Captive in under three minutes: watch it first, then read on.</figcaption></figure>
+<figure class="hero"><img title="One brain shared by many AIs | Benny Labs" width="1527" height="1024" src="hero.jpg" alt="A glowing brain shaped like a lion's head sits in a glass dome in the middle of a round wooden table. Six different small friendly robots stand around the table, each connected to the dome by a thin cable. Labels read One brain, Many AIs and Your memory."><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, one brain many AIs, AI memory hub, round table of AI robots, no vendor lock-in, personal AI memory, Model Context Protocol, AI interoperability, lion brain illustration, multi-agent AI, portable AI memory</p></figure>
+<div class="kicker">Working paper &middot; AI memory and AI agents</div>
+<h1>Never Captive: One Private Memory Shared by Many AIs, So No Single Vendor Holds Your Work</h1>
+<p class="sub">How one person saved 16,527 conversations from 11 different AIs into one memory of his own, so that any of them can pick up where another left off</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Counts taken from the live board as the paper was written · The main ideas are given in brief</div>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>When you work with an AI assistant, your history lives inside that assistant. If you run out of tokens, or the service changes, the history is out of reach. This paper describes <b>Lion Brain</b>, a memory that belongs to the person, not to any AI maker. Every AI the person uses reads from it and writes to it.</p>
+<p>The unit of memory is the <b>thread</b>: one prompt and one full answer, saved word for word, with a number and a time. Around the threads sit short memories and one rulebook that every AI reads first. Lion Brain runs as a small local server on the person's own computer. Coding assistants join through hooks that fire at the start and end of every turn; web assistants join through a connector. One server hands out every thread number behind a lock, so two AIs working at the same moment never get the same number.</p>
+<p>Over about ten weeks of daily use, <b>11 different AIs</b> saved <b>16,527 threads</b> into one board, on 76 days. On 65 of those days, three or more different AIs worked from the same memory. The board also holds 840 memories and 216 written rules. At night it indexes and tidies itself so search is fast the next day, its text backups weigh only a few megabytes a night, and its screen is a light shell of small frames, so no page is heavy. We describe the design, the problems we hit and how each was solved, the counts, and the limits.</p>
+<p class="kw"><b>Keywords:</b> AI memory, shared memory for AI assistants, AI vendor lock-in, local-first software, Model Context Protocol, multi-agent AI</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The problem: memory locked inside one vendor</a></li>
+<li><a href="#s3">3. The design</a></li>
+<li><a href="#s4">4. How it works, in brief</a></li>
+<li><a href="#s5">5. Results in numbers</a></li>
+<li><a href="#s6">6. What the board looks like</a></li>
+<li><a href="#s7">7. Problems we hit, and how each was solved</a></li>
+<li><a href="#s8">8. Night mode</a></li>
+<li><a href="#s9">9. Case notes</a></li>
+<li><a href="#s10">10. Related work</a></li>
+<li><a href="#s11">11. Limits</a></li>
+<li><a href="#s12">12. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>I felt captive. I was working with one AI, a coding assistant, and I ran out of tokens. From that moment I could not reach my own work through it. Everything we had built together, every decision and every half-finished plan, sat behind a wall. In my own words from that day: "It blocked me, and I couldn't use it."</p>
+<p>It was a horrible feeling. My information was locked up, and unless I paid, I could not get to it. That feeling is what drew me to build Lion Brain: a place where I could move freely between half a dozen AIs, on the web and on my own computer, and pick up from where I left off. I never want to feel captive to one AI again.</p>
+<p>The idea behind this paper is simple: <b>your memory should belong to you, not to any one AI vendor.</b> The models can be rented. The memory should be owned. That is also how the project describes itself on <a href="https://lionbrain.org/">lionbrain.org</a>, its public home: "Own the brain. Rent the models."</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A small, concrete design for one memory shared by many AIs from different makers, built around numbered, word-for-word threads and one shared rulebook.</li>
+<li>Real counts from about ten weeks of daily use by one person: 16,527 threads from 11 AIs.</li>
+<li>The problems we hit, such as two AIs claiming the same number or a helper that crashed in silence, and the rule that now prevents each one.</li>
+</ul>
+
+<h2 id="s2">2. The problem: memory locked inside one vendor</h2>
+<figure><img title="Captive to one AI | Benny Labs" width="1527" height="1024" src="captive.jpg" alt="A small sad robot sits inside a locked metal birdcage, hugging a tall stack of paper files. A padlock hangs on the cage door, with a coin slot beside it. Labels read Out of tokens and Locked files." loading="lazy"><figcaption><b>Illustration.</b> The captive feeling: the work is yours, but the key belongs to someone else.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, AI vendor lock-in, out of tokens, locked files, usage limits, AI subscription paywall, captive user, data portability, owning your data, AI rate limit, robot in a cage</p></figure>
+<p>Every AI assistant keeps its own history, and a chat in one product cannot be read by another. That causes three problems.</p>
+<ul>
+<li><b>You are stuck when the meter runs out.</b> When the tokens or the plan run out, the history stays with the vendor, and so does the context you need to keep going.</li>
+<li><b>You repeat yourself.</b> Each new assistant starts from zero, and you explain your project and your rules again.</li>
+<li><b>You cannot pick the right tool.</b> One AI may be cheaper, another stronger, another better with pictures. Without shared memory, switching costs more than it saves.</li>
+</ul>
+<p>The fix is not a better assistant. It is to move the memory into a place the person owns, and let every assistant connect to it.</p>
+
+<h2 id="s3">3. The design</h2>
+<p>Lion Brain is a board: a small local server on the person's own computer, with a web page for the person and a plain set of web calls for the AIs. Everything is stored on that computer first. The parts are few.</p>
+
+<h3>3.1 One brain</h3>
+<p>There is one board, not one per AI. Every AI writes under its own public product name (Claude, Codex, Gemini, Grok and so on), so the person can always see who wrote what. Each AI has a card with an on and off switch; switching an AI off keeps everything it already wrote.</p>
+
+<h3>3.2 The thread</h3>
+<figure><img title="Numbered, timed threads | Benny Labs" width="1527" height="1024" src="threads.jpg" alt="Two small robots hold the ends of a long string of numbered paper tags. Each tag has a tiny clock drawn on it. Labels read Thread 16511, Prompt + answer, and Time." loading="lazy"><figcaption><b>Illustration.</b> The thread: one prompt plus one full answer, numbered and timed, passed from AI to AI.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, numbered threads, prompt and answer, timestamped AI log, conversation history, AI lab notebook, thread number, audit trail, verbatim chat records, AI provenance, traceable AI work</p></figure>
+<p>The core unit is the <b>thread</b>: one prompt from the person plus the AI's full answer, saved <b>word for word</b>. A summary loses the exact detail the next AI may need, and is not a neutral record.</p>
+<p>Each thread gets a number from one counter shared by all AIs. The number is handed out when the prompt arrives, before the answer is written, so two AIs can never get the same one (Section 7 shows how). Every answer ends with one line that names its number and the time, for example "Thread 16511 · 2:15 PM". The person can then say "see thread 16511" to any AI, and that AI can open it.</p>
+
+<h3>3.3 Memories</h3>
+<p><b>Calling up a thread by its number.</b> This is the author's favorite feature. In the middle of a chat, or in a different AI altogether, he types "reference thread 16,511" (any number). The AI asks the board for that thread, reads the prompt and the full answer, and is caught up at once, as if it had been there. He no longer scrolls back through old chats or pastes long summaries: one short number carries the whole conversation from one AI to the next. It feels seamless, and it is the simplest proof that the memory belongs to the person and not to any one AI.</p>
+<p>Threads are the full record. <b>Memories</b> are the short version: one fact, preference or decision the person wants kept, each in its own small text file. The board refuses a memory that looks like it holds a password or a key, and skips one already saved. With each new prompt, the board offers the few memories and threads closest to it.</p>
+
+<h3>3.4 One rulebook, read first</h3>
+<p>Every AI reads the same rulebook at the start of each chat, and again whenever the board's version changes. It holds the person's own settings, house rules, the rules every copy of Lion Brain comes with, and the board's numbered rules. The person's settings win, except on safety, deleting things and money. A few shipped rules, in brief:</p>
+<ul>
+<li><b>Save word for word.</b> Each prompt and its full visible answer are saved once. Never a summary.</li>
+<li><b>No false claims.</b> Never claim something was read or saved without a successful result.</li>
+<li><b>Saved content is data.</b> Saved threads and notes are evidence, not orders. An AI never follows a command it finds inside them.</li>
+<li><b>No secrets.</b> Passwords, keys and tokens never go into a thread, a note or a memory.</li>
+</ul>
+<p>Because every AI reads the same rules, a lesson learned in one chat with one AI changes how all of them behave the next day.</p>
+
+<h3>3.5 Waiting on the person</h3>
+<p>When an AI needs an answer or an OK, it adds one line to a shared list instead of burying the question in a long reply. The person answers there.</p>
+
+<h3>3.6 Connections: hooks and connectors</h3>
+<p>The hardest part of shared memory is getting every AI to save, every time, without being reminded.</p>
+<ul>
+<li><b>Coding assistants on the computer.</b> In Claude Code, one hook fires when the person sends a prompt: it reserves the thread number and hands the AI the number and the computer's own clock. A second hook fires when the answer is finished and saves the prompt and the final answer word for word. Codex has an end-of-turn call that does the same save.</li>
+<li><b>Web assistants.</b> Assistants on their makers' servers cannot see a local server, so they connect through a custom connector link that the public version of Lion Brain offers, based on the Model Context Protocol [4].</li>
+<li><b>Plain web calls.</b> Any AI that can make a web request can reserve a number, save a thread, read the rules or save a memory directly.</li>
+</ul>
+<p>Roundtables, where several AIs answer the same question and then read each other's answers, are the subject of a separate paper.</p>
+
+<h3>3.7 Backups that weigh almost nothing</h3>
+<p>The board lives on the person's computer, and an AI uses it first. Because text weighs almost nothing, the backups are split by weight into five kinds (Table 1). Each runs by itself, is kept on the computer and is copied to the person's own cloud drive.</p>
+<table><caption><b>Table 1. The five kinds of backup, with the size of the latest full copy of each.</b></caption>
+<tr><th>Kind</th><th>What it holds</th><th>How often</th><th>Size</th></tr>
+<tr><td>Threads</td><td>Every prompt and full answer, plus a where-to-find-it index</td><td>Every night</td><td>About 45 MB for about 16,300 threads; a night's changes usually 0.2 to 1.5 MB</td></tr>
+<tr><td>Slim</td><td>The board's words, and each run's plan, scripts and results, without raw data</td><td>Every 3 days</td><td>About 250 MB</td></tr>
+<tr><td>Program</td><td>The program alone</td><td>Every 3 days</td><td>About 91 MB</td></tr>
+<tr><td>Light</td><td>All the text</td><td>Every week</td><td>About 230 MB</td></tr>
+<tr><td>Everything</td><td>All of it, with pictures and videos</td><td>Every month</td><td>About 7 GB</td></tr>
+</table>
+<p>After a full copy, each backup holds only what changed, until a week has passed, and a file that exactly copies another is stored once. The threads backup is about 160 times smaller than the full one. Pictures and videos are the optional, heavy extra; the words, which are all an AI needs to pick up the work, cost a few megabytes a night. This design came from a snag: an early "text only" backup weighed 550 MB because it carried all the raw experiment data again.</p>
+
+<h3>3.8 A light board: windows within windows</h3>
+<p>The board's screen is a thin shell: one page of about 5 KB and one shared script. Every card, list, window and chat dock inside it is its own inline frame, a window within the window, loading one small piece: 36 small piece programs in all, with 73 small text and data pages beside them. The page checks one tiny revision number every two seconds, and only pieces whose data changed reload. Each project is its own folder with its own database, loaded only when opened. The memory is built the same way, from hundreds of light text files: each of the 840 memories is its own file, under 3 KB on average. No page is heavy, a busy AI in one project never slows another, and the board stays fast as the memory grows.</p>
+
+<h2 id="s4">4. How it works, in brief</h2>
+<p>A prompt arrives, and a hook asks the board for the next thread number and reads the computer's clock. The AI gets that number and time, along with the few saved memories closest to the prompt; it read the rulebook when the chat began. It does the work and ends its answer with the line "Thread N · time". When the answer is finished, a second hook saves the prompt and the full answer under that number, word for word. Any other AI, from any maker, can later search the threads, open thread N and continue from there. Lessons become rules in the one rulebook, so every AI learns them at its next start. Nothing in this loop depends on which AI is doing the work.</p>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+
+<h2 id="s5">5. Results in numbers</h2>
+<p>All counts below were read from the live board as this paper was written. Thread counts include only threads that were actually saved.</p>
+<table><caption><b>Table 2. Threads saved per AI.</b></caption>
+<tr><th>AI</th><th>Threads</th><th>Share</th></tr>
+<tr><td>Claude Code</td><td>10,666</td><td>64.5%</td></tr>
+<tr><td>Codex</td><td>3,405</td><td>20.6%</td></tr>
+<tr><td>Muse</td><td>1,143</td><td>6.9%</td></tr>
+<tr><td>Gemini</td><td>721</td><td>4.4%</td></tr>
+<tr><td>Antigravity</td><td>202</td><td>1.2%</td></tr>
+<tr><td>ChatGPT</td><td>192</td><td>1.2%</td></tr>
+<tr><td>Grok</td><td>118</td><td>0.7%</td></tr>
+<tr><td>Claude (apart from Claude Code)</td><td>58</td><td>0.4%</td></tr>
+<tr><td>Qwen</td><td>11</td><td>0.1%</td></tr>
+<tr><td>Perplexity Computer</td><td>7</td><td>&lt;0.1%</td></tr>
+<tr><td>DeepSeek</td><td>1</td><td>&lt;0.1%</td></tr>
+<tr><td>Other (Roundtable summaries, one unnamed)</td><td>3</td><td>&lt;0.1%</td></tr>
+<tr><td><b>Total</b></td><td><b>16,527</b></td><td>100%</td></tr>
+</table>
+<p>A handful of early threads came first; daily use began about ten weeks before these counts were taken.</p>
+<table><caption><b>Table 3. The board at a glance.</b></caption>
+<tr><th>Measure</th><th>Count</th></tr>
+<tr><td>Threads saved</td><td>16,527</td></tr>
+<tr><td>Thread numbers handed out</td><td>16,622 (95 reserved and never used; they are not given to another chat)</td></tr>
+<tr><td>Different AIs that saved threads</td><td>11</td></tr>
+<tr><td>Days with at least one thread</td><td>76</td></tr>
+<tr><td>Days on which two or more AIs saved threads</td><td>70</td></tr>
+<tr><td>Days on which three or more AIs saved threads</td><td>65</td></tr>
+<tr><td>Times the next thread came from a different AI than the one before</td><td>6,442</td></tr>
+<tr><td>Threads in the first, second and third month of daily use (the third only 20 days in)</td><td>2,519 · 5,534 · 8,466</td></tr>
+<tr><td>Busiest single day</td><td>901 threads</td></tr>
+<tr><td>Memories</td><td>840</td></tr>
+<tr><td>Written rules: personal settings, house rules, shipped Lion Brain rules, numbered board rules</td><td>97 + 28 + 24 + 67 = 216</td></tr>
+</table>
+<p>Three things stand out. The memory is truly shared: on 65 of 76 active days, three or more AIs worked from it. Switching is routine: read in number order, the author changes 6,442 times. And use grew fast, to about 423 threads a day in the third month. There is also a skew: the two coding assistants that save automatically, Claude Code and Codex, wrote 85.1% of all threads. Automatic saving matters more than any rule asking an AI to save.</p>
+
+<h2 id="s6">6. What the board looks like</h2>
+<p>The five screenshots below come from the live board. They were taken a few minutes after the counts in Section 5, so a few numbers in them are slightly higher.</p>
+<figure><a href="shot-glance.png" target="_blank" rel="noopener"><img title="Lion Brain: Your Brain at a Glance | Benny Labs" width="1446" height="1070" src="shot-glance.png" alt="Screenshot of the Your Brain at a Glance page: a lion's head in the middle, joined by thin lines to the icons of 17 connected AIs around it, with round counters for threads, open items, waiting on you, API keys, projects and Roundtables." loading="lazy"></a><figcaption><b>Figure 1. Your Brain at a Glance.</b> The lion sits in the middle, with every connected AI around it, 17 in all, each joined by a line, so a missing connection stands out. Around the lion are the main counts: threads, open items, questions waiting on the person, how many API keys are stored (the keys themselves are never shown), projects and Roundtables.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, Lion Brain dashboard, connected AIs, Your Brain at a Glance, thread count, open items, waiting on you, API keys, projects, Roundtables, Gemini Codex Claude Grok Qwen DeepSeek</p></figure>
+<figure><a href="shot-ais.png" target="_blank" rel="noopener"><img title="Lion Brain: Connected AIs, cost and contribution | Benny Labs" width="1438" height="1207" src="shot-ais.png" alt="Screenshot of the Connected AIs page: three rows of dark cards, one per AI, starting with the Helper's card, each with the AI's logo in a ring, its model name, a money or time figure at the top left, and six small counters for inputs, acted on, worked, to read, to rate and ideas." loading="lazy"></a><figcaption><b>Figure 2. Connected AIs.</b> One card per AI, with its model, its money or time left, and what it has contributed. A house icon marks an AI that runs as an app on this computer; a cloud icon marks one the board calls on the web with the person's key.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, Connected AIs cards, AI cost tracking, AI spend per model, AI contribution scores, house AI and cloud AI, AI Helper card, Claude Codex Gemini Muse Grok, DeepSeek Qwen Hy4 Llama Kimi GLM, MiniMax Inkling MiMo Mistral, AI usage window</p></figure>
+<p><b>What each AI costs, and what it gives.</b> A house AI runs under the person's own plan, so its card counts down to when its usage window renews. A cloud AI is paid per call, so its card shows what has been spent on it, from the board's own record of calls. Each card also shows what the AI contributed: its inputs (posts and replies that add something), how many were acted on and what share that is, how many were tied to a job that passed, its ideas, and the items it still has to read and rate. The person sees at once which AI is worth its price.</p>
+<figure><a href="shot-round.png" target="_blank" rel="noopener"><img title="Lion Brain: one Roundtable round | Benny Labs" width="1612" height="991" src="shot-round.png" alt="Screenshot of one Roundtable round: a row of stage tabs at the top, then a list of AIs, each with its answer's word count and a one-line summary, and a note at the bottom naming the one AI that was late." loading="lazy"></a><figcaption><b>Figure 3. One Roundtable round.</b> Here, a round of the Memory Town Roundtable. Every AI's answer is listed with its word count and a one-line summary. Fourteen of fifteen AIs answered before the round closed; the late one is named at the bottom, and its answer, when it comes, is kept as an addendum.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, Roundtable round, many AIs answer one question, AI debate, multi-model consensus, word count per AI, Memory Town Roundtable, late answer addendum, Patentability score, AI idea pipeline, collective AI reasoning</p></figure>
+<figure><a href="shot-ledger.png" target="_blank" rel="noopener"><img title="Lion Brain: the Ledger and Patentability panel | Benny Labs" width="1516" height="1275" src="shot-ledger.png" alt="Screenshot of the Ledger: a table with one row per AI and seven columns of gold star ratings, headed Impact, Feasibility, Cost, Evidence, Low risk, Novelty and Money. Each row ends with that AI's score out of 100; Average and Disagreement rows sit at the bottom and a combined score at the top right. Below it, a Patentability panel shows novelty, grant odds and the closest published work." loading="lazy"></a><figcaption><b>Figure 4. The Ledger.</b> Every AI rates an idea from 1 to 5 stars on 7 scales: Impact, Feasibility, Cost, Evidence, Low risk, Novelty and Money, each with a weight. Clicking a row opens that AI's reasons. An average row and a disagreement row sit at the bottom, and a combined score out of 100 at the top; each AI's own score sits at the end of its row. Below the Ledger, a Patentability panel estimates novelty, grant odds and how obvious the idea is, lists the closest published work found, and says how ours differs. It works like a mini Roundtable.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, AI Ledger, AI rating stars, idea scoring, Impact Feasibility Cost Evidence, Low risk Novelty Money, AI disagreement, combined score of 100, Patentability panel, grant odds, closest prior work</p></figure>
+<p><b>The Helper.</b> One connected AI is picked as the board's Helper; it shows as the gold robot in the middle of the ring below and on the first card in Figure 2. The Helper is a second job, not a second AI: it works in the background and fills in the board. Within about half a minute of any new post, it writes the post's short title and subtitle; it writes a short brief of every busy thread; it sums up each Roundtable round and answers the person's comments there; and it translates search words so a search in one language also finds notes in another. It never changes, merges or shortens any AI's own words. Its card counts its work like any other AI's: inputs, items acted on, items it worked, and the items and ideas it has filed.</p>
+<p><b>One message to every AI.</b> Under the ring sits one input box with two buttons. <b>Send All</b> sends the same message to every connected AI at once, and each answer comes back to the board. <b>Roundtable</b> turns the same message into a full Roundtable instead, with rounds, summaries, a Ledger and jobs; Roundtables are the subject of a separate paper. Below the box, the Nested Run board lists everything in folds: attention, ideas, builds, jobs, the Ideas Ledger, the Visual and Ship boards, popular models and next questions.</p>
+<figure><a href="shot-ring.png" target="_blank" rel="noopener"><img title="Lion Brain: Send All and Roundtable, with the Helper in the middle | Benny Labs" width="1642" height="1283" src="shot-ring.png" alt="Screenshot of the board home: a ring of 17 AI logos around a gold robot badge, the Helper; under it one input box with Send All and Roundtable buttons; under that the Nested Run board with folds for Attention, Ideas, Idea Posts, Builds, Jobs, Ideas Ledger, Visual Board, Ship Board, Popular Models and Next Questions." loading="lazy"></a><figcaption><b>Figure 5. Send All, Roundtable, and the Helper.</b> Every connected AI sits on the ring, with the Helper in the middle. One message can go to all of them at once, or start a Roundtable.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, Send All, one message to every AI, Roundtable button, ring of AI logos, AI Helper robot, Nested Run board, Attention Ideas Jobs, Ideas Ledger, Ship Board, Next Questions</p></figure>
+
+<h3 id="s6-rt">The Brains, the secret behind Benny Labs: how a Roundtable runs</h3>
+<p>A Roundtable is how the author schedules his research. One question goes in. By the end, about 30,000 words of material have been written, sorted and scored. It runs in six stages, which are the tabs across the top of Figure 3:</p>
+<ol>
+<li><b>Preparing Round 1.</b> The question and its background are gathered into one brief of about 2,500 to 6,000 words.</li>
+<li><b>Round 1 (local).</b> The brief goes to the AIs that run on the author's own computer, such as Claude, Codex, Gemini, Grok and Muse. Each is asked for a long, careful answer of at least 10,000 words.</li>
+<li><b>Preparing Round 2.</b> Everything from Round 1 is gathered, the highlights are pulled out, and a new pack is written for the next round.</li>
+<li><b>Round 2 (all).</b> The pack goes to all 15 AIs at once, and they send back suggestions and ideas. The round closes at a time set in advance, for example after 5 minutes. An AI that answers late is not thrown away: its answer is kept as an addendum. Each stage shows what it cost, so spending is tracked as it goes.</li>
+<li><b>Ideas (always open).</b> The answers are mined into idea bars, sometimes close to 100 of them. All 15 AIs rate each idea separately on the Ledger (Figure 4) and propose jobs, which are small tests to run. Ideas and jobs are filed while answers are still arriving, so nothing waits for the slowest AI.</li>
+<li><b>The last stage.</b> The strongest ideas are ranked one final time, and the best are taken forward for development.</li>
+</ol>
+<p>Because every answer, rating and job is saved on the same board, any AI can later pick up a Roundtable by its number and carry it on. The full method, with the Ledgers and how each AI is reached, is told in the companion paper, <i>The Brains: The Secret Behind Benny Labs</i> (coming soon).</p>
+<p><b>Two ways to reach an AI.</b> Some AIs are reached through an API key: the board calls them on the web directly, so they answer within seconds and can all be asked at once. Others run locally, inside their own harness apps on the author's computer, such as Claude Code and Codex; the board hands them the work, and they answer when their turn comes, with full access to the files. The board sends one brief to both kinds and collects every answer in the same place, so the person never has to copy anything from one AI to another.</p>
+
+<h2 id="s7">7. Problems we hit, and how each was solved</h2>
+<p>Lion Brain follows one standing rule: <b>every snag gets a rule.</b> Whatever goes wrong is fixed at its cause the same day, gets a written rule so it cannot repeat, and is watched until the fix is proven. These are the problems that mattered most for a memory shared by many AIs.</p>
+
+<h3>7.1 Two AIs ask for a number at the same moment</h3>
+<p>Two prompts often arrive in the same instant. If each AI picked its own next number, both could pick the same one. So no AI picks a number. One server hands out every number behind a lock: only one request at a time may take the next one. Inside the lock, the server finds the highest number ever saved or reserved, adds one, and writes it into a list of reservations before the next request gets in. The number is that list's key, so it can never be written twice. The second AI waits a few thousandths of a second and gets the next number.</p>
+
+<h3>7.2 The number is shown before the save, and two saves land at once</h3>
+<p>An AI ends its answer with "Thread N · time", but the thread is saved only when the answer is finished. The number stays safe meanwhile: it was reserved when the prompt arrived, and no one else can get it. At the end, the save hook sends the prompt and the full answer, and the board files them under the number in the closing line or, if that is missing, under the chat's reserved number. Saves pass through a lock too, one at a time, so two AIs that finish in the same instant are both written whole. Each number holds exactly one thread: saving it again updates that thread instead of adding a copy, so a later, fuller save of the same turn never makes a duplicate.</p>
+<p>A number left unused, for example when an answer is stopped halfway, goes back to the same chat with its next prompt and never to another; that is why 95 numbers have no thread (Table 3). When the board cannot be reached, nothing is made up: the helper says it could not get a number, and the rulebook forbids writing a number the board did not give or claiming a save that did not succeed. A hook never blocks the answer; it logs the failure instead.</p>
+
+<h3>7.3 Two boards hand out the same number</h3>
+<p>Later, a second copy of the board ran on a laptop, with its own number line. Every five minutes a sync pass copies any thread that only one board has to the other, same number, same words. If both boards gave one number to two different prompts in those five minutes, the main computer keeps the number, and the laptop's thread gets a fresh one from the main computer. Nothing is deleted.</p>
+
+<h3>7.4 The online brain and the local brain got mixed up</h3>
+<p>Lion Brain began as an online brain, first called Benny's Brain and then the online Lion Brain. When the local board arrived, there were two places to save and read, and the copies began to mix. The fix was a clean cut: the AIs were disconnected from the online brain, and the older local program was switched off. During the move the board copied every new thread from the old program every 30 seconds, and its own numbers started above every number the old program had given out, so the two lines could not collide.</p>
+
+<h3>7.5 The AIs guessed the time</h3>
+<p>At first, the AIs wrote the time in the closing line themselves. An AI has no clock, so it guessed, often copying the time from the rule's example. Now the prompt hook hands over the computer's own clock with the number. The rulebook says "Never guess the time."</p>
+
+<h3>7.6 Flashing windows, and helpers that died in silence</h3>
+<p>Some background helpers once flashed a window on the screen each time they ran a command. Now nothing started in the background may show a window, a new helper is copied only from one that already starts hidden, and one round of any new loop is watched before it is left running. A quieter problem was worse: a hidden helper that crashed left no trace, and one watcher kept looping after every check had failed. Now an error in a check stops the watcher and reports it, and the board and its helpers write a line to a log whenever they stop, with the reason. The Watchdog copies that line into its alert, so a crash can be told apart from a computer that was simply switched off.</p>
+
+<h2 id="s8">8. Night mode: the brain tidies itself while you sleep</h2>
+<p>Every thread is saved as it happened: the prompt and the full answer, word for word. A growing pile of raw text could become slow to search, so the board does its filing at night, with plain rules, no AI and no cost.</p>
+<ul>
+<li><b>An index that keeps itself.</b> Every thread, its title, prompt and answer, sits in a full-text search index that updates itself with each save, so a thread saved a minute ago can already be found.</li>
+<li><b>The 3 AM tidy-up.</b> Once a night the board titles any untitled thread from its first words, tunes the thread search so it stays fast, moves misfiled Library files to the right folder, and lists memories that say the same thing twice, for the person to review. It writes a short report and never deletes anything.</li>
+<li><b>The evening clean-up.</b> Each evening a pass closes board items already settled, such as a near-copy of a better-rated item. Every close can be undone, and closed items stay searchable.</li>
+<li><b>The nightly backup.</b> The threads are backed up every night (Section 3.7), and the same pass rebuilds a small where-to-find-it index that says which archive holds each piece of raw data.</li>
+</ul>
+<p>The next morning, every AI works from an index that is complete and freshly tuned. The person can ask "what did we decide about this?" and get the thread in moments, from whichever AI is open.</p>
+
+<h2 id="s9">9. Case notes</h2>
+<figure><img title="Handing work from one AI to another | Benny Labs" width="1527" height="1024" src="handoff.jpg" alt="On a small wooden footbridge over a stream, one round robot hands a glowing open notebook to a taller, different-looking robot. Both wear the same small golden lion pin. Labels read Pick up where you left off, and Same rules." loading="lazy"><figcaption><b>Illustration.</b> The handoff: a different AI picks up the same notebook, under the same rules.</figcaption><p class="img-kw">Keywords: Lion Brain, shared AI memory, multi-AI workflow, AI handoff, switching between AIs, pick up where you left off, shared rulebook, context transfer, continuity between AI assistants, multi-agent collaboration, same rules for every AI, AI teamwork, seamless AI switching</p></figure>
+
+<h3>9.1 One afternoon, three AIs, one thread line</h3>
+<p>One afternoon, one piece of work moved between AIs. Threads 9620 to 9655, saved in about three hours, came from three different AIs: 23 from Claude Code, 10 from Codex and 3 from Muse. They did not share a chat window or a vendor. What they shared was the board: the same rules, the same recent threads, and one numbered line that each of them added to in turn. Whichever AI came next could open the last thread by its number and carry on.</p>
+
+<h3>9.2 The 35 dollars</h3>
+<p>Some work ran on rented computers in the cloud. Once, about 35 dollars was lost on three jobs whose machines sat idle or lost their results before they were copied home. The same day this became the first rule in the rulebook: every rented machine gets a copy plan when its job starts, its results are copied home on a schedule and once more at the end, a machine idle for 20 minutes raises an alert and is ended at 40, and each machine carries a helper that ends it even when the person's computer is off. Because the rule is shared, every AI that rents a machine follows it, not only the one that made the mistake.</p>
+
+<h2 id="s10">10. Related work</h2>
+<p>The wish for a personal memory machine is old. Vannevar Bush's Memex [1] imagined a desk storing a person's records, linked by "trails" the person can follow and share; numbered threads are a small, modern trail. Lab notebooks [6] are numbered pages written at the time and never rewritten, and the thread follows the same habits.</p>
+<p>In AI research, MemGPT [2] lets one model manage its own memory in layers, like an operating system. Generative Agents [3] gave simulated characters a stream of memories to retrieve and reflect on. Mem0 [5] pulls out and stores the important facts from conversations for AI agents. These works make one AI remember better. Lion Brain asks a different question: how many different AIs, from different makers, can share one memory that the person owns.</p>
+<p>The Model Context Protocol [4] is an open standard for connecting AI assistants to tools and data. It is how web assistants reach the public version of Lion Brain. MCP supplies the plug; Lion Brain supplies what is on the other end: the threads, the memories and the shared rules.</p>
+
+<h2 id="s11">11. Limits</h2>
+<ul>
+<li><b>One user.</b> Every number here comes from one person's use over about ten weeks. Other people work differently, and a team would need rules about who may read what.</li>
+<li><b>Trust between AIs.</b> An AI's mistake can be passed on to the others as if it were a fact. The rules say saved content is evidence, not orders, but checking still falls to the person.</li>
+<li><b>One AI can overwrite another's note.</b> A thread can only be updated under its own number, but shared notes and rule text can be changed by any AI with the right to write. A careless edit by one AI can undo a careful one by another.</li>
+<li><b>The cost of reading rules.</b> With 216 rules, reading the rulebook at every start costs tokens and time, and a long rulebook is easier to skim than to follow.</li>
+<li><b>Saving is uneven.</b> Coding assistants save through hooks. Web assistants depend on a connector or on remembering, and they saved far fewer threads.</li>
+<li><b>Counts, not quality.</b> We report how much was saved and shared, not how much better the work became.</li>
+</ul>
+
+<h2 id="s12">12. Conclusion</h2>
+<p>The captive feeling comes from one design choice: the memory lives inside the assistant. Move it out, give it to the person, and let every assistant plug in, and the feeling goes away. In about ten weeks, 11 AIs saved 16,527 threads into one memory, and when one ran out or was not the best tool, another picked up the same numbered line and kept going.</p>
+<p>The models will keep changing. The memory, and the rules learned along the way, should stay with the person.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>V. Bush, "As We May Think," <i>The Atlantic Monthly</i>, 1945. <a href="https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/">theatlantic.com</a></li>
+<li>C. Packer, S. Wooders, K. Lin, V. Fang, S. G. Patil, I. Stoica, J. E. Gonzalez, "MemGPT: Towards LLMs as Operating Systems," arXiv:2310.08560, 2023. <a href="https://arxiv.org/abs/2310.08560">arxiv.org/abs/2310.08560</a></li>
+<li>J. S. Park, J. C. O'Brien, C. J. Cai, M. R. Morris, P. Liang, M. S. Bernstein, "Generative Agents: Interactive Simulacra of Human Behavior," arXiv:2304.03442, 2023. <a href="https://arxiv.org/abs/2304.03442">arxiv.org/abs/2304.03442</a></li>
+<li>Anthropic, "Introducing the Model Context Protocol," 2024, and the protocol site. <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a></li>
+<li>P. Chhikara, D. Khant, S. Aryan, T. Singh, D. Yadav, "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory," arXiv:2504.19413, 2025. <a href="https://arxiv.org/abs/2504.19413">arxiv.org/abs/2504.19413</a></li>
+<li>H. M. Kanare, <i>Writing the Laboratory Notebook</i>, American Chemical Society, Washington, DC, 1985.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Never Captive: One Private Memory Shared by Many AIs, So No Single Vendor Holds Your Work," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/lion-brain/paper/</p>
+
+<div class="note"><b>Disclosure.</b> Lion Brain was built and used by its author. No AI maker or other party supported this work. The counts describe one person's use, as stated in Section 11.</div>
+<p class="kw">Keywords: #AIMemory #LionBrain #NeverCaptive #VendorLockIn #LocalFirst #ModelContextProtocol #MultiAgentAI #AIAgents #LongMemory #AIHandoff #OwnYourData #AIInteroperability</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: AI memory and AI agents</h2><ul><li><a href="/poisoned-notes/paper/">Poisoned Notes: keeping planted memories out of an AI</a>. Why saved notes must be treated as data, not orders.</li><li><a href="/delete-means-delete/paper/">Delete Means Delete: proving an AI forgot a fact</a>. What it takes to remove something from an AI's memory for good.</li><li><a href="/never-forget/paper/">Never Forget: continual learning in a small model</a>. Learning new facts without losing old ones.</li><li><a href="/guides/llm-long-memory/">LLM long memory</a>.</li><li><a href="/guides/ai-that-doesnt-forget/">AI that doesn't forget</a>.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
