@@ -1,9 +1,9 @@
 {
  "files": {
   "windows": {
-   "version": 9,
+   "version": 10,
    "url": "https://bennylabs.org/my-prompts/sliders/screen_sliders.pyw",
-   "sha256": "A0A06165CEF7F5C40D6462C632E4679F5F68D52C7B5EAB833D694EFF3691FB9C"
+   "sha256": "1E69F58FBB6999305651CD53A72A79ADE2A23AF1AB9386549497C2B74D3812DB"
   },
   "mac": {
    "version": 2,

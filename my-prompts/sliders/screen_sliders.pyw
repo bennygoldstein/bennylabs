@@ -21,7 +21,32 @@ import zlib
 from ctypes import wintypes as w
 import tkinter as tk
 
-VERSION = "9"
+VERSION = "10"
+
+
+# ---------------------------------------------------------------- taskbar dock (optional)
+# If a small helper writes ~/.taskbar_dock.json (a start x, a gap and an order of bar titles), the bars line up left to right from
+# that x, just right of the taskbar's app icons, instead of sitting against the clock. Without that file nothing changes.
+def taskbar_dock_x(me, width):
+    try:
+        import ctypes as _c, ctypes.wintypes as _w, json as _j, os as _o, time as _t
+        with open(_o.path.join(_o.path.expanduser("~"), ".taskbar_dock.json"), encoding="utf-8") as f_:
+            d = _j.load(f_)
+        if _t.time() - float(d.get("t", 0)) > 20 or me not in d.get("order", []):
+            return None
+        x, gap, u = int(d["x"]), int(d.get("gap", 8)), _c.windll.user32
+        for title in d["order"]:
+            if title == me:
+                break
+            h = u.FindWindowW(None, title)
+            r = _w.RECT()
+            if h and u.IsWindowVisible(h) and u.GetWindowRect(h, _c.byref(r)) and r.right > r.left:
+                x = max(x, r.right + gap)
+        if x + width > int(d.get("limit", 10 ** 9)):
+            return None
+        return x
+    except Exception:
+        return None
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(HERE, "settings.json")
 LOGFILE = os.path.join(HERE, "screen_sliders.log")
@@ -1277,6 +1302,9 @@ class Bar:
         if not g:
             return 0, 0
         tb, rc, right = g
+        dx = taskbar_dock_x("ScreenSliders", self.W)
+        if dx is not None:
+            return dx, rc.t + ((rc.b - rc.t) - self.H) // 2
         return right - self.W - self.px(10), rc.t + ((rc.b - rc.t) - self.H) // 2
 
     # -- drawing
@@ -1502,8 +1530,7 @@ class Bar:
             self.setup_tray()
             self.setup_hooks(tb)
         want = (not self.fullscreen_in_front(tb, rc)) and self.switch_on()
-        x = right - self.W - self.px(10)
-        y = rc.t + ((rc.b - rc.t) - self.H) // 2
+        x, y = self.target_pos()                     # by the clock, or in the taskbar dock when there is one
         if want:
             if not self.visible:
                 user.ShowWindow(self.hwnd, 4)         # SW_SHOWNOACTIVATE
