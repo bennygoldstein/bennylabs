@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Machine Comes Home: How Lion Brain Runs AI Research Jobs</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Every Machine Comes Home: How Lion Brain Runs AI Research Jobs">
+<meta property="og:description" content="How Lion Brain runs AI research jobs on rented machines: a keeper on every machine, gauges and a Watchdog. 958 machines, $1,166, every one ended.">
+<meta property="og:url" content="https://bennylabs.org/run-jobs/paper/">
+<meta property="og:image" content="https://bennylabs.org/run-jobs/paper/hero.jpg">
+<meta property="og:image:alt" content="A row of five glowing rented computer machines on a long wooden workbench, each with a round dial gauge on its front. Two small robots tend the machines, one plugging in a cable and one reading a dial, while a third robot at the end of the row holds a clipboard and ticks the machines off. Labels read Rented machines, Gauges and Keeper.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Every Machine Comes Home: How Lion Brain Runs AI Research Jobs">
+<meta name="twitter:description" content="How Lion Brain runs AI research jobs on rented machines: a keeper on every machine, gauges and a Watchdog. 958 machines, $1,166, every one ended.">
+<meta name="twitter:image" content="https://bennylabs.org/run-jobs/paper/hero.jpg">
+<meta name="description" content="How Lion Brain runs AI research jobs on rented machines: a keeper on every machine, gauges and a Watchdog. 958 machines, $1,166, every one ended.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI research operations, cloud GPU jobs, experiment tracking, MLOps, cost control, idle shutdown, rented GPU machines, results harvesting, job tracking, AI agents, Lion Brain, research ops">
+<meta name="citation_title" content="Every Machine Comes Home: How Lion Brain Runs and Oversees Hundreds of AI Research Jobs on Rented Machines">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:1000px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:1000px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/run-jobs/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Every Machine Comes Home: How Lion Brain Runs and Oversees Hundreds of AI Research Jobs on Rented Machines", "name": "Every Machine Comes Home: How Lion Brain Runs and Oversees Hundreds of AI Research Jobs on Rented Machines", "description": "How Lion Brain runs AI research jobs on rented machines: a keeper on every machine, gauges and a Watchdog. 958 machines, $1,166, every one ended.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-20", "inLanguage": "en", "url": "https://bennylabs.org/run-jobs/paper/", "mainEntityOfPage": "https://bennylabs.org/run-jobs/paper/", "image": "https://bennylabs.org/run-jobs/paper/hero.jpg", "keywords": ["AI research operations", "cloud GPU jobs", "experiment tracking", "MLOps", "cost control", "idle shutdown", "rented GPU machines", "results harvesting", "job tracking", "AI agents", "Lion Brain", "research ops"], "isPartOf": {"@type": "CreativeWorkSeries", "name": "Lion Brain papers"}, "citation": ["https://bennylabs.org/lion-brain/paper/", "https://bennylabs.org/the-brains/paper/"], "about": [{"@type": "Thing", "name": "MLOps"}, {"@type": "Thing", "name": "Cloud computing"}, {"@type": "Thing", "name": "Experiment tracking"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/run-jobs/paper/hero.jpg", "name": "Robots tending rented machines, with a keeper | Benny Labs", "description": "A row of five glowing rented computer machines on a long wooden workbench, each with a round dial gauge on its front. Two small robots tend the machines, one plugging in a cable and one reading a dial, while a third robot at the end of the row holds a clipboard and ticks the machines off. Labels read Rented machines, Gauges and Keeper.", "caption": "A row of five glowing rented computer machines on a long wooden workbench, each with a round dial gauge on its front. Two small robots tend the machines, one plugging in a cable and one reading a dial, while a third robot at the end of the row holds a clipboard and ticks the machines off. Labels read Rented machines, Gauges and Keeper.", "keywords": "Lion Brain, AI research jobs, rented machines, robots tending rented machines, cloud GPU machines, machine gauges, keeper robot with clipboard, experiment fleet, GPU rental, MLOps illustration, parallel AI jobs, job oversight, research operations", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/run-jobs/paper/home.jpg", "name": "Results come home at night | Benny Labs", "description": "At night under a starry sky and a crescent moon, a small robot walks along a winding path carrying an open cardboard box full of glowing papers. Behind it, a glowing machine sits on a hill; ahead, a small house has a lit window. Labels read Results and Home.", "caption": "At night under a starry sky and a crescent moon, a small robot walks along a winding path carrying an open cardboard box full of glowing papers. Behind it, a glowing machine sits on a hill; ahead, a small house has a lit window. Labels read Results and Home.", "keywords": "Lion Brain, AI research jobs, rented machines, results come home, harvesting results, robot carrying results, night run, copy results before deleting, rented machine results, data safety, checkpointing, no lost results, job results pipeline", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/run-jobs/paper/dashboard.jpg", "name": "Gauges and an alarm bell | Benny Labs", "description": "A wooden desk with a large panel of six round dial gauges, one of them in the red zone, and a brass alarm bell on top of the panel ringing. A small robot looks up at the bell. Labels read Gauges and Alarm.", "caption": "A wooden desk with a large panel of six round dial gauges, one of them in the red zone, and a brass alarm bell on top of the panel ringing. A small robot looks up at the bell. Labels read Gauges and Alarm.", "keywords": "Lion Brain, AI research jobs, rented machines, gauges and alarm bell, AI job dashboard, idle alarm, Watchdog, cost gauges, monitoring rented machines, alerting, idle GPU alert, run oversight, robot watching gauges", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/run-jobs/paper/shot-runmap.jpg", "name": "Lion Brain: a live GPU run with its gauges and Run Map | Benny Labs", "description": "Screenshot of a live GPU run on the Lion Brain board: five gauges (Waste, Cost A, Cost B, Jobs, Build), a Run approval checklist (builds, dry runs, proposed jobs, standby, upcoming jobs, CPU lanes, money, launcher, card check), and the GPU Run Map: three rented 48 GB machines with their cost per hour, job bars on a timeline, a Now line, and the queues below.", "caption": "Screenshot of a live GPU run on the Lion Brain board: five gauges (Waste, Cost A, Cost B, Jobs, Build), a Run approval checklist (builds, dry runs, proposed jobs, standby, upcoming jobs, CPU lanes, money, launcher, card check), and the GPU Run Map: three rented 48 GB machines with their cost per hour, job bars on a timeline, a Now line, and the queues below.", "keywords": "Lion Brain, GPU Run Map, AI research jobs, rented GPU machines, run gauges, waste gauge, cost gauge, jobs gauge, build gauge, run approval checklist, cost per hour, job timeline, Shadeform 48 GB cards, AI job oversight", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Every Machine Comes Home explained", "description": "How Lion Brain runs AI research jobs on rented machines: a keeper on every machine, gauges and a Watchdog. 958 machines, $1,166, every one ended.", "thumbnailUrl": "https://bennylabs.org/assets/videos/run-jobs.jpg", "contentUrl": "https://bennylabs.org/assets/videos/run-jobs.mp4", "uploadDate": "2026-12-20T17:20:00-05:00", "duration": "PT2M24S", "keywords": "AI research operations, cloud GPU jobs, experiment tracking, MLOps, cost control, idle shutdown, rented GPU machines, results harvesting, job tracking, AI agents, Lion Brain, research ops", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI research operations</div>
+<main>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/run-jobs.jpg" width="1280" height="720"><source src="/assets/videos/run-jobs.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Every Machine Comes Home in under three minutes: watch it first, then read on.</figcaption></figure>
+<figure class="hero"><img title="Robots tending rented machines, with a keeper | Benny Labs" width="1527" height="1024" src="hero.jpg" alt="A row of five glowing rented computer machines on a long wooden workbench, each with a round dial gauge on its front. Two small robots tend the machines, one plugging in a cable and one reading a dial, while a third robot at the end of the row holds a clipboard and ticks the machines off. Labels read Rented machines, Gauges and Keeper."><p class="img-kw">Keywords: Lion Brain, AI research jobs, rented machines, robots tending rented machines, cloud GPU machines, machine gauges, keeper robot with clipboard, experiment fleet, GPU rental, MLOps illustration, parallel AI jobs, job oversight, research operations</p></figure>
+<div class="kicker">Working paper &middot; AI research operations</div>
+<h1>Every Machine Comes Home: How Lion Brain Runs and Oversees Hundreds of AI Research Jobs on Rented Machines</h1>
+<p class="sub">How one person runs many small experiments at once on rented computers, with a keeper on every machine, gauges on one board, and a rule for every mistake</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Counts taken from the live board and the machine records as the paper was written · The main ideas are given in brief</div>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Research on AI models is done in <b>jobs</b>: one small, honest test with a question, a pass line and a result. A person working alone can run hundreds of them, but only on rented computers, and rented computers fail in quiet, expensive ways. A machine finishes at night and sits idle until morning. A machine reaches its time limit and is deleted with the results still on it. A watcher on the person's own computer dies when that computer restarts, and nobody notices.</p>
+<p>This paper describes how jobs run through <b>Lion Brain</b>, the shared board where several AIs work from one memory. A job is born from an idea and carries its history. Small tests run without asking; larger ones wait for the person. Every rented machine gets a <b>keeper</b> the moment its job starts: its results are copied home every 30 minutes and once more at the end, it is shut off after 40 idle minutes, and a small helper on the machine itself ends it even when the person's computer is off. Gauges, run maps, a job list and a supervising Watchdog show what is happening. Every mistake becomes a written rule.</p>
+<p>In the twelve days of machine records read for this paper, <b>958 rented machines</b> (360 with a graphics card, 598 without) ran for 1,590 machine-hours at a total cost of <b>$1,166</b>, a median of 71 cents per machine. When the records were read, none of the 958 was still running. The board holds <b>4,846 proposed jobs</b> across 38 projects, 4,014 of them tied to an idea.</p>
+<p class="kw"><b>Keywords:</b> AI research operations, cloud GPU jobs, experiment tracking, MLOps, cost control, idle shutdown</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. How a job is born</a></li>
+<li><a href="#s3">3. Where a job runs</a></li>
+<li><a href="#s4">4. The keeper on every machine</a></li>
+<li><a href="#s5">5. How it works, in brief</a></li>
+<li><a href="#s6">6. Overseeing: gauges, run maps, the job list and the Watchdog</a></li>
+<li><a href="#s7">7. Results come home</a></li>
+<li><a href="#s8">8. Results in numbers</a></li>
+<li><a href="#s9">9. Lessons that became rules</a></li>
+<li><a href="#s10">10. Related work</a></li>
+<li><a href="#s11">11. Limits</a></li>
+<li><a href="#s12">12. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Most of the work at Benny Labs is testing. An idea comes up in a conversation with an AI, or in a Roundtable where many AIs answer the same question. Before anyone believes it, it has to be run: on a real model, with a control beside it, and a number that says whether it worked. One idea can need ten such tests. A busy week can need hundreds.</p>
+<p>Those tests run on computers rented by the hour, ordered and ended by the AIs that work on the board. Many jobs can run at once, but every failure costs money: a machine bills whether or not it works, a deleted machine takes its disk with it, and a crashed watcher looks exactly like one with nothing to report.</p>
+<p>The first paper in this series, <a href="/lion-brain/paper/"><i>Never Captive</i></a>, described Lion Brain as a shared memory for many AIs. The second, <a href="/the-brains/paper/"><i>The Brains: The Secret Behind Benny Labs</i></a>, described the Roundtables where ideas are born and rated. This paper is about what comes next: how a job is run, kept and watched until its result is home. It offers:</p>
+<ul>
+<li>A plain set of rules for running many small jobs on rented machines, written so that any AI on the board can follow them.</li>
+<li>The keeper: a copy plan, an idle shutoff and a self-ending helper on every machine, so that results come home and billing stops even when nobody is watching.</li>
+<li>Real counts from the machine records and the board, and the losses that taught each rule.</li>
+</ul>
+
+<h2 id="s2">2. How a job is born</h2>
+<h3>2.1 No job without an idea and its history</h3>
+<p>A job begins as a <b>proposed job</b>, posted on the board by the person or by an AI. Most come out of a Roundtable, where every AI that rates an idea may also propose a test of it; others come from a chat or from an earlier result.</p>
+<p>The board refuses a proposed job that has no idea or no history: why the job was made and what its answer will change. Early on, hundreds of jobs ran with no idea on file, and later nobody could say what they had been for. Today 4,014 of the 4,846 proposed jobs are tied to an idea; the older rest sit under a "No idea" chip, never guessed.</p>
+<h3>2.2 A claim and a pass line</h3>
+<p>Before a built job runs, it must say what it is testing and what number decides it. The scorer holds a pass line: a threshold, a set of bars, or a clear pass and fail. A job that only counts something says so, rather than pretending to a verdict. A program reads every waiting job's scorer and raises an alert for any job with no pass line.</p>
+<h3>2.3 A job is one bar</h3>
+<p>On the board, a job is one bar with its number. It opens in place and holds the idea it tests, the proposal, the build, the result and the job's own chat. It moves from Proposed Jobs to Jobs Ran, marked Positive, Negative or Inconclusive; while it is running, its icon pulses wherever it appears.</p>
+<h3>2.4 Packs of jobs</h3>
+<p>A Roundtable can propose dozens of jobs, many of them near-copies. Before anything is built they are merged, and each is checked against earlier runs; a repeat is closed with the job that already answered it. The rest are grouped into packs that share a model or a machine type. Within a pack, a rerun needs no new approval.</p>
+<h3>2.5 When a job runs without asking, and when it waits</h3>
+<p>Waiting for approval stalls the work, so the rules set money lines:</p>
+<table><caption><b>Table 1. When a job runs by itself, and when it waits for the person.</b></caption>
+<tr><th>Job</th><th>What happens</th></tr>
+<tr><td>A light test on the person's own computer</td><td>Runs at once</td></tr>
+<tr><td>A job estimated under 5 dollars</td><td>Runs at once, on the AI's own judgment, and is reported afterwards</td></tr>
+<tr><td>A job proposed in a Roundtable, under 10 dollars, with the Roundtable's jobs together under 50 dollars</td><td>Runs at once</td></tr>
+<tr><td>Rentals the board makes by itself</td><td>Allowed up to a daily limit that the board meters; it warns at 80% and stops at 100%</td></tr>
+<tr><td>Anything over these lines, deleting data, or publishing</td><td>Waits for the person's word</td></tr>
+</table>
+<p>The money lines never remove the guards. A job that runs without asking still gets an estimate first, a keeper on its machine (Section 4), and its result booked on the board.</p>
+
+<h2 id="s3">3. Where a job runs</h2>
+<h3>3.1 Local runs and rented machines</h3>
+<p>A job run on the person's own computer is a <b>local run</b>: a cheap screen of logic or a dry run, always labelled as such. Anything that needs a graphics card waits for a rented machine.</p>
+<p>A firmer rule followed: <b>the person's computer does no heavy calculation.</b> Tests, builds, scoring and model runs all go to a rented machine. The person's computer only reads and writes small files and talks to the board, so a job never dies because he shut it down.</p>
+<h3>3.2 A graphics job must use the graphics card</h3>
+<p>In one early run, only five of the graphics jobs actually loaded a model onto the card; the rest were simulations, with a median real time of 0.6 minutes against an estimate of 45. Now every build is checked for real calls to the card before one is rented, and estimates come from the build's own dry run.</p>
+<h3>3.3 A memory budget before renting</h3>
+<p>Each graphics job gets a written memory budget: every model part on the card, the peak of the heaviest step and what the test adds, plus 20% spare. A smoke test then runs the whole path at full size to the last step. On one video job it ran out of memory at the final step on a 46 GB card, which cost five minutes, not a night.</p>
+<h3>3.4 Many jobs at once, each on its own machine</h3>
+<p>Time matters more than a small price difference, so jobs run side by side, each on its own machine, on the fastest machine that fits. On the busiest day, 400 machines were rented, each watched the same way.</p>
+<p>Big machines bring a trap: an eight-card rental bills for all eight until its last job ends. Once, a two-hour soak test kept such a machine alive on one card while seven sat idle. Runs are now planned <b>like Tetris</b>: enough jobs with honest estimates to fill every card and finish together, long jobs first, and filler jobs ready. An idle card is priority number one; if one would wait more than 20 minutes, it runs a filler or the machine is ended.</p>
+<h3>3.5 Two-machine jobs</h3>
+<p>For a two-machine job, the second is rented only after the first is set up and tested. From a new seller, one card is ordered first; once, five cards from two new sellers were ordered at once and all five failed the driver check.</p>
+
+<h2 id="s4">4. The keeper on every machine</h2>
+<p>The rules in this section come first in the rulebook, ahead of every other rule. Its title says what they are for: <b>rented machines never lose results or sit idle.</b></p>
+<h3>4.1 The copy plan, written when the job starts</h3>
+<p>The moment a job starts on a rented machine, the machine's record on the board gets a <b>harvest block</b>. It names the results folder, which files to bring home (or all of them, minus model weights), the finish marks the job will write, and whether to end the machine at the finish. A program at home, the <b>harvest watch</b>, copies the results home every 30 minutes, so partial results survive anything. When a finish mark appears, it copies once more and ends the machine.</p>
+<h3>4.2 Forgotten machines are caught</h3>
+<p>The <b>stray watch</b> compares what the cloud says is rented with the board's records. A machine running 15 minutes with no harvest block raises an alert; at 30 it is signed up by default. An unknown machine is raised for the person at once, and no machine outlives 11 hours unless a long run was approved.</p>
+<h3>4.3 Idle shutoff</h3>
+<p>A machine is idle when it has no card work, no model in memory, almost no processor load and no downloads; a machine still installing reads as "warming up". After 20 idle minutes an alert is raised. After 40, the results are copied once more and the machine is ended.</p>
+<h3>4.4 Every machine ends itself</h3>
+<p>Everything above lives on the person's computer, which can restart or be switched off. So every machine also carries a small <b>self-end helper</b>, installed by the harvest watch. It ends the machine through the cloud's delete call in three cases:</p>
+<ul>
+<li><b>The finish mark appears.</b> It waits up to 30 minutes for the person's computer to copy the results, then ends the machine.</li>
+<li><b>The machine has been idle for 40 minutes.</b></li>
+<li><b>The machine reaches its hour limit:</b> 12 hours, or the approved time of a long run.</li>
+</ul>
+<p>At the hour limit, the helper waits up to 15 minutes for one last copy, and the harvest watch makes an extra copy in the last 25 minutes. Every job has its own stop timer below the machine's limit, and saves each answer as it arrives.</p>
+<p>A newer step lets a machine send its own results to an online drop, checking each part's fingerprint, so it can end within a minute even with the person's computer off. The helper was tested with no help from home and deleted itself on schedule; it restarts after a reboot, and the harvest watch checks every 30 minutes that it is armed.</p>
+<h3>4.5 A kill timer on the box, never a shutdown</h3>
+<p>A plain shutdown timer was tried first. On two clouds it rebooted the machines instead of ending them: three runs were cut short and billing went on. Now a machine is never shut down from inside; it ends only through the cloud's delete call. A run's time limit is its measured speed plus 50 percent.</p>
+<h3>4.6 Watchers must raise an alarm</h3>
+<p>A watcher that swallows its own errors is no watcher. Once, a script hit one unusual byte in a machine's output and failed every check from then on while it kept looping. Now an error stops the waiter and raises it, and three failed checks in a row raise an alert. The rulebook puts it in one line: <b>a helper that is waiting is not watching.</b></p>
+<h3>4.7 Never reach into an ended machine</h3>
+<p>A deleted machine's network address may go to the next machine within minutes. Once, a restart sent to an ended job's old address landed on a new machine; two jobs ran on one machine and spoiled 25 minutes of timing. Helpers now refuse to connect to any machine whose record says it has ended.</p>
+<h3>4.8 Every machine counts</h3>
+<p>The keeper rules cover machines already running, but a running job is never restarted just to apply a rule. The watchers must always be running; the Watchdog (Section 6.4) restarts them. A run is not finished until an account sweep lists every rented machine and says clean, working or drain; a drain is fixed first.</p>
+<figure><img title="Results come home at night | Benny Labs" width="1527" height="1024" src="home.jpg" alt="At night under a starry sky and a crescent moon, a small robot walks along a winding path carrying an open cardboard box full of glowing papers. Behind it, a glowing machine sits on a hill; ahead, a small house has a lit window. Labels read Results and Home." loading="lazy"><figcaption><b>Illustration.</b> The keeper's whole job: the results come home, even at night, before the machine is ended.</figcaption><p class="img-kw">Keywords: Lion Brain, AI research jobs, rented machines, results come home, harvesting results, robot carrying results, night run, copy results before deleting, rented machine results, data safety, checkpointing, no lost results, job results pipeline</p></figure>
+
+<h2 id="s5">5. How it works, in brief</h2>
+<p>An idea on the board gets a proposed job with its history and a pass line. If the job is light, it runs at home; otherwise its cost is estimated. Under the money line, it is built and run at once; over it, it waits for the person. A machine of the right size is rented, and the moment the job starts, the machine's record gets its copy plan and the machine gets its self-end helper. Results come home every 30 minutes. The job writes a finish mark; the results are copied one last time; the machine ends itself. The result is booked on the job's bar with its colour, its numbers and a plain summary, and the idea's rating moves. Whatever went wrong along the way becomes a rule before the day ends.</p>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+
+<h2 id="s6">6. Overseeing: gauges, run maps, the job list and the Watchdog</h2>
+<p>The person does not sit and watch machines. What he needs must be visible at a glance, in four views.</p>
+<figure><img title="Gauges and an alarm bell | Benny Labs" width="1527" height="1024" src="dashboard.jpg" alt="A wooden desk with a large panel of six round dial gauges, one of them in the red zone, and a brass alarm bell on top of the panel ringing. A small robot looks up at the bell. Labels read Gauges and Alarm." loading="lazy"><figcaption><b>Illustration.</b> Gauges for what is normal, an alarm for what is not.</figcaption><p class="img-kw">Keywords: Lion Brain, AI research jobs, rented machines, gauges and alarm bell, AI job dashboard, idle alarm, Watchdog, cost gauges, monitoring rented machines, alerting, idle GPU alert, run oversight, robot watching gauges</p></figure>
+<h3>6.1 The gauges</h3>
+<p>Each run has a row of dials with real numbers only: machines up, money spent, money wasted on idle cards, idle time, cost per hour now, and jobs done. The idle gauges matter most, because idle time is the waste actually paid for. Each job has a card whose circle shows its state: blue running, green passed, red failed, grey waiting, yellow for a decision. A row of gauges per model shows its claims, and turns green only from green jobs.</p>
+<h3>6.2 The run map</h3>
+<p>Every run is planned on a <b>run map</b>: one row per machine, time left to right, one bar per job. Before a run the bars are grey and fitted like a puzzle, so wasted time shows before anything is paid; nothing is rented until the person says go. Once live, the map shows what really happened:</p>
+<ul>
+<li>Each job sits at its <b>exact</b> start and end time, on the machine that really ran it.</li>
+<li>A running job is striped light blue and reaches its expected finish, past the moving "Now" line; a finished one is green, dark red or amber.</li>
+<li>Bars never overlap, every bar opens its job, and an ended machine shows a red X.</li>
+</ul>
+<p>Each rule came from a real complaint, such as a running bar that looked finished or two jobs drawn on top of each other.</p>
+<figure><a href="shot-runmap.jpg" target="_blank" rel="noopener"><img title="Lion Brain: a live GPU run with its gauges and Run Map | Benny Labs" src="shot-runmap.jpg" alt="Screenshot of a live GPU run on the Lion Brain board: five gauges (Waste, Cost A, Cost B, Jobs, Build), a Run approval checklist (builds, dry runs, proposed jobs, standby, upcoming jobs, CPU lanes, money, launcher, card check), and the GPU Run Map: three rented 48 GB machines with their cost per hour, job bars on a timeline, a Now line, and the queues below." width="1600" height="1193" loading="lazy"></a><figcaption><b>A live run on the board.</b> At the top, five gauges: waste (money spent on idle or setup time), the cost of the quick A jobs and the full B jobs against their plan, jobs complete and left, and builds made before anything is rented. Under them, the run-approval checklist: builds, dry runs, proposed jobs, standby, upcoming jobs, CPU lanes, money, launcher and card check, each ticked before the run may start. Below, the GPU Run Map: one row per rented machine with its price per hour, each job as a bar on a timeline with its expected length and cost, and a white Now line. The queues of upcoming and full jobs sit underneath.</figcaption><p class="img-kw">Keywords: Lion Brain, GPU Run Map, AI research jobs, rented GPU machines, run gauges, waste gauge, cost gauge, jobs gauge, build gauge, run approval checklist, cost per hour, job timeline, Shadeform 48 GB cards, AI job oversight</p></figure>
+<h3>6.3 Every job recorded</h3>
+<p>Every job is tracked, even the ones that fail, so something is learned from each. When a job ends, however it ends, its result and lesson are posted on its bar. It also gets a <b>job card</b> with its numbers as light text and a plain-English <b>summary</b> written only from its own files. Its complete files go to a compact run archive, with a receipt listing every file and its fingerprint.</p>
+<h3>6.4 The Watchdog</h3>
+<p>The <b>Watchdog</b> is Lion Brain's supervising body: a program plus every AI. Every five minutes the program checks that the board and helpers are alive, that no run has stalled, that no machine is over a day old and that no waiting job lacks a pass line. It restarts the watchers by itself and posts each finding once. Alerts are fixed at once, except where a fix needs money, deleting or publishing, and a mistake is closed only when a check exists that catches it.</p>
+<h3>6.5 Every snag gets a rule</h3>
+<p>One standing rule ties all of this together: <b>every snag gets a rule.</b> Whatever goes wrong is fixed at its cause the same day, gets a written rule so it cannot repeat, and is followed until the fix is proven. A lesson that lives only in a chat is not learned. Of the board's 67 numbered rules, 59 are about runs, jobs or machines.</p>
+<p>A second rule: <b>stuck is never where a job ends.</b> A stuck job is fixed and requeued while a fitting machine is still rented, booked as its real result, closed as a repeat, or made smaller. A lost run is restarted at once on a new machine.</p>
+
+<h2 id="s7">7. Results come home</h2>
+<p>A result counts only once it is on the person's computer. Until then, it is reported as nothing. When it lands, it goes to three places. The job's bar gets its colour and its numbers, and the job's chat gets a "results are in" post with the verdict, the real time against the estimate, the machine and whether a real model ran. The idea the job tested gets the result, so its rating can move. And the Ledger, where every AI rates every idea on the same scales, uses those results when the AIs rate again; the Ledger itself is described in <a href="/the-brains/paper/"><i>The Brains</i></a>.</p>
+<p>Real times correct the next estimates, a new question becomes a new proposed job with the old one as its history, and a failed test is kept as carefully as a pass.</p>
+
+<h2 id="s8">8. Results in numbers</h2>
+<p>The machine counts below come from the board's own record of every rented machine, read without changing anything as this paper was written. The records cover the twelve days since the keeper rules took their present form. Job counts come from the board's projects.</p>
+<table><caption><b>Table 2. Rented machines in the records.</b></caption>
+<tr><th>Measure</th><th>Count</th></tr>
+<tr><td>Rented machines</td><td>958</td></tr>
+<tr><td>With a graphics card · without</td><td>360 · 598</td></tr>
+<tr><td>Machine-hours</td><td>1,590</td></tr>
+<tr><td>Total cost</td><td>$1,166.20 (graphics machines $637.23, others $528.97)</td></tr>
+<tr><td>Median cost per machine · median time per machine</td><td>71 cents · about 1 hour</td></tr>
+<tr><td>Machines that cost under $5 · under $1</td><td>936 · 550</td></tr>
+<tr><td>Most expensive single machine</td><td>$22.96</td></tr>
+<tr><td>Busiest day</td><td>400 machines</td></tr>
+<tr><td>Machines with a copy plan (harvest block)</td><td>927 (96.8%)</td></tr>
+<tr><td>Machines with the self-end helper armed</td><td>904 (94.4%)</td></tr>
+<tr><td>Machines ended on their finish mark</td><td>723</td></tr>
+<tr><td>Machines ended by the idle shutoff</td><td>2</td></tr>
+<tr><td>Machines still running when the records were read</td><td>0</td></tr>
+<tr><td>Different jobs named on the machines</td><td>306</td></tr>
+</table>
+<table><caption><b>Table 3. Jobs on the board.</b></caption>
+<tr><th>Measure</th><th>Count</th></tr>
+<tr><td>Proposed jobs, across 38 projects</td><td>4,846</td></tr>
+<tr><td>Tied to an idea</td><td>4,014 (82.8%)</td></tr>
+<tr><td>With a clear recorded verdict: passed · failed · partly passed</td><td>770 · 382 · 313</td></tr>
+<tr><td>Cancelled by the person</td><td>34</td></tr>
+<tr><td>Posts in job chats (main project)</td><td>6,042</td></tr>
+<tr><td>Numbered runs kept in the compact run archive</td><td>28</td></tr>
+<tr><td>Job cards · plain-English job summaries · file receipts</td><td>346 · 346 · 354</td></tr>
+<tr><td>Numbered board rules about runs, jobs or machines</td><td>59 of 67</td></tr>
+</table>
+<p>Three things stand out. Most machines are small and short: half cost under 71 cents, and 98% cost under five dollars, which is why the five-dollar line lets work flow without asking. Coverage is complete where it counts: the 31 machines with no copy plan were all orders that never came up, with no address to reach, and together they cost 11 cents. Every machine that came up had a copy plan. And the verdicts are honest: about a quarter of the clear verdicts are failures and a fifth are partial, and every one of them is kept.</p>
+<p>The verdicts are written in several styles, so their counts are a careful reading, not a clean field.</p>
+
+<h2 id="s9">9. Lessons that became rules</h2>
+<p>Every rule in Section 4 was paid for. These are the losses behind them, in brief.</p>
+<table><caption><b>Table 4. What went wrong, and the rule that followed.</b></caption>
+<tr><th>What went wrong</th><th>Cost</th><th>The rule now</th></tr>
+<tr><td>Three jobs on two machines lost everything. Their records were named in a way the watchers did not look for, and one watcher failed every check on a text decoding error while it kept looping. One machine ran nearly eight hours and was deleted at its money cap with every result on it.</td><td>About $35</td><td>The first rule in the rulebook: a copy plan on every machine, a stray watch for unlisted machines, idle shutoff, and an alarm after three failed checks.</td></tr>
+<tr><td>One job was lost twice: first a money cap ended it mid-run, then it finished at night with no one collecting, and its cap deleted it with the files.</td><td>About $14</td><td>Results are copied home on a schedule, not only at the end; caps are set from the estimate.</td></tr>
+<tr><td>An operating system update restarted the person's computer at night and killed the watchers. The machine finished two hours later and idled for three more at a high hourly price.</td><td>About $50 against a $40 cap</td><td>Every machine ends itself, with or without the person's computer.</td></tr>
+<tr><td>A shutdown timer inside a machine rebooted it instead of ending it.</td><td>Three runs cut short, billing went on</td><td>Never shut down from inside; end only through the cloud's delete.</td></tr>
+<tr><td>A machine reached its hour limit and deleted itself between two copies; one running arm of a job was lost.</td><td>One arm of results</td><td>At the limit, wait for a last copy; copy once more before the limit; each job stops itself first.</td></tr>
+<tr><td>A copy plan listed file patterns, which the watch reads as exact names. Nothing matched, the machines ended on their finish mark, and the test had to be run again.</td><td>About $2.50 and a rerun</td><td>Copy everything, or exact names only; confirm the first copy lands.</td></tr>
+<tr><td>A small sandbox machine was ordered, its address never saved, and nothing saw it.</td><td>$37.74 over almost three days</td><td>No machine outlives 11 hours by itself; an unknown machine is raised at once; a daily list of machines older than a day.</td></tr>
+<tr><td>A change to how a long run's hour limit was counted ended a long approved run at once.</td><td>About $18.50 of work</td><td>Before changing a running machine's limit, list every live machine against the new limit and dry-run the change.</td></tr>
+<tr><td>A finished machine sat idle for six hours because its copy plan was set never to end it.</td><td>About $1.50</td><td>Never a copy-only plan; a finished machine with its results home is ended in the same turn.</td></tr>
+<tr><td>A fail mark started the end countdown; deleting the mark did not stop it, and the machine ended during a rerun.</td><td>Results saved from a half-finished copy</td><td>After any fail mark, re-arm the helper or use a new machine before rerunning.</td></tr>
+<tr><td>A stopped rental loop kept running in the background and resumed an old machine.</td><td>About $16 an hour until spotted</td><td>After stopping any loop, check that no part of it is still running.</td></tr>
+</table>
+<p>Two patterns run through the table. First, every stop that lived only on the person's computer eventually failed, so the last stop now lives on the machine. Second, most losses came from a watcher that could not see something, not from a watcher that saw it and did nothing. That is why the rules care so much about naming, alarms and checking the watchers themselves.</p>
+
+<h2 id="s10">10. Related work</h2>
+<p>Experiment trackers such as MLflow [1] and Weights &amp; Biases [2] record each run's settings and metrics. Job schedulers such as Slurm [3] place work on clusters. The advice for spot machines, which can be taken back at any time, matches ours: save often and assume the machine can vanish [4]. Sculley and colleagues described the hidden costs around machine learning systems [5].</p>
+<p>Lion Brain differs in three ways. It is built for one person and many AIs, so its rules are plain words every AI reads. It treats every rented machine as short-lived, so results leave on a schedule and the machine ends itself. And it ties every job to an idea and every mistake to a rule.</p>
+
+<h2 id="s11">11. Limits</h2>
+<ul>
+<li><b>One person, one board.</b> These counts come from one person's work. A team would need rules on who may rent and who may end machines.</li>
+<li><b>A short window of records.</b> The machine counts cover twelve days in the current record form. Earlier runs, with their own costs and losses, are not in Table 2.</li>
+<li><b>Messy verdicts.</b> Verdicts were written in several styles over time, and the counts in Table 3 are a careful reading, not a clean field.</li>
+<li><b>The rules grow.</b> A long rulebook is easier to skim than to follow; the Watchdog's checks matter because they do not rely on reading.</li>
+<li><b>Some losses are still possible.</b> A machine that dies with its results unsent loses the last 30 minutes of work. The online drop narrows that gap but does not close it.</li>
+<li><b>Counts, not quality.</b> We report how jobs ran and were kept, not whether each test was well designed.</li>
+</ul>
+
+<h2 id="s12">12. Conclusion</h2>
+<p>Small experiments on rented machines are cheap per job and expensive in their quiet failures. The answer in Lion Brain is a set of plain rules every AI follows, backed by checks that do not depend on memory. Every job has an idea, a history and a pass line. Every machine has a keeper, and the last keeper lives on the machine itself. Every result comes home before it is reported. And every mistake becomes a rule the same day.</p>
+<p>In the twelve days of records read for this paper, 958 machines were rented and every one of them was ended. That is the whole point: the machines are rented, the results come home.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>M. Zaharia, A. Chen, A. Davidson, et al., "Accelerating the Machine Learning Lifecycle with MLflow," <i>IEEE Data Engineering Bulletin</i>, 41(4), 2018. <a href="https://mlflow.org/">mlflow.org</a></li>
+<li>L. Biewald, "Experiment Tracking with Weights and Biases," 2020. <a href="https://wandb.ai/">wandb.ai</a></li>
+<li>A. B. Yoo, M. A. Jette, M. Grondona, "SLURM: Simple Linux Utility for Resource Management," <i>Job Scheduling Strategies for Parallel Processing</i>, Springer, 2003. <a href="https://slurm.schedmd.com/">slurm.schedmd.com</a></li>
+<li>Amazon Web Services, "Best practices for EC2 Spot," documentation. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html">docs.aws.amazon.com</a></li>
+<li>D. Sculley, G. Holt, D. Golovin, et al., "Hidden Technical Debt in Machine Learning Systems," NeurIPS, 2015. <a href="https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems">papers.nips.cc</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Every Machine Comes Home: How Lion Brain Runs and Oversees Hundreds of AI Research Jobs on Rented Machines," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/run-jobs/paper/</p>
+
+<div class="note"><b>Disclosure.</b> Lion Brain and its job rules were built and used by the author. No cloud seller, AI maker or other party supported this work. The counts describe one person's use, as stated in Section 11.</div>
+<p class="kw">Keywords: #LionBrain #MLOps #CloudGPU #ExperimentTracking #AIResearch #CostControl #IdleShutdown #ResultsComeHome #EverySnagGetsARule #AIAgents #RentedMachines #ResearchOps</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Lion Brain</h2><ul><li><a href="/lion-brain/paper/">Never Captive: one brain shared by many AIs</a>. The shared memory every job is recorded in.</li><li><a href="/the-brains/paper/">The Brains: The Secret Behind Benny Labs</a>. How Roundtables give birth to ideas and jobs.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs leads tested research in <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a>, <a href="/close-rule/paper/">reasoning efficiency</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
