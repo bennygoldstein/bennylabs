@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reduce LLM Token Usage: Short Road Benchmark Results</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Reduce LLM Token Usage: Short Road Benchmark Results">
+<meta property="og:description" content="Short Road: tokens per right answer for a thinking AI fell from 16,077 to a record 1,163 with 93.8% right, misses charged. Why a miss charge was needed.">
+<meta property="og:url" content="https://bennylabs.org/short-road/paper/">
+<meta property="og:image" content="https://bennylabs.org/short-road/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot with a map stands at the foot of a hill where a long road winds back and forth many times before a short straight stretch reaches a glowing flag. Labels read: Long winding road, Short road, Right answer.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reduce LLM Token Usage: Short Road Benchmark Results">
+<meta name="twitter:description" content="Short Road: tokens per right answer for a thinking AI fell from 16,077 to a record 1,163 with 93.8% right, misses charged. Why a miss charge was needed.">
+<meta name="twitter:image" content="https://bennylabs.org/short-road/paper/hero.jpg">
+<meta name="description" content="Short Road: tokens per right answer for a thinking AI fell from 16,077 to a record 1,163 with 93.8% right, misses charged. Why a miss charge was needed.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Short Road: Fewer Tokens per Right Answer, and Why the Score Needed a Miss Charge">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/short-road/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Short Road: Fewer Tokens per Right Answer, and Why the Score Needed a Miss Charge", "name": "Short Road: Fewer Tokens per Right Answer, and Why the Score Needed a Miss Charge", "description": "Short Road: tokens per right answer for a thinking AI fell from 16,077 to a record 1,163 with 93.8% right, misses charged. Why a miss charge was needed.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/short-road/paper/", "mainEntityOfPage": "https://bennylabs.org/short-road/paper/", "image": "https://bennylabs.org/short-road/paper/hero.jpg", "keywords": ["reduce llm token usage", "tokens per correct answer", "reasoning efficiency", "llm overthinking", "thinking tokens", "token cost per answer", "Qwen3.5-9B benchmark", "llm benchmark design", "reward hacking a benchmark", "cost of wrong answers", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Token reduction"}, {"@type": "Thing", "name": "Reasoning efficiency"}, {"@type": "Thing", "name": "Benchmark design"}, {"@type": "Thing", "name": "Small language models"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/short-road/paper/hero.jpg", "name": "Short Road: reduce llm token usage, tokens per correct answer (hero illustration) | Benny Labs", "description": "A small robot with a map stands at the foot of a hill where a long road winds back and forth many times before a short straight stretch reaches a glowing flag. Labels read: Long winding road, Short road, Right answer.", "caption": "A small robot with a map stands at the foot of a hill where a long road winds back and forth many times before a short straight stretch reaches a glowing flag. Labels read: Long winding road, Short road, Right answer.", "keywords": "reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/short-road/paper/shortcut.jpg", "name": "Short Road: reduce llm token usage, tokens per correct answer (shortcut illustration) | Benny Labs", "description": "A small robot keeps only the easy question cards and drops the heavy hard ones into a basket, while a scoreboard on the wall smiles. Labels read: Easy questions, Hard ones skipped, Looks cheap.", "caption": "A small robot keeps only the easy question cards and drops the heavy hard ones into a basket, while a scoreboard on the wall smiles. Labels read: Easy questions, Hard ones skipped, Looks cheap.", "keywords": "reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/short-road/paper/scale.jpg", "name": "Short Road: reduce llm token usage, tokens per correct answer (scale illustration) | Benny Labs", "description": "A balance scale holds a small stack of paper tokens on one side and a heavy iron question mark on the other, while a small robot watches it tip. Labels read: Tokens written, Miss charge, Fair score.", "caption": "A balance scale holds a small stack of paper tokens on one side and a heavy iron question mark on the other, while a small robot watches it tip. Labels read: Tokens written, Miss charge, Fair score.", "keywords": "reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/short-road/paper/sealed.jpg", "name": "Short Road: reduce llm token usage, tokens per correct answer (sealed illustration) | Benny Labs", "description": "A small robot sits at a desk with an open stack of practice papers, a stack sealed in an envelope with red wax and a new stack tied with string. Labels read: Practice set, Sealed set, Fresh check.", "caption": "A small robot sits at a desk with an open stack of practice papers, a stack sealed in an envelope with red wax and a new stack tied with string. Labels read: Practice set, Sealed set, Fresh check.", "keywords": "reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Token reduction and reasoning efficiency</div>
+<main>
+<figure class="hero"><img title="Short Road: reduce llm token usage, tokens per correct answer (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot with a map stands at the foot of a hill where a long road winds back and forth many times before a short straight stretch reaches a glowing flag. Labels read: Long winding road, Short road, Right answer." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, reduce LLM token usage, tokens per correct answer, reasoning efficiency, LLM overthinking, thinking tokens, short road, thinking AI, word problems, watercolor illustration, AI efficiency benchmarks, efficient AI</p></figure>
+<div class="kicker">Working paper &middot; Token reduction and reasoning efficiency</div>
+<h1>Short Road: Fewer Tokens per Right Answer, and Why the Score Needed a Miss Charge</h1>
+<p class="sub">A thinking AI on hidden word problems, from about 10,900 tokens per right answer to 456, and then to a fair record of 1,163 with 93.8% right</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 9 to 14, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/reduce-llm-token-usage/">reducing LLM token usage</a>, <a href="/prizes/short-road/">the Short Road benchmark</a>, <a href="/records/">AI efficiency records</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Thinking models often think far longer than they need to. Every extra token costs time, money and power, and sometimes the model thinks so long that it runs out of room and never answers. Short Road measures this with one number: how many tokens a thinking model writes for each right answer, on hidden whole-number word problems. The model is the open Qwen3.5-9B, with its weights unchanged.</p>
+<p>The plain model wrote about <b>10,900 tokens per right answer</b> (10,892 in the run that set the first big record) and finished only about 6 answers in 10. In the first run, every answer it did finish was right. In two days the score under the first rule fell to <b>456 tokens per right answer</b>. But that entry got only <b>57.7%</b> right, about the same as the plain model. A test of the rule showed why this was a problem: answering only the easiest kind of question scored 141 with 6.2% right.</p>
+<p>So the score was changed. Since December 11, 2026, every wrong, unfinished or skipped answer adds a miss charge of <b>8,192 tokens</b>, the longest answer allowed. Under this rule the plain model scores <b>16,077</b>, the old 456 entry scores 6,470, and the record is <b>1,163 with 93.8% right</b> (563 of 600), set on December 14, 2026 and checked again on a fresh hidden set at 1,141. That is 93% below the plain model.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A thinking model writes out its reasoning before it answers. That helps on hard questions, but it costs a lot. The model circles, checks the same step again and keeps going after it already has the answer. Every token costs time, money and electricity. Sometimes the model thinks for so long that it hits its limit and never answers at all.</p>
+<p>Short Road asks one plain question: how cheap can one right answer get? We gave an open thinking model, Qwen3.5-9B, a set of hidden whole-number word problems and counted every token it wrote. The score is tokens per right answer. Lower is better.</p>
+<p>This paper tells two stories, and it keeps them apart because they use two different scoring rules.</p>
+<ul>
+<li><b>The climb down under the first rule.</b> Tokens divided by right answers fell from about 10,900 for the plain model to 456 in two days. We show each step and what the model got right at each step.</li>
+<li><b>Why the first rule broke, and the fix.</b> The 456 entry missed 4 answers in 10. A rule that counts only right answers rewards dropping hard questions. We show the test that proved it, the miss charge that closed the gap, and the records set after it, down to 1,163 with 93.8% right.</li>
+<li><b>Honest numbers on noise.</b> We report how much the same entry moves from run to run, and how records are checked on sealed and fresh hidden questions.</li>
+</ul>
+<p>The full public rules, the practice set and the scoring program are on the <a href="/prizes/short-road/">Short Road benchmark page</a>.</p>
+
+<h2 id="s2">2. The test</h2>
+<p>Table 1 gives the test in short form.</p>
+<table><caption><b>Table 1. The Short Road test at a glance.</b></caption>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>The model</td><td>Qwen3.5-9B, an open thinking model, with its weights unchanged. No second model may help.</td></tr>
+<tr><td>The questions</td><td>Whole-number word problems and number puzzles of 15 kinds: shopping sums, travel times, ages, counting, remainders, digit puzzles, paths on a grid and more. A program writes each question and works out its answer, so every question has one clear right answer.</td></tr>
+<tr><td>What counts as right</td><td>The final number in a box at the end of the answer, matching the program's answer. An unfinished answer counts as wrong.</td></tr>
+<tr><td>The limit</td><td>8,192 tokens per question, all tries together.</td></tr>
+<tr><td>What is counted</td><td>Every token the model writes: its thinking, its answer, second tries and text that is thrown away.</td></tr>
+<tr><td>Runs</td><td>200 questions, each answered 3 times with different random seeds: 600 answers per score.</td></tr>
+<tr><td>Hidden tests</td><td>A public practice set for trying ideas. Records are scored on a sealed set made by the same program with a secret seed, then run again on a fresh hidden set before posting.</td></tr>
+<tr><td>Machine</td><td>One rented graphics card per run, with the same public scoring program.</td></tr>
+</table>
+<figure><img title="Short Road: reduce llm token usage, tokens per correct answer (sealed illustration) | Benny Labs" src="sealed.jpg" alt="A small robot sits at a desk with an open stack of practice papers, a stack sealed in an envelope with red wax and a new stack tied with string. Labels read: Practice set, Sealed set, Fresh check." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> How a record is checked. Practice is public, the record is scored on a sealed set, and a fresh hidden set is run before posting.</figcaption><p class="img-kw">Keywords: Benny Labs, sealed test set, hidden test questions, fresh check, benchmark integrity, tokens per correct answer, LLM benchmark design, Qwen3.5-9B benchmark, reasoning efficiency, watercolor illustration, efficient AI, AI efficiency benchmarks</p></figure>
+<p><b>Two scoring rules.</b> From December 9, 2026 until the change on December 11, the score was all tokens written divided by right answers. We call this the first rule. On December 11, 2026 the rule changed. The score is now all tokens written, plus a miss charge of 8,192 tokens for every wrong, unfinished or skipped answer, divided by right answers. We call this the miss-charge rule. Every score in this paper says which rule it belongs to. The two are not on the same scale. The plain model scored 10,305 under the first rule and 16,077 under the miss-charge rule in the same run.</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 What the plain model does</h3>
+<p>In the first run, 1,200 answers from the plain model, every answer it finished was right: 668 of 668. The other 532 were still thinking when they hit the 8,192-token limit. On these questions the model is not short of skill. It is short of a way to stop.</p>
+<p>The plain model's score under the first rule moved between runs. On the sealed set it scored 10,228, 10,656, 10,892, 10,730 and 10,305 in five runs, with 56.3% to 58.7% right. The "about 10,900" starting point in this paper is the 10,892 from the run that set the 3,638 record.</p>
+
+<h3>3.2 The climb down under the first rule</h3>
+<p>Figure 1 and Table 2 show each record under the first rule. Each was measured on the sealed set, in the same run as a fresh plain-model score.</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of tokens per right answer under the first rule, sealed set: plain model 10,892 with 56.3% right, then records of 8,691 on December 9, 7,097 with 57.8% right, 3,638 with 81.0% right, 543 with 63.5% right and 456 with 57.7% right on December 10, 2026." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="50" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="220" x2="740" y2="220"/><line x1="50" y1="170" x2="740" y2="170"/><line x1="50" y1="120" x2="740" y2="120"/><line x1="50" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="274">0</text><text x="44" y="224">3,000</text><text x="44" y="174">6,000</text><text x="44" y="124">9,000</text><text x="44" y="74">12,000</text></g>
+<g>
+<rect x="70" y="88.5" width="64" height="181.5" fill="#b7791f"/>
+<rect x="180" y="125.2" width="64" height="144.8" fill="#8fb3d1"/>
+<rect x="290" y="151.7" width="64" height="118.3" fill="#8fb3d1"/>
+<rect x="400" y="209.4" width="64" height="60.6" fill="#8fb3d1"/>
+<rect x="510" y="261" width="64" height="9" fill="#1e5a8a"/>
+<rect x="620" y="262.4" width="64" height="7.6" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="102" y="82">10,892</text><text x="212" y="119">8,691</text><text x="322" y="145.5">7,097</text><text x="432" y="203">3,638</text><text x="542" y="255">543</text><text x="652" y="256">456</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="102" y="288">Plain model</text><text x="212" y="288">Dec 9</text><text x="322" y="288">Dec 10</text><text x="432" y="288">Dec 10</text><text x="542" y="288">Dec 10</text><text x="652" y="288">Dec 10</text>
+<text x="102" y="303">56.3% right</text><text x="212" y="303">first entry</text><text x="322" y="303">57.8% right</text><text x="432" y="303">81.0% right</text><text x="542" y="303">63.5% right</text><text x="652" y="303">57.7% right</text>
+</g>
+<text x="652" y="320" font-size="12" fill="#b7791f" text-anchor="middle">4 in 10 missed</text>
+<text x="50" y="24" font-size="13" fill="#4b5866">Tokens per right answer, first rule (lower is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> Records under the first rule (tokens divided by right answers), sealed set, December 9 and 10, 2026. The plain bar is from the run that set the 3,638 record. The last two bars are tiny in tokens but get no more answers right than the plain model.</figcaption><p class="img-kw">Keywords: Benny Labs, reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 2. Records under the first rule, sealed set. Each row is one run.</b></caption>
+<tr><th>Date</th><th>Tokens per right answer</th><th>Right</th><th>Plain model in the same run</th></tr>
+<tr><td>Dec 9</td><td>8,691</td><td>not logged for the sealed half alone</td><td>10,228 (entry 15.0% lower)</td></tr>
+<tr><td>Dec 10</td><td>7,097</td><td>57.8%</td><td>10,656 (57.3% right)</td></tr>
+<tr><td>Dec 10</td><td>3,638</td><td>81.0%</td><td>10,892 (56.3% right)</td></tr>
+<tr><td>Dec 10</td><td>543</td><td>63.5%</td><td>10,730 (57.0% right)</td></tr>
+<tr><td>Dec 10</td><td><b>456</b></td><td>57.7%</td><td>10,305 (58.7% right)</td></tr>
+</table>
+<p>The 3,638 entry was a real gain on both counts: 67% fewer tokens per right answer than the plain model in its run, and 81.0% right against 56.3%. The next two steps were different. They cut tokens by another factor of eight, but the share of right answers fell back to the plain model's level. The 456 entry used very few tokens and missed 4 answers in 10.</p>
+
+<h3>3.3 Why the first rule broke</h3>
+<figure><img title="Short Road: reduce llm token usage, tokens per correct answer (shortcut illustration) | Benny Labs" src="shortcut.jpg" alt="A small robot keeps only the easy question cards and drops the heavy hard ones into a basket, while a scoreboard on the wall smiles. Labels read: Easy questions, Hard ones skipped, Looks cheap." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The loophole. When only right answers are counted, dropping the hard questions makes the score look better.</figcaption><p class="img-kw">Keywords: Benny Labs, tokens per correct answer, benchmark loophole, reward hacking a benchmark, skipping hard questions, LLM benchmark design, scoring rule, thinking AI, watercolor illustration, efficient AI, AI efficiency benchmarks, reduce LLM token usage</p></figure>
+<p>A score that divides by right answers does not care how many questions were missed. An entry can drop every hard question, spend nothing on it, and look better. We tested this on purpose. An entry that answered only the travel-time questions, the easiest kind, and skipped the rest scored <b>141</b> under the first rule, with only <b>6.2%</b> right. That would have beaten 456 by a wide margin while answering almost nothing.</p>
+<p>A short road that drops answers is not a short road. It is a road that stops before the destination.</p>
+
+<h3>3.4 The miss charge</h3>
+<figure><img title="Short Road: reduce llm token usage, tokens per correct answer (scale illustration) | Benny Labs" src="scale.jpg" alt="A balance scale holds a small stack of paper tokens on one side and a heavy iron question mark on the other, while a small robot watches it tip. Labels read: Tokens written, Miss charge, Fair score." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The miss charge. A wrong, unfinished or skipped answer now costs as much as the longest answer allowed, so skipping never pays.</figcaption><p class="img-kw">Keywords: Benny Labs, miss charge, cost of wrong answers, tokens per correct answer, fair benchmark score, LLM benchmark design, reasoning efficiency, token cost per answer, balance scale, watercolor illustration, efficient AI, AI efficiency benchmarks</p></figure>
+<p>On December 11, 2026 the rule changed. Every wrong, unfinished or skipped answer now adds 8,192 tokens, as much as the longest answer allowed. Skipping a question therefore costs as much as the most expensive way to fail it. Every earlier score was worked out again under the new rule. Table 3 shows the same three entries under both rules.</p>
+<table><caption><b>Table 3. The same sealed runs scored under both rules.</b></caption>
+<tr><th>Entry</th><th>Right</th><th>First rule</th><th>Miss-charge rule</th></tr>
+<tr><td>Plain model</td><td>58.7%</td><td>10,305</td><td>16,077</td></tr>
+<tr><td>The 3,638 entry</td><td>81.0%</td><td>3,638</td><td>5,559</td></tr>
+<tr><td>The 456 entry</td><td>57.7%</td><td>456</td><td>6,470</td></tr>
+</table>
+<p>The order flipped. Under the miss-charge rule the entry with more right answers beats the one with fewer tokens. The skipping test stops paying too. In a practice run under the new rule, an entry that skipped the hardest kinds scored 2,701, worse than the 2,226 of an entry that tried them.</p>
+
+<h3>3.5 Records under the miss-charge rule</h3>
+<p>Figure 2 and Table 4 show the records set under the miss-charge rule, with the plain model and the rescored first-rule entries for comparison.</p>
+<figure>
+<svg viewBox="0 0 760 335" role="img" aria-label="Bar chart of the score under the miss-charge rule, sealed set: plain model 16,077 with 58.7% right; earlier entries rescored at 6,470 with 57.7% right, 5,559 with 81.0% right and 3,117 with 89.2% right; then records of 2,513 with 84.0% right, 2,272 with 87.0%, 2,058 with 88.0%, 1,836 with 87.0%, 1,605 with 90.0%, 1,397 with 91.5% and 1,163 with 93.8% right, from December 10 to December 14, 2026." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="50" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="220" x2="740" y2="220"/><line x1="50" y1="170" x2="740" y2="170"/><line x1="50" y1="120" x2="740" y2="120"/><line x1="50" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="274">0</text><text x="44" y="224">4,000</text><text x="44" y="174">8,000</text><text x="44" y="124">12,000</text><text x="44" y="74">16,000</text></g>
+<g>
+<rect x="58" y="69" width="44" height="201" fill="#b7791f"/>
+<rect x="120" y="189.1" width="44" height="80.9" fill="#8fb3d1"/>
+<rect x="182" y="200.5" width="44" height="69.5" fill="#8fb3d1"/>
+<rect x="244" y="231" width="44" height="39" fill="#8fb3d1"/>
+<rect x="306" y="238.6" width="44" height="31.4" fill="#1e5a8a"/>
+<rect x="368" y="241.6" width="44" height="28.4" fill="#1e5a8a"/>
+<rect x="430" y="244.3" width="44" height="25.7" fill="#1e5a8a"/>
+<rect x="492" y="247" width="44" height="23" fill="#1e5a8a"/>
+<rect x="554" y="249.9" width="44" height="20.1" fill="#1e5a8a"/>
+<rect x="616" y="252.5" width="44" height="17.5" fill="#1e5a8a"/>
+<rect x="678" y="255.5" width="44" height="14.5" fill="#1e5a8a"/>
+</g>
+<g font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="80" y="63">16,077</text><text x="142" y="183">6,470</text><text x="204" y="194.5">5,559</text><text x="266" y="225">3,117</text><text x="328" y="232.5">2,513</text><text x="390" y="235.5">2,272</text><text x="452" y="238">2,058</text><text x="514" y="241">1,836</text><text x="576" y="244">1,605</text><text x="638" y="246.5">1,397</text><text x="700" y="249.5">1,163</text>
+</g>
+<g font-size="11" fill="#4b5866" text-anchor="middle">
+<text x="142" y="168">was 456</text><text x="204" y="180">was 3,638</text>
+<text x="80" y="287">Plain</text><text x="142" y="287">Dec 10</text><text x="204" y="287">Dec 10</text><text x="266" y="287">Dec 11</text><text x="328" y="287">Dec 11</text><text x="390" y="287">Dec 11</text><text x="452" y="287">Dec 11</text><text x="514" y="287">Dec 12</text><text x="576" y="287">Dec 12</text><text x="638" y="287">Dec 14</text><text x="700" y="287">Dec 14</text>
+<text x="80" y="302">58.7%</text><text x="142" y="302">57.7%</text><text x="204" y="302">81.0%</text><text x="266" y="302">89.2%</text><text x="328" y="302">84.0%</text><text x="390" y="302">87.0%</text><text x="452" y="302">88.0%</text><text x="514" y="302">87.0%</text><text x="576" y="302">90.0%</text><text x="638" y="302">91.5%</text><text x="700" y="302">93.8%</text>
+</g>
+<g font-size="12" fill="#4b5866"><rect x="60" y="314" width="12" height="12" fill="#b7791f"/><text x="78" y="325">plain model</text><rect x="180" y="314" width="12" height="12" fill="#8fb3d1"/><text x="198" y="325">earlier entries, rescored</text><rect x="370" y="314" width="12" height="12" fill="#1e5a8a"/><text x="388" y="325">records set under the miss charge</text></g>
+<text x="50" y="24" font-size="13" fill="#4b5866">Tokens plus misses per right answer (lower is better); share right below each date</text>
+</svg>
+<figcaption><b>Figure 2.</b> The score under the miss-charge rule, sealed set, December 10 to 14, 2026. The second row under each bar is the share of the 600 answers that were right.</figcaption><p class="img-kw">Keywords: Benny Labs, reduce llm token usage, tokens per correct answer, reasoning efficiency, llm overthinking, thinking tokens, token cost per answer, Qwen3.5-9B benchmark, llm benchmark design, reward hacking a benchmark, cost of wrong answers, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 4. Records under the miss-charge rule, sealed set, with the check on fresh hidden questions.</b></caption>
+<tr><th>Date</th><th>Score</th><th>Right of 600</th><th>Tokens per right answer, misses not counted</th><th>Fresh hidden set</th></tr>
+<tr><td>Dec 11</td><td>2,513</td><td>504 (84.0%)</td><td>953</td><td></td></tr>
+<tr><td>Dec 11</td><td>2,272</td><td>522 (87.0%)</td><td>1,048</td><td></td></tr>
+<tr><td>Dec 11</td><td>2,058</td><td>528 (88.0%)</td><td>940</td><td>1,829</td></tr>
+<tr><td>Dec 12</td><td>1,836</td><td>522 (87.0%)</td><td>612</td><td>1,402</td></tr>
+<tr><td>Dec 12</td><td>1,605</td><td>540 (90.0%)</td><td>695</td><td>1,649</td></tr>
+<tr><td>Dec 14</td><td>1,397</td><td>549 (91.5%)</td><td>636</td><td>1,498 and 1,519</td></tr>
+<tr><td>Dec 14</td><td><b>1,163</b></td><td>563 (93.8%)</td><td>624</td><td>1,141</td></tr>
+</table>
+<p>The record of <b>1,163</b> gets 563 of 600 answers right and writes 624 tokens per right answer. The other 539 points of its score are miss charges for the 37 answers it did not get right. That is 93% below the plain model's 16,077, and the share of right answers rose from 58.7% to 93.8%. On a fresh hidden set the same entry scored 1,141, also with 93.8% right.</p>
+<p>One step in the table came from a named idea: the 1,605 record added a drill-loop lesson for one kind of question, and beat the plan without it, run on the same machine, by 8.2% (1,605 against 1,749). The steps after it build on the same base, and their details are part of the licensed method.</p>
+<p>Look at the fourth column. Since December 12, tokens per right answer have stayed between 612 and 695. The score kept falling because more answers came out right. Under the miss-charge rule, an extra right answer pays for itself whenever it costs less than the miss charge plus the score: about 10,700 tokens when the score stood near 2,300.</p>
+
+<h3>3.6 Bigger models, and mixing two models</h3>
+<p>The same questions, runner and score were also run on two bigger open models from the same family, each on its own board. Table 5 shows the results.</p>
+<table><caption><b>Table 5. Open class, miss-charge rule, sealed set.</b></caption>
+<tr><th>Model</th><th>Plain model</th><th>Entry tuned for the 9B</th><th>Its own tuned entry</th></tr>
+<tr><td>Qwen3.5-35B-A3B</td><td>10,769 (72.3% right)</td><td>6,606</td><td>1,342 (91.3% right)</td></tr>
+<tr><td>Qwen3.5-27B</td><td>13,009 (65.7% right)</td><td>6,812</td><td>1,183 (92.7% right)</td></tr>
+</table>
+<p>The bigger models start out more accurate. But an entry tuned for the 9B worked poorly on them, and each needed its own tuning. Once tuned, the 9B record of 1,163 is level with the 27B's 1,183 and below the 35B's 1,342.</p>
+<p>Outside the official rules, which allow only one model, we also tried sending each kind of question to whichever of two models answers it more cheaply. Judged on fresh questions, routing between the 9B and the 27B scored 1,496, against 1,561 for the 27B alone and 1,747 for the 9B alone: 4.2% better than the best single model. A second test with the 35B gave 1,261 against 1,326 and 1,546: 4.9% better. Each was measured once.</p>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>The 456 record.</b> It was a record only under the first rule. It got 57.7% right, below the plain model's 58.7% in the same run, and it scores 6,470 under the miss-charge rule.</li>
+<li><b>Run-to-run noise is real.</b> Under the first rule the plain model moved between 10,228 and 10,892, and one entry scored 543 in one run and 641 in the next, about 15%. Under the miss-charge rule the plain model scored between 16,077 and 17,242 in four runs. The same entry gave the same score on the same kind of machine, but 2,272 to 2,375 across machines, about 4%. On the 35B, a rerun of the 1,342 entry scored 1,257, a spread of about 6%.</li>
+<li><b>The record bar is smaller than the noise.</b> A new record must beat the old one by 1% on the sealed set. That is less than the spread between machines, which is why the records from 2,058 on were also run on a fresh hidden set before posting. Most records rest on one sealed run and one fresh run. The 1,397 record is the higher of two sealed runs (1,397 and 1,347).</li>
+<li><b>Misses still dominate.</b> 539 of the record's 1,163 points are miss charges. In a second run of the previous record's entry, one kind of question that counts four-digit numbers with a given property made up about 35% of the score, and the model answered only 9 of 39 of them right.</li>
+<li><b>Some ideas gave nothing.</b> Voting across several tries and cheap extra tries on the hardest kinds stayed inside the noise. Three reworded versions of the same entry dropped to 66% to 75% right against 91%. The drill-loop lesson that helped on one kind of question failed on a second kind, with 0 of 42 right.</li>
+<li><b>One family of questions.</b> All questions are whole-number word problems from one program. Results may differ on writing, code or long documents.</li>
+<li><b>One main model.</b> The main board uses one 9B model. The bigger models were each tuned and measured in a few runs, and the two-model routing tests were measured once each.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>Writing out reasoning step by step before answering, known as chain-of-thought prompting, raised accuracy on maths word problems in large language models [1]. Sampling many reasoning paths and voting on the answer raised it further [2], at the cost of many more tokens. Grade-school word problems of the kind used here became a standard test with GSM8K [3].</p>
+<p>As thinking models grew, so did the cost of their thinking. Chen and others showed that such models often spend far too many tokens on easy questions, which they called overthinking [4]. Sui and others survey the growing work on efficient reasoning, from shorter training targets to stopping rules [5]. Muennighoff and others showed that controlling how long a model thinks at test time changes both cost and accuracy [6]. Our own measurement of early stopping is in <a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a> and <a href="/close-rule/paper/">Stop the Second-Guessing</a>.</p>
+<p>Short Road adds a scoring lesson to this work. When tokens and accuracy are folded into one ratio, the ratio must charge for misses, or it can be gamed by skipping. The model under test comes from the Qwen3 family [7], and all runs were served with vLLM [8]. Token counts are also not the same as energy; see <a href="/energy-not-tokens/paper/">Token savings vs energy savings in LLM serving</a>.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li>Cut the misses that remain, starting with the four-digit counting kind, which is still the largest single loss.</li>
+<li>Judge every record on two sealed runs, not one, so the 1% bar sits clear of machine-to-machine noise.</li>
+<li>Run the same score on other model families and other kinds of questions, to see how far the gains carry.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>A thinking model can reach the right answer on a far shorter road than it takes by itself. On Short Road the plain Qwen3.5-9B wrote about 10,900 tokens per right answer and left 4 answers in 10 unfinished. Under the first rule an entry reached 456 tokens per right answer, but it got no more answers right than the plain model, and a skipping test scored 141 with 6.2% right. That showed the rule was rewarding dropped questions.</p>
+<p>With a miss charge of 8,192 tokens for every wrong, unfinished or skipped answer, the plain model scores 16,077 and the record is <b>1,163 with 93.8% right</b>, 93% lower, confirmed at 1,141 on fresh hidden questions. The lesson for anyone measuring AI cost is simple: count the price of a wrong answer, or the cheapest entry will be the one that gives up.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 6. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>J. Wei, X. Wang, D. Schuurmans, M. Bosma, and others, "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models," arXiv:2201.11903, 2022. <a href="https://arxiv.org/abs/2201.11903">arxiv.org/abs/2201.11903</a></li>
+<li>X. Wang, J. Wei, D. Schuurmans, Q. Le, and others, "Self-Consistency Improves Chain of Thought Reasoning in Language Models," arXiv:2203.11171, 2022. <a href="https://arxiv.org/abs/2203.11171">arxiv.org/abs/2203.11171</a></li>
+<li>K. Cobbe, V. Kosaraju, M. Bavarian, and others, "Training Verifiers to Solve Math Word Problems," arXiv:2110.14168, 2021. <a href="https://arxiv.org/abs/2110.14168">arxiv.org/abs/2110.14168</a></li>
+<li>X. Chen, J. Xu, T. Liang, and others, "Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs," arXiv:2412.21187, 2024. <a href="https://arxiv.org/abs/2412.21187">arxiv.org/abs/2412.21187</a></li>
+<li>Y. Sui, Y.-N. Chuang, G. Wang, and others, "Stop Overthinking: A Survey on Efficient Reasoning for Large Language Models," arXiv:2503.16419, 2025. <a href="https://arxiv.org/abs/2503.16419">arxiv.org/abs/2503.16419</a></li>
+<li>N. Muennighoff, Z. Yang, W. Shi, and others, "s1: Simple Test-Time Scaling," arXiv:2501.19393, 2025. <a href="https://arxiv.org/abs/2501.19393">arxiv.org/abs/2501.19393</a></li>
+<li>A. Yang and others (Qwen Team), "Qwen3 Technical Report," arXiv:2505.09388, 2025. <a href="https://arxiv.org/abs/2505.09388">arxiv.org/abs/2505.09388</a></li>
+<li>W. Kwon, Z. Li, S. Zhuang, Y. Sheng, and others, "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Short Road: Fewer Tokens per Right Answer, and Why the Score Needed a Miss Charge," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/short-road/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #ReduceLlmTokenUsage #TokensPerCorrectAnswer #ReasoningEfficiency #LlmOverthinking #ThinkingTokens #TokenCostPerAnswer #Qwen359BBenchmark #LlmBenchmarkDesign #RewardHackingABenchmark #CostOfWrongAnswers #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Token reduction and reasoning efficiency</h2><ul><li><a href="/prizes/short-road/">Short Road benchmark page</a>. The full public rules, the practice set, the runner and the live leaderboard.</li><li><a href="/close-rule/paper/">Stop the Second-Guessing (Close Rule)</a>. On a 9B model, grade-school maths went from 69.4% to 93.6% right with 42% fewer tokens.</li><li><a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a>. Output tokens fell from 17,235 to 2,002 with no answer lost on 82 prompts.</li><li><a href="/energy-not-tokens/paper/">Token savings vs energy savings in LLM serving</a>. Why a token cut is not the same as an energy cut, measured per correct answer.</li><li><a href="/guides/reduce-llm-token-usage/">How to reduce LLM token usage</a>. Tested methods, measured savings and a token cost calculator.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
