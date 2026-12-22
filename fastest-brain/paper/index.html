@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU LLM Inference: 1,000 School Questions in 110 Seconds</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="CPU LLM Inference: 1,000 School Questions in 110 Seconds">
+<meta property="og:description" content="A small AI passes a whole school test on an ordinary 8-core computer with no graphics chip in 110 seconds per 1,000 questions, down from 210 in four days.">
+<meta property="og:url" content="https://bennylabs.org/fastest-brain/paper/">
+<meta property="og:image" content="https://bennylabs.org/fastest-brain/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot sits at a school desk beside an ordinary desktop computer and races through a stack of test papers. A large stopwatch on the wall times the whole test. Labels read: school test, one stopwatch, ordinary computer.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CPU LLM Inference: 1,000 School Questions in 110 Seconds">
+<meta name="twitter:description" content="A small AI passes a whole school test on an ordinary 8-core computer with no graphics chip in 110 seconds per 1,000 questions, down from 210 in four days.">
+<meta name="twitter:image" content="https://bennylabs.org/fastest-brain/paper/hero.jpg">
+<meta name="description" content="A small AI passes a whole school test on an ordinary 8-core computer with no graphics chip in 110 seconds per 1,000 questions, down from 210 in four days.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Fastest Brain: Passing a Whole School Test on an Ordinary 8-Core Computer in 110 Seconds per 1,000 Questions">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/fastest-brain/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Fastest Brain: Passing a Whole School Test on an Ordinary 8-Core Computer in 110 Seconds per 1,000 Questions", "name": "Fastest Brain: Passing a Whole School Test on an Ordinary 8-Core Computer in 110 Seconds per 1,000 Questions", "description": "A small AI passes a whole school test on an ordinary 8-core computer with no graphics chip in 110 seconds per 1,000 questions, down from 210 in four days.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/fastest-brain/paper/", "mainEntityOfPage": "https://bennylabs.org/fastest-brain/paper/", "image": "https://bennylabs.org/fastest-brain/paper/hero.jpg", "keywords": ["faster llm inference", "llm inference on cpu", "cpu inference benchmark", "llm speed benchmark", "run llm without gpu", "small language models", "llm quantization", "prompt caching", "mixture of experts", "prefill vs decode", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Faster LLM inference"}, {"@type": "Thing", "name": "CPU inference"}, {"@type": "Thing", "name": "Small language models"}, {"@type": "Thing", "name": "AI benchmarks"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fastest-brain/paper/hero.jpg", "name": "Fastest Brain: faster llm inference, llm inference on cpu (hero illustration) | Benny Labs", "description": "A small robot sits at a school desk beside an ordinary desktop computer and races through a stack of test papers. A large stopwatch on the wall times the whole test. Labels read: school test, one stopwatch, ordinary computer.", "caption": "A small robot sits at a school desk beside an ordinary desktop computer and races through a stack of test papers. A large stopwatch on the wall times the whole test. Labels read: school test, one stopwatch, ordinary computer.", "keywords": "faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fastest-brain/paper/side-by-side.jpg", "name": "Fastest Brain: faster llm inference, llm inference on cpu (side-by-side illustration) | Benny Labs", "description": "Two small robots race in two lanes of one track built on top of a single computer. One shared stopwatch times them both, so a slow or fast day affects both. Labels read: same machine, new entry, old record.", "caption": "Two small robots race in two lanes of one track built on top of a single computer. One shared stopwatch times them both, so a slow or fast day affects both. Labels read: same machine, new entry, old record.", "keywords": "faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fastest-brain/paper/reading.jpg", "name": "Fastest Brain: faster llm inference, llm inference on cpu (reading illustration) | Benny Labs", "description": "A small robot reads a long scroll that spills onto the floor, while holding only a tiny card for its answer. An hourglass beside the scroll shows where the time goes. Labels read: reading the question, short answer, most of the time.", "caption": "A small robot reads a long scroll that spills onto the floor, while holding only a tiny card for its answer. An hourglass beside the scroll shows where the time goes. Labels read: reading the question, short answer, most of the time.", "keywords": "faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fastest-brain/paper/squeeze.jpg", "name": "Fastest Brain: faster llm inference, llm inference on cpu (squeeze illustration) | Benny Labs", "description": "A small robot squeezes a thick book in a wooden press, and a few pages slip out onto the floor. A balance scale beside it weighs speed against passing the test. Labels read: squeezed too hard, lost pages, still must pass.", "caption": "A small robot squeezes a thick book in a wooden press, and a few pages slip out onto the floor. A balance scale beside it weighs speed against passing the test. Labels read: squeezed too hard, lost pages, still must pass.", "keywords": "faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Faster LLM inference on ordinary computers</div>
+<main>
+<figure class="hero"><img title="Fastest Brain: faster llm inference, llm inference on cpu (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot sits at a school desk beside an ordinary desktop computer and races through a stack of test papers. A large stopwatch on the wall times the whole test. Labels read: school test, one stopwatch, ordinary computer." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, Fastest Brain, faster LLM inference, LLM inference on CPU, school test, stopwatch, ordinary computer, no graphics chip, small language models, AI speed benchmark, efficient AI, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Faster LLM inference on ordinary computers</div>
+<h1>Fastest Brain: Passing a Whole School Test on an Ordinary 8-Core Computer in 110 Seconds per 1,000 Questions</h1>
+<p class="sub">No graphics chip, one stopwatch for the whole test, start-up included, and every section still has to pass</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 10 to 14, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">faster LLM inference</a>, <a href="/prizes/fastest-brain/">the Fastest Brain benchmark</a>, <a href="/guides/llm-quantization/">LLM quantization</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Most AI answers come from large graphics chips in distant data centers. Fastest Brain asks a plainer question: how quickly can a small AI pass a whole school test on an ordinary computer with 8 processor cores and no graphics chip at all? The score is the time for the whole test, start-up included, written as seconds per 1,000 questions. An entry counts only if it still passes every section of the test.</p>
+<p>The first Benny Labs entries, on December 10, 2026, took <b>210 seconds</b> per 1,000 questions at Grade School, <b>645</b> at High School and <b>1,102</b> at College. Four days later the records stood at <b>110</b>, <b>239</b> and <b>353</b>. The Grade School record of 110 seconds came from a run that was 15.8% faster than the previous record of 131, timed side by side on the same machine, on two different hidden tests.</p>
+<p>We also measured where the time goes. The answers are one or two word pieces long, so reading the question takes about <b>83% to 87%</b> of the time on the full test, and writing the answer takes the rest. Letting the brain keep the fixed opening of every question, instead of reading it again each time, cut the time per answer by <b>32%</b>. Several things did not hold up: squeezing a brain too hard failed the reading section, a simply smaller brain failed badly, and on a later third hidden test some records sat just under a pass mark.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A large AI model usually runs on an expensive graphics chip in a data center far from the person asking. A brain that is smart enough and quick on a plain processor could run on a laptop, an office server, a car or a phone. Speed on everyday hardware is what makes AI cheap and private.</p>
+<p>Speed alone is easy to fake: a brain that answers instantly and gets everything wrong is no use. So Fastest Brain ties speed to a school test with pass marks. It is the speed twin of our <a href="/tiny-brain/paper/">Tiny Brain</a> work, which uses the same test and scores memory instead of time.</p>
+<p>Timing is the hard part. One answer takes a fraction of a second, too short to time fairly, and rented machines of the same type differ a lot. One entry took 135.9 seconds per 1,000 questions on one machine and 99.5 on another of the same kind.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A speed test that is hard to game: one stopwatch for a whole hidden school test, start-up included, on one ordinary 8-core computer, with each new entry timed side by side with the old record.</li>
+<li>Four days of records: Grade School from 210 to 110 seconds per 1,000 questions, High School from 645 to 239, College from 1,102 to 353.</li>
+<li>Where the time goes (mostly reading the question), and what did not hold up.</li>
+</ul>
+
+<h2 id="s2">2. The test</h2>
+<p>The full public rules are on the <a href="/prizes/fastest-brain/">Fastest Brain benchmark page</a>. Table 1 gives the short version.</p>
+<table><caption><b>Table 1. The Fastest Brain test at a glance.</b></caption>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>The machine</td><td>One fixed type of ordinary computer: 8 processor cores, no graphics chip, fixed memory.</td></tr>
+<tr><td>Three levels</td><td>Grade School (reading, facts, math, puzzles; size limit 2.5 GB), High School (reading, facts, math, logic; 5 GB) and College (science, math, reasoning, code; 12 GB).</td></tr>
+<tr><td>The questions</td><td>The same school test as Tiny Brain. Every question comes in two wordings, so a Grade School run is 1,700 questions, High School 1,800 and College 1,900.</td></tr>
+<tr><td>Pass marks</td><td>Every section must pass. Grade School: reading 75, facts 69, math 54, puzzles 40. High School: 32, 71, 29 and 31. College science: 61.</td></tr>
+<tr><td>Hidden tests</td><td>Drawn fresh for each official run; never a public practice question.</td></tr>
+<tr><td>One at a time</td><td>A judge hands over one question and waits for the answer before the next.</td></tr>
+<tr><td>The opening</td><td>One fixed opening starts every question. Since December 11, 2026 it may hold up to 2 solved examples per section from the public practice questions, and the brain may keep it in memory. Nothing else may be kept.</td></tr>
+</table>
+<p><b>The score.</b> The stopwatch starts before the brain is loaded and stops after the last answer. The total is divided by the number of questions and multiplied by 1,000. Lower wins. Start-up counts because a real user waits for it too.</p>
+<p><b>Why one stopwatch.</b> Our first draft scored seconds per answer: 0.28, 0.77 and 1.34 at the three levels. A whole test takes minutes and is easy to time exactly. The three Grade School runs of our first entry gave 208.2, 210.3 and 211.0, within about 1% of each other.</p>
+<p><b>Why side by side.</b> Each new entry takes turns with the current record on the same machine. The new record is the old record's time times the ratio of the two, averaged over two hidden tests, so a fast or slow machine affects both equally. A session is thrown out if a fixed reference brain drifts by more than 5%. The rules ask for at least 5% faster on three hidden tests in a row; Section 4 says where our records fall short of that.</p>
+<figure><img title="Fastest Brain: faster llm inference, llm inference on cpu (side-by-side illustration) | Benny Labs" src="side-by-side.jpg" alt="Two small robots race in two lanes of one track built on top of a single computer. One shared stopwatch times them both, so a slow or fast day affects both. Labels read: same machine, new entry, old record." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Side by side. A new entry and the old record take turns on the same machine, and the record is set by the ratio of their times.</figcaption><p class="img-kw">Keywords: Benny Labs, Fastest Brain, side-by-side timing, fair benchmark, same machine, LLM speed benchmark, CPU inference benchmark, timing ratio, record check, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 The records, step by step</h3>
+<p>Table 2 lists every Benny Labs record with its date. Each step was timed side by side with an earlier record on the same machine and passed every section on two different hidden tests.</p>
+<table><caption><b>Table 2. Fastest Brain records, seconds per 1,000 questions (lower is better).</b></caption>
+<tr><th>Date (2026)</th><th>Record</th><th>Grade School</th><th>High School</th><th>College</th><th>What was compared</th></tr>
+<tr><td>Thu, Dec 10</td><td>Record 0</td><td>210</td><td>645</td><td>1,102</td><td>The starting line: a 1.5-billion, 3-billion and 7-billion-number brain</td></tr>
+<tr><td>Fri, Dec 11</td><td>Record 1</td><td>169</td><td>435</td><td>551</td><td>A faster program to run the brain; a newer, smaller brain for College</td></tr>
+<tr><td>Fri, Dec 11 (evening)</td><td>Record 2</td><td>143</td><td>348</td><td>551 (stands)</td><td>Solved examples allowed in the opening</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 3</td><td></td><td></td><td>383</td><td>A mixture-of-experts brain</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 4</td><td>131</td><td>317</td><td></td><td>Not described here</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 5</td><td></td><td></td><td>353</td><td>Not described here</td></tr>
+<tr><td>Mon, Dec 14</td><td>Records 5 to 7</td><td></td><td>288, 256, <b>239</b></td><td></td><td>Not described here</td></tr>
+<tr><td>Mon, Dec 14</td><td>Record 5</td><td><b>110</b></td><td></td><td></td><td>Not described here</td></tr>
+</table>
+<p>Figure 1 shows the Grade School path. In four days the time for 1,000 questions fell from 210 to 110 seconds, a cut of 48%. High School fell by 63% and College by 68%.</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of the Grade School Fastest Brain record in seconds per 1,000 questions: Record 0 210 on December 10, Record 1 169 and Record 2 143 on December 11, Record 4 131 on December 12, and Record 5 110 on December 14, 2026." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="230" x2="740" y2="230"/><line x1="60" y1="190" x2="740" y2="190"/><line x1="60" y1="150" x2="740" y2="150"/><line x1="60" y1="110" x2="740" y2="110"/><line x1="60" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="234">50</text><text x="54" y="194">100</text><text x="54" y="154">150</text><text x="54" y="114">200</text><text x="54" y="74">250</text></g>
+<g>
+<rect x="90" y="102" width="80" height="168" fill="#b7791f"/>
+<rect x="220" y="134.8" width="80" height="135.2" fill="#8fb3d1"/>
+<rect x="350" y="155.6" width="80" height="114.4" fill="#8fb3d1"/>
+<rect x="480" y="165.2" width="80" height="104.8" fill="#8fb3d1"/>
+<rect x="610" y="182" width="80" height="88" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="130" y="96">210</text><text x="260" y="128.8">169</text><text x="390" y="149.6">143</text><text x="520" y="159.2">131</text><text x="650" y="176">110</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="130" y="288">Record 0</text><text x="130" y="303">Dec 10</text>
+<text x="260" y="288">Record 1</text><text x="260" y="303">Dec 11</text>
+<text x="390" y="288">Record 2</text><text x="390" y="303">Dec 11</text>
+<text x="520" y="288">Record 4</text><text x="520" y="303">Dec 12</text>
+<text x="650" y="288">Record 5</text><text x="650" y="303">Dec 14</text>
+</g>
+<text x="60" y="30" font-size="13" fill="#4b5866">Grade School, seconds per 1,000 questions (lower is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> The Grade School record, December 10 to 14, 2026. Each step passed every section on two hidden tests, timed side by side with an earlier record on the same machine. Grade School has no Record 3; that number went to a College step.</figcaption><p class="img-kw">Keywords: Benny Labs, faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks, chart</p></figure>
+
+<h3>3.2 How each step was checked</h3>
+<p>The raw times move a lot from machine to machine; the ratio stays steady. Record 1 at Grade School ran 118.5 seconds against Record 0's 146.9 on one hidden test, and 113.6 to 113.9 against 141.0 and 142.2 on the other: 20% faster. At College the mixture-of-experts brain of Record 3 took 374.5 seconds against Record 0's 1,082.7 and 1,170.7, and 376.4 against 1,036.5 and 1,036.6, while scoring 93 to 94 in science against a mark of 61. The faster program behind Record 1 gave 18% to 32% on its own.</p>
+<p>Table 3 shows the check behind the current Grade School record. The two machines differed by more than a quarter in raw speed, yet the ratio came out the same on both.</p>
+<table><caption><b>Table 3. Grade School Record 5 against Record 4, seconds per 1,000 questions, same machine for each hidden test.</b></caption>
+<tr><th>Hidden test</th><th>Record 4 (three runs)</th><th>New entry (two runs)</th><th>Faster by</th><th>Thinnest section</th></tr>
+<tr><td>A</td><td>135.9, 135.3, 135.3</td><td>114.7, 113.5</td><td>15.8%</td><td>puzzles 45.6 (mark 40)</td></tr>
+<tr><td>B</td><td>99.5, 98.8, 98.8</td><td>83.7, 83.0</td><td>15.8%</td><td>math 58.0 (mark 54)</td></tr>
+<tr><td colspan="5">Posted record: 131 &times; (1 &minus; 15.8%) = 110 seconds per 1,000 questions.</td></tr>
+</table>
+<p>The High School records of December 14 were checked the same way: Record 5 (288) was 11.1% and 7.4% faster than Record 4, Record 6 (256) 11.9% and 10.6% faster than Record 5, and Record 7 (239) 7.4% and 6.0% faster than Record 6.</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Grouped bar chart of seconds per 1,000 questions, first record against current record: Grade School 210 to 110, High School 645 to 239, College 1,102 to 353." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="203.3" x2="740" y2="203.3"/><line x1="60" y1="136.7" x2="740" y2="136.7"/><line x1="60" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="207.3">400</text><text x="54" y="140.7">800</text><text x="54" y="74">1,200</text></g>
+<g>
+<rect x="110" y="235" width="70" height="35" fill="#b7791f"/>
+<rect x="190" y="251.7" width="70" height="18.3" fill="#1e5a8a"/>
+<rect x="330" y="162.5" width="70" height="107.5" fill="#b7791f"/>
+<rect x="410" y="230.2" width="70" height="39.8" fill="#1e5a8a"/>
+<rect x="550" y="86.3" width="70" height="183.7" fill="#b7791f"/>
+<rect x="630" y="211.2" width="70" height="58.8" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="145" y="229">210</text><text x="225" y="245.7">110</text>
+<text x="365" y="156.5">645</text><text x="445" y="224.2">239</text>
+<text x="585" y="80.3">1,102</text><text x="665" y="205.2">353</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="185" y="290">Grade School</text><text x="405" y="290">High School</text><text x="625" y="290">College</text>
+</g>
+<rect x="470" y="22" width="12" height="12" fill="#b7791f"/><text x="488" y="33" font-size="12" fill="#4b5866">Record 0, Dec 10</text>
+<rect x="600" y="22" width="12" height="12" fill="#1e5a8a"/><text x="618" y="33" font-size="12" fill="#4b5866">Record, Dec 14</text>
+<text x="60" y="33" font-size="13" fill="#4b5866">Seconds per 1,000 questions</text>
+</svg>
+<figcaption><b>Figure 2.</b> First and current record at each level. Grade School is 48% faster, High School 63% and College 68%, every one still passing every section of its test.</figcaption><p class="img-kw">Keywords: Benny Labs, faster llm inference, llm inference on cpu, cpu inference benchmark, llm speed benchmark, run llm without gpu, small language models, llm quantization, prompt caching, mixture of experts, prefill vs decode, efficient AI, AI efficiency benchmarks, chart</p></figure>
+
+<h3>3.3 Where the time goes: reading the question, not writing the answer</h3>
+<p>A school answer is very short: a letter, a number or one word. On the full Grade School test our first builds wrote 1.76 word pieces per answer on average, against about 52 word pieces in each question. So the brain spends most of its time reading. Table 4 gives the share of time spent reading the question in the logged runs.</p>
+<table><caption><b>Table 4. Share of answer time spent reading the question, Grade School, 1.5-billion-number brain.</b></caption>
+<tr><th>Run</th><th>Questions</th><th>Seconds per answer</th><th>Reading share</th><th>Writing share</th></tr>
+<tr><td>8-bit build, full test, 8 cores</td><td>1,700</td><td>0.294</td><td>83.3%</td><td>16.7%</td></tr>
+<tr><td>4-bit build, full test, 8 cores</td><td>1,700</td><td>0.249</td><td>85.3%</td><td>14.7%</td></tr>
+<tr><td>6-bit build, full test, 8 cores</td><td>1,700</td><td>0.336</td><td>86.5%</td><td>13.5%</td></tr>
+<tr><td>6-bit build, opening kept between questions</td><td>400</td><td>0.435</td><td>93.4%</td><td>6.6%</td></tr>
+<tr><td>6-bit build, opening read again every time</td><td>400</td><td>0.641</td><td>95.5%</td><td>4.5%</td></tr>
+<tr><td>Later record build, per question</td><td>timed sample</td><td>about 0.155</td><td>about 80%</td><td>about 20%</td></tr>
+</table>
+<p>On the full test reading took 83% to 87% of the time, so shortening answers can win back only a small slice. Keeping the fixed opening in memory, instead of reading it again for every question, cut the time per answer from 0.641 to 0.435 seconds in a 400-question comparison, 32% less. Even in a later, much faster build, reading took about 124 thousandths of a second per question against about 31 for writing.</p>
+<figure><img title="Fastest Brain: faster llm inference, llm inference on cpu (reading illustration) | Benny Labs" src="reading.jpg" alt="A small robot reads a long scroll that spills onto the floor, while holding only a tiny card for its answer. An hourglass beside the scroll shows where the time goes. Labels read: reading the question, short answer, most of the time." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Where the time goes. The questions are long and the answers are a word or two, so most of the time is spent reading.</figcaption><p class="img-kw">Keywords: Benny Labs, Fastest Brain, prefill vs decode, reading the prompt, prompt processing time, short answers, time to first token, faster LLM inference, LLM inference on CPU, efficient AI, watercolor illustration</p></figure>
+<p><b>Cores.</b> The same 6-bit brain took 2.52 seconds per answer on 1 core and 1.36 on 2 cores (200-question samples), and 0.336 on all 8 cores (full test). The samples differ, so this is a rough guide, but every core counts.</p>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>Two hidden tests, not three.</b> The rule asks for three hidden tests in a row; every record in Table 2 was checked on two. On a later official third High School test, Record 4 (317) passed, but the brain behind Records 5 to 7 scored 31.2 in reading against a mark of 32.</li>
+<li><b>Grade School sits close to the reading mark.</b> On a fresh Grade School test we drew ourselves, outside the official set, the Record 4 brain and the Record 5 entry scored 72.4 to 72.8 in reading against 75. Passing depends on the draw.</li>
+<li><b>Squeezing too hard.</b> The plain 4-bit build was the fastest first build (0.249 seconds per answer) but scored 72.4 in reading and failed. A squeeze that keeps the most important parts sharp passed.</li>
+<li><b>Smaller brains.</b> A half-billion-number brain scored 29 to 40 in reading. Brains of about one billion numbers from three other families failed reading and puzzles. Cutting layers out of a brain wrecked its scores.</li>
+<li><b>Examples are not always faster.</b> At College, solved examples raised the scores but slowed the mixture-of-experts brain from 374 to 456 seconds. A lighter squeeze of it was also slower, at 528.</li>
+<li><b>The program matters.</b> The same brain took 671 seconds on a standard program and 374 on a faster one.</li>
+<li><b>Other brains.</b> The December 12 speed changes made Llama-3.2-3B 13% to 14% faster and Gemma-3-4B about 11% faster, but Llama-3.2-3B failed High School logic (24 to 25 against 31).</li>
+<li><b>Machines drift.</b> Raw times swung by up to a fifth. One machine ran Record 2 at 194 and 219 seconds where it usually took about 160, and was thrown out.</li>
+<li><b>Single runs and our own test.</b> The High School and College starting times are one run each. We built the test, the judge and every record so far.</li>
+</ul>
+<figure><img title="Fastest Brain: faster llm inference, llm inference on cpu (squeeze illustration) | Benny Labs" src="squeeze.jpg" alt="A small robot squeezes a thick book in a wooden press, and a few pages slip out onto the floor. A balance scale beside it weighs speed against passing the test. Labels read: squeezed too hard, lost pages, still must pass." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Too much squeeze. A brain squeezed too hard got faster but lost enough to fail a section of the test.</figcaption><p class="img-kw">Keywords: Benny Labs, Fastest Brain, LLM quantization, 4-bit quantization, accuracy loss, model compression, small language models, speed versus accuracy, faster LLM inference, efficient AI, watercolor illustration</p></figure>
+
+<h2 id="s5">5. Related work</h2>
+<p>MLPerf Inference [1] set a common way to time models on many kinds of hardware under fixed accuracy targets. Fastest Brain keeps that spirit, speed counts only if the answers are right, and narrows it to one ordinary computer, one stopwatch for a whole school test and a side-by-side ratio.</p>
+<p>Much of the speed in our records comes from familiar families of ideas. Storing a model's numbers in fewer bits makes it faster on a plain processor, and work such as LLM.int8() [2], GPTQ [3] and AWQ [4] showed how far that can go before quality drops. Our 4-bit failure fits that picture. Reusing the shared opening of a prompt is the idea behind prefix sharing in serving systems such as vLLM's PagedAttention [5] and SGLang's RadixAttention [6]. Our measurements show why it matters so much here: when answers are a word long, reading is the cost. Mixture-of-experts models [7] wake only part of their numbers for each word, which is why a large one could be both smarter and faster at College. Solved examples in the prompt go back to few-shot prompting [8].</p>
+<p>What we add is a fixed public speed test on ordinary hardware with pass marks, dated records on it, and a plain report of what failed.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li><b>A third hidden test for every record.</b> Each record needs a third official hidden test to meet the posted rule, and the thin reading margins need a closer look.</li>
+<li><b>Reading faster.</b> With 80% or more of the time spent reading, faster question reading is the clearest road to the next records. Our <a href="/dynamic-beads/paper/">Dynamic Beads paper</a> measures one route to faster prompt reading on a larger model.</li>
+<li><b>Under 100 seconds.</b> The benchmark marks a Grade School pass under 100 seconds per 1,000 questions as a milestone. The current record is 110.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>A small AI can pass a whole school test on an ordinary 8-core computer with no graphics chip, quickly. In four days the Grade School record fell from 210 to <b>110 seconds per 1,000 questions</b>, High School from 645 to 239 and College from 1,102 to 353, each step timed side by side on the same machine and passing every section on two hidden tests. Reading the question takes most of the time, about 83% to 87% on the full test, so that is where the next gains are. The limits are real: our records were checked on two hidden tests where the rule asks for three, and some sit just above, or on a later test just below, a pass mark. The full rules and a free practice kit are on the <a href="/prizes/fastest-brain/">Fastest Brain benchmark page</a>.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 5. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>V. J. Reddi, C. Cheng, D. Kanter, P. Mattson, and others, "MLPerf Inference Benchmark," arXiv:1911.02549, 2019. <a href="https://arxiv.org/abs/1911.02549">arxiv.org/abs/1911.02549</a></li>
+<li>T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer, "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale," arXiv:2208.07339, 2022. <a href="https://arxiv.org/abs/2208.07339">arxiv.org/abs/2208.07339</a></li>
+<li>E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh, "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers," arXiv:2210.17323, 2022. <a href="https://arxiv.org/abs/2210.17323">arxiv.org/abs/2210.17323</a></li>
+<li>J. Lin, J. Tang, H. Tang, S. Yang, and others, "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration," arXiv:2306.00978, 2023. <a href="https://arxiv.org/abs/2306.00978">arxiv.org/abs/2306.00978</a></li>
+<li>W. Kwon, Z. Li, S. Zhuang, Y. Sheng, and others, "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>L. Zheng, L. Yin, Z. Xie, and others, "SGLang: Efficient Execution of Structured Language Model Programs," arXiv:2312.07104, 2023. <a href="https://arxiv.org/abs/2312.07104">arxiv.org/abs/2312.07104</a></li>
+<li>N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, J. Dean, "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer," arXiv:1701.06538, 2017. <a href="https://arxiv.org/abs/1701.06538">arxiv.org/abs/1701.06538</a></li>
+<li>T. B. Brown, B. Mann, N. Ryder, M. Subbiah, and others, "Language Models are Few-Shot Learners," arXiv:2005.14165, 2020. <a href="https://arxiv.org/abs/2005.14165">arxiv.org/abs/2005.14165</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Fastest Brain: Passing a Whole School Test on an Ordinary 8-Core Computer in 110 Seconds per 1,000 Questions," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/fastest-brain/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #FasterLlmInference #LlmInferenceOnCpu #CpuInferenceBenchmark #LlmSpeedBenchmark #RunLlmWithoutGpu #SmallLanguageModels #LlmQuantization #PromptCaching #MixtureOfExperts #PrefillVsDecode #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Faster LLM inference on ordinary computers</h2><ul><li><a href="/tiny-brain/paper/">Tiny Brain: peak memory, not file size</a>. The same school test, scored by the least memory a brain needs while it answers.</li><li><a href="/brain-splitting/paper/">Distributed LLM inference over slow networks</a>. The school test passed with one brain split across two machines, timed per 1,000 words.</li><li><a href="/prizes/fastest-brain/">Fastest Brain benchmark page</a>. The full public rules, the three leaderboards and the free practice kit.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>. A plain guide to what makes a model small enough and quick enough for everyday hardware.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
