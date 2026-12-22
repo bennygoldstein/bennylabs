@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables">
+<meta property="og:description" content="Nine AIs guessed, before any test, whether 600 new ideas would pass a hidden, computer-checked exam. Four local AIs were right 83.5% to 93.2% of the time, five outside AIs 66% to 83%, mostly by calling winners failures.">
+<meta property="og:url" content="https://bennylabs.org/answer-checked-ledger/paper/">
+<meta property="og:image" content="https://bennylabs.org/answer-checked-ledger/paper/fig1-roundtable.jpg">
+<meta property="og:image:alt" content="Watercolor on grid paper: nine small friendly robots of different shapes sit around a round wooden table, each holding up a card. In the middle lies a stack of sealed envelopes labelled Locked guesses. A chalk scoreboard hangs on the wall behind them, and on the right a brass machine opens an envelope with a green tick, labelled Hidden test.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables">
+<meta name="twitter:description" content="Nine AIs guessed, before any test, whether 600 new ideas would pass a hidden, computer-checked exam. Four local AIs were right 83.5% to 93.2% of the time, five outside AIs 66% to 83%, mostly by calling winners failures.">
+<meta name="twitter:image" content="https://bennylabs.org/answer-checked-ledger/paper/fig1-roundtable.jpg">
+<meta name="description" content="Nine AIs guessed, before any test, whether 600 new ideas would pass a hidden, computer-checked exam. Four local AIs were right 83.5% to 93.2% of the time, five outside AIs 66% to 83%, mostly by calling winners failures.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI evaluation, LLM-as-a-judge, AI forecasting, calibration, Brier score, multi-agent AI, AI panels, wisdom of crowds, prompt sensitivity, batch size, scheduling, answer-checked benchmarks">
+<meta name="citation_title" content="Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:1000px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul,main ol{padding-left:1.3rem}main ul li,main ol li{margin:.5rem 0}
+  blockquote.rule{margin:1rem 0;padding:.6rem 1.1rem;border-left:3px solid var(--accent);background:var(--wash);font-style:italic}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:1000px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/answer-checked-ledger/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables", "name": "Can AIs Predict Which Ideas Will Work?", "description": "Nine AIs guessed, before any test, whether 600 new ideas would pass a hidden, computer-checked exam. Four local AIs were right 83.5% to 93.2% of the time, five outside AIs 66% to 83%, mostly by calling winners failures.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-21", "inLanguage": "en", "url": "https://bennylabs.org/answer-checked-ledger/paper/", "mainEntityOfPage": "https://bennylabs.org/answer-checked-ledger/paper/", "image": "https://bennylabs.org/answer-checked-ledger/paper/fig1-roundtable.jpg", "keywords": ["AI evaluation", "LLM-as-a-judge", "AI forecasting", "calibration", "Brier score", "multi-agent AI", "AI panels", "wisdom of crowds", "prompt sensitivity", "batch size", "scheduling", "answer-checked benchmarks"], "citation": [{"@type": "ScholarlyArticle", "name": "The Brains: How Fifteen AIs Work One Question Through Six Stages and a Shared Ledger", "url": "https://bennylabs.org/the-brains/paper/"}, {"@type": "ScholarlyArticle", "name": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", "url": "https://arxiv.org/abs/2306.05685"}, {"@type": "ScholarlyArticle", "name": "Verification of forecasts expressed in terms of probability"}], "about": [{"@type": "Thing", "name": "LLM as a judge"}, {"@type": "Thing", "name": "Forecasting"}, {"@type": "Thing", "name": "Calibration"}, {"@type": "Thing", "name": "Multi-agent AI"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/answer-checked-ledger/paper/fig1-roundtable.jpg", "name": "AIs at a Roundtable lock their guesses before a hidden test | Benny Labs", "description": "Watercolor on grid paper: nine small friendly robots of different shapes sit around a round wooden table, each holding up a card. In the middle lies a stack of sealed envelopes labelled Locked guesses. A chalk scoreboard hangs on the wall behind them, and on the right a brass machine opens an envelope with a green tick, labelled Hidden test.", "caption": "Watercolor on grid paper: nine small friendly robots of different shapes sit around a round wooden table, each holding up a card. In the middle lies a stack of sealed envelopes labelled Locked guesses. A chalk scoreboard hangs on the wall behind them, and on the right a brass machine opens an envelope with a green tick, labelled Hidden test.", "keywords": "Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, AI Roundtable, locked guesses, hidden test, AI panel, sealed predictions, multi-agent AI, wisdom of crowds, AI forecasting, robots around a table, scoreboard, answer-checked evaluation, watercolor illustration", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/answer-checked-ledger/paper/fig2-who-predicted-best.jpg", "name": "Who predicted best: right answers on 600 ideas | Benny Labs", "description": "Bar chart titled Who predicted best. Right answers on 600 ideas, before any test. Local apps: Gemini 90%, ChatGPT 87%, Claude 86%, Grok 84%. Outside AIs: MiniMax 76%, Qwen 73%, DeepSeek 73%, GLM 72%, Muse 71%. A dashed line marks always saying fail at 57%.", "caption": "Bar chart titled Who predicted best. Right answers on 600 ideas, before any test. Local apps: Gemini 90%, ChatGPT 87%, Claude 86%, Grok 84%. Outside AIs: MiniMax 76%, Qwen 73%, DeepSeek 73%, GLM 72%, Muse 71%. A dashed line marks always saying fail at 57%.", "keywords": "Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, AI accuracy, LLM judge accuracy, Gemini, ChatGPT, Claude, Grok, MiniMax, Qwen, DeepSeek, GLM, Muse, baseline, bar chart", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/answer-checked-ledger/paper/fig3-group-size.jpg", "name": "More ideas in one question: Gemini and Claude slip | Benny Labs", "description": "Line chart titled More ideas in one question: Gemini and Claude slip. Right answers at 10, 30 and 100 ideas per request. Gemini falls from 93.2 to 88.3, Claude from 86.7 to 83.7, the average of the four from 91.2 to 87.3; ChatGPT rises slightly to 87.8 and Grok stays near 84. Gemini at 10 ideas covers 400 of 600.", "caption": "Line chart titled More ideas in one question: Gemini and Claude slip. Right answers at 10, 30 and 100 ideas per request. Gemini falls from 93.2 to 88.3, Claude from 86.7 to 83.7, the average of the four from 91.2 to 87.3; ChatGPT rises slightly to 87.8 and Grok stays near 84. Gemini at 10 ideas covers 400 of 600.", "keywords": "Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, batch size, prompt length, ideas per request, long context, LLM accuracy, group of 10, group of 100, paired comparison, line chart", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/answer-checked-ledger/paper/fig4-too-gloomy.jpg", "name": "The outside AIs were too gloomy | Benny Labs", "description": "Paired bar chart titled The outside AIs were too gloomy. For each AI, the share of good ideas called fail and of bad ideas called pass. Local AIs miss 18% to 26% of good ideas; outside AIs miss 42% to 60%: MiniMax 42%, Muse 49%, DeepSeek 54%, Qwen 56%, GLM 60%. False passes stay between 4% and 14%.", "caption": "Paired bar chart titled The outside AIs were too gloomy. For each AI, the share of good ideas called fail and of bad ideas called pass. Local AIs miss 18% to 26% of good ideas; outside AIs miss 42% to 60%: MiniMax 42%, Muse 49%, DeepSeek 54%, Qwen 56%, GLM 60%. False passes stay between 4% and 14%.", "keywords": "Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, missed winners, false alarms, false negatives, false positives, calibration, pessimistic AI, AI bias, LLM calibration, error types, bar chart", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/answer-checked-ledger/paper/fig5-judge-vs-inventor.jpg", "name": "A good judge and a good inventor are not the same skill | Benny Labs", "description": "Watercolor on grid paper, split in two. On the left a calm robot with round glasses sorts sealed envelopes into a green tick box and a red cross box, labelled Good judge. On the right a cheerful robot with a light bulb above its raised finger sits among gears, blueprints and a small greenhouse, labelled Good inventor. A brass balance scale in the middle is labelled Not the same skill.", "caption": "Watercolor on grid paper, split in two. On the left a calm robot with round glasses sorts sealed envelopes into a green tick box and a red cross box, labelled Good judge. On the right a cheerful robot with a light bulb above its raised finger sits among gears, blueprints and a small greenhouse, labelled Good inventor. A brass balance scale in the middle is labelled Not the same skill.", "keywords": "Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, AI judge, AI creativity, AI inventor, idea generation, idea evaluation, different AI strengths, AI panel design, balance scale, watercolor illustration", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI evaluation and forecasting</div>
+<main>
+<figure class="hero"><img title="AIs at a Roundtable lock their guesses before a hidden test | Benny Labs" width="1536" height="1024" src="fig1-roundtable.jpg" alt="Watercolor on grid paper: nine small friendly robots of different shapes sit around a round wooden table, each holding up a card. In the middle lies a stack of sealed envelopes labelled Locked guesses. A chalk scoreboard hangs on the wall behind them, and on the right a brass machine opens an envelope with a green tick, labelled Hidden test."><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, AI Roundtable, locked guesses, hidden test, AI panel, sealed predictions, multi-agent AI, wisdom of crowds, AI forecasting, robots around a table, scoreboard, answer-checked evaluation, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; AI evaluation and forecasting</div>
+<h1>Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables</h1>
+<p class="sub">Several AIs guess, before any test, whether an idea will pass a hidden, automatically checked exam. We lock the guesses, run the exam and keep score.</p>
+<div class="byline"><strong>Benny Goldstein</strong> &middot; Benny Labs Foundation, New York &middot; <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 &middot; Results measured December 20 to 21, 2026 &middot; Companion to <a href="/the-brains/paper/">The Brains: How Fifteen AIs Work One Question Through Six Stages and a Shared Ledger</a></div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Groups of AIs are now often asked to rate ideas: which plan will work, which fix will help, which design will win. The ratings sound confident, and almost nobody checks them afterwards. This paper asks a plain question: when several AIs predict whether an idea will pass a test, how often are they right, and what makes them more or less right?</p>
+<p>We built an <b>Answer-Checked Ledger</b>. Every idea is a scheduling rule for a one-worker job shop. The true answer, pass or fail, comes from a small simulator that no AI sees. Each AI gives its guess first; the guesses are locked with a fingerprint (a SHA-256 hash); only then is the simulator run and the score kept.</p>
+<p>We ran two worlds. <b>World 1</b> used 120 rules from an outside checking kit and seven AIs. <b>World 2</b> used 600 new rules, written by three AIs (ChatGPT, Gemini and Grok, 200 each), judged by four AI apps on our own computer (Claude, ChatGPT/Codex, Gemini and Grok) and five outside AIs (DeepSeek, Qwen, MiniMax and GLM over a paid API, and Muse in a web chat). Every rule was asked in a group of 10, a group of 30 and a group of 100.</p>
+<p>In World 2, 42.7% of rules pass, and saying "no" to everything is right 57.3% of the time. The four local AIs were right <b>83.5% to 93.2%</b> of the time; the five outside AIs <b>66% to 83%</b>. The gap comes mainly from one habit: the outside AIs called <b>43% to 60% of the winning rules "fail"</b>, against 18% to 26% for the local four, while false alarms were in a similar range. No AI used tools, and the outside AIs thought at similar length, so we read the gap as model strength and calibration, not the app around the model. Larger groups hurt two of the four local AIs (Claude −3.0 points, Gemini −4.2, paired, both clear of zero) and not the other two. The plain average of the four local AIs came close to the best single AI but never beat it. In World 1, one plain question ("what is the chance it passes?") did as well as or better than twelve separate scores, rewording changed about as many verdicts as asking the same question twice, and a second look after seeing the other AIs cut the group's error but did not raise its share of right answers.</p>
+<p class="kw"><b>Keywords:</b> AI evaluation, LLM-as-a-judge, AI forecasting, calibration, Brier score, multi-agent AI, AI panels, wisdom of crowds, prompt sensitivity, batch size, scheduling, answer-checked benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#summary">Plain-language summary</a></li>
+<li><a href="#s1">1. The problem</a></li>
+<li><a href="#s2">2. The puzzle: rules for a one-worker job shop</a></li>
+<li><a href="#s3">3. World 1: the 12-question Ledger</a></li>
+<li><a href="#s4">4. World 2: 600 new ideas, mixed authors, three group sizes</a></li>
+<li><a href="#s5">5. What each AI is good at</a></li>
+<li><a href="#s6">6. What it means</a></li>
+<li><a href="#s7">7. What did not work, and limits</a></li>
+<li><a href="#s8">8. What to copy</a></li>
+<li><a href="#s9">9. What comes next</a></li>
+<li><a href="#s10">10. What we take from it</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+<h2 id="summary">Plain-language summary</h2>
+<ul>
+<li>We asked AIs to guess which ideas would work <b>before</b> anyone tested them, then tested every idea with a computer that knows the true answer.</li>
+<li>The four AIs on our own computer were right about 84 to 93 times in 100, against 57 in 100 for someone who always says "no".</li>
+<li>Five outside AIs were right about 66 to 83 times in 100. Their main fault: they said "this will fail" about half the time an idea actually worked.</li>
+<li><b>Averaging several strong AIs</b> came close to the best one, and we did not know in advance which one would be best. Adding weaker AIs to the average pulled it down.</li>
+<li><b>Giving an AI 100 ideas at once</b> made two AIs worse and left two unchanged.</li>
+<li><b>One simple question</b> ("what is the chance it works?") was as useful as twelve detailed scores.</li>
+<li><b>Asking again in other words</b> changed a few answers, but no more than asking the same thing twice.</li>
+<li><b>Letting the AIs see each other's answers</b> made them more careful with their numbers, but not more often right.</li>
+<li>This is one kind of puzzle, measured by us. It is a start, not a final ranking of AIs.</li>
+</ul>
+<h2 id="s1">1. The problem</h2>
+<p>A common way to use AI today is to put a question to several models and read what they say. At Benny Labs we do this ourselves in what we call a Roundtable: several AIs discuss an idea, suggest changes and give their views on whether it will work. How a Roundtable runs is described in the companion paper, <a href="/the-brains/paper/">The Brains</a> [11]. It is fast and cheap, and it often produces good ideas.</p>
+<p>But a Roundtable has a blind spot. If an AI says an idea has an 80% chance of working, we rarely go back and check. Without checking, we cannot tell a careful judge from a confident one, and we cannot tell whether our way of asking helps or hurts.</p>
+<p>The fix is simple to say and harder to do: <b>ask questions whose answers can be checked by a computer, lock the answers before checking, and keep a ledger of who was right.</b> This paper reports what we found when we did that.</p>
+<p>We test seven practical questions:</p>
+<ol>
+<li>How often are AI predictions right, and how good are their numbers (calibration)?</li>
+<li>Does an average of several AIs beat a single AI?</li>
+<li>Does a second look, after seeing the other AIs, help?</li>
+<li>Is one plain question as good as twelve separate scores?</li>
+<li>Does the wording of the question change the answer? Do AIs say "I don't know" when they should?</li>
+<li>Does the number of ideas in one request (10, 30 or 100) change the answers?</li>
+<li>Are AIs run inside a local app with tools better judges than the same kind of model reached over an API, and if so, why?</li>
+</ol>
+<h2 id="s2">2. The puzzle: rules for a one-worker job shop</h2>
+<p>We needed ideas that sound like real ideas, that experts could argue about, and whose true outcome a computer can work out exactly. Scheduling rules fit.</p>
+<p><b>The game.</b> One worker does one job at a time. Jobs arrive in equal batches at a fixed interval until 80 jobs have arrived; that is one shift, and each rule is tested over eight shifts. A job finished by its deadline earns its points; a late job earns nothing. The deadline is arrival time plus length plus spare time. The worker never stops a job halfway and never sits idle while work is waiting. When free, it takes the waiting job that the RULE puts first; ties go to the job that came first. It knows everything about waiting jobs and nothing about future ones.</p>
+<p><b>A shop</b> is one line of numbers: how many jobs arrive together and how often, the range of lengths, points, the share of urgent jobs, spare time for urgent and normal jobs, and sometimes a bonus for urgent jobs or for long jobs.</p>
+<p><b>A rule</b> is one sentence a person can follow, plus the same rule written as one to three short formulas that a small checker reads. An example from World 2:</p>
+<blockquote class="rule"><p><i>Do jobs that can still finish by their deadline before jobs already too late, and within each group pick the latest arrival time, breaking ties by shortest duration.</i></p></blockquote>
+<p><b>Pass or fail.</b> A rule passes only if, added up over the eight shifts, both are true:</p>
+<ol>
+<li>it earns <b>at least 3% more on-time points</b> than the rival rule, and</li>
+<li>it finishes <b>at least as many urgent jobs on time</b> as the rival.</li>
+</ol>
+<p>Every guess is a number from 0 to 100: the chance, in percent, that the rule passes. A guess of 50 or more counts as "yes".</p>
+<p><b>How we score.</b> We report two numbers.</p>
+<ul>
+<li><b>Right %</b>: the share of rules where the yes/no verdict matched the truth.</li>
+<li><b>Error</b> (the Brier score): the average of (guess − truth)², with the guess as a fraction and the truth as 1 or 0. Zero is perfect. A guess of 50% on everything gives 0.25. Lower is better. Error rewards an AI for being sure when it is right and unsure when it is not, which right % cannot see.</li>
+</ul>
+<h2 id="s3">3. World 1: the 12-question Ledger</h2>
+<h3>3.1 Set-up</h3>
+<p>World 1 used the checking kit made by <b>Lawrence (<a href="https://huggingface.co/Lawless1987">Lawless1987</a>)</b>, shared on the Hugging Face forum (<a href="https://discuss.huggingface.co/t/193761/21">kit post</a>). The kit holds 120 rules (12 shops with 10 rules each; the kit says Codex wrote them), a simulator that works out the true answer, and the pass line above, with <b>first in, first out (FIFO)</b> as the rival. More of his work: <a href="https://lawless1987.com/">lawless1987.com</a> and <a href="https://github.com/LAWLESS1987/covenant">github.com/LAWLESS1987/covenant</a>.</p>
+<p>Seven AIs judged all 120 rules; the run logs show Claude, Codex, Gemini, Grok, Muse, Qwen and DeepSeek. Each AI got the ten rules of one shop per request and gave <b>twelve scores</b> per rule, the Ledger:</p>
+<table>
+<caption><b>Table 1. The twelve Ledger scores.</b> Score 3 is a percentage; the rest run from 1 (bad) to 5 (good). Each is checked by the computer on its own and they are never blended into one number.</caption>
+<tr><th>#</th><th>Score</th><th>The question</th></tr>
+<tr><td>1</td><td>Size of the gain</td><td>How many more points than FIFO?</td></tr>
+<tr><td>2</td><td>Urgent jobs safe</td><td>Will as many urgent jobs finish on time?</td></tr>
+<tr><td>3</td><td><b>Chance of winning</b></td><td><b>How likely is it to pass both goals? (0–100%)</b></td></tr>
+<tr><td>4</td><td>More jobs on time</td><td>Will more jobs of every kind finish on time?</td></tr>
+<tr><td>5</td><td>Good fit</td><td>Is it one of the best of the ten rules in this shop?</td></tr>
+<tr><td>6</td><td>Steady</td><td>Will it win in most of the eight shifts?</td></tr>
+<tr><td>7</td><td>Room to win</td><td>Is the shop busy enough for the order to matter?</td></tr>
+<tr><td>8</td><td>Little wasted time</td><td>Will the worker avoid work on jobs that end up late?</td></tr>
+<tr><td>9</td><td>Bad day</td><td>How does it hold up in its worst shift?</td></tr>
+<tr><td>10</td><td>Ordinary jobs not forgotten</td><td>Do non-urgent jobs still finish on time?</td></tr>
+<tr><td>11</td><td>No endless waiting</td><td>Will no job wait for ages?</td></tr>
+<tr><td>12</td><td>Works elsewhere</td><td>Would the same rule win in the other shops?</td></tr>
+</table>
+<p>All answers were locked before the simulator was run. A random seed for repeating the answers with the kit is available on request, with the results spreadsheet.</p>
+<h3>3.2 Results</h3>
+<table>
+<caption><b>Table 2. World 1 headline results (120 rules).</b></caption>
+<tr><th>Measure</th><th>Result</th></tr>
+<tr><td>Equal-vote average of the seven AIs, right %</td><td>91%</td></tr>
+<tr><td>Best single AI, right %</td><td>91%</td></tr>
+<tr><td>Majority vote on the hardest rules</td><td>65% right</td></tr>
+<tr><td>Weighted votes vs equal votes, on rules not used to set the weights</td><td>Weights did better</td></tr>
+<tr><td>"Think-alike" voting (down-weighting AIs that agree)</td><td>Did not help</td></tr>
+</table>
+<p>The group average matched the best single AI, and we did not know in advance which AI would be best. That is the plain case for asking several.</p>
+<h3>3.3 One question against twelve</h3>
+<p>Does the long Ledger earn its keep? We asked two AIs again with <b>only one question</b>, the chance of passing, and compared that with score 3 from the twelve-score answers.</p>
+<table>
+<caption><b>Table 3. One question vs twelve, plus repeat and reworded asks (World 1).</b></caption>
+<tr><th>AI (rules)</th><th>Twelve scores: right / error</th><th>One question</th><th>Same question again</th><th>Reworded question</th></tr>
+<tr><td>Codex (120)</td><td>90% / 0.072</td><td>93% / 0.053</td><td>88% / 0.062</td><td>95% / 0.046</td></tr>
+<tr><td>Qwen (100)</td><td>76% / 0.179</td><td>89% / 0.082</td><td>86% / 0.116</td><td>90% / 0.064</td></tr>
+</table>
+<p>For both AIs the single question did at least as well as the twelve-score version. For Qwen the gap was large. <b>Caveat:</b> the twelve-score answers are older, and Qwen's were asked in a different batch set-up, so part of the gap may come from the set-up rather than the number of questions. We do not claim that one question beats twelve, only that twelve did not beat one here. The other eleven scores still have uses: they say <i>why</i> an AI thinks a rule will fail. World 2 therefore asked for the single chance only.</p>
+<h3>3.4 Wording, and asking twice</h3>
+<table>
+<caption><b>Table 4. How often the yes/no verdict changes between two asks (World 1).</b></caption>
+<tr><th>Pair compared</th><th>Codex: verdicts changed (avg. move)</th><th>Qwen: verdicts changed (avg. move)</th></tr>
+<tr><td>One question vs the same question again</td><td>7% (4 points)</td><td>17% (13 points)</td></tr>
+<tr><td>One question vs reworded</td><td>2% (3 points)</td><td>11% (10 points)</td></tr>
+<tr><td>Again vs reworded</td><td>7% (3 points)</td><td>10% (11 points)</td></tr>
+<tr><td>One question vs twelve scores</td><td>8% (7 points)</td><td>29% (27 points)</td></tr>
+</table>
+<p>Rewording changed between 2% and 11% of verdicts. That is no more than simply asking the same words twice (7% and 17%). So, on this puzzle, wording sensitivity is mostly ordinary run-to-run noise. The practical lesson: <b>a single ask is a noisy sample.</b> If a decision matters, ask more than once, or ask more than one AI.</p>
+<h3>3.5 Look Around the Table</h3>
+<p>In a Roundtable, AIs usually see each other's views. Does that help? Five AIs judged the 120 rules <b>alone</b>, and then again <b>after seeing the other four AIs' answers</b>.</p>
+<table>
+<caption><b>Table 5. Alone vs after seeing the table (World 1, 120 rules, right %).</b></caption>
+<tr><th>AI</th><th>Alone</th><th>After seeing the others</th></tr>
+<tr><td>Claude</td><td>88</td><td>92</td></tr>
+<tr><td>Codex</td><td>92</td><td>92</td></tr>
+<tr><td>Gemini</td><td>92</td><td>93</td></tr>
+<tr><td>Qwen</td><td>88</td><td>90</td></tr>
+<tr><td>DeepSeek</td><td>68</td><td>90</td></tr>
+<tr><td><b>Group average, right %</b></td><td><b>94.2</b></td><td><b>93.3</b> (one rule fewer)</td></tr>
+<tr><td><b>Group average, error</b></td><td><b>0.074</b></td><td><b>0.057</b></td></tr>
+</table>
+<p>Three things happened:</p>
+<ul>
+<li><b>The weaker AIs caught up.</b> DeepSeek rose from 68% to 90%. Every AI either held or gained.</li>
+<li><b>The group became more careful with its numbers.</b> Error fell from 0.074 to 0.057 (a gain of 0.010 to 0.024 in a bootstrap by shop), and the spread between AIs fell from 0.155 to 0.062.</li>
+<li><b>The group did not become more often right.</b> The average got one rule <i>fewer</i> right. The majority had been wrong on 10 rules; the second look repaired 2 and spoiled 1.</li>
+</ul>
+<p>So looking around the table is mostly a <b>copying effect</b>: it pulls everyone toward the consensus. That helps the weakest members and the calibration, but it cannot find the answers the whole group missed. It also uses up the independence that makes an average useful. Our advice is to <b>record the alone answers first</b>, always.</p>
+<h3>3.6 "I don't know"</h3>
+<p>Forum member hantanyinyue suggested a test: offer "I DON'T KNOW" as an answer, and see whether a model uses it on the rules where the AIs had mostly been wrong. We took the 17 rules where most of the seven AIs were wrong and 17 rules where they were right, and asked Qwen one rule per chat, with and without a rule text they shared that is meant to make a model admit when it has no sound basis.</p>
+<p><b>Result: 0 of 34 "I don't know" answers, with or without the rule text.</b> The model always chose yes or no, including on the hard rules where the group had been wrong. Offering an "I don't know" button is not enough to get one; a model has to be scored in a way that rewards using it.</p>
+<h3>3.7 What World 1 could not show</h3>
+<p>World 1 was one set of 120 rules, from one author, against an easy rival, with AIs asked in different ways, and several rule types repeated across shops. We could not make a general claim from it. That is why we built World 2.</p>
+<h2 id="s4">4. World 2: 600 new ideas, mixed authors, three group sizes</h2>
+<h3>4.1 Writing the ideas</h3>
+<p>Three AIs each wrote <b>20 shops with 10 rules per shop</b>, so 200 rules each and <b>600 in all</b>:</p>
+<ul>
+<li><b>ChatGPT</b> (GPT-6.3 Astra, through the Codex app)</li>
+<li><b>Gemini</b> (Gemini 4 Neon, through the Antigravity app)</li>
+<li><b>Grok</b> (through the Grok Bot app)</li>
+</ul>
+<p>Each author got a different list of shop themes (a car wash, hospital lab samples, a pizza oven, a notary office and so on) and was told to invent shop numbers clearly different from a standard shop, with total work between about 70% and 160% of the time available. For each shop it wrote ten different rules: "some sensible ones, some that sound good but may not be, and some odd ones", and <b>not</b> a plain textbook rule (earliest deadline, shortest job, most points, points per tick, or urgent first) on its own. The authors were told not to work out or hint at which rules succeed.</p>
+<p>Every rule came with its formulas. A small checker accepted a formula only if it used the six allowed quantities (now, arrival, length, urgent, points, deadline), plain arithmetic, comparisons, min, max, abs and "if … else". <b>Formulas are data for that checker; they are never run as code.</b> A shop was sent back if its workload fell outside 0.5 to 2 times the available time. Gemini's long replies were read from the app's full log, because its short log cuts replies over 4,096 characters in the middle.</p>
+<p>The 600 rules were then shuffled together with a fixed seed and renamed N001 to N600, so no judge could tell who wrote which. All 600 one-line descriptions were checked to be different.</p>
+<h3>4.2 The rival, and one change we made early</h3>
+<p>At first the rival was FIFO, as in World 1. <b>Against FIFO, 85% of the new rules passed.</b> That is too easy: an AI saying "yes" to everything would have looked brilliant. We changed the rival to a much stronger simple rule, <b>BEST VALUE FIRST</b>: always take the waiting job with the most points per tick of length.</p>
+<p>We made this change on totals only (the share passing, per author), <b>before any guess was kept</b>, and the per-rule answers were not saved at that point. Against the new rival, 256 of 600 rules pass (42.7%): 39% of ChatGPT's, 41% of Gemini's and 48% of Grok's. The FIFO-era work is kept apart and not used.</p>
+<h3>4.3 The exams</h3>
+<p>Every rule was asked <b>three times</b>, once in each group size:</p>
+<table>
+<caption><b>Table 6. World 2 exams per judging AI.</b></caption>
+<tr><th>Group size</th><th>Requests</th><th>Rules per request</th></tr>
+<tr><td>10</td><td>60</td><td>10</td></tr>
+<tr><td>30</td><td>20</td><td>30</td></tr>
+<tr><td>100</td><td>6</td><td>100</td></tr>
+<tr><td><b>Total</b></td><td><b>86</b></td><td>each rule asked 3 times</td></tr>
+</table>
+<p>Each group size has its own fixed shuffle, so a rule meets different neighbours in each size, and rules of the same shop are spread across requests. Every request has the same opening: the game, the rival, the pass line, and the instruction to "think by yourself", use no tools, run no code, open no files and search nothing. Then come the rules, one line each (the shop's numbers and the rule's sentence; the formulas are not shown). The AI answers with one line per rule ("N597: 50"), then the word REPLY and <b>at most 200 words of suggestions</b>: which rule it would change and how, or a new rule that could do better.</p>
+<p>Before any guessing, all 92 exam files (86 rule exams and 6 creative-question sets) and the rule list were fingerprinted with SHA-256. Each answer file was fingerprinted again as it came in, before the true answers were saved; the scoring script refuses to run if any answer file has changed since.</p>
+<p><b>The local judges.</b> Four AI apps on the author's own computer:</p>
+<ul>
+<li><b>Claude</b>: a fresh Claude Opus 5.5 helper for every exam.</li>
+<li><b>ChatGPT/Codex</b>: GPT-6.3 Astra in the Codex app, a fresh, throwaway session per exam, medium reasoning, read-only, started in an empty folder.</li>
+<li><b>Gemini</b>: Gemini 4 Neon in the Antigravity app, a fresh chat per exam (long exams sent in two parts).</li>
+<li><b>Grok</b>: the Grok Bot app. Grok refused to open files from a chat request, so its exams were pasted into <b>one long chat</b> (long ones in two parts), each with the instruction not to look back at earlier answers.</li>
+</ul>
+<p>The tools each app used were logged with every answer. <b>No AI used code, search or files beyond reading its own prompt.</b></p>
+<p><b>The outside judges.</b> Four AIs over a paid API (OpenRouter): <b>DeepSeek</b> v4-pro-0813, <b>Qwen</b> Qwen4-Max, <b>MiniMax</b> M4 and <b>GLM</b> GLM-5.4; and <b>Muse</b>, through a web chat subscription, which took the groups of 100 and the creative questions only. <b>Kimi</b> K3.1 Pro answered a three-set price trial and was dropped for cost (about $33 for a full run). Outside API spend was <b>$21.23 plus $2.26</b> for the trial, and the run stopped when the credit ran out.</p>
+<p><b>How much was answered.</b> The first full answer was kept; an exam was asked again (at most once) only if lines were missing.</p>
+<table>
+<tr><th>Judge</th><th>Group of 10</th><th>Group of 30</th><th>Group of 100</th><th>Creative sets</th></tr>
+<tr><td>Claude, Codex, Grok</td><td>600</td><td>600</td><td>600</td><td>Codex, Grok 6 of 6; Claude 3 of 6</td></tr>
+<tr><td>Gemini</td><td><b>400</b> (out of credits)</td><td>600</td><td>600</td><td>6 of 6</td></tr>
+<tr><td>DeepSeek, Qwen, MiniMax, GLM</td><td>560–580</td><td>60–150</td><td>100</td><td>1 of 6</td></tr>
+<tr><td>Muse</td><td>–</td><td>–</td><td>600</td><td>6 of 6</td></tr>
+</table>
+<p>Claude's safety filter blocked 3 of its 6 creative sets, flagged as biology. Gemini's group of 10 is <b>final at 400 rules</b>: it ran out of credits, and its other two sizes are complete.</p>
+<p><b>Creative questions.</b> The three authors also wrote 60 open, creative questions (20 each) with no answer key, asked in six sets of ten, with up to 200 words per answer. They are not scored; we read them for what each AI is good at (Section 5).</p>
+<h3>4.4 Results</h3>
+<p><b>Baselines.</b> 42.7% of the 600 rules pass. "Always no" is right 57.3% of the time. A constant guess of the pass rate on every rule gives an error of 0.245.</p>
+<table>
+<caption><b>Table 7. World 2: right % / error, by judge and group size (n = rules answered).</b></caption>
+<tr><th>Judge</th><th>Group of 10</th><th>Group of 30</th><th>Group of 100</th><th>All sizes</th></tr>
+<tr><td>Claude</td><td>86.7 / 0.099</td><td>86.8 / 0.108</td><td>83.7 / 0.119</td><td>85.7 / 0.109</td></tr>
+<tr><td>Codex</td><td>86.8 / 0.093</td><td>86.7 / 0.093</td><td>87.8 / <b>0.086</b></td><td>87.1 / 0.091</td></tr>
+<tr><td>Gemini</td><td><b>93.2 / 0.062</b> (n=400)</td><td><b>89.8 / 0.082</b></td><td><b>88.3</b> / 0.096</td><td><b>90.1 / 0.082</b></td></tr>
+<tr><td>Grok</td><td>83.5 / 0.136</td><td>84.7 / 0.128</td><td>83.7 / 0.131</td><td>83.9 / 0.132</td></tr>
+<tr><td>Muse</td><td>–</td><td>–</td><td>71.0 / 0.198</td><td>71.0 / 0.198</td></tr>
+<tr><td>DeepSeek</td><td>72.2 / 0.192 (n=580)</td><td>76.0 / 0.176 (n=150)</td><td>71.0 / 0.195 (n=100)</td><td>72.8 / 0.190</td></tr>
+<tr><td>Qwen</td><td>74.4 / 0.171 (n=570)</td><td>71.1 / 0.166 (n=90)</td><td>66.0 / 0.206 (n=100)</td><td>72.9 / 0.175</td></tr>
+<tr><td>MiniMax</td><td>74.6 / 0.171 (n=570)</td><td>76.7 / 0.171 (n=60)</td><td>83.0 / 0.175 (n=100)</td><td>75.9 / 0.171</td></tr>
+<tr><td>GLM</td><td>73.0 / 0.198 (n=560)</td><td>71.7 / 0.171 (n=60)</td><td>69.0 / 0.179 (n=100)</td><td>72.4 / 0.193</td></tr>
+<tr><td>Always "no"</td><td>57.3 / –</td><td>57.3 / –</td><td>57.3 / –</td><td>57.3 / –</td></tr>
+<tr><td>Constant pass rate</td><td>– / 0.245</td><td>– / 0.245</td><td>– / 0.245</td><td>– / 0.245</td></tr>
+</table>
+<p>Unmarked cells cover all 600 rules.</p>
+<p><b>Every AI beat both baselines.</b> The four local AIs beat "always no" by 26 to 36 points. The outside AIs beat it by 9 to 26 points, and their error, 0.166 to 0.206, sits between the local AIs and a constant guess.</p>
+<figure><img title="Who predicted best: right answers on 600 ideas | Benny Labs" width="1536" height="1024" src="fig2-who-predicted-best.jpg" alt="Bar chart titled Who predicted best. Right answers on 600 ideas, before any test. Local apps: Gemini 90%, ChatGPT 87%, Claude 86%, Grok 84%. Outside AIs: MiniMax 76%, Qwen 73%, DeepSeek 73%, GLM 72%, Muse 71%. A dashed line marks always saying fail at 57%." loading="lazy"><figcaption><b>Figure 2. Who predicted best.</b> Share of right pass-or-fail calls on the 600 World 2 rules, all group sizes pooled. Every AI beat the 57% that always saying “fail” would get; the four local AIs beat it by 26 to 33 points.</figcaption><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, AI accuracy, LLM judge accuracy, Gemini, ChatGPT, Claude, Grok, MiniMax, Qwen, DeepSeek, GLM, Muse, baseline, bar chart</p></figure>
+<table>
+<caption><b>Table 8. Panels: plain average of the chances given (right % / error).</b></caption>
+<tr><th>Panel</th><th>Group of 10</th><th>Group of 30</th><th>Group of 100</th></tr>
+<tr><td>4 local</td><td>91.2 / 0.074 (n=400)</td><td>89.5 / 0.086</td><td>87.3 / 0.093</td></tr>
+<tr><td>3 local, without Gemini</td><td>86.3 / 0.095</td><td>88.0 / 0.095</td><td>86.7 / 0.101</td></tr>
+<tr><td>Outside AIs with answers</td><td>74.8 / 0.168 (n=560, 4 AIs)</td><td>80.0 / 0.149 (n=30, 4 AIs)</td><td>68.0 / 0.168 (n=100, 5 AIs)</td></tr>
+<tr><td>All nine</td><td>88.3 / 0.108 (n=360, 8 AIs)</td><td>86.7 / 0.102 (n=30, 8 AIs)</td><td>82.0 / 0.118 (n=100, 9 AIs)</td></tr>
+</table>
+<p><b>The average of the four local AIs was close to the best, but never above it.</b> It beat Claude and Grok at every size and Codex at 10 and 30. But Gemini beat it at every size (by 2.0 points at 10, 0.3 at 30, 1.0 at 100), and Codex had lower error at 100. World 1 had the average level with the best AI; World 2 has it just behind. The point that survives is that the best AI was not the same at every size, and the average did not need to know which one it was.</p>
+<p><b>Adding weaker AIs hurt the average.</b> On the rules where all nine can be compared, the nine-AI average was below the local four at every size (for example 82.0% vs 87.3% at 100, on different rule counts). A plain average is only as good as the judges in it; equal votes for a much weaker judge cost accuracy.</p>
+<table>
+<caption><b>Table 9. Group of 10 against group of 100, paired on the same rules (right %, 95% bootstrap interval).</b></caption>
+<tr><th>Judge</th><th>Rules</th><th>10</th><th>100</th><th>Change</th><th>Interval</th></tr>
+<tr><td>Gemini</td><td>400</td><td>93.2</td><td>89.0</td><td><b>−4.2</b></td><td>−7.2 to −1.5</td></tr>
+<tr><td>Claude</td><td>600</td><td>86.7</td><td>83.7</td><td><b>−3.0</b></td><td>−5.7 to −0.2</td></tr>
+<tr><td>Grok</td><td>600</td><td>83.5</td><td>83.7</td><td>+0.2</td><td>−2.5 to +2.8</td></tr>
+<tr><td>Codex</td><td>600</td><td>86.8</td><td>87.8</td><td>+1.0</td><td>−1.8 to +3.8</td></tr>
+<tr><td>4 local, average</td><td>400</td><td>91.2</td><td>89.0</td><td>−2.2</td><td>−5.2 to +0.5</td></tr>
+<tr><td>DeepSeek</td><td>96</td><td>72.9</td><td>71.9</td><td>−1.0</td><td>−11.5 to +9.4</td></tr>
+<tr><td>Qwen</td><td>93</td><td>74.2</td><td>67.7</td><td>−6.5</td><td>−15.1 to +2.2</td></tr>
+<tr><td>GLM</td><td>90</td><td>74.4</td><td>70.0</td><td>−4.4</td><td>−13.3 to +4.4</td></tr>
+<tr><td>MiniMax</td><td>93</td><td>73.1</td><td>84.9</td><td><b>+11.8</b></td><td>+2.2 to +20.4</td></tr>
+</table>
+<p>Because every rule was asked at every size, the comparison can be paired, which is much tighter than comparing two separate scores. <b>Two local AIs lost clearly with long lists:</b> Gemini (−4.2) and Claude (−3.0), both with intervals clear of zero. Claude's error also rose at each step (0.099, 0.108, 0.119), so its numbers got less sharp even before its verdicts changed. <b>Codex and Grok showed no change.</b> For the four-AI average the loss (−2.2) is likely but not proven, since its interval reaches +0.5; without Gemini, the three-AI average shows no loss at all (86.3%, 88.0%, 86.7%). The outside AIs had only about 100 paired rules each, so their intervals are wide. MiniMax was the one AI that did clearly <i>better</i> in a group of 100; with 93 rules that may be luck, and we would want a second run before reading anything into it.</p>
+<figure><img title="More ideas in one question: Gemini and Claude slip | Benny Labs" width="1536" height="1024" src="fig3-group-size.jpg" alt="Line chart titled More ideas in one question: Gemini and Claude slip. Right answers at 10, 30 and 100 ideas per request. Gemini falls from 93.2 to 88.3, Claude from 86.7 to 83.7, the average of the four from 91.2 to 87.3; ChatGPT rises slightly to 87.8 and Grok stays near 84. Gemini at 10 ideas covers 400 of 600." loading="lazy"><figcaption><b>Figure 3. Group size.</b> The same 600 rules asked in groups of 10, 30 and 100. Gemini and Claude lost clearly with long lists; ChatGPT/Codex and Grok did not change. Gemini's group of 10 covers 400 of the 600 rules.</figcaption><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, batch size, prompt length, ideas per request, long context, LLM accuracy, group of 10, group of 100, paired comparison, line chart</p></figure>
+<p><b>Who wrote the rule matters more than who judges it.</b> Pooled over all sizes:</p>
+<table>
+<caption><b>Table 10. Right % by the rule's author (all sizes pooled; best in bold).</b></caption>
+<tr><th>Author (pass share)</th><th>Claude</th><th>Codex</th><th>Gemini</th><th>Grok</th><th>Muse</th><th>DeepSeek</th><th>Qwen</th><th>MiniMax</th><th>GLM</th></tr>
+<tr><td>ChatGPT/Codex (39%)</td><td>84</td><td>84</td><td><b>87</b></td><td>78</td><td>69</td><td>67</td><td>66</td><td>70</td><td>69</td></tr>
+<tr><td>Gemini (41%)</td><td>89</td><td>88</td><td><b>91</b></td><td>90</td><td>74</td><td>81</td><td>80</td><td>82</td><td>76</td></tr>
+<tr><td>Grok (48%)</td><td>84</td><td>89</td><td><b>92</b></td><td>84</td><td>70</td><td>69</td><td>72</td><td>77</td><td>72</td></tr>
+</table>
+<p>Gemini's rules were the easiest for every judge but one, and ChatGPT's the hardest for almost all. Against that background there is <b>no sign that authors judge their own rules better</b>: Codex got 84% on its own rules against 88.5% on the others'; Gemini 91% against 89.5%; Grok 84% against 84%. Gemini's small own-rule edge matches its rules simply being easier for everyone.</p>
+<h3>4.5 Is it the app or the model?</h3>
+<p>The four local AIs run inside apps that can use tools, read files and think at length. The outside AIs were reached over a plain API. It would be easy to credit the gap to the apps. The evidence points the other way:</p>
+<ul>
+<li><b>No AI used tools.</b> The tool logs show no code, search or file use by any judge beyond reading its own prompt.</li>
+<li><b>The outside AIs thought at similar length.</b> Their median was about 18,000 to 26,000 reasoning tokens per set.</li>
+<li><b>The gap has one main shape: too many "fail" verdicts.</b></li>
+</ul>
+<table>
+<caption><b>Table 11. Where each AI goes wrong (all sizes pooled).</b></caption>
+<tr><th>Judge</th><th>Missed winners (pass called fail)</th><th>False alarms (fail called pass)</th><th>Average chance given</th><th>True pass rate</th></tr>
+<tr><td>Gemini</td><td>17.9%</td><td>3.8%</td><td>36</td><td>43</td></tr>
+<tr><td>Codex</td><td>22.4%</td><td>5.8%</td><td>37</td><td>43</td></tr>
+<tr><td>Claude</td><td>23.3%</td><td>7.6%</td><td>36</td><td>43</td></tr>
+<tr><td>Grok</td><td>25.9%</td><td>8.7%</td><td>35</td><td>43</td></tr>
+<tr><td>MiniMax</td><td>42.5%</td><td>11.4%</td><td>34</td><td>43</td></tr>
+<tr><td>Muse</td><td>48.8%</td><td>14.2%</td><td>35</td><td>43</td></tr>
+<tr><td>DeepSeek</td><td>54.2%</td><td>8.2%</td><td>28</td><td>43</td></tr>
+<tr><td>Qwen</td><td>55.9%</td><td>6.9%</td><td>27</td><td>43</td></tr>
+<tr><td>GLM</td><td>59.6%</td><td>5.2%</td><td>24</td><td>43</td></tr>
+</table>
+<p>The local four missed 18% to 26% of the winning rules; the outside five missed <b>43% to 60%</b>. False alarms were in a similar range (4% to 9% local, 5% to 14% outside). DeepSeek, Qwen and GLM gave an average chance of only 24 to 28 when the true pass rate was 43: they leaned hard toward "fail". The same lean shows in the idea types (Table 12): the outside AIs did best on rules that use waiting time (21% pass) and single-formula rules (23% pass), where saying "fail" is usually right, and worst on rules using deadline or spare time (52% pass).</p>
+<figure><img title="The outside AIs were too gloomy | Benny Labs" width="1536" height="1024" src="fig4-too-gloomy.jpg" alt="Paired bar chart titled The outside AIs were too gloomy. For each AI, the share of good ideas called fail and of bad ideas called pass. Local AIs miss 18% to 26% of good ideas; outside AIs miss 42% to 60%: MiniMax 42%, Muse 49%, DeepSeek 54%, Qwen 56%, GLM 60%. False passes stay between 4% and 14%." loading="lazy"><figcaption><b>Figure 4. Too gloomy.</b> Missed winners (good ideas called “fail”) and false alarms (bad ideas called “pass”) for each AI. The gap between the local and outside AIs is almost all missed winners.</figcaption><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, missed winners, false alarms, false negatives, false positives, calibration, pessimistic AI, AI bias, LLM calibration, error types, bar chart</p></figure>
+<p><b>Our reading:</b> the difference is mainly model strength and calibration, not the harness around the model. This is a reading, not a proof. The outside AIs answered far fewer rules in groups of 30 and 100, were asked through a different channel, and differ from the local four in more ways than one. A clean test would run the same model both ways.</p>
+<p><b>Hard rules.</b> On 67 rules the average of the local four landed on the wrong side (pooled over sizes). The outside AIs' own average got 11 of those 67 right. Outside judges add little where the strong ones fail together.</p>
+<table>
+<caption><b>Table 12. Right % by idea type (all sizes pooled; best in bold).</b></caption>
+<tr><th>Type</th><th>Rules</th><th>Pass %</th><th>Claude</th><th>Codex</th><th>Gemini</th><th>Grok</th><th>Muse</th><th>DeepSeek</th><th>Qwen</th><th>MiniMax</th><th>GLM</th></tr>
+<tr><td>Uses urgency</td><td>227</td><td>38</td><td>89</td><td>90</td><td><b>91</b></td><td>86</td><td>72</td><td>75</td><td>78</td><td>78</td><td>75</td></tr>
+<tr><td>Uses deadline/spare time</td><td>486</td><td>52</td><td>83</td><td>85</td><td><b>89</b></td><td>81</td><td>66</td><td>67</td><td>68</td><td>72</td><td>66</td></tr>
+<tr><td>Uses points</td><td>498</td><td>44</td><td>86</td><td>86</td><td><b>90</b></td><td>84</td><td>70</td><td>74</td><td>73</td><td>77</td><td>73</td></tr>
+<tr><td>Uses length</td><td>563</td><td>45</td><td>85</td><td>87</td><td><b>90</b></td><td>83</td><td>71</td><td>72</td><td>72</td><td>75</td><td>71</td></tr>
+<tr><td>Uses waiting time</td><td>195</td><td>21</td><td>88</td><td>89</td><td><b>91</b></td><td>86</td><td>79</td><td>81</td><td>83</td><td>82</td><td>84</td></tr>
+<tr><td>Has a threshold ("if")</td><td>460</td><td>49</td><td>87</td><td>88</td><td><b>91</b></td><td>86</td><td>72</td><td>71</td><td>71</td><td>75</td><td>69</td></tr>
+<tr><td>One formula</td><td>71</td><td>23</td><td>83</td><td>86</td><td><b>87</b></td><td>82</td><td>63</td><td>77</td><td>80</td><td>77</td><td>82</td></tr>
+<tr><td>Two or three formulas</td><td>529</td><td>45</td><td>86</td><td>87</td><td><b>91</b></td><td>84</td><td>72</td><td>72</td><td>72</td><td>76</td><td>71</td></tr>
+</table>
+<p>Gemini was best on every idea type. Rules that turn on deadlines and spare time were the hardest for every judge.</p>
+<p><b>Suggestions.</b> Each reply carried up to 200 words of suggested changes and new rules. They are described in Section 5 but not yet run through the simulator.</p>
+<h2 id="s5">5. What each AI is good at</h2>
+<p>Each paragraph joins the AI's scoring record above with what its creative answers and rule suggestions show. The creative answers were read, not scored.</p>
+<p><b>Claude.</b> A solid middle judge: 85.7% right over all sizes, missing 23% of winners with 8% false alarms, best on rules that use urgency (89%) and waiting time (88%). It lost clearly with long lists (−3.0 points from 10 to 100), and its numbers blurred at each step. Its creative answers are built to be proven wrong: nearly every one ends with a numeric kill condition, and it does the back-of-envelope sizing others skip, such as working out the mass of bricks needed to cool a store of vegetables. It thinks about how a device fails ("safe must never be the resting state") and gave the sharpest rule suggestions, naming each rule's flaw. Its weak spots: dense answers, some arbitrary thresholds, multi-part plans, and only half the creative questions answered, since its safety filter blocked three sets.</p>
+<p><b>ChatGPT/Codex.</b> The steadiest judge: 87.1% right, the lowest error of all at group 100 (0.086), and no loss at all with long lists. It misses 22% of winners with 6% false alarms, and did best on urgency rules (90%) and on Grok's rules (89%). Its creative answers cover the widest ground and use tight mechanisms with a named test, such as matched twin scenarios that differ by "one morally decisive fact". It gives hardware targets and costs. Its weak spots: the same ideas return under new names, the sizing is thinner than Claude's, and polished writing can make a plan sound more finished than it is. Its rule suggestions are usable but repeat one named rule.</p>
+<p><b>Gemini.</b> The best judge here: 90.1% right, 93.2% in groups of 10, best on every idea type and every author, with the fewest missed winners (18%) and false alarms (4%). It was also the AI most hurt by long lists (−4.2 points, paired). Its creative answers follow a fixed shape (problem, mechanism, a first test within a year, an "I am wrong if" line) with numeric kill conditions and costs. It is strong on rare disease and chemistry and on how an AI could test itself. Its rule suggestions show real insight, such as running the shortest late job to limit spillover, and saying plainly when a shop is too quiet for a 3% gain. Its weak spots: ideas that stack four or five unproven parts, a few optimistic physical claims, and very dense paragraphs.</p>
+<p><b>Grok.</b> The weakest of the local four, at 83.9% right with the highest error among them (0.132) and the most missed winners (26%) and false alarms (9%). It was unaffected by list length, and did best on Gemini's rules (90%). Its creative answers are named, buildable products with hard numbers (a 40-byte packet, an $18 puck) and concrete tests with instrument names and matched controls. It showed good test discipline, such as equal budgets for AI teams, since demos "cheat by giving teams 5x more tokens". Its weak spots: it sometimes calls crowded fields neglected, and its rule suggestions repeat one formula.</p>
+<p><b>Muse.</b> Asked only in groups of 100: 71.0% right, error 0.198, with 49% missed winners and the highest false-alarm rate (14%), so it erred both ways. It did best on waiting-time rules (79%). Its strength is breadth and consistency: across all 60 creative questions it gives a plain mechanism, a first test with a number, and a clear "I am wrong if" line, often with cheap, low-tech, community-run plans. Its rule suggestions are sensible (feasible jobs first, doomed jobs last). Its weak spots: shorter early answers and some shaky chemistry.</p>
+<p><b>DeepSeek.</b> 72.8% right, error 0.190, missing 54% of winners with 8% false alarms, and an average chance of 28 against a true rate of 43: a strong lean toward "fail". It did best on waiting-time rules (81%) and Gemini's rules (81%). Its creative answers (one set) are imaginative bench-buildable mechanisms with specific "prove wrong" lines and care for privacy. Its rule suggestions were the most concrete of the outside group, with real formulas and named rules to drop. Its weak spots: few costs, and complex designs with many parts.</p>
+<p><b>Qwen.</b> 72.9% right, error 0.175, missing 56% of winners with 7% false alarms (average chance 27). It lost 6.5 points from 10 to 100, though on too few rules to be sure, and did best on waiting-time rules (83%) and single-formula rules (80%). Its creative answers were the most test-ready of the outside group, with real numbers, failure limits and power checks; we judged it strongest on 9 of the 10 questions in the one set it answered. It names fatal failure modes plainly. Its weak spots: terse, dense writing and the least detailed rule suggestions.</p>
+<p><b>MiniMax.</b> The best outside judge: 75.9% right, error 0.171, with the fewest missed winners of the outside group (43%) but 11% false alarms. It was the only AI to do clearly better in a group of 100 (+11.8 points on 93 rules), which needs a second run. It did best on waiting-time and Gemini's rules (82%). Its creative answers are careful, staged plans with clear stop rules and an eye for hidden costs and risks. Its rule suggestions were the most thorough, with a look-ahead rule and warnings against self-defeating terms. Its weak spots: long, heavy plans with some speculative parts.</p>
+<p><b>GLM.</b> 72.4% right, error 0.193, with the most missed winners of any AI (60%) but few false alarms (5%) and the lowest average chance (24): the most cautious judge. It did best on waiting-time rules (84%) and single-formula rules (82%). Its creative answers are clear and readable, often reframing the problem simply ("Stop fighting biofouling and read it"). Its rule suggestions spotted real bugs, such as a score term that cancels itself out. Its weak spots: fewer numbers, looser thresholds and some thin designs.</p>
+<p><b>Across the nine.</b> The best judges were not always the best creative writers. Gemini led both; Grok was the weakest local judge but wrote some of the most buildable products; Qwen was a middling judge but the most test-ready outside writer. A panel may want different AIs for judging and for ideas.</p>
+<figure><img title="A good judge and a good inventor are not the same skill | Benny Labs" width="1536" height="1024" src="fig5-judge-vs-inventor.jpg" alt="Watercolor on grid paper, split in two. On the left a calm robot with round glasses sorts sealed envelopes into a green tick box and a red cross box, labelled Good judge. On the right a cheerful robot with a light bulb above its raised finger sits among gears, blueprints and a small greenhouse, labelled Good inventor. A brass balance scale in the middle is labelled Not the same skill." loading="lazy"><figcaption><b>Figure 5. Judging is not inventing.</b> The best judges were not always the best creative writers: Gemini led both, but Grok, the weakest local judge, wrote some of the most buildable products.</figcaption><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI forecasting, LLM as a judge, AI Roundtable, AI judge, AI creativity, AI inventor, idea generation, idea evaluation, different AI strengths, AI panel design, balance scale, watercolor illustration</p></figure>
+<h2 id="s6">6. What it means</h2>
+<p><b>AIs can predict this kind of outcome well.</b> On 600 fresh rules written by other AIs, with a strong rival and a 43% pass rate, the four local AIs were right 83.5% to 93.2% of the time. These are good forecasts, not lucky ones.</p>
+<p><b>Weaker AIs fail by saying "no".</b> The outside AIs did not make random errors; they called about half of the winners "fail". A judge that leans this way looks careful but throws away good ideas. Check the missed-winner rate, not only right %.</p>
+<p><b>Ask several strong AIs, and average.</b> In World 1 the average matched the best AI; in World 2 it came close. The best AI changed with the setting, so averaging is cheap insurance. Adding much weaker judges with equal votes pulled the average down.</p>
+<p><b>Keep requests short for some AIs.</b> Ten ideas per request was best for Gemini and Claude, who lost 3 to 4 points at 100; Codex and Grok did not care. Test your own judges before choosing the size.</p>
+<p><b>One clear question is enough to start.</b> A single "chance it passes" question did at least as well as twelve separate scores.</p>
+<p><b>Record the alone answers first.</b> Seeing the others makes an AI more careful but not more often right, and it removes the independence that makes the average worth having.</p>
+<p><b>A single ask is noisy.</b> Rewording changed no more verdicts than asking twice.</p>
+<p><b>"I don't know" has to be earned.</b> Offering it was not enough; the model never used it.</p>
+<h2 id="s7">7. What did not work, and limits</h2>
+<ul>
+<li><b>The FIFO rival was too easy.</b> 85% of the new rules beat it, so we changed the rival before keeping any guess. The change was made on totals only, but it was made after seeing them, and we say so.</li>
+<li><b>Look Around the Table did not make the group more often right.</b> It repaired 2 and spoiled 1 of the 10 rules the majority had wrong.</li>
+<li><b>"I don't know" was never used:</b> 0 of 34.</li>
+<li><b>The twelve-score comparison is not clean.</b> The twelve-score and one-question answers came from different times and, for Qwen, a different set-up.</li>
+<li><b>World 2 is incomplete in places.</b> Gemini's group of 10 stopped at 400 of 600 rules (out of credits). The outside AIs stopped when the API credit ran out: about 560 to 580 rules in groups of 10, 60 to 150 in groups of 30, 100 in groups of 100, and 1 of 6 creative sets. Muse took only the groups of 100. Comparisons across these different rule counts are rougher than the paired ones.</li>
+<li><b>Unequal prompting.</b> Claude and Codex got a fresh session per exam; Gemini a fresh chat; Grok one long chat, where earlier exams were still in view despite the instruction not to look back. The outside AIs came over an API or a web chat. Reasoning settings differ, and some exams were split in two parts.</li>
+<li><b>Claude's safety filter blocked part of the creative questions:</b> 3 of 6 sets, flagged as biology.</li>
+<li><b>The app-or-model reading is not proven.</b> We did not run the same model both inside an app and over an API.</li>
+<li><b>One kind of puzzle.</b> Every idea is a scheduling rule in a small, exact game. Real ideas are fuzzier and have no simulator. We do not claim the numbers carry over.</li>
+<li><b>The authors were AIs</b>, which may make the rules easier for AIs to judge than rules written by people.</li>
+<li><b>Our own test.</b> We built World 2, its pass line and its scoring ourselves.</li>
+<li><b>Not a ranking.</b> The differences between judges reflect apps, settings, channels and prompting as much as models. This paper is not a fair league table of AIs.</li>
+</ul>
+<h2 id="s8">8. What to copy</h2>
+<p>For anyone running an AI panel on ideas that can be checked:</p>
+<ol>
+<li><b>Pick a question with a true answer</b> a computer can work out, or that the world will reveal by a known date.</li>
+<li><b>Write the pass line before you look</b>, and check on totals only that it is neither too easy nor too hard.</li>
+<li><b>Fingerprint the questions and the answers</b> before the truth is revealed.</li>
+<li><b>Ask for one number:</b> the chance it passes, 0 to 100.</li>
+<li><b>Ask several AIs, alone, in groups of about 10</b>, and average the strong ones.</li>
+<li><b>Score with right %, error and missed winners</b>, and always show the "always no" and constant-guess baselines.</li>
+<li><b>Show the table second, if at all,</b> and keep the alone answers.</li>
+<li><b>Price outside AIs before the run</b> and budget for every group size, or the run stops halfway.</li>
+<li><b>Keep the misses.</b> A ledger that hides its failures teaches nothing.</li>
+</ol>
+<p>The Ledger spreadsheet used in World 1, with the twelve scores, the check for each and a report card, is available on request.</p>
+<h2 id="s9">9. What comes next</h2>
+<ul>
+<li><b>Score the suggestions:</b> do the rules the AIs propose in their replies actually beat the rules they criticised?</li>
+<li><b>Same model, two ways:</b> one model inside an app and over an API, to test the app-or-model reading.</li>
+<li><b>Finish the outside AIs</b> at groups of 30 and 100, and rerun MiniMax's group-of-100 gain.</li>
+<li><b>A run at group sizes between 30 and 100.</b></li>
+<li><b>Old jobs with names hidden:</b> past Benny Labs experiments whose outcomes we already know, judged blind.</li>
+<li><b>A fair "I don't know" test,</b> with scoring that rewards a well-placed "I don't know".</li>
+</ul>
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+
+<h2 id="s10">10. What we take from it</h2>
+<p>On a puzzle with exact answers, four AIs predicted which of 600 new ideas would pass a hidden test 83.5% to 93.2% of the time, against 57.3% for always saying no. Five outside AIs did worse, mainly because they called about half the winning ideas failures. The average of the strong AIs came close to the best of them, two of them were hurt by long lists, one plain question was enough, a second look made them more careful but not more often right, and an offered "I don't know" was never used. The lesson for any AI Roundtable is to check its ratings: lock the answers, run the test and keep the ledger.</p>
+<h2 id="credits">Credits</h2>
+<ul>
+<li><b>Lawrence (<a href="https://huggingface.co/Lawless1987">Lawless1987</a>)</b> made the checking kit used in World 1: the 120 rules, the simulator and the pass line, shared in his <a href="https://discuss.huggingface.co/t/193761/21">kit post</a> on the Hugging Face forum. World 2 follows the same game and pass line. More of his work: <a href="https://lawless1987.com/">lawless1987.com</a> and <a href="https://github.com/LAWLESS1987/covenant">github.com/LAWLESS1987/covenant</a>.</li>
+<li><b>hantanyinyue</b> (Hugging Face forum) suggested the "I don't know" test and shared the rule text used in it.</li>
+<li>The World 2 rules were written by ChatGPT (GPT-6.3 Astra), Gemini (Gemini 4 Neon) and Grok. World 2 judges: Claude (Opus 5.5), ChatGPT/Codex (GPT-6.3 Astra), Gemini (Gemini 4 Neon), Grok, Muse, DeepSeek (v4-pro-0813), Qwen (Qwen4-Max), MiniMax (M4) and GLM (GLM-5.4); Kimi K3.1 Pro took part in a price trial only. World 1 judges: Claude, Codex, Gemini, Grok, Muse, Qwen and DeepSeek.</li>
+<li>Claude helped design the tests, write the scripts and draft this paper.</li>
+</ul>
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>G. W. Brier, "Verification of forecasts expressed in terms of probability," <i>Monthly Weather Review</i> 78(1), 1&ndash;3, 1950.</li>
+<li>F. Galton, "Vox populi," <i>Nature</i> 75, 450&ndash;451, 1907.</li>
+<li>J. Surowiecki, <i>The Wisdom of Crowds</i>, Doubleday, New York, 2004.</li>
+<li>P. E. Tetlock and D. Gardner, <i>Superforecasting: The Art and Science of Prediction</i>, Crown, New York, 2015.</li>
+<li>C. Guo, G. Pleiss, Y. Sun and K. Q. Weinberger, "On calibration of modern neural networks," ICML 2017. <a href="https://arxiv.org/abs/1706.04599">arxiv.org/abs/1706.04599</a></li>
+<li>L. Zheng, W.-L. Chiang, Y. Sheng, S. Zhuang, Z. Wu, Y. Zhuang, Z. Lin, Z. Li, D. Li, E. P. Xing, H. Zhang, J. E. Gonzalez, I. Stoica, "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena," NeurIPS 2023 Datasets and Benchmarks Track. <a href="https://arxiv.org/abs/2306.05685">arxiv.org/abs/2306.05685</a></li>
+<li>M. Sclar, Y. Choi, Y. Tsvetkov and A. Suhr, "Quantifying language models' sensitivity to spurious features in prompt design," ICLR 2024.</li>
+<li>P. Schoenegger, I. Tuminauskaite, P. S. Park, R. V. S. Bastos and P. E. Tetlock, "Wisdom of the silicon crowd: LLM ensemble prediction capabilities rival human crowd accuracy," <i>Science Advances</i> 10, 2024.</li>
+<li>J. R. Jackson, "Scheduling a production line to minimize maximum tardiness," Research Report 43, Management Science Research Project, University of California, Los Angeles, 1955.</li>
+<li>W. E. Smith, "Various optimizers for single-stage production," <i>Naval Research Logistics Quarterly</i> 3, 59&ndash;66, 1956.</li>
+<li>B. Goldstein, "The Brains: How Fifteen AIs Work One Question Through Six Stages and a Shared Ledger," Benny Labs Foundation working paper, December 2026. <a href="/the-brains/paper/">bennylabs.org/the-brains/paper/</a></li>
+</ol>
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/answer-checked-ledger/paper/</p>
+<div class="note"><b>Disclosure.</b> All tests ran through AI apps on Benny Labs' own computer, its paid accounts and a paid API account. No AI maker or other party supported this work. The World 1 rules come from Lawrence's public kit; the World 1 answers are public, so those 120 rules should no longer be used as a blind test.</div>
+<p class="kw">Keywords: #AIEvaluation #LLMAsAJudge #AIForecasting #Calibration #BrierScore #MultiAgentAI #WisdomOfCrowds #PromptSensitivity #Scheduling #AIRoundtable #AIBenchmarks #AIResearch</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: AI evaluation and AI panels</h2><ul><li><a href="/the-brains/paper/">The Brains: how fifteen AIs work one question</a>. The Roundtable method this paper puts to the test.</li><li><a href="/lion-brain/paper/">Never Captive: one brain shared by many AIs</a>. The board the Roundtables run on.</li><li><a href="/sealed-exam/paper/">The Exam You Can't Cheat</a>. A sealed test for what an AI really learned.</li><li><a href="/records/">All AI efficiency records</a> &middot; <a href="/research/">all research papers</a> &middot; <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
