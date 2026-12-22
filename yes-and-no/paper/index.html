@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Taught AI: Learning From Nothing but Yes and No</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Self-Taught AI: Learning From Nothing but Yes and No">
+<meta property="og:description" content="An empty AI brain learned a made-up language from a checker&#x27;s yes and no alone: 76% where a billion-number model got 15%, with 16 times fewer checks.">
+<meta property="og:url" content="https://bennylabs.org/yes-and-no/paper/">
+<meta property="og:image" content="https://bennylabs.org/yes-and-no/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot sits at a desk with a blank notebook and an empty bookshelf, holding a card up to a closed box with a green and a red light. The box answers only by lighting one of its two lamps. Labels read: empty brain, the checker, yes or no.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-Taught AI: Learning From Nothing but Yes and No">
+<meta name="twitter:description" content="An empty AI brain learned a made-up language from a checker&#x27;s yes and no alone: 76% where a billion-number model got 15%, with 16 times fewer checks.">
+<meta name="twitter:image" content="https://bennylabs.org/yes-and-no/paper/hero.jpg">
+<meta name="description" content="An empty AI brain learned a made-up language from a checker&#x27;s yes and no alone: 76% where a billion-number model got 15%, with 16 times fewer checks.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Self-Taught AI: An Empty Brain That Learns a New Language From Nothing but Yes and No">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/yes-and-no/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Self-Taught AI: An Empty Brain That Learns a New Language From Nothing but Yes and No", "name": "Self-Taught AI: An Empty Brain That Learns a New Language From Nothing but Yes and No", "description": "An empty AI brain learned a made-up language from a checker's yes and no alone: 76% where a billion-number model got 15%, with 16 times fewer checks.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/yes-and-no/paper/", "mainEntityOfPage": "https://bennylabs.org/yes-and-no/paper/", "image": "https://bennylabs.org/yes-and-no/paper/hero.jpg", "keywords": ["self-taught AI", "learning from yes and no", "AI that trains itself", "reinforcement learning from verifiable rewards", "learning from scratch", "self-play AI", "small language models", "sample-efficient learning", "coin-flip control", "AI learning benchmark", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Self-taught AI"}, {"@type": "Thing", "name": "Learning from verifiable rewards"}, {"@type": "Thing", "name": "Sample-efficient learning"}, {"@type": "Thing", "name": "AI benchmarks"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/yes-and-no/paper/hero.jpg", "name": "Self-Taught AI: self-taught AI, learning from yes and no (hero illustration) | Benny Labs", "description": "A small robot sits at a desk with a blank notebook and an empty bookshelf, holding a card up to a closed box with a green and a red light. The box answers only by lighting one of its two lamps. Labels read: empty brain, the checker, yes or no.", "caption": "A small robot sits at a desk with a blank notebook and an empty bookshelf, holding a card up to a closed box with a green and a red light. The box answers only by lighting one of its two lamps. Labels read: empty brain, the checker, yes or no.", "keywords": "self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/yes-and-no/paper/records.jpg", "name": "Self-Taught AI: self-taught AI, learning from yes and no (records illustration) | Benny Labs", "description": "A small robot walks along a winding path away from a tall tower of question cards toward a much smaller pile beside a finish flag. The picture shows the same goal reached with far fewer questions. Labels read: first try, fewer questions, same exam.", "caption": "A small robot walks along a winding path away from a tall tower of question cards toward a much smaller pile beside a finish flag. The picture shows the same goal reached with far fewer questions. Labels read: first try, fewer questions, same exam.", "keywords": "self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/yes-and-no/paper/giant.jpg", "name": "Self-Taught AI: self-taught AI, learning from yes and no (giant illustration) | Benny Labs", "description": "A tiny cheerful robot with a bow points at a board of puzzle tiles while a huge robot beside it scratches its head. The small one knows the puzzles and the big one is lost. Labels read: tiny brain, big model, made-up puzzles.", "caption": "A tiny cheerful robot with a bow points at a board of puzzle tiles while a huge robot beside it scratches its head. The small one knows the puzzles and the big one is lost. Labels read: tiny brain, big model, made-up puzzles.", "keywords": "self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/yes-and-no/paper/coin.jpg", "name": "Self-Taught AI: self-taught AI, learning from yes and no (coin illustration) | Benny Labs", "description": "Two identical robots sit at two desks. The left one listens to a box with a green light and fills its notebook, while the right one listens to a spinning coin and its notebook stays empty. Labels read: real checker, coin flip copy, learns nothing.", "caption": "Two identical robots sit at two desks. The left one listens to a box with a green light and fills its notebook, while the right one listens to a spinning coin and its notebook stays empty. Labels read: real checker, coin flip copy, learns nothing.", "keywords": "self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Self-taught AI and learning efficiency</div>
+<main>
+<figure class="hero"><img title="Self-Taught AI: self-taught AI, learning from yes and no (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot sits at a desk with a blank notebook and an empty bookshelf, holding a card up to a closed box with a green and a red light. The box answers only by lighting one of its two lamps. Labels read: empty brain, the checker, yes or no." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, self-taught AI, learning from yes and no, AI that trains itself, empty brain, checker, verifiable rewards, learning from scratch, no examples, watercolor illustration, small robot, Benny Goldstein</p></figure>
+<div class="kicker">Working paper &middot; Self-taught AI and learning efficiency</div>
+<h1>Self-Taught AI: An Empty Brain That Learns a New Language From Nothing but Yes and No</h1>
+<p class="sub">No examples, no answers, no teacher: only a checker that says broken, no or yes, and a count of every question asked</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 9 to 15, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/prizes/self-teacher/">AI that trains itself</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/records/">AI efficiency benchmarks</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Almost every AI learns from examples that people wrote. This paper asks what happens with none at all. An empty brain, with no trained weights and no data, must learn Tock, a small programming language we made up so that no AI has ever seen it. It is never shown a program, a rule or an answer. It may only write a program, guess the number the program ends with, and ask a checker "is this right?" The checker answers "broken program", "no" or "yes", and nothing more.</p>
+<p>It works. Our first empty brain reached <b>76%</b> on a hidden exam of 200 Tock programs. A ready-made open model of about <b>1 billion numbers</b>, which practised Tock with the same checker, reached only <b>about 15%</b> on the same exam. The tiny brain ended with 1.8 million numbers. A copy that heard a coin flip in place of the checker stayed at <b>0%</b> in every run, so everything the brain knows came from the checker's yes and no.</p>
+<p>The score is the number of questions the brain asks before it first reaches 75%. The first mark needed <b>13.2 million</b>. In five days that fell to <b>1.9 million</b>, then <b>0.88 million</b>, and then <b>0.80 million</b>, about 16 times fewer. The latest record passed in 14 of 14 runs on fresh seeds, and each pass was confirmed on 2,000 fresh programs. Not everything held up: more practice time alone stalled at 83 to 87% (best 89%), and even the best version does not reach 95% in every run.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A language model learns from huge piles of text that people wrote. That works, but good human text is running out, and a model can only learn what someone has already written down. A famous chess program learned another way: from nothing but the rules, playing itself and seeing who won, until it beat every human champion [1, 2]. Nobody showed it a single good move.</p>
+<p>This paper asks the same question of a plainer skill. Can a brain that knows nothing learn a programming language when all it ever hears is "yes" or "no"? And how many questions does it need? We made up a small language, Tock, so no AI could already know it, gave an empty brain a checker and nothing else, and counted every question.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A fixed test of learning from yes and no alone: an empty brain, a checker that never explains, a hidden exam, and a coin-flip copy that shows the learning is real.</li>
+<li>A measured result that a tiny self-taught brain can beat a large ready-made model on a new skill: 76% against about 15% on the same exam.</li>
+<li>A record that fell from 13.2 million questions to 0.80 million in five days, each step confirmed on fresh seeds and fresh programs, with a plain list of what did not hold up.</li>
+</ul>
+<figure><img title="Self-Taught AI: self-taught AI, learning from yes and no (giant illustration) | Benny Labs" src="giant.jpg" alt="A tiny cheerful robot with a bow points at a board of puzzle tiles while a huge robot beside it scratches its head. The small one knows the puzzles and the big one is lost. Labels read: tiny brain, big model, made-up puzzles." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> On the same hidden exam of made-up programs, the tiny brain that taught itself reached 76% and the billion-number model about 15%.</figcaption><p class="img-kw">Keywords: Benny Labs, small language models, tiny brain, big model comparison, self-taught AI, made-up language, learning from scratch, AI benchmark, efficient AI, watercolor illustration, small robot, Benny Goldstein</p></figure>
+
+<h2 id="s2">2. The test</h2>
+<p>The full public rules are on the <a href="/prizes/self-teacher/">Self-Teacher challenge page</a>, under the From Zero track. Table 1 gives the short version.</p>
+<table><caption><b>Table 1. The From Zero test at a glance.</b></caption>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>The language</td><td>Tock, a tiny made-up language of number moves: add, multiply, subtract, copy, swap and drop. A program is a short list of moves, and its answer is the number left at the end.</td></tr>
+<tr><td>The brain</td><td>Starts empty: no trained weights from anywhere, no words, no examples, no library. The whole entry must fit in 100 KB.</td></tr>
+<tr><td>The checker</td><td>A closed box. Given a program and a guessed answer, it says "broken program", "no" or "yes".</td></tr>
+<tr><td>The exam</td><td>200 hidden Tock programs of 10 to 12 steps. The brain never sees them during practice.</td></tr>
+<tr><td>The score</td><td>Checker questions asked until the brain first scores 75% or more on the exam. Fewer is better.</td></tr>
+<tr><td>The control</td><td>A coin-flip copy of the same run, which must stay at 0%.</td></tr>
+<tr><td>The limit</td><td>One clock of 24 hours on one standard graphics card.</td></tr>
+</table>
+
+<h3>2.1 What the checker may and may not say</h3>
+<p>The checker is the only teacher. "Broken program" means the program cannot be run, "no" means the guess is wrong, and "yes" means it is right. It says nothing else. It never shows the right answer or says why a guess is wrong. It never says "too high" or "too low", so one "no" rules out only the one guess it was given. The brain must work out on its own what "swap" and "drop" mean, from nothing but which of its own guesses came back "yes".</p>
+
+<h3>2.2 The score: questions, not hours</h3>
+<p>Every question to the checker is counted. The brain sits the hidden exam every 100,000 questions, and the first exam at 75% or more sets the score. Counting questions, not time, means a faster computer gives no advantage. One run can be lucky, so each record is the middle of five or more runs from fresh seeds, and each pass is checked again on 2,000 fresh Tock programs the brain has never met.</p>
+
+<h3>2.3 The coin-flip copy</h3>
+<p>Every entry is run a second time with every "yes" or "no" replaced by a coin flip. If the copy improves too, the gain did not come from the checker. <a href="/sealed-exam/paper/">The Exam You Can't Cheat</a> tells how this check caught a false gain in math. Here the brain starts at zero, so the copy must stay at zero.</p>
+<figure><img title="Self-Taught AI: self-taught AI, learning from yes and no (coin illustration) | Benny Labs" src="coin.jpg" alt="Two identical robots sit at two desks. The left one listens to a box with a green light and fills its notebook, while the right one listens to a spinning coin and its notebook stays empty. Labels read: real checker, coin flip copy, learns nothing." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The coin-flip copy hears a random yes or no in place of the checker. In every run it stayed at 0%, so everything the real brain knows came from the checker.</figcaption><p class="img-kw">Keywords: Benny Labs, coin-flip control, honest measurement, self-taught AI, random rewards, verifiable rewards, AI evaluation, learning from yes and no, AI benchmark, watercolor illustration, small robot, Benny Goldstein</p></figure>
+
+<h3>2.4 The large model we compared with</h3>
+<p>The challenge's second track, Head Start, begins with a ready-made open model, OLMo-2 1B [7], of about 1 billion numbers, which already reads and writes a little. It practises with the same Tock checker. So we can ask: on the same exam, does a model that knows a lot beat a brain that started from nothing?</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 A tiny brain beats a billion numbers</h3>
+<p>Our first empty brain was run on December 10, 2026, twice, from two seeds. After 55 minutes it scored 76.5% and 76.0% on the hidden exam. It first passed 75% after 13.2 million checker questions. Its coin-flip copy stayed at 0% the whole time. The billion-number Head Start model reached only about 15% on the same exam (Figure 1).</p>
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-label="Bar chart of the score on the hidden exam of 200 Tock programs: the coin-flip copy 0 percent, the billion-number Head Start model about 15 percent, and the empty brain that taught itself 76 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="240" x2="740" y2="240" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="190" x2="740" y2="190"/><line x1="60" y1="140" x2="740" y2="140"/><line x1="60" y1="90" x2="740" y2="90"/><line x1="60" y1="40" x2="740" y2="40"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="244">0%</text><text x="54" y="194">25%</text><text x="54" y="144">50%</text><text x="54" y="94">75%</text><text x="54" y="44">100%</text></g>
+<g>
+<rect x="110" y="238" width="120" height="2" fill="#8fb3d1"/>
+<rect x="320" y="210" width="120" height="30" fill="#b7791f"/>
+<rect x="530" y="88" width="120" height="152" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="170" y="230">0%</text><text x="380" y="202">about 15%</text><text x="590" y="80">76%</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="170" y="260">Coin-flip copy</text><text x="170" y="275">of the tiny brain</text>
+<text x="380" y="260">Ready-made model</text><text x="380" y="275">about 1 billion numbers</text>
+<text x="590" y="260">Empty brain</text><text x="590" y="275">taught by yes and no</text>
+</g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Right answers on the hidden Tock exam (higher is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> The first From Zero brain against the billion-number Head Start model on the same 200 hidden Tock programs, December 2026. The coin-flip copy never rose above 0%.</figcaption><p class="img-kw">Keywords: Benny Labs, self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The tiny brain ended with 1.8 million numbers, more than 500 times fewer than the large model. The large model knew English, code and much more, and still did worse. On a skill nobody has written about, knowing a lot was no help.</p>
+
+<h3>3.2 From 13.2 million questions to 0.80 million</h3>
+<p>The first mark showed that learning from yes and no works, but 13.2 million questions is a lot of asking. Over the next five days we set five records on the same test, each reaching 75% on the same hidden exam with fewer questions (Figure 2 and Table 2).</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of checker questions needed to reach 75 percent on the hidden Tock exam, in millions: Baseline 0 13.2 on December 10, Record 1 3.4 and Record 2 2.9 on December 12, Record 3 1.9 on December 13, Record 4 0.88 on December 14 and Record 5 0.80 on December 15, 2026." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="195" x2="740" y2="195"/><line x1="60" y1="120" x2="740" y2="120"/><line x1="60" y1="45" x2="740" y2="45"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="199">5</text><text x="54" y="124">10</text><text x="54" y="49">15</text></g>
+<g>
+<rect x="80" y="72" width="80" height="198" fill="#b7791f"/>
+<rect x="190" y="219" width="80" height="51" fill="#8fb3d1"/>
+<rect x="300" y="226.5" width="80" height="43.5" fill="#8fb3d1"/>
+<rect x="410" y="241.5" width="80" height="28.5" fill="#8fb3d1"/>
+<rect x="520" y="256.8" width="80" height="13.2" fill="#8fb3d1"/>
+<rect x="630" y="258" width="80" height="12" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="120" y="64">13.2</text><text x="230" y="211">3.4</text><text x="340" y="218.5">2.9</text><text x="450" y="233.5">1.9</text><text x="560" y="248.8">0.88</text><text x="670" y="250">0.80</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="120" y="288">Baseline 0</text><text x="230" y="288">Record 1</text><text x="340" y="288">Record 2</text><text x="450" y="288">Record 3</text><text x="560" y="288">Record 4</text><text x="670" y="288">Record 5</text>
+<text x="120" y="303">Dec 10</text><text x="230" y="303">Dec 12</text><text x="340" y="303">Dec 12</text><text x="450" y="303">Dec 13</text><text x="560" y="303">Dec 14</text><text x="670" y="303">Dec 15</text>
+</g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Checker questions to reach 75%, in millions (lower is better)</text>
+</svg>
+<figcaption><b>Figure 2.</b> Checker questions needed to first reach 75% on the hidden Tock exam, December 2026. Each record bar is the middle run of five or more runs on fresh seeds.</figcaption><p class="img-kw">Keywords: Benny Labs, self-taught AI, learning from yes and no, AI that trains itself, reinforcement learning from verifiable rewards, learning from scratch, self-play AI, small language models, sample-efficient learning, coin-flip control, AI learning benchmark, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 2. Every From Zero record. The score is the middle run, in checker questions to reach 75%.</b></caption>
+<tr><th>Date</th><th>Record</th><th>Score</th><th>Runs and spread</th><th>How it was confirmed</th></tr>
+<tr><td>Dec 10</td><td>Baseline 0</td><td>13.2 million</td><td>2 runs; the larger counts. Ended at 76.5% and 76.0%</td><td>Coin-flip copy 0%</td></tr>
+<tr><td>Dec 12</td><td>Record 1</td><td>3.4 million</td><td>5 runs, 2.9 to 4.1 million (middle 3.38)</td><td>Each pass on 2,000 fresh programs; coin-flip copy 0%</td></tr>
+<tr><td>Dec 12</td><td>Record 2</td><td>2.9 million</td><td>5 runs, 2.6 to 3.7 million (middle 2.93)</td><td>Each pass on 2,000 fresh programs</td></tr>
+<tr><td>Dec 13</td><td>Record 3</td><td>1.9 million</td><td>8 runs, 1.6 to 2.6 million (middle 1.93)</td><td>Each pass on 2,000 fresh programs; coin-flip copy 0% after about 13 million questions</td></tr>
+<tr><td>Dec 14</td><td>Record 4</td><td>0.88 million</td><td>5 runs, 0.75 to 1.34 million</td><td>Each pass on 2,000 fresh programs; 9 more fresh seeds all passed (middle 0.85); coin-flip copy 0%</td></tr>
+<tr><td>Dec 15</td><td><b>Record 5</b></td><td><b>0.80 million</b></td><td>14 of 14 runs on fresh seeds, 0.68 to 1.32 million</td><td>Each pass on 2,000 fresh programs; coin-flip copy 0%</td></tr>
+</table>
+<p>From the first mark to Record 3 the count fell from 13.2 million to 1.9 million, about 7 times fewer. Record 5 brought it to 0.80 million, about 16 times fewer than the first mark. The brain's final size stayed the same throughout, 1.8 million numbers, and the entry stayed small: about 9 KB of code for the first mark and about 30 KB for the latest record, well inside the 100 KB limit.</p>
+<p>Two checks make the later records more than lucky runs. Record 4 was run again on 9 more fresh seeds, and all 9 passed after 0.77 to 0.94 million questions. On the very same 14 seeds as Record 5, Record 4 needed a middle of about 0.86 million, against 0.80 million.</p>
+<figure><img title="Self-Taught AI: self-taught AI, learning from yes and no (records illustration) | Benny Labs" src="records.jpg" alt="A small robot walks along a winding path away from a tall tower of question cards toward a much smaller pile beside a finish flag. The picture shows the same goal reached with far fewer questions. Labels read: first try, fewer questions, same exam." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Each record reached the same mark on the same hidden exam with fewer questions to the checker, from 13.2 million down to 0.80 million.</figcaption><p class="img-kw">Keywords: Benny Labs, self-taught AI, sample-efficient learning, fewer questions, learning efficiency, records, AI learning benchmark, checker questions, efficient AI, watercolor illustration, small robot, Benny Goldstein</p></figure>
+
+<h3>3.3 Past the first mark</h3>
+<p>The score stops at 75%, but the brains kept learning. Table 3 shows how far each record went by the end of its run.</p>
+<table><caption><b>Table 3. How far each record went past 75%.</b></caption>
+<tr><th>Record</th><th>Runs that reached 95%</th><th>Where the runs ended</th></tr>
+<tr><td>Baseline 0</td><td>0 of 2</td><td>76.5% and 76.0% on the hidden exam</td></tr>
+<tr><td>Record 1</td><td>not reported</td><td>94 to 97.5% on fresh programs in 4 of 5 runs; 93.5% on the hidden exam in the fifth</td></tr>
+<tr><td>Record 2</td><td>5 of 5, after 3.8 to 5.8 million questions (middle 4.2)</td><td>97.5 to 100% on the hidden exam, 98 to 99% on fresh programs</td></tr>
+<tr><td>Record 3</td><td>6 of 8</td><td>not reported here</td></tr>
+<tr><td>Record 4</td><td>2 of 5, and 3 of 9 in the second check</td><td>88.5 to 99% on the hidden exam</td></tr>
+<tr><td>Record 5</td><td>9 of 14</td><td>91 to 99% on the hidden exam</td></tr>
+</table>
+<p>Record 2 is the best at the top end: every run reached 95%, with a middle of 4.2 million questions, where the record before it needed about 6.3 million. The later records are faster to 75% but less sure of the last few points.</p>
+
+<h3>3.4 The same idea works for code</h3>
+<p>We also tried a second skill. Given task descriptions in another made-up language it had never seen, a tiny empty brain had to write short list programs, with a checker that runs each program on tests. It learned this from yes and no alone and got 94.5% of a hidden exam right within 6 minutes. Its coin-flip copy stayed at 0. Two findings came out of this test, and both are in Section 4.</p>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>More time alone did not reach 95%.</b> Given 3.5 hours in place of 55 minutes, two copies of the first brain reached 83% and 84.5% (best 86.5%), and a brain about 2.7 times bigger reached 87% (best 89%). Learning was fast at first and then crawled.</li>
+<li><b>95% is not reliable yet.</b> Record 2 reached 95% in all 5 runs, but the later, faster records did not: 6 of 8, 2 of 5 and 9 of 14. The score counts only the first mark, so this trade is not seen in the record line.</li>
+<li><b>Partial credit taught worse than plain yes and no.</b> In the code test, telling the brain how many tests it passed scored 86%, against 94.5% for a plain yes or no. More detail in the answer was not more help.</li>
+<li><b>A weak checker holds the pupil back.</b> In the code test, a checker with 8 tests let some wrong programs through, and scores stopped near 94.5%. With a checker of 20 tests the same kind of brain reached 100% (one run). A checker that can be fooled teaches mistakes.</li>
+<li><b>Runs vary a lot.</b> Record 5's 14 runs needed from 0.68 to 1.32 million questions. That is why the middle run counts.</li>
+<li><b>The last step is small.</b> On the same 14 seeds, Record 5 beat Record 4 by about 0.06 million questions. It held on all 14 seeds, but it is a small gain compared with the steps before it.</li>
+<li><b>The comparison with the large model is not like for like.</b> The billion-number model practised under the Head Start rules, with its own practice time, and the "about 15%" is one comparison on one exam. It does not show that a tiny brain beats a large model in general.</li>
+<li><b>One small language, our own test.</b> Tock has six moves, and we built both the language and the exam. We have not shown this on a large language, on long programs or on skills a checker cannot judge.</li>
+<li><b>An empty brain cannot read.</b> It learns only what a checker can mark right or wrong. It cannot learn English this way, because words need examples. The strongest learner will likely use both.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>Learning from nothing but a win or loss is best known from games: AlphaGo Zero learned Go from self-play and the rules [1], and AlphaZero did the same for chess and shogi [2]. Expert iteration [3] gave a general frame for a learner that improves by copying a slower search over its own moves. Our test has no opponent: a language, an exam, and a checker that grades one guess at a time.</p>
+<p>For language models, STaR [4] showed that a model can improve its reasoning by training on its own answers that turned out right, and reinforcement learning with checkable rewards now trains reasoning models such as DeepSeek-R1 [5]. These start from a large model that already knows a great deal; ours starts empty. Shao and others [6] found that some models gained on math even when the rewards were random. Our coin-flip copy guards against exactly that.</p>
+<p>In learning theory, Angluin [8] showed that a learner who may ask whether a guess is right, and see a counterexample when it is not, can learn any regular language with a number of questions that grows only polynomially. Our checker is stingier: it gives no counterexample, only "no". The Self-Teacher score turns the classic question, how many questions are enough, into a measured number.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li><b>Make 95% reliable.</b> The clearest open gap is the runs that pass 75% but stop short of 95%.</li>
+<li><b>Fewer questions.</b> The count has fallen about 16 times, and each new record will be published with its seeds and checks.</li>
+<li><b>Harder levels.</b> The challenge plans longer programs, new Tock moves, and a brand-new language learned only from its checker.</li>
+<li><b>Code from zero as its own track.</b> The code test showed the idea works beyond Tock. It needs a harder exam and a ranked score of its own.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>An empty brain, given nothing but a checker that says "broken program", "no" or "yes", learned a programming language nobody had ever seen. It reached 76% on a hidden exam where a ready-made model of about a billion numbers reached about 15%, and its coin-flip copy stayed at 0%. In five days the questions it needed to reach 75% fell from 13.2 million to 1.9 million, and then to 0.80 million, confirmed on fresh seeds and fresh programs.</p>
+<p>The lesson we would pass on is short. For a new skill, a good checker can be worth more than a big model. Count the questions, keep a coin-flip copy beside every run, and make the checker hard to fool, because the pupil can only be as good as the yes and no it hears.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>D. Silver, J. Schrittwieser, K. Simonyan, I. Antonoglou, and others, "Mastering the Game of Go without Human Knowledge," Nature, vol. 550, pp. 354-359, 2017.</li>
+<li>D. Silver, T. Hubert, J. Schrittwieser, I. Antonoglou, and others, "Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm," arXiv:1712.01815, 2017. <a href="https://arxiv.org/abs/1712.01815">arxiv.org/abs/1712.01815</a></li>
+<li>T. Anthony, Z. Tian, D. Barber, "Thinking Fast and Slow with Deep Learning and Tree Search," arXiv:1705.08439, 2017. <a href="https://arxiv.org/abs/1705.08439">arxiv.org/abs/1705.08439</a></li>
+<li>E. Zelikman, Y. Wu, J. Mu, N. D. Goodman, "STaR: Bootstrapping Reasoning With Reasoning," arXiv:2203.14465, 2022. <a href="https://arxiv.org/abs/2203.14465">arxiv.org/abs/2203.14465</a></li>
+<li>DeepSeek-AI, "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning," arXiv:2501.12948, 2025. <a href="https://arxiv.org/abs/2501.12948">arxiv.org/abs/2501.12948</a></li>
+<li>R. Shao, S. S. Li, R. Xin, S. Geng, and others, "Spurious Rewards: Rethinking Training Signals in RLVR," arXiv:2506.10947, 2025. <a href="https://arxiv.org/abs/2506.10947">arxiv.org/abs/2506.10947</a></li>
+<li>Team OLMo, P. Walsh, L. Soldaini, D. Groeneveld, and others, "2 OLMo 2 Furious," arXiv:2501.00656, 2024. <a href="https://arxiv.org/abs/2501.00656">arxiv.org/abs/2501.00656</a></li>
+<li>D. Angluin, "Learning Regular Sets from Queries and Counterexamples," Information and Computation, vol. 75, no. 2, pp. 87-106, 1987.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Self-Taught AI: An Empty Brain That Learns a New Language From Nothing but Yes and No," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/yes-and-no/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #SelfTaughtAI #LearningFromYesAndNo #AIThatTrainsItself #ReinforcementLearningFromVerifiableRewards #LearningFromScratch #SelfPlayAI #SmallLanguageModels #SampleEfficientLearning #CoinFlipControl #AILearningBenchmark #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Self-taught AI and learning efficiency</h2><ul><li><a href="/prizes/self-teacher/">Self-Teacher: AI that trains itself</a>. The full public rules of both tracks and every record on the board.</li><li><a href="/sealed-exam/paper/">The Exam You Can&#x27;t Cheat</a>. How the coin-flip copy and other checks tell real learning from a lucky score.</li><li><a href="/good-teacher/paper/">Curriculum Learning: 9 to 12 Times Fewer Lessons</a>. The other side of the coin: a fixed student, and a teacher that chooses its lessons.</li><li><a href="/grow-shrink-check/paper/">Model Compression to 33 KB</a>. A tiny brain that learns from a library of examples, and how small it can get.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
