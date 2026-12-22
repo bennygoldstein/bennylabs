@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Game Agents: One Small Program per Game, 6 Wins</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="AI Game Agents: One Small Program per Game, 6 Wins">
+<meta property="og:description" content="An AI agent writes one small program per unseen game, with random play as a safety net. Best fair run: 6 wins in 10 games; hurts cut from 20 to 17.">
+<meta property="og:url" content="https://bennylabs.org/game-safety-net/paper/">
+<meta property="og:image" content="https://bennylabs.org/game-safety-net/paper/hero.jpg">
+<meta property="og:image:alt" content="A small friendly robot writes a short program on a paper scroll in front of three little arcade cabinets. A soft rope net is stretched underneath it like a circus safety net. Labels read: a new game, small program, safety net.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Game Agents: One Small Program per Game, 6 Wins">
+<meta name="twitter:description" content="An AI agent writes one small program per unseen game, with random play as a safety net. Best fair run: 6 wins in 10 games; hurts cut from 20 to 17.">
+<meta name="twitter:image" content="https://bennylabs.org/game-safety-net/paper/hero.jpg">
+<meta name="description" content="An AI agent writes one small program per unseen game, with random play as a safety net. Best fair run: 6 wins in 10 games; hurts cut from 20 to 17.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="AI Game Agents: One Small Program per Game, Backed by a Random-Play Safety Net">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/game-safety-net/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "AI Game Agents: One Small Program per Game, Backed by a Random-Play Safety Net", "name": "AI Game Agents: One Small Program per Game, Backed by a Random-Play Safety Net", "description": "An AI agent writes one small program per unseen game, with random play as a safety net. Best fair run: 6 wins in 10 games; hurts cut from 20 to 17.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/game-safety-net/paper/", "mainEntityOfPage": "https://bennylabs.org/game-safety-net/paper/", "image": "https://bennylabs.org/game-safety-net/paper/hero.jpg", "keywords": ["AI game agent", "general game playing AI", "LLM writes game code", "code as policy", "unseen games benchmark", "random baseline", "AI agent evaluation", "safe exploration", "frontier exploration", "learning from mistakes AI", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "AI game agents"}, {"@type": "Thing", "name": "Code-writing agents"}, {"@type": "Thing", "name": "Safe exploration"}, {"@type": "Thing", "name": "AI efficiency benchmarks"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/game-safety-net/paper/hero.jpg", "name": "AI Game Agents: AI game agent, general game playing AI (hero illustration) | Benny Labs", "description": "A small friendly robot writes a short program on a paper scroll in front of three little arcade cabinets. A soft rope net is stretched underneath it like a circus safety net. Labels read: a new game, small program, safety net.", "caption": "A small friendly robot writes a short program on a paper scroll in front of three little arcade cabinets. A soft rope net is stretched underneath it like a circus safety net. Labels read: a new game, small program, safety net.", "keywords": "AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/game-safety-net/paper/shelf.jpg", "name": "AI Game Agents: AI game agent, general game playing AI (shelf illustration) | Benny Labs", "description": "A small robot takes a toolbox from a shelf of toolboxes marked with little game symbols and carries it to a new arcade cabinet. It will try the old tool first and keep it only if it helps. Labels read: tools from old games, try first, keep if better.", "caption": "A small robot takes a toolbox from a shelf of toolboxes marked with little game symbols and carries it to a new arcade cabinet. It will try the old tool first and keep it only if it helps. Labels read: tools from old games, try first, keep if better.", "keywords": "AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/game-safety-net/paper/sweep.jpg", "name": "AI Game Agents: AI game agent, general game playing AI (sweep illustration) | Benny Labs", "description": "A small robot with a lantern stands on a safe stone tile in a misty tiled garden, with fog hiding the far tiles and a gold star half hidden in one corner. Red lava puddles sit on a few tiles. Labels read: unseen squares, safe spot, the goal.", "caption": "A small robot with a lantern stands on a safe stone tile in a misty tiled garden, with fog hiding the far tiles and a gold star half hidden in one corner. Red lava puddles sit on a few tiles. Labels read: unseen squares, safe spot, the goal.", "keywords": "AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/game-safety-net/paper/noise.jpg", "name": "AI Game Agents: AI game agent, general game playing AI (noise illustration) | Benny Labs", "description": "A small robot holding dice stands between two identical arcade cabinets with stacks of wooden blocks of different heights above them. The same setup gave two different results. Labels read: first run, repeat run, luck spread.", "caption": "A small robot holding dice stands between two identical arcade cabinets with stacks of wooden blocks of different heights above them. The same setup gave two different results. Labels read: first run, repeat run, luck spread.", "keywords": "AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI agents and games</div>
+<main>
+<figure class="hero"><img title="AI Game Agents: AI game agent, general game playing AI (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot writes a short program on a paper scroll in front of three little arcade cabinets. A soft rope net is stretched underneath it like a circus safety net. Labels read: a new game, small program, safety net." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, AI game agent, unseen games, LLM writes code, one program per game, safety net, random play fallback, general game playing, code as policy, AI agent test, efficient AI, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; AI agents and games</div>
+<h1>AI Game Agents: One Small Program per Game, Backed by a Random-Play Safety Net</h1>
+<p class="sub">Ten games the agent has never seen, a fair live test with no restarts, and a separate world where every hurt is counted</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 13 to 19, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/prizes/learn-from-hurt/">Learn from Hurt challenge and leaderboard</a>, <a href="/records/">AI efficiency records</a>, <a href="/research/">All research papers</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A game-playing AI agent is dropped into a game it has never seen, with only the screen and the keys. One way to play is to let a language model write a small program for each new game. Written programs often fail, so this paper keeps random play as a safety net and asks a plain question: does one small program per game, backed by that net, beat random key presses?</p>
+<p>On 10 open web games with a 27 billion weight open model, the written programs beat random play in <b>6 of 10</b> games after repair and in <b>7 of 10</b> in a later lab run, and the safety net kept the average well above random (<b>0.87 against 0.54</b>). Those lab runs used restarts and practice plays a live game does not allow. In a fair live test with no restarts, trying proven controllers from earlier games first gave the best run so far: <b>6 wins, 1 tie and 3 losses</b> in 10 games. A repeat of that setup won only 3, and on the hidden games of a public competition it did not help.</p>
+<p>In a separate setting, Learn from Hurt, a learner must master 24 new worlds while every hurt is counted. Walking to the safe spot that reveals the most new squares per step cut the record from <b>20 hurts to 17</b> on two fresh sets of worlds, and a later version passed <b>288 of 288</b> runs.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Hand a child a new game and they work it out in a minute: press a few keys, watch what moves, then play on purpose. Getting an AI agent to do the same is hard. Classic game agents learn one game at a time over millions of plays [1], and a benchmark of many different games showed early on how far a general player is from a specialist [2].</p>
+<p>Language models offer another route. Instead of learning by trial for hours, a model can look at a new game and write a small program that plays it. Programs written by language models already steer robots [3] and play open-world games [4]. But a program written in one try, for a game nobody has explained, often does nothing useful, or does worse than pressing keys at random.</p>
+<p>So this paper keeps random play as a safety net and measures three things. Does one small program per game, backed by that net, beat random play? Does trying proven controllers from earlier games first help on a new game? And in a separate setting where every mistake is counted, does a careful way of exploring cut the number of hurts?</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A measured answer on 10 unseen games: written programs with a safety net beat random play in most games in the lab, and the best fair live run won 6 of 10.</li>
+<li>A plain report of how much results swing between runs: the same setup won 6 games one night and 3 the next, and it did not carry over to a public competition's hidden games.</li>
+<li>A new record on the public Learn from Hurt test: 17 hurts across 24 new worlds, down from 20, on two fresh sets of worlds.</li>
+</ul>
+<p>Learners that share notes in the same hurt-counting worlds are covered in a separate paper, <a href="/ai-village/paper/">AI Village</a>. This paper does not retell it.</p>
+
+<h2 id="s2">2. The test</h2>
+<h3>2.1 Ten games the agent has never seen</h3>
+<p>We built a small game lab from open web games written for a public game-making contest. Each game runs in a browser on a clock we can pause, so the same key presses give the same score. Of 25 games tried, 11 repeated their score exactly. Ten games make up the test set. The agent sees only the screen and sends only key presses, as in the public competition the lab stands in for.</p>
+<table><caption><b>Table 1. The game test at a glance.</b></caption>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>The games</td><td>10 open web games the model was never shown before the test. The agent gets screen frames and sends keys.</td></tr>
+<tr><td>The model</td><td>Qwen3.8-27B, an open model of 27 billion weights, run offline on one rented graphics card.</td></tr>
+<tr><td>The baseline</td><td>Random key presses, played on the same games and the same seeds.</td></tr>
+<tr><td>Lab runs</td><td>Each game scored on 3 seeds. The agent could restart games and use short practice plays to pick a program.</td></tr>
+<tr><td>Fair live runs</td><td>One live 10-minute game per seed, 2 seeds per game, no restarts and no practice plays. Everything happens inside the live game.</td></tr>
+<tr><td>Win, tie or loss</td><td>The agent's average score is compared with the average of 4 random plays. It wins or loses only when the gap is bigger than half the spread between two random plays of the same seed. Otherwise it is a tie.</td></tr>
+<tr><td>Average place</td><td>Each game's scores are scaled from 0 to 1 within one run and averaged over the 10 games. Higher is better. It compares the players inside one run only, not one run with another.</td></tr>
+</table>
+<h3>2.2 Learn from Hurt</h3>
+<p>The second setting is the public <a href="/prizes/learn-from-hurt/">Learn from Hurt</a> test. A learner is dropped into a simple world with paths, dangers and a goal. Nobody tells it the rules. It gets only a "hurt" signal when something bad happens and a "good" signal when something good happens. One run is a set of 24 worlds it has never seen, and the run passes only if it masters every world. The score is the total number of hurts in a run. Fewer is better.</p>
+<p>Each check uses a fresh set of 48 world suites, run 3 times each: 144 runs per set. The middle result counts, and a record needs two fresh sets.</p>
+<figure><img title="AI Game Agents: AI game agent, general game playing AI (sweep illustration) | Benny Labs" src="sweep.jpg" alt="A small robot with a lantern stands on a safe stone tile in a misty tiled garden, with fog hiding the far tiles and a gold star half hidden in one corner. Red lava puddles sit on a few tiles. Labels read: unseen squares, safe spot, the goal." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Learning from hurt. Walking to the safe spot that reveals the most new squares per step cut the record from 20 hurts to 17 on 24 new worlds.</figcaption><p class="img-kw">Keywords: Benny Labs, learn from hurt, safe exploration, frontier exploration, new squares per step, fewest mistakes, hurts per world, reinforcement learning safety, grid world, AI agent, efficient AI, watercolor illustration</p></figure>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 In the lab: one program per game, plus a safety net</h3>
+<p>Table 2 shows the four main lab runs. In each one, the model wrote programs for all 10 games, and we counted the games where a written program beat random play.</p>
+<table><caption><b>Table 2. Lab runs on 10 games, 3 scoring seeds each. Average place is scaled within each run.</b></caption>
+<tr><th>Lab run</th><th>Games where code beat random</th><th>Average place: random</th><th>Average place: code with safety net</th></tr>
+<tr><td>First run: one try per game</td><td>5 of 10</td><td rowspan="2">0.70</td><td rowspan="2">0.94</td></tr>
+<tr><td>First run: after repair</td><td>6 of 10</td></tr>
+<tr><td>Second run: thinking off</td><td>2 of 10</td><td rowspan="2">0.64</td><td>0.64</td></tr>
+<tr><td>Second run: thinking on</td><td>5 of 10</td><td>0.79</td></tr>
+<tr><td>Third run: best of two copies, picked by practice</td><td>6 of 10</td><td>0.51</td><td>0.94</td></tr>
+<tr><td>Fourth run: several fast drafts</td><td>7 of 10</td><td>0.54</td><td>0.87</td></tr>
+</table>
+<p>The written programs alone were uneven. After repair in the first run, they won 6 games but their average place was 0.64, below random's 0.70, because in the games they lost they often scored zero. With the safety net the average rose to 0.94. In the fourth run, several fast drafts written at once beat random in 7 of 10 games, tied for the best count in the lab, and the net lifted the average to 0.87 against random's 0.54.</p>
+<p><b>A correction.</b> A later lab run reached 7 of 10 games and an average place of 0.998 against 0.545. On review, that run picked and rewrote programs using about 20 short practice plays per game on a paused clock. A live game cannot be restarted, so those plays would not be available. We treat every number in Table 2 as a lab result, and we then built the fair live test below.</p>
+
+<h3>3.2 The fair live test, and the controller shelf</h3>
+<p>In the fair live test, the agent plays each game once per seed, for 10 minutes, with no restarts. Random play runs from second 0 while the first programs are written. The first working program arrived after about 60 to 100 seconds in most games.</p>
+<figure>
+<svg viewBox="0 0 760 340" role="img" aria-label="Bar chart of games won against random play, out of 10, in eight fair live runs: base 2, base with small changes 4, controller shelf 6, speed-up 5, more asks 3, shelf with all changes 4, shelf repeat with speed-up 3, thinking on first draft 3." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="56" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="56" y1="230" x2="740" y2="230"/><line x1="56" y1="190" x2="740" y2="190"/><line x1="56" y1="150" x2="740" y2="150"/><line x1="56" y1="110" x2="740" y2="110"/><line x1="56" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="48" y="274">0</text><text x="48" y="234">2</text><text x="48" y="194">4</text><text x="48" y="154">6</text><text x="48" y="114">8</text><text x="48" y="74">10</text></g>
+<g>
+<rect x="70" y="230" width="60" height="40" fill="#8fb3d1"/>
+<rect x="154" y="190" width="60" height="80" fill="#8fb3d1"/>
+<rect x="238" y="150" width="60" height="120" fill="#1e5a8a"/>
+<rect x="322" y="170" width="60" height="100" fill="#8fb3d1"/>
+<rect x="406" y="210" width="60" height="60" fill="#8fb3d1"/>
+<rect x="490" y="190" width="60" height="80" fill="#1e5a8a"/>
+<rect x="574" y="210" width="60" height="60" fill="#1e5a8a"/>
+<rect x="658" y="210" width="60" height="60" fill="#8fb3d1"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="100" y="224">2</text><text x="184" y="184">4</text><text x="268" y="144">6</text><text x="352" y="164">5</text><text x="436" y="204">3</text><text x="520" y="184">4</text><text x="604" y="204">3</text><text x="688" y="204">3</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="100" y="288">Base</text>
+<text x="184" y="288">Base +</text><text x="184" y="303">changes</text>
+<text x="268" y="288">Shelf</text>
+<text x="352" y="288">Speed-up</text>
+<text x="436" y="288">More</text><text x="436" y="303">asks</text>
+<text x="520" y="288">Shelf +</text><text x="520" y="303">all</text>
+<text x="604" y="288">Shelf</text><text x="604" y="303">repeat</text>
+<text x="688" y="288">Thinking</text>
+</g>
+<text x="56" y="30" font-size="13" fill="#4b5866">Games won against random play, out of 10 (dark bars use the controller shelf)</text>
+</svg>
+<figcaption><b>Figure 1.</b> Games won against random play in eight fair live runs, December 14 and 15, 2026. Each run plays all 10 games on 2 seeds with no restarts. The dark bars try proven controllers from earlier games first.</figcaption><p class="img-kw">Keywords: Benny Labs, AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>Table 3 gives the full count for each fair live run. The base run used one small program per game with the safety net and nothing else.</p>
+<table><caption><b>Table 3. Fair live runs on the same 10 games and the same random baseline. Average place is scaled within each run.</b></caption>
+<tr><th>Fair live run</th><th>Wins</th><th>Ties</th><th>Losses</th><th>Average place: agent vs random</th></tr>
+<tr><td>Base</td><td>2</td><td>7</td><td>1</td><td>0.855 vs 0.824</td></tr>
+<tr><td>Base with small changes</td><td>4</td><td>5</td><td>1</td><td>0.806 vs 0.775</td></tr>
+<tr><td><b>Controller shelf</b></td><td><b>6</b></td><td>1</td><td>3</td><td>0.834 vs 0.724</td></tr>
+<tr><td>A speed-up</td><td>5</td><td>3</td><td>2</td><td>0.785 vs 0.724</td></tr>
+<tr><td>More asks, pick the safest program</td><td>3</td><td>5</td><td>2</td><td>0.860 vs 0.847</td></tr>
+<tr><td>Shelf with the speed-up and more asks</td><td>4</td><td>3</td><td>3</td><td>0.827 vs 0.756</td></tr>
+<tr><td>Shelf repeat, with the speed-up</td><td>3</td><td>4</td><td>3</td><td>0.807 vs 0.789</td></tr>
+<tr><td>Thinking on the first draft</td><td>3</td><td>5</td><td>2</td><td>0.721 vs 0.842</td></tr>
+</table>
+<figure><img title="AI Game Agents: AI game agent, general game playing AI (shelf illustration) | Benny Labs" src="shelf.jpg" alt="A small robot takes a toolbox from a shelf of toolboxes marked with little game symbols and carries it to a new arcade cabinet. It will try the old tool first and keep it only if it helps. Labels read: tools from old games, try first, keep if better." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The controller shelf. Programs that worked in earlier games are tried first on a new game. In its best fair run this won 6 of 10 games, but a repeat won 3.</figcaption><p class="img-kw">Keywords: Benny Labs, controller shelf, reuse across games, proven controllers, transfer between games, AI game agent, unseen games, lab noise, repeat run, general game playing, efficient AI, watercolor illustration</p></figure>
+<p>Trying proven controllers from earlier games first gave the most wins of any run: 6 wins, 1 tie and 3 losses, with the games played in a shuffled order. Controllers carried over from other games became the best program in some new games. Table 4 shows every game in that run.</p>
+<table><caption><b>Table 4. The controller shelf run, game by game. Scores are averages; the agent played 2 live games per game, random played 4.</b></caption>
+<tr><th>Game</th><th>Random play</th><th>Agent</th><th>Result</th></tr>
+<tr><td>junojs</td><td>2,785.5</td><td>6,540</td><td>win</td></tr>
+<tr><td>far_from_ground_control</td><td>72.75</td><td>435.5</td><td>win</td></tr>
+<tr><td>stay_off_the_line</td><td>1,347.25</td><td>2,459.5</td><td>win</td></tr>
+<tr><td>backspace_figadore</td><td>20.5</td><td>61.5</td><td>win</td></tr>
+<tr><td>roads</td><td>984.25</td><td>1,172.5</td><td>win</td></tr>
+<tr><td>super_section</td><td>29,328.5</td><td>31,658.5</td><td>win</td></tr>
+<tr><td>falling_down</td><td>48.75</td><td>39</td><td>tie</td></tr>
+<tr><td>captain_katamov</td><td>1,750</td><td>700</td><td>loss</td></tr>
+<tr><td>radius_raid</td><td>217.5</td><td>132.5</td><td>loss</td></tr>
+<tr><td>glitched_15</td><td>7.5</td><td>4</td><td>loss</td></tr>
+</table>
+<p>The run that stacked the shelf with every other change won fewer games, 4, but set the highest single scores we saw on two games: 7,271 on junojs and 38,279 on super_section. Thinking on the first draft made things worse: it slowed the first program, and the agent's average place fell below random, 0.721 against 0.842.</p>
+
+<h3>3.3 Learn from Hurt: from 20 hurts to 17</h3>
+<p>Before this step, the record learner took 20 hurts to master 24 new worlds. Walking to the safe spot that reveals the most new squares per step, instead of the nearest unexplored spot, cut that to 17. Table 5 compares the two on the same fresh sets.</p>
+<table><caption><b>Table 5. Learn from Hurt, middle hurts per run of 24 worlds on fresh sets of 48 suites (144 runs per set). Fewer is better.</b></caption>
+<tr><th>Fresh set</th><th>Earlier record learner</th><th>Sweep to the most new squares</th><th>Runs passed (sweep)</th></tr>
+<tr><td>Set 1</td><td>20 (mean 20.1)</td><td><b>17</b> (mean 18.5)</td><td>141 of 144</td></tr>
+<tr><td>Set 2</td><td>19 (mean 19.8)</td><td><b>17</b> (mean 17.5)</td><td>143 of 144</td></tr>
+<tr><td>Set 3, later version</td><td>20</td><td><b>17</b> (mean 17.2)</td><td>144 of 144</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of middle hurts per run of 24 worlds on three fresh sets: earlier record learner 20, 19 and 20; sweep to the most new squares 17, 17 and 17." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="56" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="56" y1="230" x2="740" y2="230"/><line x1="56" y1="190" x2="740" y2="190"/><line x1="56" y1="150" x2="740" y2="150"/><line x1="56" y1="110" x2="740" y2="110"/><line x1="56" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="48" y="274">0</text><text x="48" y="234">5</text><text x="48" y="194">10</text><text x="48" y="154">15</text><text x="48" y="114">20</text><text x="48" y="74">25</text></g>
+<g>
+<rect x="90" y="110" width="70" height="160" fill="#8fb3d1"/>
+<rect x="170" y="134" width="70" height="136" fill="#1e5a8a"/>
+<rect x="310" y="118" width="70" height="152" fill="#8fb3d1"/>
+<rect x="390" y="134" width="70" height="136" fill="#1e5a8a"/>
+<rect x="530" y="110" width="70" height="160" fill="#8fb3d1"/>
+<rect x="610" y="134" width="70" height="136" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="125" y="104">20</text><text x="205" y="128">17</text><text x="345" y="112">19</text><text x="425" y="128">17</text><text x="565" y="104">20</text><text x="645" y="128">17</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="165" y="290">Set 1</text><text x="385" y="290">Set 2</text><text x="605" y="290">Set 3</text>
+</g>
+<g font-size="12"><rect x="440" y="18" width="12" height="12" fill="#8fb3d1"/><text x="458" y="28" fill="#4b5866">earlier record</text><rect x="560" y="18" width="12" height="12" fill="#1e5a8a"/><text x="578" y="28" fill="#4b5866">sweep</text></g>
+<text x="56" y="28" font-size="13" fill="#4b5866">Middle hurts per run (fewer is better)</text>
+</svg>
+<figcaption><b>Figure 2.</b> Learn from Hurt, middle hurts per run of 24 new worlds on three fresh sets, December 14 and 15, 2026. Set 3 uses the later version of the sweep.</figcaption><p class="img-kw">Keywords: Benny Labs, AI game agent, general game playing AI, LLM writes game code, code as policy, unseen games benchmark, random baseline, AI agent evaluation, safe exploration, frontier exploration, learning from mistakes AI, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The first two sets gave the record of 17, with 284 of 288 runs passed. A later version kept 17 hurts and passed every run: 144 of 144 on the set where the hardest world had been found, and 144 of 144 on Set 3, so <b>288 of 288</b> over the two record sets. On a further fresh set it again scored 17, with 432 of 432 runs passed over three sets. The full leaderboard, from our first learner's 71 hurts to 17, is on the <a href="/prizes/learn-from-hurt/">Learn from Hurt page</a>.</p>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<figure><img title="AI Game Agents: AI game agent, general game playing AI (noise illustration) | Benny Labs" src="noise.jpg" alt="A small robot holding dice stands between two identical arcade cabinets with stacks of wooden blocks of different heights above them. The same setup gave two different results. Labels read: first run, repeat run, luck spread." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Luck between runs. The same setup can win 6 games one night and 3 the next, so a gain smaller than about 2 wins in 10 is not a real gain.</figcaption><p class="img-kw">Keywords: Benny Labs, run to run noise, luck spread, repeat runs, benchmark noise, AI agent evaluation, honest testing, unseen games, random baseline, reproducibility, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<ul>
+<li><b>The 6 wins did not repeat.</b> A later run of the shelf setup, with a speed-up added, won 3 games, tied 4 and lost 3. Across our fair live runs the count of wins moves by about 2 out of 10 from run to run, so most of the differences in Table 3 sit inside that spread.</li>
+<li><b>The shelf did not help on a public competition's hidden games.</b> On the hidden games of a public Kaggle game-agent competition, our entry without the shelf scored 0.379, and with the shelf it scored 0.355 and 0.362. Five plays of the same entry without the shelf scored 0.340 to 0.405 (mean 0.377), so all three sit inside that luck range.</li>
+<li><b>Games where the written program lost to random.</b> In the shelf run the agent lost captain_katamov (700 against 1,750), radius_raid and glitched_15. In the first lab run the repaired programs scored zero on three games where random play scored something: captain_katamov, glitched_15 and radius_raid. In the second lab run with thinking off, the programs beat random in only 2 games, against 6 in the first run with the same setting.</li>
+<li><b>Thinking was too slow.</b> With thinking on, the model took about 375 seconds per program against 72 seconds for a short ask. In one lab run with thinking on for all games at once, 5 of 10 games got no working program in time. In another, 8 of 20 thinking asks timed out.</li>
+<li><b>Other things tried gave nothing.</b> Switching between programs during play beat random in only 4 of 10 games. A generic way to find the player on the screen held in only 54% of checks, close to a coin flip. Judging programs by their own predicted scores did not work: the match between predicted and real score was -0.14. A later check that a new program must pass before it gets the keys scored 0.339 on the competition, below the base.</li>
+<li><b>Lab limits.</b> All game results use one model, 10 games and only 2 or 3 seeds per game. When we tried 10 new games, the lab could read the score in only 1 of them, so it can only measure the original 10.</li>
+<li><b>The sweep had a weak spot.</b> On one test set, the first version of the sweep got stuck in a single hard world in 2 runs, with more than 1,150 hurts in each, so its mean was 33.9 even though the middle stayed at 17. A safety stop for looping did not fix it. The later version did.</li>
+<li><b>Learn from Hurt ideas that gave nothing.</b> Being extra wary of risky squares while exploring: 20 against 20. Never testing an unknown move on a risky square: 19 against 19. Other ways to score the sweep: 18 against 18. A rule to break out of loops: worse, mean 36.0. Limiting the sweep to a smaller region: 17 against 17. Each was measured on one fresh set.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>Deep reinforcement learning showed that one agent design can learn many Atari games from the screen [1], building on the Arcade Learning Environment, a test bed of many games for general agents [2].</p>
+<p>Language models that write code to control a robot [3] and agents that write and keep a library of skills in an open-world game [4] are the closest published ideas to one small program per game and to a shelf of proven controllers. The idea that a test of general skill should use tasks the system has never seen, and count how much experience it needs, is argued in [5].</p>
+<p>Learn from Hurt sits in the field of safe exploration in reinforcement learning, surveyed in [6]. Walking toward the edge between known and unknown space is a classic idea from robot mapping [7]. Our result measures one form of it in worlds where every mistake is counted.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li>Repeat the shelf setup over more seeds, so a real gain can be told apart from the 2-win luck spread.</li>
+<li>Build score readers for more games, so the lab can measure games beyond the first 10.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>An agent that writes one small program for each new game, and keeps random play as a safety net, beat random play in most of our 10 lab games: 6 of 10 after repair and 7 of 10 with several fast drafts, with the net lifting the average place from 0.54 to 0.87. In the fair live test with no restarts, trying proven controllers from earlier games first gave the best run, 6 wins, 1 tie and 3 losses. That run did not repeat, and it did not help on the hidden games of a public competition, so we report it as a best run inside a 2-win luck spread, not a settled gain. In the separate Learn from Hurt test, walking to the safe spot that reveals the most new squares per step cut the record from 20 hurts to 17 on fresh worlds, and a later version passed every one of 288 runs.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 6. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>V. Mnih, K. Kavukcuoglu, D. Silver, A. Graves, I. Antonoglou, D. Wierstra, M. Riedmiller, "Playing Atari with Deep Reinforcement Learning," arXiv:1312.5602, 2013. <a href="https://arxiv.org/abs/1312.5602">arxiv.org/abs/1312.5602</a></li>
+<li>M. G. Bellemare, Y. Naddaf, J. Veness, M. Bowling, "The Arcade Learning Environment: An Evaluation Platform for General Agents," arXiv:1207.4708, 2012. <a href="https://arxiv.org/abs/1207.4708">arxiv.org/abs/1207.4708</a></li>
+<li>J. Liang, W. Huang, F. Xia, P. Xu, K. Hausman, B. Ichter, P. Florence, A. Zeng, "Code as Policies: Language Model Programs for Embodied Control," arXiv:2209.07753, 2022. <a href="https://arxiv.org/abs/2209.07753">arxiv.org/abs/2209.07753</a></li>
+<li>G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, A. Anandkumar, "Voyager: An Open-Ended Embodied Agent with Large Language Models," arXiv:2305.16291, 2023. <a href="https://arxiv.org/abs/2305.16291">arxiv.org/abs/2305.16291</a></li>
+<li>F. Chollet, "On the Measure of Intelligence," arXiv:1911.01547, 2019. <a href="https://arxiv.org/abs/1911.01547">arxiv.org/abs/1911.01547</a></li>
+<li>J. García, F. Fernández, "A Comprehensive Survey on Safe Reinforcement Learning," Journal of Machine Learning Research 16, 2015.</li>
+<li>B. Yamauchi, "A Frontier-Based Approach for Autonomous Exploration," IEEE International Symposium on Computational Intelligence in Robotics and Automation, 1997.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "AI Game Agents: One Small Program per Game, Backed by a Random-Play Safety Net," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/game-safety-net/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #AIGameAgent #GeneralGamePlayingAI #LLMWritesGameCode #CodeAsPolicy #UnseenGamesBenchmark #RandomBaseline #AIAgentEvaluation #SafeExploration #FrontierExploration #LearningFromMistakesAI #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: AI agents and games</h2><ul><li><a href="/ai-village/paper/">AI Village</a>. Learners in the same hurt-counting worlds share notes on one board, and liars try to mislead them.</li><li><a href="/sealed-exam/paper/">The Exam You Can&#x27;t Cheat</a>. Why a lab score can mislead, and how sealed tests catch a program that only looks good.</li><li><a href="/prizes/learn-from-hurt/">Learn from Hurt</a>. The public rules and leaderboard for mastering 24 new worlds with the fewest hurts.</li><li><a href="/good-teacher/paper/">Good Teacher</a>. Another learning test, where the order of lessons decides how fast a small model learns.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
