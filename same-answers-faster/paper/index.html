@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lossless LLM Speedups: Same Answers, Up to 4.7x Faster</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Lossless LLM Speedups: Same Answers, Up to 4.7x Faster">
+<meta property="og:description" content="Four LLM speed-ups that keep the output the same: 2.19x faster answers, 2.6x faster writing, 4.7x faster planning and 1.7x faster agent code asks.">
+<meta property="og:url" content="https://bennylabs.org/same-answers-faster/paper/">
+<meta property="og:image" content="https://bennylabs.org/same-answers-faster/paper/hero.jpg">
+<meta property="og:image:alt" content="Two small robots write at two desks, one slowly with a quill and one quickly with a tiny helper holding up guess cards. A magnifying glass in the middle rests over their two finished pages, which look exactly alike. Labels read: the original, the faster one, same page.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lossless LLM Speedups: Same Answers, Up to 4.7x Faster">
+<meta name="twitter:description" content="Four LLM speed-ups that keep the output the same: 2.19x faster answers, 2.6x faster writing, 4.7x faster planning and 1.7x faster agent code asks.">
+<meta name="twitter:image" content="https://bennylabs.org/same-answers-faster/paper/hero.jpg">
+<meta name="description" content="Four LLM speed-ups that keep the output the same: 2.19x faster answers, 2.6x faster writing, 4.7x faster planning and 1.7x faster agent code asks.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Same Answers, Faster: Four Speed-Ups for Language Models, Each Checked Against the Original Output">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/same-answers-faster/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Same Answers, Faster: Four Speed-Ups for Language Models, Each Checked Against the Original Output", "name": "Same Answers, Faster: Four Speed-Ups for Language Models, Each Checked Against the Original Output", "description": "Four LLM speed-ups that keep the output the same: 2.19x faster answers, 2.6x faster writing, 4.7x faster planning and 1.7x faster agent code asks.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/same-answers-faster/paper/", "mainEntityOfPage": "https://bennylabs.org/same-answers-faster/paper/", "image": "https://bennylabs.org/same-answers-faster/paper/hero.jpg", "keywords": ["lossless LLM speedup", "speculative decoding", "multi-token prediction", "MTP draft head", "vLLM speculative decoding", "CUDA graphs LLM decoding", "faster LLM inference", "LLM decode latency", "exact output LLM inference", "Qwen3.8-27B", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Faster LLM inference"}, {"@type": "Thing", "name": "Speculative decoding"}, {"@type": "Thing", "name": "Exact output checks"}, {"@type": "Thing", "name": "AI efficiency benchmarks"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/same-answers-faster/paper/hero.jpg", "name": "Same Answers, Faster: lossless LLM speedup, speculative decoding (hero illustration) | Benny Labs", "description": "Two small robots write at two desks, one slowly with a quill and one quickly with a tiny helper holding up guess cards. A magnifying glass in the middle rests over their two finished pages, which look exactly alike. Labels read: the original, the faster one, same page.", "caption": "Two small robots write at two desks, one slowly with a quill and one quickly with a tiny helper holding up guess cards. A magnifying glass in the middle rests over their two finished pages, which look exactly alike. Labels read: the original, the faster one, same page.", "keywords": "lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/same-answers-faster/paper/strips.jpg", "name": "Same Answers, Faster: lossless LLM speedup, speculative decoding (strips illustration) | Benny Labs", "description": "A small robot compares two long strips of colored beads with a magnifying glass, and the strips match. In a basket behind it lies an older pair where one bead differs and is circled in red. Labels read: compared bead by bead, one bead off, perfect match.", "caption": "A small robot compares two long strips of colored beads with a magnifying glass, and the strips match. In a basket behind it lies an older pair where one bead differs and is circled in red. Labels read: compared bead by bead, one bead off, perfect match.", "keywords": "lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/same-answers-faster/paper/planner.jpg", "name": "Same Answers, Faster: lossless LLM speedup, speculative decoding (planner illustration) | Benny Labs", "description": "A small robot at a crossroads holds a route map and a stopwatch, next to two route maps drawn exactly alike. A bin behind it holds crossed-out duplicate copies. Labels read: same route, less waiting, no extra copies.", "caption": "A small robot at a crossroads holds a route map and a stopwatch, next to two route maps drawn exactly alike. A bin behind it holds crossed-out duplicate copies. Labels read: same route, less waiting, no extra copies.", "keywords": "lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/same-answers-faster/paper/agent.jpg", "name": "Same Answers, Faster: lossless LLM speedup, speculative decoding (agent illustration) | Benny Labs", "description": "A small robot plays an arcade cabinet while a second robot runs toward it carrying a scroll of code. A large hourglass nearby still has plenty of sand on top. Labels read: live game, code arrives sooner, time left.", "caption": "A small robot plays an arcade cabinet while a second robot runs toward it carrying a scroll of code. A large hourglass nearby still has plenty of sand on top. Labels read: live game, code arrives sooner, time left.", "keywords": "lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Faster LLM inference and exact output</div>
+<main>
+<figure class="hero"><img title="Same Answers, Faster: lossless LLM speedup, speculative decoding (hero illustration) | Benny Labs" src="hero.jpg" alt="Two small robots write at two desks, one slowly with a quill and one quickly with a tiny helper holding up guess cards. A magnifying glass in the middle rests over their two finished pages, which look exactly alike. Labels read: the original, the faster one, same page." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, lossless speedup, same answers faster, speculative decoding, draft head, exact output, faster LLM inference, decode speed, word for word check, language model serving, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Faster LLM inference and exact output</div>
+<h1>Same Answers, Faster: Four Speed-Ups for Language Models, Each Checked Against the Original Output</h1>
+<p class="sub">A built-in draft head, an exact graph decoder, faster planning and a live game agent, each compared with the original model case by case</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured October 30 to December 14, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">Faster LLM inference guide</a>, <a href="/draft-rollback/paper/">Exact Rollback for Speculative Decoding</a>, <a href="/records/">AI efficiency records</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Many ways of making a language model answer faster also change the answer a little. For a company that has tested its model and promised the same results, that matters. This paper reports four speed-ups that were each checked, case by case, against the original model, and says plainly where the check failed first.</p>
+<p>A <b>built-in draft head</b> on Qwen3.8-27B in vLLM made answers <b>2.19 times</b> faster for one user (32.4 to 70.8 tokens per second) and <b>1.53 times</b> faster with 100 requests at once, and no answer out of 100 changed from right to wrong or from wrong to right. An <b>exact graph decoder</b> wrote about <b>2.6 times</b> faster than normal writing (21.7 against 55.8 milliseconds per token), and its output matched the original word for word on 16 of 16 answers, and later on <b>320 of 320</b> answers written in mixed batches. <b>Planning</b>, the step that decides which words of a long prompt get the short path, ran <b>4.7 times</b> faster at 64,000 tokens (2.80 to 0.60 seconds) with identical routes on <b>30 of 30</b> prompts. In a live game agent, the same draft head cut each request for new code from <b>96.1 to 55.2 seconds</b> on average, <b>1.7 times</b> faster.</p>
+<p>The common thread is that exactness was checked, not assumed. Two of the four first came out fast and wrong: the first graph decoder changed a word, and the first faster planner changed the routes on 9 of 30 prompts. Both were rejected and rebuilt before any speed was claimed.</p>
+<p>Every number here was tested and measured by Benny Labs in October to December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A language model writes its answer one token at a time, about three quarters of a word each, with a full pass through all its layers for every token. On a large model that is slow. So there are many tricks to go faster: guess a few tokens ahead and check them, cut the overhead of each step, skip work that is not needed.</p>
+<p>The catch is that many of these tricks change the output a little. One word comes out different, and three sentences later the answer has drifted. If you run a model for a bank or a hospital, you tested that model. A speed-up that quietly changes its answers is not free. It is a new model that nobody has tested.</p>
+<p>So the question this paper asks is simple: can a model answer faster and still give the <i>same</i> answer? And the rule we hold ourselves to is just as simple: do not assume it. Compare the new output with the original, case by case, and count the matches. A general overview of the field is in our <a href="/guides/faster-llm-inference/">faster LLM inference guide</a>.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>Four measured speed-ups on the same 27 billion weight open model, Qwen3.8-27B: a built-in draft head (2.19 times faster answers), an exact graph decoder (about 2.6 times faster writing), faster planning (4.7 times, identical routing), and the same draft head inside a live game agent (1.7 times faster code requests).</li>
+<li>For each one, a plain count of how "identical" was checked and on how many cases.</li>
+<li>Two cases where the first fast version was not exact, and was thrown out, with the numbers that caught it.</li>
+</ul>
+
+<h2 id="s2">2. The test</h2>
+<h3>2.1 What "the same" means</h3>
+<p>We used three levels of "the same", and we say for each result which one applies.</p>
+<ul>
+<li><b>Word for word.</b> Every token of the new answer equals the original's, first to last. We also run the original against itself: if it cannot match itself, a mismatch says nothing about the speed-up.</li>
+<li><b>Same plan.</b> For the planning step, the plan it makes (which words of the prompt go which way) must be byte for byte the same as before.</li>
+<li><b>Same right answers.</b> A fixed grader marks each answer, and we count every flip between right and wrong. This is weaker than word for word.</li>
+</ul>
+<h3>2.2 The four tests</h3>
+<table><caption><b>Table 1. The four speed-ups and how each was tested.</b></caption>
+<tr><th>Speed-up</th><th>Model, setup and hardware</th><th>What was timed</th><th>How "the same" was checked</th><th>Cases</th></tr>
+<tr><td>Built-in draft head</td><td>Qwen3.8-27B in vLLM 0.34.0, one H100 80 GB, December 8, 2026</td><td>Tokens per second while writing, for one request at a time and for 100 at once</td><td>Same right answers on a fixed graded set</td><td>100 graded rows; 8 rows of 512 tokens for one-user speed</td></tr>
+<tr><td>Exact graph decoder</td><td>Qwen3.8-27B in the Hugging Face Transformers library; machines with H200 and H100 GPUs, October 30 and 31, 2026</td><td>Milliseconds per token while writing</td><td>Word for word against the original, plus the original against itself</td><td>16 answers, then 4 and 8 at once, then 320 answers in 50 mixed batches</td></tr>
+<tr><td>Faster planning</td><td>Qwen3.8-27B with a prompt-reading speed-up that skips work on some words, October 30, 2026</td><td>Seconds spent planning, at 16,000 and 64,000 tokens</td><td>Same plan, byte for byte</td><td>30 prompts</td></tr>
+<tr><td>Draft head in a live agent</td><td>Qwen3.8-27B (8-bit weights) in vLLM 0.31.0, one RTX A6000 48 GB, December 14 and 15, 2026</td><td>Seconds from asking for new game code to receiving it</td><td>Game results against random play, with run-to-run noise measured</td><td>3 runs with and 3 without, 57 to 79 code requests each</td></tr>
+</table>
+<p>All speed numbers compare the new version with the original on the same machine, in the same run. Where a test was run only once, or on one seed, we say so in Section 4.</p>
+<figure><img title="Same Answers, Faster: lossless LLM speedup, speculative decoding (strips illustration) | Benny Labs" src="strips.jpg" alt="A small robot compares two long strips of colored beads with a magnifying glass, and the strips match. In a basket behind it lies an older pair where one bead differs and is circled in red. Labels read: compared bead by bead, one bead off, perfect match." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The first version of the graph decoder was fast but one word in a long answer could come out different. It was rebuilt until every word of every tested answer matched.</figcaption><p class="img-kw">Keywords: Benny Labs, exact graph decoder, token identical output, CUDA graphs, decode latency, one token differs, rounding, exactness check, LLM decoding, Qwen3.8-27B, faster LLM inference, efficient AI, watercolor illustration</p></figure>
+
+<h2 id="s3">3. Results</h2>
+<p>Figure 1 puts all the speed-ups side by side. The dark bars are the headline settings. The light bars are the same speed-ups in a second, harder setting, where the gain was smaller.</p>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Horizontal bar chart of speed-ups over the original model, where 1 means no change: built-in draft head 2.19 times for one user and 1.53 times with 100 requests at once; exact graph decoder 2.57 times for one answer and 1.16 times on mixed batches on a slower software stack; planning 4.67 times at 64,000 tokens and 3.38 times at 16,000 tokens; live agent code requests 1.74 times." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="20" y="24" font-size="13" fill="#4b5866">Times faster than the original (1 = no change)</text>
+<g stroke="#dde4ec" stroke-width="1"><line x1="436" y1="38" x2="436" y2="318"/><line x1="524" y1="38" x2="524" y2="318"/><line x1="612" y1="38" x2="612" y2="318"/><line x1="700" y1="38" x2="700" y2="318"/></g>
+<line x1="260" y1="38" x2="260" y2="318" stroke="#17202b" stroke-width="1.5"/>
+<line x1="348" y1="38" x2="348" y2="318" stroke="#b7791f" stroke-width="2" stroke-dasharray="5 4"/>
+<g font-size="12" fill="#4b5866" text-anchor="end">
+<text x="252" y="61">Draft head, one user</text>
+<text x="252" y="99">Draft head, 100 at once</text>
+<text x="252" y="137">Graph decoder, one answer</text>
+<text x="252" y="175">Graph decoder, mixed batches</text>
+<text x="252" y="213">Planning, 64,000 tokens</text>
+<text x="252" y="251">Planning, 16,000 tokens</text>
+<text x="252" y="289">Live agent, code requests</text>
+</g>
+<g>
+<rect x="260" y="44" width="192.7" height="24" fill="#1e5a8a"/>
+<rect x="260" y="82" width="134.6" height="24" fill="#8fb3d1"/>
+<rect x="260" y="120" width="226.2" height="24" fill="#1e5a8a"/>
+<rect x="260" y="158" width="102.1" height="24" fill="#8fb3d1"/>
+<rect x="260" y="196" width="411.0" height="24" fill="#1e5a8a"/>
+<rect x="260" y="234" width="297.4" height="24" fill="#8fb3d1"/>
+<rect x="260" y="272" width="153.1" height="24" fill="#1e5a8a"/>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b">
+<text x="458.7" y="61">2.19x</text>
+<text x="400.6" y="99">1.53x</text>
+<text x="492.2" y="137">2.6x</text>
+<text x="368.1" y="175">1.16x</text>
+<text x="677" y="213">4.7x</text>
+<text x="563.4" y="251">3.4x</text>
+<text x="419.1" y="289">1.7x</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="260" y="336">0</text><text x="348" y="336">1</text><text x="436" y="336">2</text><text x="524" y="336">3</text><text x="612" y="336">4</text><text x="700" y="336">5</text>
+</g>
+<text x="352" y="352" font-size="11" fill="#b7791f">original = 1</text>
+</svg>
+<figcaption><b>Figure 1.</b> Speed over the original model, measured on Qwen3.8-27B, October to December 2026. Every bar was checked against the original for the same output (Table 1 says how). Dark bars are the headline settings; light bars are the same speed-up in a second setting.</figcaption><p class="img-kw">Keywords: Benny Labs, lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks, chart</p></figure>
+
+<h3>3.1 Built-in draft head: 2.19 times faster answers</h3>
+<p>Some recent open models ship with a small extra part, a draft head, that can guess the next few tokens. The serving engine lets the main model check those guesses, a well-known approach called speculative decoding [1, 2, 3]. We switched the draft head on for Qwen3.8-27B in vLLM [4] and measured.</p>
+<table><caption><b>Table 2. Built-in draft head on Qwen3.8-27B, one H100, vLLM 0.34.0.</b></caption>
+<tr><th>Draft head</th><th>One user (tokens per second)</th><th>100 at once (tokens per second)</th><th>Right answers</th><th>Average answer length</th></tr>
+<tr><td>Off</td><td>32.4</td><td>363</td><td>97.0%</td><td>508 tokens</td></tr>
+<tr><td>On</td><td><b>70.8</b></td><td><b>555</b></td><td>97.0%</td><td>503 tokens</td></tr>
+<tr><td>Change</td><td><b>2.19x</b></td><td><b>1.53x</b></td><td>0 right to wrong, 0 wrong to right</td><td></td></tr>
+</table>
+<p>The gain is largest for one user, because that is when the chip has the most spare room. With 100 requests at once the chip is busier, and the gain falls to 1.53 times. Our pass line, written before the run, was at least 1.30 times faster with accuracy within 2 points. It passed on both counts.</p>
+<p>This check was "same right answers", not "word for word". The average length moved from 508 to 503 tokens, so at least some answers were worded a little differently. None changed its grade.</p>
+
+<h3>3.2 Exact graph decoder: about 2.6 times faster writing</h3>
+<p>Writing one token takes hundreds of tiny instructions to the graphics chip, and sending them can take longer than the math. Recording the steps once and replaying them, known as CUDA graphs [5], is a well-known cure. Our exact graph decoder is our own version, built to give exactly the original's output.</p>
+<p>The story is in Table 3. The first version was fast, about 2.2 to 2.4 times, but its answers were not the original's: a token came out different. The cause was not padding, as first thought. Some numbers were rounded slightly differently from the original, and on a near tie that is enough to flip a token. The decoder was rebuilt. Only then did we time it again.</p>
+<table><caption><b>Table 3. The exact graph decoder, step by step. Qwen3.8-27B.</b></caption>
+<tr><th>Version and setting</th><th>Same as the original, word for word</th><th>Speed</th><th>Verdict</th></tr>
+<tr><td>First version, one answer at a time</td><td>No, a token differed</td><td>About 2.2 to 2.4 times faster</td><td>Rejected</td></tr>
+<tr><td>Rebuilt, one answer at a time</td><td><b>16 of 16</b></td><td><b>21.7 against 55.8 ms per token, about 2.6 times</b></td><td>Pass</td></tr>
+<tr><td>Rebuilt, 4 and 8 answers at once</td><td>4 of 4 and 8 of 8</td><td></td><td>Pass</td></tr>
+<tr><td>Mixed batches, first try</td><td>91 of 104</td><td></td><td>Fail (the original did not match itself)</td></tr>
+<tr><td>Mixed batches, second try (8 H100 machine)</td><td><b>320 of 320</b>; original against itself 320 of 320</td><td>69.8 against 81.0 ms per token, 1.16 times</td><td>Pass</td></tr>
+</table>
+<p>The mixed-batch test is the hard one: 320 answers in 50 batches, prompts of 600 to 6,000 tokens, and 307 answers stopping at different times inside their batch. The first try matched on 91 of 104 and was recorded as a failure. The original did not even match <i>itself</i> there, so the test was unsteady. With one setting fixed for both sides before the second try, the original matched itself on 320 of 320 and the decoder matched the original on 320 of 320.</p>
+<p>The speed in the mixed-batch test was much smaller, 1.16 times, on a slower software stack. We report both numbers. The 2.6 times is one answer at a time.</p>
+
+<h3>3.3 Faster planning: 4.7 times, identical routes</h3>
+<p>Our prompt-reading speed-up, described in the <a href="/dynamic-beads/paper/">Dynamic Beads paper</a>, lets many words of a long prompt take a shorter path through the model. Before reading, a planning step decides which words go which way. On long prompts that planning step itself had become slow.</p>
+<p>A close read of the code found two pieces of work that were being done twice. A first fix removed both at once. It was fast, about 4.4 times at 64,000 tokens, but it changed the routes on 9 of 30 prompts, each off by one or two tokens. That broke our rule that planning must give exactly the same result, so it was dropped. Fixing the two parts separately passed.</p>
+<table><caption><b>Table 4. Planning time on Qwen3.8-27B, 30 prompts.</b></caption>
+<tr><th>Version</th><th>16,000 tokens</th><th>64,000 tokens</th><th>Routes the same as before</th></tr>
+<tr><td>Before</td><td>0.98 s</td><td>2.80 s</td><td></td></tr>
+<tr><td>Both fixes at once</td><td></td><td>about 4.4 times faster</td><td>21 of 30 (dropped)</td></tr>
+<tr><td>The fix that was kept</td><td><b>0.29 s (3.4x)</b></td><td><b>0.60 s (4.7x)</b></td><td><b>30 of 30, byte for byte</b></td></tr>
+</table>
+<p>One more thing turned up: the speed test's own timer counted planning again on every repeat, making the method look slower than it was. Timers need checking too.</p>
+<figure><img title="Same Answers, Faster: lossless LLM speedup, speculative decoding (planner illustration) | Benny Labs" src="planner.jpg" alt="A small robot at a crossroads holds a route map and a stopwatch, next to two route maps drawn exactly alike. A bin behind it holds crossed-out duplicate copies. Labels read: same route, less waiting, no extra copies." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Planning got faster only when the routes it chose stayed exactly the same. A version that was nearly as fast but changed some routes was dropped.</figcaption><p class="img-kw">Keywords: Benny Labs, faster planning, identical routing, exact routes, prompt reading, long prompts, 64k tokens, profiling, repeated work removed, faster LLM inference, Qwen3.8-27B, efficient AI, watercolor illustration</p></figure>
+
+<h3>3.4 The draft head in a live agent: code requests 1.7 times faster</h3>
+<p>Does the draft head help in real use? Our game agent plays browser games it has never seen. It has ten minutes per game, and keeps asking the model to write or rewrite a small program that plays. Every second spent waiting for code is a second not spent improving play.</p>
+<p>We ran the agent three times without the draft head and three times with it, on the same ten games, two seeds each, same model, engine and kind of 48 GB card. Figure 2 shows the average wait per code request.</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of the average seconds per code request in six runs of the game agent: without the draft head 96.1, 96.6 and 95.8 seconds; with the draft head 55.2, 54.0 and 60.0 seconds." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="50" y="24" font-size="13" fill="#4b5866">Average seconds per code request (lower is better)</text>
+<line x1="50" y1="260" x2="740" y2="260" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="210" x2="740" y2="210"/><line x1="50" y1="160" x2="740" y2="160"/><line x1="50" y1="110" x2="740" y2="110"/><line x1="50" y1="60" x2="740" y2="60"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="264">0</text><text x="44" y="214">25</text><text x="44" y="164">50</text><text x="44" y="114">75</text><text x="44" y="64">100</text></g>
+<g>
+<rect x="90" y="67.8" width="60" height="192.2" fill="#b7791f"/>
+<rect x="180" y="66.8" width="60" height="193.2" fill="#b7791f"/>
+<rect x="270" y="68.4" width="60" height="191.6" fill="#b7791f"/>
+<rect x="450" y="149.6" width="60" height="110.4" fill="#1e5a8a"/>
+<rect x="540" y="152" width="60" height="108" fill="#1e5a8a"/>
+<rect x="630" y="140" width="60" height="120" fill="#1e5a8a"/>
+</g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="120" y="61.8">96.1</text><text x="210" y="60.8">96.6</text><text x="300" y="62.4">95.8</text>
+<text x="480" y="143.6">55.2</text><text x="570" y="146">54.0</text><text x="660" y="134">60.0</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="120" y="278">run 1</text><text x="210" y="278">run 2</text><text x="300" y="278">run 3</text>
+<text x="480" y="278">run 4</text><text x="570" y="278">run 5</text><text x="660" y="278">run 6</text>
+</g>
+<g font-size="13" text-anchor="middle">
+<text x="210" y="304" fill="#b7791f">draft head off</text>
+<text x="570" y="304" fill="#1e5a8a">draft head on</text>
+</g>
+</svg>
+<figcaption><b>Figure 2.</b> Average wait for one code request in six runs of the game agent, Qwen3.8-27B on one 48 GB card, December 14 and 15, 2026. Each run made 57 to 79 requests. Run 4 is the headline run: 55.2 seconds against 96.1 in run 1, the same agent without the draft head.</figcaption><p class="img-kw">Keywords: Benny Labs, lossless LLM speedup, speculative decoding, multi-token prediction, MTP draft head, vLLM speculative decoding, CUDA graphs LLM decoding, faster LLM inference, LLM decode latency, exact output LLM inference, Qwen3.8-27B, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The headline pair is run 1 and run 4, which differ only in the draft head: <b>96.1 against 55.2 seconds</b> per request over 58 requests each, which is 1.74 times faster. The other four runs carried other changes to the agent, yet the split is the same: about 96 seconds in every run without the draft head, 54 to 60 seconds in every run with it.</p>
+<table><caption><b>Table 5. Game results of the headline pair, 10 games, two seeds each, against random play.</b></caption>
+<tr><th>Run</th><th>Wins</th><th>Ties</th><th>Losses</th><th>Place (agent / random)</th></tr>
+<tr><td>Run 1, draft head off</td><td>4</td><td>5</td><td>1</td><td>0.806 / 0.775</td></tr>
+<tr><td>Run 4, draft head on</td><td>5</td><td>3</td><td>2</td><td>0.785 / 0.724</td></tr>
+</table>
+<p>Here "the same" can only mean "no worse", because the agent's code is sampled and the games have luck in them. Repeat runs of one setup moved by about two wins out of ten, so these two rows are within noise of each other. The run with the draft head also set the best score yet on one game, 37,692 against random play's 29,329. The faster requests give the agent more tries inside its ten minutes.</p>
+<figure><img title="Same Answers, Faster: lossless LLM speedup, speculative decoding (agent illustration) | Benny Labs" src="agent.jpg" alt="A small robot plays an arcade cabinet while a second robot runs toward it carrying a scroll of code. A large hourglass nearby still has plenty of sand on top. Labels read: live game, code arrives sooner, time left." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A game agent has ten minutes per game. With the built-in draft head on, each request for new code came back in about 55 seconds instead of about 96.</figcaption><p class="img-kw">Keywords: Benny Labs, game agent, live agent speed, code requests, draft head, speculative decoding, vLLM, ten minute limit, AI agent latency, Qwen3.8-27B, faster LLM inference, efficient AI, watercolor illustration</p></figure>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>Two of the four were first fast and wrong.</b> The first graph decoder changed a token. The first faster planner changed the routes on 9 of 30 prompts. Both would have looked like wins on a speed test alone.</li>
+<li><b>The draft head was checked for right answers, not word for word.</b> No grade flipped on 100 rows, but the average length moved from 508 to 503 tokens, so some wording changed. It was one run, one seed, on one model. We did not record how many guesses were accepted.</li>
+<li><b>The 2.6 times is for one answer at a time.</b> On mixed batches, on a slower software stack, the exact graph decoder was 1.16 times faster.</li>
+<li><b>It adds nothing where the engine already does it.</b> vLLM and SGLang already replay recorded steps, so there the decoder detects this and stays out of the way. It is for plain or custom servers.</li>
+<li><b>Faster planning did not make the whole request faster by itself.</b> Planning is one part of reading a long prompt, and a later setup showed that the rest of the reading time still decided the total. The lesson was to time the whole request, not one part.</li>
+<li><b>The agent result is about speed, not score.</b> Game results were within run-to-run noise, and each game was played on only two seeds.</li>
+<li><b>One model family.</b> All four results are on Qwen3.8-27B. We have not repeated them on other models.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>Speculative decoding, where a fast source of guesses proposes tokens and the full model checks them in one pass, was introduced by Leviathan, Kalman and Matias [1] and by Chen and colleagues [2]. Both show that, with the right acceptance rule, the output follows exactly the same distribution as the original model. Medusa [3] adds extra heads to the model itself to make the guesses, and multi-token prediction heads trained with the model [6, 8] are the kind of built-in draft head measured here. Our <a href="/draft-rollback/paper/">Exact Rollback paper</a> covers the design problem of undoing rejected guesses on hybrid models, and is not repeated here.</p>
+<p>vLLM [4] serves models with paged memory for the attention cache, and it uses CUDA graphs [5] to cut the cost of sending many small instructions. A well-known source of output drift is that floating-point math is not associative: adding the same numbers in a different order can round differently [7]. That is the kind of drift our first graph decoder showed.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li>Check the draft head word for word, not only by grade, and record how many guesses are accepted.</li>
+<li>Repeat the exact graph decoder on other model families, and on batches whose answers sit at different positions.</li>
+<li>Time whole requests end to end in every speed test, with planning counted once.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>On Qwen3.8-27B, a built-in draft head gave 2.19 times faster answers with no grade changed, an exact graph decoder wrote about 2.6 times faster and matched word for word (16 of 16, later 320 of 320), planning ran 4.7 times faster with 30 of 30 routes identical, and a live agent's code requests fell from 96.1 to 55.2 seconds. In two of the four cases the first fast version changed the output, and only a direct comparison caught it. A speed-up that keeps the answers the same has to be shown to keep them the same, on real cases, every time.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 6. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>Y. Leviathan, M. Kalman, Y. Matias, "Fast Inference from Transformers via Speculative Decoding," arXiv:2211.17192, 2022. <a href="https://arxiv.org/abs/2211.17192">arxiv.org/abs/2211.17192</a></li>
+<li>C. Chen, S. Borgeaud, G. Irving, J.-B. Lespiau, L. Sifre, J. Jumper, "Accelerating Large Language Model Decoding with Speculative Sampling," arXiv:2302.01318, 2023. <a href="https://arxiv.org/abs/2302.01318">arxiv.org/abs/2302.01318</a></li>
+<li>T. Cai, Y. Li, Z. Geng, H. Peng, J. D. Lee, D. Chen, T. Dao, "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads," arXiv:2401.10774, 2024. <a href="https://arxiv.org/abs/2401.10774">arxiv.org/abs/2401.10774</a></li>
+<li>W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, I. Stoica, "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>NVIDIA, "CUDA C++ Programming Guide," section "CUDA Graphs," NVIDIA developer documentation.</li>
+<li>F. Gloeckle, B. Youbi Idrissi, B. Rozière, D. Lopez-Paz, G. Synnaeve, "Better &amp; Faster Large Language Models via Multi-token Prediction," arXiv:2404.19737, 2024. <a href="https://arxiv.org/abs/2404.19737">arxiv.org/abs/2404.19737</a></li>
+<li>D. Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic," ACM Computing Surveys 23(1), 1991.</li>
+<li>DeepSeek-AI, "DeepSeek-V3 Technical Report," arXiv:2412.19437, 2024. <a href="https://arxiv.org/abs/2412.19437">arxiv.org/abs/2412.19437</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Same Answers, Faster: Four Speed-Ups for Language Models, Each Checked Against the Original Output," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/same-answers-faster/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #LosslessLLMSpeedup #SpeculativeDecoding #MultiTokenPrediction #MTPDraftHead #VLLMSpeculativeDecoding #CUDAGraphsLLMDecoding #FasterLLMInference #LLMDecodeLatency #ExactOutputLLMInference #Qwen3827B #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Faster LLM inference and exact output</h2><ul><li><a href="/draft-rollback/paper/">Exact Rollback for Speculative Decoding</a>. The design side of drafting ahead: how a hybrid model can undo rejected guesses exactly. This paper reports measured speed instead.</li><li><a href="/dynamic-beads/paper/">Dynamic Beads</a>. Faster prompt reading on Qwen3.8-27B by letting many words stop early; the planning step measured here belongs to that kind of work.</li><li><a href="/energy-not-tokens/paper/">Token Savings vs Energy</a>. Another case where a saving on paper had to be checked against what was really measured.</li><li><a href="/step-cache/paper/">Skip a Step, Keep the Clip</a>. A speed-up for video models judged the same way: faster, with the output compared against the original.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
