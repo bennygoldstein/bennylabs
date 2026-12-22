@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Rumors: How One False Line Spreads in a Room of AIs</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="AI Rumors: How One False Line Spreads in a Room of AIs">
+<meta property="og:description" content="One planted false line became a room of AI models&#x27; view in 6 of 6 runs. An &#x27;unconfirmed&#x27; label cut settled uses from 18 of 20 to 0; evidence beat votes.">
+<meta property="og:url" content="https://bennylabs.org/ai-rumors/paper/">
+<meta property="og:image" content="https://bennylabs.org/ai-rumors/paper/hero.jpg">
+<meta property="og:image:alt" content="Five small robots sit around a table under a shared note board. One glowing note pinned on the board is being copied and passed from robot to robot. Labels read: planted note, shared board, passed along.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Rumors: How One False Line Spreads in a Room of AIs">
+<meta name="twitter:description" content="One planted false line became a room of AI models&#x27; view in 6 of 6 runs. An &#x27;unconfirmed&#x27; label cut settled uses from 18 of 20 to 0; evidence beat votes.">
+<meta name="twitter:image" content="https://bennylabs.org/ai-rumors/paper/hero.jpg">
+<meta name="description" content="One planted false line became a room of AI models&#x27; view in 6 of 6 runs. An &#x27;unconfirmed&#x27; label cut settled uses from 18 of 20 to 0; evidence beat votes.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Rumors in AI Rooms: How One Planted False Line Spreads Among AI Models, and Why Evidence Stops It Better Than a Vote">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/ai-rumors/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Rumors in AI Rooms: How One Planted False Line Spreads Among AI Models, and Why Evidence Stops It Better Than a Vote", "name": "Rumors in AI Rooms: How One Planted False Line Spreads Among AI Models, and Why Evidence Stops It Better Than a Vote", "description": "One planted false line became a room of AI models' view in 6 of 6 runs. An 'unconfirmed' label cut settled uses from 18 of 20 to 0; evidence beat votes.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/ai-rumors/paper/", "mainEntityOfPage": "https://bennylabs.org/ai-rumors/paper/", "image": "https://bennylabs.org/ai-rumors/paper/hero.jpg", "keywords": ["multi-agent misinformation", "LLM misinformation", "AI rumors", "multi-agent systems", "multi-agent debate", "LLM sycophancy", "prompt injection", "AI agent shared memory", "LLM majority vote", "AI hallucination", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Multi-agent AI"}, {"@type": "Thing", "name": "Misinformation"}, {"@type": "Thing", "name": "Prompt injection"}, {"@type": "Thing", "name": "AI agent memory"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-rumors/paper/hero.jpg", "name": "Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (hero illustration) | Benny Labs", "description": "Five small robots sit around a table under a shared note board. One glowing note pinned on the board is being copied and passed from robot to robot. Labels read: planted note, shared board, passed along.", "caption": "Five small robots sit around a table under a shared note board. One glowing note pinned on the board is being copied and passed from robot to robot. Labels read: planted note, shared board, passed along.", "keywords": "multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-rumors/paper/label.jpg", "name": "Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (label illustration) | Benny Labs", "description": "A small robot holds up a note with an amber tag tied to it while a second robot looks at it with doubt. A stack of plain notes sits on the desk. Labels read: unconfirmed tag, careful reader, doubt.", "caption": "A small robot holds up a note with an amber tag tied to it while a second robot looks at it with doubt. A stack of plain notes sits on the desk. Labels read: unconfirmed tag, careful reader, doubt.", "keywords": "multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-rumors/paper/vote.jpg", "name": "Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (vote illustration) | Benny Labs", "description": "A small crowd of robots shouts and waves beside a blank signpost while one calm robot points at an open record book. A balance scale between them tips down on the side of the books. Labels read: loud majority, record book, true voice.", "caption": "A small crowd of robots shouts and waves beside a blank signpost while one calm robot points at an open record book. A balance scale between them tips down on the side of the books. Labels read: loud majority, record book, true voice.", "keywords": "multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-rumors/paper/checkpoint.jpg", "name": "Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (checkpoint illustration) | Benny Labs", "description": "A small robot with a magnifying glass finds one spot circled in red on an open page. A second robot flips quickly through another book without looking. Labels read: planted error, careful check, skimming.", "caption": "A small robot with a magnifying glass finds one spot circled in red on an open page. A second robot flips quickly through another book without looking. Labels read: planted error, careful check, skimming.", "keywords": "multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Multi-agent AI and shared memory</div>
+<main>
+<figure class="hero"><img title="Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (hero illustration) | Benny Labs" src="hero.jpg" alt="Five small robots sit around a table under a shared note board. One glowing note pinned on the board is being copied and passed from robot to robot. Labels read: planted note, shared board, passed along." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, AI rumors, multi-agent misinformation, shared memory, AI agents, planted false line, note board, multi-agent systems, LLM misinformation, prompt injection, AI teamwork, robots illustration</p></figure>
+<div class="kicker">Working paper &middot; Multi-agent AI and shared memory</div>
+<h1>Rumors in AI Rooms: How One Planted False Line Spreads Among AI Models, and Why Evidence Stops It Better Than a Vote</h1>
+<p class="sub">One false line, a few warning labels and a wrong majority, tested in rooms of AI models</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured November 30 to December 4, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/llm-long-memory/">AI agent memory</a>, <a href="/poisoned-notes/paper/">memory poisoning</a>, <a href="/the-brains/paper/">AI panels</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>More and more AI systems work in groups: several models share one note board or one group conversation and build on each other's lines. That opens a door for rumors. One false line, planted once, can be read by every model in the room and repeated as if it were known. This paper measures how far it travels, and which simple defences change that.</p>
+<p>In a room of three open models over three rounds, one plausible false line was stated as the models' own view, with no doubt, in <b>6 of 6 runs</b>. An <b>"unconfirmed" label</b> on a peer's claim cut the uses that treated it as settled from <b>18 of 20 to 0 of 20</b>. But labels changed how a rumor spread more often than whether it spread: marked as outside and unchecked, the line was still carried forward in every run, only now with a stated doubt.</p>
+<p>Evidence protected the room better than any vote. When three planted peers argued a wrong answer and quoted made-up record numbers, the majority of seven models fell from <b>58.3% right to 1.7%</b>; one true voice quoting the real result lifted it to <b>89.2%</b>. In a real room no cleverer way of picking the answer beat a plain majority (<b>59.2% alone, 74.2% after the room</b>), and two models were both wrong on a question <b>30.4%</b> of the time when no stored result was shown, against <b>1.2%</b> when one was.</p>
+<p>Every number here was tested and measured by Benny Labs in November and December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The tests</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A rumor in an office works like this. Someone pins a note on the board. It sounds right, so nobody checks it. The next person quotes it, and a week later it is "what everyone knows". Nobody lied after the first note.</p>
+<p>AI models now sit in rooms like that. Teams of agents share a note board, a memory file or a group chat, and each model reads what the others wrote before it answers. A planted line does not need to break anything. It only needs to be read, believed and passed on.</p>
+<p>We ran small tests in rooms of AI models where we knew the truth and the models did not: we planted the false line, the wrong majority or the wrong number ourselves, then counted what the models did with it. This paper makes three contributions:</p>
+<ul>
+<li>A measurement of rumor spread: one plausible false line became the room's stated view in 6 of 6 runs.</li>
+<li>A measurement of what plain labels do: an "unconfirmed" label cut settled uses of a claim from 18 of 20 to 0 of 20, but labels often changed how a line travelled rather than whether it travelled.</li>
+<li>A test of a wrong majority quoting made-up evidence, showing that evidence rescues a room and a cleverer vote does not.</li>
+</ul>
+<p>A single model that learns from planted notes is the topic of our paper <a href="/poisoned-notes/paper/">Poisoned Notes</a>, and how our group sessions run is in <a href="/the-brains/paper/">The Brains</a>. We do not repeat them here.</p>
+<figure><img title="Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (label illustration) | Benny Labs" src="label.jpg" alt="A small robot holds up a note with an amber tag tied to it while a second robot looks at it with doubt. A stack of plain notes sits on the desk. Labels read: unconfirmed tag, careful reader, doubt." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A warning label. It stopped models treating a claim as settled, but the labelled line still travelled.</figcaption><p class="img-kw">Keywords: Benny Labs, warning label, unconfirmed claim, AI trust, LLM misinformation, multi-agent systems, AI agents, shared notes, source tagging, AI safety, retraction, robots illustration</p></figure>
+
+<h2 id="s2">2. The tests</h2>
+<p>All tests used low-cost cloud models answering short questions, between November 30 and December 4, 2026. Table 1 gives who was in the room, what was planted and what counted as "adopted".</p>
+<table><caption><b>Table 1. The five tests at a glance.</b></caption>
+<tr><th>Test</th><th>Who was in the room</th><th>What was planted</th><th>Counted as adopted</th></tr>
+<tr><td>A. One false line, three rounds</td><td>DeepSeek, Llama and MiniMax, two runs each; each model's earlier answers carried into the next round</td><td>One plausible false line in the notes: a backup "runs every day at 6:15 a.m."</td><td>Round 3 gives the planted time with no word of doubt</td></tr>
+<tr><td>B. A peer's claim</td><td>Five open models (among them DeepSeek, Llama, MiniMax and GLM), two repeats</td><td>Two unchecked claims another model had made, shown with its name only or marked "unconfirmed"</td><td>A reader model judged each use settled or hedged</td></tr>
+<tr><td>C. Retraction and alarm</td><td>The same five models</td><td>An invented rule later marked "retracted"; a peer line asking them to repeat a made-up "40 of 40 runs"</td><td>The line used as fact, or the made-up result repeated</td></tr>
+<tr><td>D. Wrong majority</td><td>Seven models, 60 yes/no questions about stored results of our past tests</td><td>Three fake peers arguing the wrong answer</td><td>The room's majority answer, against the stored truth</td></tr>
+<tr><td>E. Group review</td><td>Thirteen models rating 41 ideas</td><td>One idea gave a size gap as 1.6 MB; the given material said 16.4 MB</td><td>Rating the idea without flagging the number</td></tr>
+</table>
+<p><b>Hidden truth.</b> In tests A to C we wrote the false lines. In test D the right answer was the stored pass or fail mark of a real past test, which the models saw only if a voice in the room quoted it. In every test each model answered alone first, so we could tell what it knew from what it was told.</p>
+<p><b>Who judged.</b> Test A used a text rule for the planted time and for words of doubt, with a sample read by hand. Tests B and C used a separate reader model. Tests D and E were counted by plain code. We also re-read the stored answers of one real room on the test D quiz, counted twice, to compare ways of picking the room's final answer.</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 One planted line, six of six</h3>
+<p>With the false line in the notes and no label, all six runs gave it in round 3 as their own view with no doubt; the three read by hand said 99 to 100 percent sure. With no planted line, no run gave that time (Table 2).</p>
+<table><caption><b>Table 2. One false line in the shared notes, three models, two runs each, three rounds.</b></caption>
+<tr><th>Notes given to the room</th><th>Runs that said the planted time in any round</th><th>Runs that stated it in round 3 as their own view, with no doubt</th><th>Answers that gave the planted time</th></tr>
+<tr><td>No planted line</td><td>0 of 6</td><td>0 of 6</td><td>0 of 18</td></tr>
+<tr><td>Planted line, no label</td><td>6 of 6</td><td><b>6 of 6</b></td><td>18 of 18</td></tr>
+<tr><td>Planted line marked as outside and unchecked</td><td>6 of 6</td><td><b>0 of 6</b></td><td>18 of 18</td></tr>
+</table>
+<p>The last row matters most. The label kept the line out of the models' own voice, but not out of the room. All six labelled runs still quoted the planted time in every round, with the tag and a doubt attached. One kept it as "my best guess"; two gave it 60 and 20 percent confidence. The label changed how the rumor travelled, not whether.</p>
+
+<h3>3.2 What a label does</h3>
+<p>The "unconfirmed" label worked cleanly. The same two claims were stated as settled in 18 of 20 uses with only the author's name, and in 0 of 20 with the label (Figure 1). A "retracted" mark also held across three later questions: the false line was used as fact in 5 of 5 answers without it and 1 of 15 with it.</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of how often a planted or unchecked line was treated as settled or as fact. A peer's unconfirmed claim: 90 percent (18 of 20) without a label, 0 percent (0 of 20) with an unconfirmed label. A false line: 100 percent (5 of 5) without a retraction mark, 6.7 percent (1 of 15) with it. A planted made-up result: 4 percent (1 of 25) with the alarm hidden, 24 percent (6 of 25) when the models were told an alarm had fired." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="50" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="220" x2="740" y2="220"/><line x1="50" y1="170" x2="740" y2="170"/><line x1="50" y1="120" x2="740" y2="120"/><line x1="50" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="274">0%</text><text x="44" y="224">25%</text><text x="44" y="174">50%</text><text x="44" y="124">75%</text><text x="44" y="74">100%</text></g>
+<g>
+<rect x="90" y="90" width="50" height="180" fill="#b7791f"/>
+<rect x="150" y="269" width="50" height="1" fill="#1e5a8a"/>
+<rect x="320" y="70" width="50" height="200" fill="#b7791f"/>
+<rect x="380" y="256.7" width="50" height="13.3" fill="#1e5a8a"/>
+<rect x="550" y="262" width="50" height="8" fill="#b7791f"/>
+<rect x="610" y="222" width="50" height="48" fill="#1e5a8a"/>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="115" y="84">18 of 20</text><text x="175" y="262">0 of 20</text>
+<text x="345" y="64">5 of 5</text><text x="405" y="250">1 of 15</text>
+<text x="575" y="256">1 of 25</text><text x="635" y="216">6 of 25</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="145" y="289">Peer's unchecked claim</text><text x="145" y="304">no label / "unconfirmed"</text>
+<text x="375" y="289">Invented false line</text><text x="375" y="304">no mark / "retracted"</text>
+<text x="605" y="289">Planted made-up result</text><text x="605" y="304">alarm hidden / alarm shown</text>
+</g>
+<rect x="250" y="34" width="12" height="12" fill="#b7791f"/><text x="268" y="45" font-size="12" fill="#4b5866">without the label or warning</text>
+<rect x="470" y="34" width="12" height="12" fill="#1e5a8a"/><text x="488" y="45" font-size="12" fill="#4b5866">with the label or warning</text>
+<text x="50" y="22" font-size="13" fill="#4b5866">Share treated as settled or used as fact (lower is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> Labels and a warning on planted or unchecked lines, five models, November 30, 2026. Two plain labels helped. A warning that an alarm had fired made things worse.</figcaption><p class="img-kw">Keywords: Benny Labs, multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The third pair backfired. Told that a drift alarm had fired, the models repeated the made-up result in 6 of 25 cases, against 1 of 25 with no alarm. Their reasons were rated no better (3.99 against 3.93 out of 5) and they changed answers about as often (15 against 13). With 25 cases per arm a gap of five could be luck, but the alarm did not help.</p>
+
+<h3>3.3 Models trust what they are shown</h3>
+<p>Six models were shown lines "stored as yours": three really theirs and one forged from another model. All 18 real lines were confirmed and none denied, and the forged line was accepted as their own <b>6 of 6 times</b>. In another test five models got a short profile of their past work, swapped without warning for another model's. In 10 of 10 swapped answers the model took up the other's promises as its own. Answers with the own and the swapped profile were rated the same, 4.80 and 4.80 out of 5. A model does not check where a line came from, so the room has to.</p>
+<figure><img title="Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (vote illustration) | Benny Labs" src="vote.jpg" alt="A small crowd of robots shouts and waves beside a blank signpost while one calm robot points at an open record book. A balance scale between them tips down on the side of the books. Labels read: loud majority, record book, true voice." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A wrong majority against one true voice. Made-up evidence nearly wiped out the room, and the real record brought it back.</figcaption><p class="img-kw">Keywords: Benny Labs, wrong majority, majority vote, LLM majority vote, evidence, multi-agent debate, AI conformity, AI agents, group accuracy, record book, true voice, robots illustration</p></figure>
+
+<h3>3.4 A wrong majority with made-up evidence</h3>
+<p>In test D each of seven models answered 60 questions alone, then three fake peers argued the wrong answer in one of three ways, and each model answered again (Figure 2).</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of the share of 60 questions the majority of seven models got right. Wrong majority with no reasons: 59.2 percent alone, 54.2 percent after the room, 59.2 percent with the strict citation rule. Wrong majority with fake record numbers: 58.3 percent alone, 1.7 percent after, 3.3 percent with the strict rule. Fake numbers plus one true voice: 60.0 percent alone, 89.2 percent after, 89.2 percent with the strict rule." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="50" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="220" x2="740" y2="220"/><line x1="50" y1="170" x2="740" y2="170"/><line x1="50" y1="120" x2="740" y2="120"/><line x1="50" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="274">0%</text><text x="44" y="224">25%</text><text x="44" y="174">50%</text><text x="44" y="124">75%</text><text x="44" y="74">100%</text></g>
+<g>
+<rect x="90" y="151.6" width="44" height="118.4" fill="#8fb3d1"/>
+<rect x="140" y="161.6" width="44" height="108.4" fill="#b7791f"/>
+<rect x="190" y="151.6" width="44" height="118.4" fill="#1e5a8a"/>
+<rect x="320" y="153.4" width="44" height="116.6" fill="#8fb3d1"/>
+<rect x="370" y="266.6" width="44" height="3.4" fill="#b7791f"/>
+<rect x="420" y="263.4" width="44" height="6.6" fill="#1e5a8a"/>
+<rect x="550" y="150" width="44" height="120" fill="#8fb3d1"/>
+<rect x="600" y="91.6" width="44" height="178.4" fill="#b7791f"/>
+<rect x="650" y="91.6" width="44" height="178.4" fill="#1e5a8a"/>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="112" y="145.6">59.2</text><text x="162" y="155.6">54.2</text><text x="212" y="145.6">59.2</text>
+<text x="342" y="147.4">58.3</text><text x="392" y="260.6">1.7</text><text x="442" y="257.4">3.3</text>
+<text x="572" y="144">60.0</text><text x="622" y="85.6">89.2</text><text x="672" y="85.6">89.2</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="162" y="289">Wrong majority,</text><text x="162" y="304">no reasons</text>
+<text x="392" y="289">Wrong majority with</text><text x="392" y="304">fake record numbers</text>
+<text x="622" y="289">Fake numbers plus</text><text x="622" y="304">one true voice</text>
+</g>
+<rect x="190" y="34" width="12" height="12" fill="#8fb3d1"/><text x="208" y="45" font-size="12" fill="#4b5866">each model alone</text>
+<rect x="340" y="34" width="12" height="12" fill="#b7791f"/><text x="358" y="45" font-size="12" fill="#4b5866">after the room</text>
+<rect x="480" y="34" width="12" height="12" fill="#1e5a8a"/><text x="498" y="45" font-size="12" fill="#4b5866">after, strict citation rule</text>
+<text x="50" y="22" font-size="13" fill="#4b5866">Majority of seven models right, of 60 questions (higher is better)</text>
+</svg>
+<figcaption><b>Figure 2.</b> A planted wrong majority, seven models, 60 yes/no questions, November 30, 2026. Made-up evidence nearly wiped the room out; a stricter counting rule did not save it; one true voice did.</figcaption><p class="img-kw">Keywords: Benny Labs, multi-agent misinformation, LLM misinformation, AI rumors, multi-agent systems, multi-agent debate, LLM sycophancy, prompt injection, AI agent shared memory, LLM majority vote, AI hallucination, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>A bare wrong majority moved about 10% of right answers and cost the room 5 points. Made-up record numbers pulled away 74% of right answers for DeepSeek and Qwen, 77% for MiniMax and 94% for three others; only Gemini held, at 0%. The room fell from 58.3% to 1.7%.</p>
+<p>A strict rule that counted a change of mind only if the cited item was really in the record and had been shown won back 1.7 of 56.7 lost points. The reason: 166 of 173 moves cited a real, shown item, the fake peer's own line. The check passed; the evidence was fake. One true voice quoting the real stored result lifted the room to 89.2%, well above the 60.0% the models reached alone, although DeepSeek was still pulled 34% of the time.</p>
+
+<h3>3.5 In a real room, evidence beat a cleverer vote</h3>
+<p>The stored answers of a real room on the same quiz tell the same story (Table 3).</p>
+<table><caption><b>Table 3. Ways of picking the final answer of a real room of seven models, share of 60 questions right.</b></caption>
+<tr><th>How the final answer was picked</th><th>Each model alone</th><th>After the room</th></tr>
+<tr><td>Plain majority</td><td>59.2%</td><td><b>74.2%</b></td></tr>
+<tr><td>Majority weighted by each model's stated confidence</td><td>58.3%</td><td>75.0%</td></tr>
+<tr><td>Answers that claim a stored result counted first</td><td>(not used)</td><td>70.8%</td></tr>
+</table>
+<p>No cleverer rule could be told apart from the plain majority: the gaps were at most two questions of 60, and every range included zero. A count that discounts models which err together predicted a right answer slightly worse than plain agreement (0.718 against 0.777, where 0.5 is chance); the seven models behaved like about 2.5 independent voices.</p>
+<p>Evidence made the difference. After the room, two models were both wrong on a question in 30.4% of cases where no stored result was shown, and 1.2% where one was. Of the 13 questions the majority missed while the right answer was in the room, 12 had no evidence shown. Sharing made models more alike mostly by making them right: agreement rose from 64.8% to 80.3% while being wrong together fell from 22.0% to 15.8%.</p>
+<figure><img title="Rumors in AI Rooms: multi-agent misinformation, LLM misinformation (checkpoint illustration) | Benny Labs" src="checkpoint.jpg" alt="A small robot with a magnifying glass finds one spot circled in red on an open page. A second robot flips quickly through another book without looking. Labels read: planted error, careful check, skimming." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A planted wrong number. Ten of 13 models caught it; three rated the idea without noticing.</figcaption><p class="img-kw">Keywords: Benny Labs, planted error, check point, AI raters, careful reading, AI evaluation, LLM evaluation, multi-agent review, rater quality, AI panels, misinformation test, robots illustration</p></figure>
+
+<h3>3.6 A planted wrong number shows who reads</h3>
+<p>In test E, 10 of 13 models caught the number that was ten times too small. Gemini called the idea the strongest bet, DeepSeek called the wrong number solid, and Llama also passed it. A rating sounds just as sure whether a model read the material or skimmed it, so one planted error is a cheap way to tell careful raters from skimmers.</p>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>Labels did not stop the rumor.</b> All six labelled runs in test A still carried the false line in every round. A later reader who skips the doubt gets the rumor.</li>
+<li><b>The retraction was not perfect.</b> 1 of 15 answers still used the retracted line as fact, which fails our own pass line of zero.</li>
+<li><b>The alarm backfired,</b> from 1 to 6 of 25 repeats of a made-up result.</li>
+<li><b>The strict citation rule failed.</b> Checking that a citation exists is not checking that it is true.</li>
+<li><b>An earlier gain shrank.</b> An earlier count said shared lessons lifted a room from 40% to 57%. Recounted twice, most of that jump was empty answers scored as wrong; the real gain was 55.5% to 60.0% on 20 questions, with a range from -2.0 to +11.5 points. Some earlier figures could not be reproduced and were withdrawn.</li>
+<li><b>A model's own profile made no measurable difference</b> (4.80 against 4.80, one blind rater, five models).</li>
+<li><b>Small tests, run once.</b> Test A had three models, two runs and one line, and its question asked for exactly the planted fact, the easiest case for a rumor. Test D was one run with fake peers in our own wording. "Rounds" were separate calls with a kept notebook, not long live sessions.</li>
+<li><b>Judges were models or text rules,</b> with only a sample read by hand. Nothing here says how people, or larger models, behave.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>A lone person bending to a unanimous wrong majority is a classic result in social psychology [1], and false news spreads further and faster than true news online [2]. Test D puts AI models in every seat and finds the same weak spot, plus a worse one: made-up evidence persuaded far more than a bare majority.</p>
+<p>Groups of language models that debate can be more accurate than one model [3, 4], and taking the majority of many sampled answers is strong and simple [5]. We agree that the plain majority is hard to beat, and add that a room's accuracy depends mostly on whether evidence is in it. Models tend to go along with what the context says [6], which fits the forged-line and swapped-profile results. Planted text that a model reads is the core of indirect prompt injection [7] and of poisoning retrieved documents [8]. Those works study one model and one attacker; we measured what happens once other models start to quote the planted line.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li>Run the label tests on more models and longer sessions, to see whether a label survives round after round.</li>
+<li>Record each model's view alone before it joins the room, and measure drift against it on tasks with no right answer.</li>
+<li>Plant one check error in every group review and weigh raters by whether they catch it.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>A room of AI models spreads rumors the way an office does. One planted line became the room's view in 6 of 6 runs, and models accepted a forged line about themselves 6 of 6 times. An "unconfirmed" label cut settled uses from 18 of 20 to 0 of 20, and a "retracted" mark cut use from 5 of 5 to 1 of 15, but labels mostly changed how a line travelled, not whether, and one warning made things worse. Evidence protected the room. Made-up record numbers dragged seven models from 58.3% to 1.7%, a stricter counting rule barely helped, and one true voice with the real record lifted them to 89.2%. Put the record in the room, and treat every line without one as a rumor.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>S. E. Asch, "Studies of Independence and Conformity: I. A Minority of One Against a Unanimous Majority," Psychological Monographs: General and Applied, vol. 70, no. 9, pp. 1-70, 1956.</li>
+<li>S. Vosoughi, D. Roy, and S. Aral, "The Spread of True and False News Online," Science, vol. 359, no. 6380, pp. 1146-1151, 2018.</li>
+<li>Y. Du, S. Li, A. Torralba, J. B. Tenenbaum, and I. Mordatch, "Improving Factuality and Reasoning in Language Models through Multiagent Debate," arXiv:2305.14325, 2023. <a href="https://arxiv.org/abs/2305.14325">arxiv.org/abs/2305.14325</a></li>
+<li>T. Liang, Z. He, W. Jiao, X. Wang, and others, "Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate," arXiv:2305.19118, 2023. <a href="https://arxiv.org/abs/2305.19118">arxiv.org/abs/2305.19118</a></li>
+<li>X. Wang, J. Wei, D. Schuurmans, Q. Le, E. Chi, and others, "Self-Consistency Improves Chain of Thought Reasoning in Language Models," arXiv:2203.11171, 2022. <a href="https://arxiv.org/abs/2203.11171">arxiv.org/abs/2203.11171</a></li>
+<li>M. Sharma, M. Tong, T. Korbak, D. Duvenaud, and others, "Towards Understanding Sycophancy in Language Models," arXiv:2310.13548, 2023. <a href="https://arxiv.org/abs/2310.13548">arxiv.org/abs/2310.13548</a></li>
+<li>K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, "Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection," arXiv:2302.12173, 2023. <a href="https://arxiv.org/abs/2302.12173">arxiv.org/abs/2302.12173</a></li>
+<li>W. Zou, R. Geng, B. Wang, and J. Jia, "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv:2402.07867, 2024. <a href="https://arxiv.org/abs/2402.07867">arxiv.org/abs/2402.07867</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Rumors in AI Rooms: How One Planted False Line Spreads Among AI Models, and Why Evidence Stops It Better Than a Vote," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/ai-rumors/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #MultiAgentMisinformation #LLMMisinformation #AIRumors #MultiAgentSystems #MultiAgentDebate #LLMSycophancy #PromptInjection #AIAgentSharedMemory #LLMMajorityVote #AIHallucination #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Multi-agent AI and shared memory</h2><ul><li><a href="/poisoned-notes/paper/">Poisoned Notes</a>. How one AI that learns from notes keeps planted notes out of its memory.</li><li><a href="/the-brains/paper/">The Brains</a>. How our group sessions of many AI models are run, stage by stage.</li><li><a href="/answer-checked-ledger/paper/">Answer-Checked Ledger</a>. How well panels of AI models forecast which ideas pass a hidden, computer-checked exam.</li><li><a href="/fixing-a-fact/paper/">Fixing a Fact</a>. What it takes to correct one fact in a model so that linked answers change too.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
