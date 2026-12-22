@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Building Sensor Faults: Best HVAC Controller 3x Worse</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Smart Building Sensor Faults: Best HVAC Controller 3x Worse">
+<meta property="og:description" content="When 10% of room sensors stick, the best clean smart-building controller gets about 3 times worse, and the broken room itself takes 92% of the loss.">
+<meta property="og:url" content="https://bennylabs.org/smart-buildings/paper/">
+<meta property="og:image" content="https://bennylabs.org/smart-buildings/paper/hero.jpg">
+<meta property="og:image:alt" content="A cut-away office building with six rooms on one shared air duct, where small robots work comfortably in five rooms. In the sixth room the wall thermometer is cracked and the robot shivers under a blanket by a frosted window. Labels read: shared air unit, stuck sensor, cold room.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Smart Building Sensor Faults: Best HVAC Controller 3x Worse">
+<meta name="twitter:description" content="When 10% of room sensors stick, the best clean smart-building controller gets about 3 times worse, and the broken room itself takes 92% of the loss.">
+<meta name="twitter:image" content="https://bennylabs.org/smart-buildings/paper/hero.jpg">
+<meta name="description" content="When 10% of room sensors stick, the best clean smart-building controller gets about 3 times worse, and the broken room itself takes 92% of the loss.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Who Pays for a Bad Sensor: Smart Building Controllers That Win on Clean Data Can Break First">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/smart-buildings/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Who Pays for a Bad Sensor: Smart Building Controllers That Win on Clean Data Can Break First", "name": "Who Pays for a Bad Sensor: Smart Building Controllers That Win on Clean Data Can Break First", "description": "When 10% of room sensors stick, the best clean smart-building controller gets about 3 times worse, and the broken room itself takes 92% of the loss.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/smart-buildings/paper/", "mainEntityOfPage": "https://bennylabs.org/smart-buildings/paper/", "image": "https://bennylabs.org/smart-buildings/paper/hero.jpg", "keywords": ["smart building HVAC control", "HVAC sensor fault", "stuck temperature sensor", "fault tolerant building control", "building energy simulation", "HVAC controller benchmark", "NeurIPS Smart Buildings Challenge", "ASHRAE Guideline 36", "hot water reset", "morning warm-up HVAC", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Smart buildings"}, {"@type": "Thing", "name": "HVAC control"}, {"@type": "Thing", "name": "Sensor faults"}, {"@type": "Thing", "name": "Robust control benchmarks"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/smart-buildings/paper/hero.jpg", "name": "Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (hero illustration) | Benny Labs", "description": "A cut-away office building with six rooms on one shared air duct, where small robots work comfortably in five rooms. In the sixth room the wall thermometer is cracked and the robot shivers under a blanket by a frosted window. Labels read: shared air unit, stuck sensor, cold room.", "caption": "A cut-away office building with six rooms on one shared air duct, where small robots work comfortably in five rooms. In the sixth room the wall thermometer is cracked and the robot shivers under a blanket by a frosted window. Labels read: shared air unit, stuck sensor, cold room.", "keywords": "smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/smart-buildings/paper/broken-room.jpg", "name": "Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (broken-room illustration) | Benny Labs", "description": "A balance scale holds a tall heavy stack of blocks beside a tiny room with a cracked thermometer, and two very small stacks beside ordinary rooms. A small robot with a clipboard studies the heavy side. Labels read: broken room, neighbours, other rooms.", "caption": "A balance scale holds a tall heavy stack of blocks beside a tiny room with a cracked thermometer, and two very small stacks beside ordinary rooms. A small robot with a clipboard studies the heavy side. Labels read: broken room, neighbours, other rooms.", "keywords": "smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/smart-buildings/paper/neighbours.jpg", "name": "Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (neighbours illustration) | Benny Labs", "description": "Three small rooms share one duct. The robot in the middle room has a thermometer with a stopped needle and copies the dial settings that two healthy neighbours hold up through the doors. Labels read: dead sensor, healthy neighbours, copied setting.", "caption": "Three small rooms share one duct. The robot in the middle room has a thermometer with a stopped needle and copies the dial settings that two healthy neighbours hold up through the doors. Labels read: dead sensor, healthy neighbours, copied setting.", "keywords": "smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/smart-buildings/paper/hold-out.jpg", "name": "Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (hold-out illustration) | Benny Labs", "description": "A small robot turns two big knobs on a panel in a workshop full of practice house models. Through the window a path leads to a village of new houses it has never seen. Labels read: practice buildings, two knobs, new buildings.", "caption": "A small robot turns two big knobs on a panel in a workshop full of practice house models. Through the window a path leads to a village of new houses it has never seen. Labels read: practice buildings, two knobs, new buildings.", "keywords": "smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Smart buildings and HVAC control</div>
+<main>
+<figure class="hero"><img title="Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (hero illustration) | Benny Labs" src="hero.jpg" alt="A cut-away office building with six rooms on one shared air duct, where small robots work comfortably in five rooms. In the sixth room the wall thermometer is cracked and the robot shivers under a blanket by a frosted window. Labels read: shared air unit, stuck sensor, cold room." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, smart building, HVAC control, stuck sensor, sensor fault, shared air unit, cold room, building comfort, fault tolerant control, heating and cooling, building simulation, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Smart buildings and HVAC control</div>
+<h1>Who Pays for a Bad Sensor: Smart Building Controllers That Win on Clean Data Can Break First</h1>
+<p class="sub">Five heating and cooling controllers, ten buildings, broken sensors in one room in ten, and 32 hold-out buildings never used for tuning</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 13 to 19, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/research/">AI research papers</a>, <a href="/records/">measured efficiency records</a>, <a href="/thermalcore/paper/">computing heat for buildings</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A heating and cooling controller for a building is usually judged in a simulator where every sensor tells the truth. In real buildings sensors freeze and drift, and valves stick. This paper asks a plain question: does the controller that wins on clean data still win when a few sensors break, and who pays when they do?</p>
+<p>We ran five controllers on 10 building scenarios of 14 days each in the open simulator of the NeurIPS 2026 Smart Buildings Challenge, clean and with a fault in 10% of the rooms. The controller with the best clean score became <b>about 3 times worse</b> when those rooms had a stuck sensor (0.010309 to 0.030688, lower is better), while the runner-up got 74% worse. The ranking flipped. Comfort made up 69% to 99% of the extra loss, and the room with the broken sensor took <b>92%</b> of it.</p>
+<p>A simple guard that copies the commands of healthy rooms on the same air unit removed <b>55% to 75%</b> of the stuck-sensor loss on four controllers, with no change to their clean scores. On the tuning side, a warm-up lead and a hot-water setting beat the default on all four checks, clean and noisy, on the main set and on 32 hold-out buildings. Industry-style levers stacked on top reached <b>3.7% better on the main set and 6.0% better on the hold-out set</b>. Two things did not hold up: a tuning that won by 2.5% on clean sensors lost 3.6% once the sensors had realistic noise, and our lab gains did not carry over to the public leaderboard.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>An office building has a thermometer in every room. A controller reads them every few minutes and decides how much warm or cool air each room gets, how hot the heating water should be, and when to start warming up before people arrive.</p>
+<p>Readings are not always right. A sensor can freeze on one value, read a degree too warm, or drift a little each day. A valve can stick shut. Engineers have studied how to find faults like these in buildings for decades [1, 2]. Yet controllers are usually ranked on clean simulations, which quietly assumes that the best clean controller is also the one you want when something breaks.</p>
+<p>We tested that assumption, and it did not hold. We also asked who pays when a sensor breaks, and which tuning gains survive noisy sensors and new buildings.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A fault test of five controllers on the same scenarios, clean and with seven kinds of fault, showing that the controller with the best clean score is the most fragile one under stuck sensors: about 3 times its clean loss.</li>
+<li>A split of the extra loss by cause and by room. Comfort is 69% to 99% of it, and 92% falls on the room with the broken sensor.</li>
+<li>A tuning study where every gain had to hold on noisy sensors and on 32 hold-out buildings. A warm-up lead and a hot-water setting passed all four checks, and industry-style levers stacked to 6.0% on the hold-out set.</li>
+</ul>
+
+<h2 id="s2">2. The test</h2>
+<h3>2.1 The simulator and the score</h3>
+<p>All runs used the open building simulator of the NeurIPS 2026 Smart Buildings Challenge, a public contest on Kaggle. Every 5 minutes one control program reads the sensors and sets the air handlers, the hot-water plant, and a damper and reheat valve in every room. The public rules score each step as a weighted sum of three penalties: 0.6 for discomfort, 0.2 for energy cost and 0.2 for carbon. The score is the average loss per step. Zero would be perfect, and <b>lower is better</b>.</p>
+<p>The simulator is repeatable: CtrlX scored 0.010417472 on the clean scenarios both times we ran it.</p>
+<h3>2.2 What a fault is</h3>
+<p>In each faulty run, 10% of the rooms in every building got one fault from hour 30 onward, and kept it to the end. One fault type was tested at a time: a stuck sensor that freezes on its last reading, a sensor that reads 1 K too warm, a sensor that drifts by 0.2 K a day, a reheat valve stuck shut, a valve stuck half open, a damper stuck at its minimum, and a damper stuck open.</p>
+<h3>2.3 Clean runs, noisy runs and the hold-out set</h3>
+<p>Perfect sensors flatter a controller, so we also ran a realistic sensor setting with 0.05 K of noise and readings rounded to 0.1 K. Noise alone made CtrlX 10% worse (0.011427 against 0.010417).</p>
+<p>Tuning can overfit, like a student who learns the answers to one practice exam. So every tuning gain was checked on a hold-out set of 32 generated buildings never used to choose any setting.</p>
+<table><caption><b>Table 1. The test at a glance.</b></caption>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>Simulator</td><td>The open simulator of the NeurIPS 2026 Smart Buildings Challenge, 5-minute steps</td></tr>
+<tr><td>Main set</td><td>10 building and weather scenarios of 14 days each, the same for every controller</td></tr>
+<tr><td>Hold-out set</td><td>32 generated buildings, never used for tuning</td></tr>
+<tr><td>Score</td><td>Average loss per step: 0.6 discomfort, 0.2 energy cost, 0.2 carbon. Lower is better</td></tr>
+<tr><td>Controllers</td><td>Heat-balance (public score 0.00948), CtrlX (open, public score 0.00983), Controller W, Zonal, a public predictive controller (public score 0.00943), and a simple rule as a floor</td></tr>
+<tr><td>Faults</td><td>One of seven types in 10% of rooms, from hour 30 to the end</td></tr>
+<tr><td>Sensors</td><td>Perfect, or 0.05 K noise and 0.1 K rounding</td></tr>
+</table>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 The best clean controller is the most fragile</h3>
+<p>Table 2 gives every controller under every fault on the main set. On clean data the heat-balance controller is best, at 0.010309, about 1% ahead of CtrlX. With stuck sensors in 10% of rooms it scored 0.030688: <b>about 3 times its clean loss</b>, or 198% worse. CtrlX, Controller W and Zonal each got 71% to 74% worse, so all three overtook it. The public predictive controller held up best of all at 55% worse, even though it was not the best on clean data in our runs.</p>
+<table><caption><b>Table 2. Score on the 10-scenario main set, clean and with a fault in 10% of rooms. Lower is better. Bold marks the best controller in each column.</b></caption>
+<tr><th>Controller</th><th>Clean</th><th>Stuck sensor</th><th>1 K bias</th><th>Drift</th><th>Valve shut</th><th>Valve half</th><th>Damper min</th><th>Damper open</th></tr>
+<tr><td>Heat-balance</td><td><b>0.010309</b></td><td>0.030688</td><td><b>0.011314</b></td><td><b>0.011442</b></td><td>0.028310</td><td>0.012213</td><td><b>0.014828</b></td><td><b>0.011343</b></td></tr>
+<tr><td>CtrlX</td><td>0.010417</td><td>0.018120</td><td>0.011368</td><td>0.011494</td><td>0.027392</td><td>0.012177</td><td>0.015646</td><td>0.011811</td></tr>
+<tr><td>Controller W</td><td>0.010673</td><td>0.018245</td><td>0.011554</td><td>0.011674</td><td><b>0.026387</b></td><td>0.012259</td><td>0.016181</td><td>0.012237</td></tr>
+<tr><td>Zonal</td><td>0.010733</td><td>0.018471</td><td>0.011548</td><td>0.011678</td><td>0.027659</td><td><b>0.012164</b></td><td>0.014894</td><td>0.011972</td></tr>
+<tr><td>Public predictive</td><td>0.010497</td><td><b>0.016303</b></td><td colspan="6">other faults not run</td></tr>
+<tr><td>Simple rule (floor)</td><td>0.080830</td><td>0.091123</td><td>0.081328</td><td>0.079481</td><td>0.106767</td><td>0.091104</td><td>0.076376</td><td>0.081581</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Grouped bar chart of clean and stuck-sensor scores, lower is better: heat-balance 0.0103 clean and 0.0307 stuck, plus 198 percent; CtrlX 0.0104 and 0.0181, plus 74 percent; Controller W 0.0107 and 0.0182, plus 71 percent; Zonal 0.0107 and 0.0185, plus 72 percent; public predictive 0.0105 and 0.0163, plus 55 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="201.25" x2="740" y2="201.25"/><line x1="60" y1="132.5" x2="740" y2="132.5"/><line x1="60" y1="63.75" x2="740" y2="63.75"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="205">0.01</text><text x="54" y="136">0.02</text><text x="54" y="68">0.03</text></g>
+<g fill="#8fb3d1">
+<rect x="80" y="199.1" width="44" height="70.9"/><rect x="216" y="198.4" width="44" height="71.6"/><rect x="352" y="196.6" width="44" height="73.4"/><rect x="488" y="196.2" width="44" height="73.8"/><rect x="624" y="197.8" width="44" height="72.2"/>
+</g>
+<g fill="#1e5a8a">
+<rect x="132" y="59" width="44" height="211"/><rect x="268" y="145.4" width="44" height="124.6"/><rect x="404" y="144.6" width="44" height="125.4"/><rect x="540" y="143" width="44" height="127"/><rect x="676" y="157.9" width="44" height="112.1"/>
+</g>
+<g font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="102" y="193">0.0103</text><text x="238" y="192">0.0104</text><text x="374" y="191">0.0107</text><text x="510" y="190">0.0107</text><text x="646" y="192">0.0105</text>
+<text x="154" y="53">0.0307</text><text x="290" y="139">0.0181</text><text x="426" y="139">0.0182</text><text x="562" y="137">0.0185</text><text x="698" y="152">0.0163</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="128" y="288">Heat-balance</text><text x="264" y="288">CtrlX</text><text x="400" y="288">Controller W</text><text x="536" y="288">Zonal</text><text x="672" y="288">Public predictive</text>
+</g>
+<g font-size="12" font-weight="700" fill="#1e5a8a" text-anchor="middle">
+<text x="128" y="305">+198%</text><text x="264" y="305">+74%</text><text x="400" y="305">+71%</text><text x="536" y="305">+72%</text><text x="672" y="305">+55%</text>
+</g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Score on the main set (lower is better)</text>
+<rect x="470" y="14" width="14" height="12" fill="#8fb3d1"/><text x="490" y="24" font-size="12" fill="#4b5866">clean</text>
+<rect x="560" y="14" width="14" height="12" fill="#1e5a8a"/><text x="580" y="24" font-size="12" fill="#4b5866">stuck sensors in 10% of rooms</text>
+</svg>
+<figcaption><b>Figure 1.</b> Clean and stuck-sensor scores for five controllers on the same 10 scenarios. The controller with the best clean score loses the most when sensors stick. The percent under each name is the rise from its own clean score.</figcaption><p class="img-kw">Keywords: Benny Labs, smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>With a valve stuck shut, Controller W was best (0.026387) and heat-balance was the worst of the four (0.028310). Small, steady errors behaved differently: with a 1 K bias or a slow drift every controller lost only 8% to 11%, and heat-balance stayed in front. The faults that hurt are the ones where a room stops responding.</p>
+
+<h3>3.2 Who pays: the broken room</h3>
+<p>We split the extra loss two ways. By part of the score, faults cost comfort, not energy. On clean runs comfort is a tiny share of the score: for CtrlX it was 0.000054 of 0.010417, about half a percent. Under faults it became most of the extra loss (Table 3).</p>
+<table><caption><b>Table 3. Share of each fault's extra loss that is discomfort, main set.</b></caption>
+<tr><th>Controller</th><th>Stuck sensor</th><th>1 K bias</th><th>Valve shut</th><th>Damper min</th></tr>
+<tr><td>Heat-balance</td><td>69%</td><td>94%</td><td>92%</td><td>73%</td></tr>
+<tr><td>CtrlX</td><td>90%</td><td>93%</td><td>94%</td><td>85%</td></tr>
+<tr><td>Controller W</td><td>99%</td><td>92%</td><td>97%</td><td>86%</td></tr>
+<tr><td>Zonal</td><td>81%</td><td>92%</td><td>95%</td><td>78%</td></tr>
+</table>
+<p>The exception is heat-balance with stuck sensors: 21% of its extra loss was energy and 10% carbon, extra heat spent on rooms whose readings never changed.</p>
+<p>By room, we measured CtrlX with stuck sensors, counting discomfort as kelvin-hours outside 20 to 24 °C between 7:00 and 18:00. The room with the broken sensor took 92% of the extra discomfort, about 114 K-h per room. Rooms on the same air unit took about 4% (1.1 K-h per room), and all other rooms about 3% (1.1 K-h per room). Stuck rooms ran 0.5 K warmer on average, but the range by building was from 1.5 K too cold to 3.5 K too warm.</p>
+<figure>
+<svg viewBox="0 0 760 210" role="img" aria-label="Horizontal bar chart of where the extra discomfort from stuck sensors goes, for CtrlX: the broken room 92 percent, about 114 kelvin-hours per room; neighbours on the same air unit 4 percent, 1.1 kelvin-hours per room; other rooms 3 percent, 1.1 kelvin-hours per room." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="230" y1="40" x2="230" y2="192" stroke="#17202b" stroke-width="1.5"/>
+<rect x="230" y="50" width="404.8" height="32" fill="#1e5a8a"/>
+<rect x="230" y="100" width="17.6" height="32" fill="#8fb3d1"/>
+<rect x="230" y="150" width="13.2" height="32" fill="#8fb3d1"/>
+<g font-size="13" fill="#17202b" text-anchor="end"><text x="220" y="71">The broken room</text><text x="220" y="121">Neighbours, same air unit</text><text x="220" y="171">Other rooms</text></g>
+<text x="242" y="71" font-size="13" font-weight="700" fill="#fff">92% (about 114 K-h per room)</text>
+<text x="256" y="121" font-size="13" font-weight="700" fill="#17202b">4% (1.1 K-h per room)</text>
+<text x="252" y="171" font-size="13" font-weight="700" fill="#17202b">3% (1.1 K-h per room)</text>
+<text x="20" y="24" font-size="13" fill="#4b5866">Share of the extra discomfort from stuck sensors, CtrlX, main set</text>
+</svg>
+<figcaption><b>Figure 2.</b> Who pays for a bad sensor. Almost all of the extra discomfort stays in the room whose sensor is stuck. The shares add to 99% because of rounding.</figcaption><p class="img-kw">Keywords: Benny Labs, smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (broken-room illustration) | Benny Labs" src="broken-room.jpg" alt="A balance scale holds a tall heavy stack of blocks beside a tiny room with a cracked thermometer, and two very small stacks beside ordinary rooms. A small robot with a clipboard studies the heavy side. Labels read: broken room, neighbours, other rooms." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Who pays. When a sensor sticks, almost all of the extra discomfort stays in the room with the broken sensor.</figcaption><p class="img-kw">Keywords: Benny Labs, fault loss split, broken room, neighbour rooms, comfort penalty, discomfort, stuck sensor, shared air unit, HVAC fault, smart building, loss by room, watercolor illustration</p></figure>
+<p>We had expected more spill-over through the shared air unit. In this simulator it was small. The cost of a bad sensor falls on the person sitting under it, so a fix should start with that room.</p>
+
+<h3>3.3 Copying healthy neighbours</h3>
+<p>When a room's sensor is stuck, a simple guard that has the room copy the commands given to healthy rooms on the same air unit removed <b>55% to 75%</b> of the stuck-sensor loss on four controllers (heat-balance 0.030688 to 0.015450, CtrlX 0.018120 to 0.013913), with clean scores unchanged to six decimal places, and it brought the fragile controller from 3.0 times its clean loss to 1.5 times.</p>
+<figure><img title="Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (neighbours illustration) | Benny Labs" src="neighbours.jpg" alt="Three small rooms share one duct. The robot in the middle room has a thermometer with a stopped needle and copies the dial settings that two healthy neighbours hold up through the doors. Labels read: dead sensor, healthy neighbours, copied setting." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A dead sensor can borrow. Copying what healthy rooms on the same air unit are told to do removed most of the stuck-sensor loss.</figcaption><p class="img-kw">Keywords: Benny Labs, dead sensor, healthy neighbours, borrowed commands, stuck sensor fix, same air unit, fault guard, HVAC control, smart building, sensor failure, building automation, watercolor illustration</p></figure>
+<p>A stuck valve is a harder case, because no command can open it. The best result we measured there removed only 25% to 31% of the extra loss.</p>
+
+<h3>3.4 Tuning that survives noise</h3>
+<p>Next we tuned the heat-balance controller one setting at a time. Two changes stood out: the hot-water supply temperature and the warm-up lead, which is how early each room starts warming before people arrive. A first combination, B, was 2.5% better than the default on clean sensors (0.010055 against 0.010309) and 4.0% better on the hold-out set (0.005085 against 0.005297).</p>
+<p>Then we turned on realistic sensor noise, and B lost. It was 3.6% worse than the default on the main set (0.010979 against 0.010594) and 3.7% worse on the hold-out set. One part of B made the controller react faster to disturbances, and with noisy sensors it chased the noise. A narrower setting, D, kept only the hot-water and warm-up-lead changes. D beat the default on all four checks (Figure 3).</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Bar chart of the change in loss against the default heat-balance controller, below zero is better. Setting B: clean main minus 2.5 percent, noisy main plus 3.6 percent, clean hold-out minus 4.0 percent, noisy hold-out plus 3.7 percent. Setting D: clean main minus 2.1 percent, noisy main minus 1.5 percent, clean hold-out minus 3.5 percent, noisy hold-out minus 3.2 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="70" x2="740" y2="70"/><line x1="60" y1="110" x2="740" y2="110"/><line x1="60" y1="190" x2="740" y2="190"/><line x1="60" y1="230" x2="740" y2="230"/></g>
+<line x1="60" y1="150" x2="740" y2="150" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="74">+4%</text><text x="54" y="114">+2%</text><text x="54" y="154">0</text><text x="54" y="194">-2%</text><text x="54" y="234">-4%</text></g>
+<rect x="90" y="150" width="50" height="49.4" fill="#8fb3d1"/>
+<rect x="160" y="78" width="50" height="72" fill="#1e5a8a"/>
+<rect x="230" y="150" width="50" height="80" fill="#8fb3d1"/>
+<rect x="300" y="76" width="50" height="74" fill="#1e5a8a"/>
+<rect x="430" y="150" width="50" height="42" fill="#8fb3d1"/>
+<rect x="500" y="150" width="50" height="30" fill="#1e5a8a"/>
+<rect x="570" y="150" width="50" height="70" fill="#8fb3d1"/>
+<rect x="640" y="150" width="50" height="64" fill="#1e5a8a"/>
+<g font-size="12" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="115" y="215">-2.5%</text><text x="185" y="72">+3.6%</text><text x="255" y="246">-4.0%</text><text x="325" y="70">+3.7%</text>
+<text x="455" y="208">-2.1%</text><text x="525" y="196">-1.5%</text><text x="595" y="236">-3.5%</text><text x="665" y="230">-3.2%</text>
+</g>
+<g font-size="11" fill="#4b5866" text-anchor="middle">
+<text x="115" y="268">clean</text><text x="115" y="281">main</text><text x="185" y="268">noisy</text><text x="185" y="281">main</text><text x="255" y="268">clean</text><text x="255" y="281">hold-out</text><text x="325" y="268">noisy</text><text x="325" y="281">hold-out</text>
+<text x="455" y="268">clean</text><text x="455" y="281">main</text><text x="525" y="268">noisy</text><text x="525" y="281">main</text><text x="595" y="268">clean</text><text x="595" y="281">hold-out</text><text x="665" y="268">noisy</text><text x="665" y="281">hold-out</text>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b" text-anchor="middle"><text x="220" y="308">B: tuned on clean sensors</text><text x="560" y="308">D: noise-safe setting</text></g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Change in loss against the default heat-balance controller (below zero is better)</text>
+<rect x="560" y="34" width="14" height="12" fill="#8fb3d1"/><text x="580" y="44" font-size="12" fill="#4b5866">clean sensors</text>
+<rect x="660" y="34" width="14" height="12" fill="#1e5a8a"/><text x="680" y="44" font-size="12" fill="#4b5866">noisy</text>
+</svg>
+<figcaption><b>Figure 3.</b> A tuning that wins on clean sensors can lose on noisy ones. Setting B won both clean checks and lost both noisy ones. Setting D, the hot-water and warm-up-lead changes alone, won all four.</figcaption><p class="img-kw">Keywords: Benny Labs, smart building HVAC control, HVAC sensor fault, stuck temperature sensor, fault tolerant building control, building energy simulation, HVAC controller benchmark, NeurIPS Smart Buildings Challenge, ASHRAE Guideline 36, hot water reset, morning warm-up HVAC, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (hold-out illustration) | Benny Labs" src="hold-out.jpg" alt="A small robot turns two big knobs on a panel in a workshop full of practice house models. Through the window a path leads to a village of new houses it has never seen. Labels read: practice buildings, two knobs, new buildings." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Tune on one set of buildings, keep only what also wins on buildings never used for tuning, with clean and with noisy sensors.</figcaption><p class="img-kw">Keywords: Benny Labs, hold-out test, HVAC tuning, warm-up lead, hot water setting, practice buildings, new buildings, overfitting, sensor noise, smart building control, robust tuning, watercolor illustration</p></figure>
+<p>A version of D with a slower reaction to disturbances did even better under noise: 5.3% better than the default on the noisy hold-out set (0.005219 against 0.005512) and 3.1% better on the clean hold-out set. Air-side and model settings, such as damper floors, duct pressure and recirculation limits, were all within 0.1% of B or worse.</p>
+
+<h3>3.5 Industry-style levers stack to 6%</h3>
+<p>We then added standard levers in the style of ASHRAE Guideline 36 [3] to the clean-tuned base: a hot-water reset in the trim-and-respond style, a morning warm-up start chosen room by room, an early plant stop at the end of the day, a cap on the longest warm-up, and a rule for when a whole air unit may start its warm-up. Table 4 shows the steps on clean sensors.</p>
+<table><caption><b>Table 4. Industry-style levers stacked on the tuned heat-balance controller, clean sensors. Percent is against the default.</b></caption>
+<tr><th>Step</th><th>Main set</th><th>Hold-out set (32 buildings)</th></tr>
+<tr><td>Default heat-balance</td><td>0.010309</td><td>0.005297</td></tr>
+<tr><td>Tuned (B)</td><td>0.010055 (-2.5%)</td><td>0.005085 (-4.0%)</td></tr>
+<tr><td>+ hot-water reset, room-by-room warm-up start, early evening stop</td><td>0.010009 (-2.9%)</td><td>0.004990 (-5.8%)</td></tr>
+<tr><td>+ cap on the longest warm-up</td><td>0.009962 (-3.4%)</td><td>0.004995 (-5.7%)</td></tr>
+<tr><td><b>Full stack (+ air-unit start rule and a small warm-up change)</b></td><td><b>0.009930 (-3.7%)</b></td><td><b>0.004978 (-6.0%)</b></td></tr>
+</table>
+<p>The full stack was the best all-round setting we found. The gains were flattening, though. The air-unit start rule gave the same score, about 0.00993, at three different settings, a sign that this kind of tuning is close to its limit.</p>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>Clean wins can be noise losses.</b> Setting B was 2.5% better on clean sensors and 3.6% worse with realistic noise.</li>
+<li><b>The stack is not better everywhere.</b> In a building-by-building check, the full stack was slightly worse (0.1% to 1.2%) on 18 of 32 hold-out buildings. Its average gain came mostly from buildings that heat hard at night.</li>
+<li><b>Picking settings per climate barely helps.</b> Even choosing the best setting for each climate with hindsight, across the 245 runs we had, would have gained only 0.7% on the main set and 0.26% on the hold-out set.</li>
+<li><b>Lab gains did not reach the public leaderboard.</b> The full stack scored 0.00946 on the contest's public leaderboard, the same as an already public notebook, while the leaders were near 0.00816. In a later check, our local scores for nine entries did not track their leaderboard scores (correlation -0.07). Our harness tests fault behavior; it is not a stand-in for the contest's hidden buildings.</li>
+<li><b>Ideas that lost.</b> Closing the outdoor air during morning warm-up made things 12.2% worse. Letting rooms coast on stored heat at the end of the day cost 7% to 11%. Capping airflow during warm-up cost 5% to 52%, because rooms arrived cold.</li>
+<li><b>The guard is not finished.</b> On realistic sensors, the neighbour guard removed 52% of the stuck loss on CtrlX and 77% on heat-balance, at a clean cost of 0.1% to 0.4%. In later runs on perfectly clean or coarsely rounded sensors, some versions raised false alarms and cost from about 5% up to 19% on the clean score.</li>
+<li><b>One fault at a time, in one simulator.</b> Each fault type was tested alone, in 10% of rooms, starting at hour 30, on 14-day scenarios. The room split was measured on one controller.</li>
+<li><b>Measured once.</b> The simulator is repeatable, so each number is a single run. A different set of buildings could move them.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>Fault detection and diagnosis for buildings is an old field. Katipamula and Brambley [1] reviewed the methods in 2005, and Kim and Katipamula [2] updated the review in 2018. Both cover faulty sensors and stuck valves. Most of this work asks how to find a fault. We ask how much each controller suffers from a fault it does not know about, and who pays.</p>
+<p>ASHRAE Guideline 36 [3] sets out standard sequences for air handlers and hot-water plants, including trim-and-respond resets. Our levers in Section 3.5 follow that style.</p>
+<p>Predictive control for buildings is reviewed in [4] and reinforcement learning in [5]. Benchmarks such as BOPTEST [6] and calibrated simulators [7] let controllers be compared on the same buildings. Our warning: rank on faulty data too, because the order can flip. One other public entry in the same contest reported that stuck sensors in 10% of zones made its own loss 2.30 times larger, which falls between what we saw for CtrlX (1.74 times) and for heat-balance (2.98 times).</p>
+<p>The danger of tuning and testing on the same cases is well known in machine learning [8]. Our tuning adds a twist: a gain can survive new buildings and still fail on noisy sensors.</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li><b>More faults at once.</b> Mix stuck, biased and drifting sensors in one building.</li>
+<li><b>A guard that is safe on every kind of sensor.</b> Clean, noisy and coarsely rounded readings each need to pass before the guard is ready.</li>
+<li><b>Less heat in cold buildings.</b> In our runs, heating buildings were 71% to 74% carbon, and one cold-climate building was 47% of the whole main score. Further gains must come from burning less heat there, not from more settings.</li>
+<li><b>A real building.</b> Measure how often sensors stick in a working building, and check the room split there.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>On the same 10 scenarios, the heating and cooling controller with the best clean score became about 3 times worse when one room in ten had a stuck sensor, and three controllers that were slightly worse on clean data overtook it. The extra loss was almost all discomfort, and 92% of it fell on the room with the broken sensor. Having that room copy the commands of healthy neighbours removed 55% to 75% of the loss at no clean cost.</p>
+<p>The tuning results say the same from another side: a setting that wins on clean sensors can lose on noisy ones. Judge a building controller on broken sensors, noisy sensors and buildings it has never seen, not on clean data alone.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 5. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>S. Katipamula, M. R. Brambley, "Methods for Fault Detection, Diagnostics, and Prognostics for Building Systems: A Review, Part I," HVAC&amp;R Research, vol. 11, no. 1, pp. 3-25, 2005.</li>
+<li>W. Kim, S. Katipamula, "A Review of Fault Detection and Diagnostics Methods for Building Systems," Science and Technology for the Built Environment, vol. 24, no. 1, pp. 3-21, 2018.</li>
+<li>ASHRAE, "Guideline 36: High-Performance Sequences of Operation for HVAC Systems," American Society of Heating, Refrigerating and Air-Conditioning Engineers, 2021.</li>
+<li>J. Drgoňa, J. Arroyo, I. Cupeiro Figueroa, D. Blum, and others, "All You Need to Know About Model Predictive Control for Buildings," Annual Reviews in Control, vol. 50, pp. 190-232, 2020.</li>
+<li>Z. Wang, T. Hong, "Reinforcement Learning for Building Controls: The Opportunities and Challenges," Applied Energy, vol. 269, 115036, 2020.</li>
+<li>D. Blum, J. Arroyo, S. Huang, J. Drgoňa, F. Jorissen, and others, "Building Optimization Testing Framework (BOPTEST) for Simulation-Based Benchmarking of Control Strategies in Buildings," Journal of Building Performance Simulation, vol. 14, no. 5, pp. 586-610, 2021.</li>
+<li>J. Goldfeder, J. Sipple, "A Lightweight Calibrated Simulation Enabling Efficient Offline Learning for Optimal Control of Real Buildings," Proceedings of the ACM International Conference on Systems for Energy-Efficient Buildings, Cities, and Transportation (BuildSys), 2023.</li>
+<li>G. C. Cawley, N. L. C. Talbot, "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation," Journal of Machine Learning Research, vol. 11, pp. 2079-2107, 2010.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Who Pays for a Bad Sensor: Smart Building Controllers That Win on Clean Data Can Break First," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/smart-buildings/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #SmartBuildingHVACControl #HVACSensorFault #StuckTemperatureSensor #FaultTolerantBuildingControl #BuildingEnergySimulation #HVACControllerBenchmark #NeurIPSSmartBuildingsChallenge #ASHRAEGuideline36 #HotWaterReset #MorningWarmUpHVAC #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Smart buildings and HVAC control</h2><ul><li><a href="/thermalcore/paper/">ThermalCore</a>. Another building paper: a sealed computing module that fits a water-heater port, so the same electricity runs AI and heats water.</li><li><a href="/sealed-exam/paper/">The Exam You Can&#x27;t Cheat</a>. Why a result counts only on tests the program never saw, the same reason this paper checks every gain on 32 hold-out buildings.</li><li><a href="/energy-not-tokens/paper/">Token Savings vs Energy</a>. A second case where the easy number and the real cost part ways: fewer tokens did not mean less energy until the batch was refilled.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
