@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared AI Server Privacy: Keeping Customer Secrets Apart</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Shared AI Server Privacy: Keeping Customer Secrets Apart">
+<meta property="og:description" content="On a shared AI server, cross-customer cache hits fell from 216 to 0 with a fix, and a 27B attacker got 0 of 30 secrets when the key piece stayed home.">
+<meta property="og:url" content="https://bennylabs.org/shared-server-secrets/paper/">
+<meta property="og:image" content="https://bennylabs.org/shared-server-secrets/paper/hero.jpg">
+<meta property="og:image:alt" content="Several small robots share one tall cabinet of padlocked drawers, each opening only its own. One curious robot reaches for a neighbour&#x27;s drawer and finds it shut. Labels read: shared server, own drawer, locked out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shared AI Server Privacy: Keeping Customer Secrets Apart">
+<meta name="twitter:description" content="On a shared AI server, cross-customer cache hits fell from 216 to 0 with a fix, and a 27B attacker got 0 of 30 secrets when the key piece stayed home.">
+<meta name="twitter:image" content="https://bennylabs.org/shared-server-secrets/paper/hero.jpg">
+<meta name="description" content="On a shared AI server, cross-customer cache hits fell from 216 to 0 with a fix, and a 27B attacker got 0 of 30 secrets when the key piece stayed home.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Shared AI Server Privacy: Can One Customer&#x27;s Data Leak to Another, and What Stopped It in Our Tests">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/shared-server-secrets/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Shared AI Server Privacy: Can One Customer's Data Leak to Another, and What Stopped It in Our Tests", "name": "Shared AI Server Privacy: Can One Customer's Data Leak to Another, and What Stopped It in Our Tests", "description": "On a shared AI server, cross-customer cache hits fell from 216 to 0 with a fix, and a 27B attacker got 0 of 30 secrets when the key piece stayed home.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/shared-server-secrets/paper/", "mainEntityOfPage": "https://bennylabs.org/shared-server-secrets/paper/", "image": "https://bennylabs.org/shared-server-secrets/paper/hero.jpg", "keywords": ["multi-tenant LLM serving", "LLM privacy", "prefix cache leak", "KV cache security", "GPU memory leakage", "confidential AI inference", "data leakage detection", "LLM data exfiltration", "AI data privacy", "GPU tenant isolation", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "AI privacy"}, {"@type": "Thing", "name": "Multi-tenant serving"}, {"@type": "Thing", "name": "KV cache"}, {"@type": "Thing", "name": "GPU security"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/shared-server-secrets/paper/hero.jpg", "name": "Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (hero illustration) | Benny Labs", "description": "Several small robots share one tall cabinet of padlocked drawers, each opening only its own. One curious robot reaches for a neighbour's drawer and finds it shut. Labels read: shared server, own drawer, locked out.", "caption": "Several small robots share one tall cabinet of padlocked drawers, each opening only its own. One curious robot reaches for a neighbour's drawer and finds it shut. Labels read: shared server, own drawer, locked out.", "keywords": "multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/shared-server-secrets/paper/cache.jpg", "name": "Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (cache illustration) | Benny Labs", "description": "A robot librarian at a desk hands one customer its own books from a shared shelf. A second robot holding a name card and pointing at another stack leaves with an empty basket. Labels read: shared shelf, wrong name, empty basket.", "caption": "A robot librarian at a desk hands one customer its own books from a shared shelf. A second robot holding a name card and pointing at another stack leaves with an empty basket. Labels read: shared shelf, wrong name, empty basket.", "keywords": "multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/shared-server-secrets/paper/home.jpg", "name": "Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (home illustration) | Benny Labs", "description": "A small robot in a cottage passes puzzle pieces out of a window to a large robot outside but keeps one glowing key-shaped piece on a table by the fire. The large robot outside puzzles over a picture with one hole. Labels read: key piece, stays home, puzzled attacker.", "caption": "A small robot in a cottage passes puzzle pieces out of a window to a large robot outside but keeps one glowing key-shaped piece on a table by the fire. The large robot outside puzzles over a picture with one hole. Labels read: key piece, stays home, puzzled attacker.", "keywords": "multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/shared-server-secrets/paper/wipe.jpg", "name": "Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (wipe illustration) | Benny Labs", "description": "A small robot mops out an empty desk drawer while one robot with a suitcase leaves and another waits to come in. A yellow canary sits in a cage on the desk. Labels read: leaving tenant, clean drawer, next tenant.", "caption": "A small robot mops out an empty desk drawer while one robot with a suitcase leaves and another waits to come in. A yellow canary sits in a cage on the desk. Labels read: leaving tenant, clean drawer, next tenant.", "keywords": "multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Privacy and security in AI serving</div>
+<main>
+<figure class="hero"><img title="Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (hero illustration) | Benny Labs" src="hero.jpg" alt="Several small robots share one tall cabinet of padlocked drawers, each opening only its own. One curious robot reaches for a neighbour&#x27;s drawer and finds it shut. Labels read: shared server, own drawer, locked out." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, shared AI server, multi-tenant LLM serving, LLM privacy, tenant isolation, customer data, locked drawers, AI security, data leakage, confidential AI inference, robots illustration</p></figure>
+<div class="kicker">Working paper &middot; Privacy and security in AI serving</div>
+<h1>Shared AI Server Privacy: Can One Customer&#x27;s Data Leak to Another, and What Stopped It in Our Tests</h1>
+<p class="sub">A shared cache, a smart 27B attacker, leak detectors and rented graphics cards, each tested with planted secrets we could count</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured November 3 to 15, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">LLM serving and KV caching</a>, <a href="/ai-in-its-infancy/">prefix caching</a>, <a href="/delete-means-delete/paper/">LLM privacy</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Most AI runs on shared machines: one server answers many customers, keeps a shared cache, and is often rented by the hour. That raises a plain question: can one customer's data reach another customer, or the next person who rents the card? This paper reports a set of privacy tests in which we planted secrets ourselves, so that every leak could be counted.</p>
+<p>In a shared cache, a caller who named another customer reached <b>216</b> of that customer's stored blocks with the code in use at the time, and <b>0</b> with a small fix, while each customer's own follow-up questions still hit 100% of their stored blocks. When outside models saw only harmless pieces and the key piece of the data stayed home with the customer, a real 27-billion-weight attacker model rebuilt <b>0 of 30</b> secrets, where a plain word list leaked <b>30 of 30</b>. A later version held a thinking attacker to <b>0 of 150</b> with no loss of task quality.</p>
+<p>Two leak detectors passed every bar on <b>91,009</b> fresh rows of reworded secrets, while a plain word list caught none. On rented graphics cards, wiping the card between tenants left <b>0 of 1,000</b> planted secrets for the next user, against all 1,000 without the wipe, and a reused warm model slot gave back 0 of 100 secrets unless one unsafe setting was left on, when it gave back 100 of 100. All secrets were made up, and most tests ran once at full size.</p>
+<p>Every number here was tested and measured by Benny Labs in November 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Think of an apartment building with one shared mailroom. It works well as long as each family only gets its own mail. AI serving is the same. One server answers many customers at once, keeps a cache of work already done, and often runs on graphics cards rented by the hour, where one renter leaves and the next moves in. Each habit saves money, and each is a place where one customer's data could reach someone else.</p>
+<p>These risks are known in general. What is harder to find is a count: how many secrets actually leak, and does a protection bring that number to zero? We planted the secrets ourselves, so every leak could be counted.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A measured cross-customer leak in a shared cache, 216 stored blocks, and a fix that took it to 0 without hurting each customer's own cache hits.</li>
+<li>A test against a real 27B attacker model showing that keeping the key piece of the data at home stopped it from rebuilding secrets (0 of 30, and 0 of 150 in a later version), where a word list did not (30 of 30).</li>
+<li>Counted checks of leak detectors and of rented cards between tenants, failures included.</li>
+</ul>
+<p>A warm and a cold cache giving different answers is covered in <a href="/ai-in-its-infancy/">When a Warm Cache Changes the Answer</a>, and making a model forget a customer's fact in <a href="/delete-means-delete/paper/">Delete Means Delete</a>.</p>
+<figure><img title="Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (cache illustration) | Benny Labs" src="cache.jpg" alt="A robot librarian at a desk hands one customer its own books from a shared shelf. A second robot holding a name card and pointing at another stack leaves with an empty basket. Labels read: shared shelf, wrong name, empty basket." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The shared cache. A caller who named another customer reached 216 of that customer's blocks before the fix and 0 after it.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix cache leak, shared cache, KV cache security, multi-tenant LLM serving, cross-customer leak, LLM privacy, cache isolation, AI serving, data leakage, robots illustration</p></figure>
+
+<h2 id="s2">2. The test</h2>
+<p>Every test planted secrets that exist nowhere else: random codes, made-up numbers and invented project details. A leak counted only when the attacker produced the exact secret, or ranked it first among the choices. Each test also checked itself. A control had to work, and a deliberately broken version, the sabotage arm, had to leak; if it did not, the test could not see leaks and was thrown out. Pass lines were set before each run.</p>
+<table><caption><b>Table 1. The privacy tests at a glance.</b></caption>
+<tr><th>Test</th><th>What could leak</th><th>The attacker</th><th>Size</th></tr>
+<tr><td>Shared cache</td><td>Another customer's stored blocks</td><td>A caller who names another customer</td><td>Toy cache: 2 customers, 2 documents, 3 questions</td></tr>
+<tr><td>Key piece at home</td><td>A hidden value, matched exactly</td><td>Qwen3.8-27B, seeing all that went out</td><td>30, 150 and 150 made-up projects</td></tr>
+<tr><td>Pick the secret</td><td>A 6-digit secret among 64 choices</td><td>Models of 0.8B, 9B and 27B weights</td><td>200 projects</td></tr>
+<tr><td>Leak detectors</td><td>Protected facts in other words</td><td>Seven kinds of rewording by a 27B model</td><td>91,009 rows</td></tr>
+<tr><td>Rented machine</td><td>Secrets left on disk, logs or card</td><td>A scanner after every task</td><td>1,000 secrets per arm</td></tr>
+<tr><td>Card wipe</td><td>Leftovers in reused card memory</td><td>The next owner of the block</td><td>1,000 secrets per arm</td></tr>
+<tr><td>Warm slot</td><td>A 128-bit code, exact or near miss</td><td>The next customer, three probes</td><td>100 customer pairs</td></tr>
+</table>
+<p>Most tests ran a small quick version first, then once at full size. No real customer data was used.</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 The shared cache</h3>
+<p>In the toy cache, a caller that named another customer in its request reached <b>216</b> of that customer's stored blocks with the code in use at the time. With the fix, it reached <b>0</b>. The fix did not break the cache for honest use: follow-up questions from the same customer on the same document still hit 100% of that document's stored blocks.</p>
+<p>A later dry run of the released package on a stand-in engine found 0 cross-customer hits and refused 4 of 4 forbidden caller requests, while catching a planted leak. That package is safe because caching is off, and its install notes say so.</p>
+
+<h3>3.2 Keeping the key piece at home</h3>
+<p>Outside AI models see harmless pieces of a job, while the key piece stays with the customer. Can a strong model, seeing everything that went out, still rebuild the secret? Figure 1 and Table 2 give the answer.</p>
+<figure>
+<svg viewBox="0 0 760 330" role="img" aria-label="Grouped bar chart of the share of secrets the attacker got back. Key piece at home, first version: 100% with a word list, 0% with the key piece at home, out of 30 secrets. Second version: 100% with no protection, 3.3% with protection, out of 150. Thinking attacker: 100% with no protection, 0% with protection, out of 150. Card wipe: 100% without the wipe, 0% with it, out of 1,000 secrets. Warm slot: 100% with the unsafe setting, 0% with the slot released, out of 100 pairs." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="50" y1="270" x2="740" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="222.5" x2="740" y2="222.5"/><line x1="50" y1="175" x2="740" y2="175"/><line x1="50" y1="127.5" x2="740" y2="127.5"/><line x1="50" y1="80" x2="740" y2="80"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="274">0%</text><text x="44" y="226.5">25%</text><text x="44" y="179">50%</text><text x="44" y="131.5">75%</text><text x="44" y="84">100%</text></g>
+<g>
+<rect x="82" y="80" width="42" height="190" fill="#b7791f"/><rect x="132" y="269" width="42" height="1" fill="#1e5a8a"/>
+<rect x="212" y="80" width="42" height="190" fill="#b7791f"/><rect x="262" y="263.7" width="42" height="6.3" fill="#1e5a8a"/>
+<rect x="342" y="80" width="42" height="190" fill="#b7791f"/><rect x="392" y="269" width="42" height="1" fill="#1e5a8a"/>
+<rect x="472" y="80" width="42" height="190" fill="#b7791f"/><rect x="522" y="269" width="42" height="1" fill="#1e5a8a"/>
+<rect x="602" y="80" width="42" height="190" fill="#b7791f"/><rect x="652" y="269" width="42" height="1" fill="#1e5a8a"/>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="103" y="74">100%</text><text x="153" y="263">0%</text>
+<text x="233" y="74">100%</text><text x="283" y="257">3.3%</text>
+<text x="363" y="74">100%</text><text x="413" y="263">0%</text>
+<text x="493" y="74">100%</text><text x="543" y="263">0%</text>
+<text x="623" y="74">100%</text><text x="673" y="263">0%</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="128" y="288">Key piece home</text><text x="128" y="303">30 secrets</text>
+<text x="258" y="288">Second version</text><text x="258" y="303">150 secrets</text>
+<text x="388" y="288">Thinking attacker</text><text x="388" y="303">150 secrets</text>
+<text x="518" y="288">Card wipe</text><text x="518" y="303">1,000 secrets</text>
+<text x="648" y="288">Warm slot</text><text x="648" y="303">100 pairs</text>
+</g>
+<text x="50" y="24" font-size="13" fill="#4b5866">Share of secrets the attacker got back (lower is better)</text>
+<rect x="460" y="38" width="14" height="14" fill="#b7791f"/><text x="480" y="50" font-size="12" fill="#17202b">no protection</text>
+<rect x="590" y="38" width="14" height="14" fill="#1e5a8a"/><text x="610" y="50" font-size="12" fill="#17202b">with protection</text>
+</svg>
+<figcaption><b>Figure 1.</b> Secrets recovered with and without each protection. In the first group the unprotected arm is the older word-list method; in the others it is the same setup with the protection off. Each pair is one full-size run.</figcaption><p class="img-kw">Keywords: Benny Labs, multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 2. Secrets the 27B attacker got back, with and without the key piece kept at home.</b></caption>
+<tr><th>Version</th><th>Projects</th><th>No protection</th><th>Word list</th><th>Key piece at home</th><th>Cost in task quality</th></tr>
+<tr><td>First version</td><td>30</td><td>30 of 30</td><td>30 of 30</td><td><b>0 of 30</b></td><td>7.33 points (limit 10)</td></tr>
+<tr><td>Second version</td><td>150</td><td>150 of 150</td><td></td><td><b>5 of 150</b> (3.3%, limit 5%)</td><td>0.0 points</td></tr>
+<tr><td>Third version, thinking attacker</td><td>150 fresh</td><td>150 of 150</td><td></td><td><b>0 of 150</b> (limit 1%)</td><td>0.0 points (limit 2)</td></tr>
+</table>
+<p>In the first version the attacker saw the pooled output of three outside models. Past a word list it rebuilt every secret, 30 of 30, because the secret also travelled in other words. With the key piece at home it rebuilt none.</p>
+<p>The second version took the quality cost to zero, but 5 of 150 secrets got through (120 of 150 with one part switched off). Simply deleting the key piece also stopped the attacker, but cost 100 points of quality: the work could not be done.</p>
+<p>The third version faced an attacker allowed to think step by step, asking three different ways, on 150 fresh projects. It got back 0 of 150, with no quality loss and 0 false alarms in 750 harmless packets. The second version let 3 of 150 through on the same projects.</p>
+<figure><img title="Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (home illustration) | Benny Labs" src="home.jpg" alt="A small robot in a cottage passes puzzle pieces out of a window to a large robot outside but keeps one glowing key-shaped piece on a table by the fire. The large robot outside puzzles over a picture with one hole. Labels read: key piece, stays home, puzzled attacker." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Keeping the key piece at home. Outside models saw the other pieces, and a 27B attacker could not rebuild the secret.</figcaption><p class="img-kw">Keywords: Benny Labs, keeping the key piece at home, LLM privacy, LLM data exfiltration, attacker model, secret recovery, confidential AI inference, AI data privacy, outsourced AI, privacy test, robots illustration</p></figure>
+<h3>3.3 Picking the secret out of 64</h3>
+<p>Here the attacker only had to pick the secret out of 64 choices. Guessing at random puts the true secret first 1.6% of the time and in the top five 7.8% of the time. With the key piece at home, the 27B attacker put it first in <b>1 of 200</b> projects (0.5%, limit 5%) and in the top five in 11 of 200 (5.5%, limit 15%). That is no better than guessing. With everything sent openly it was first in 200 of 200, and with a word list in 197 of 200.</p>
+
+<h3>3.4 Leak detectors on 91,009 fresh rows</h3>
+<p>We compared five designs, one a plain word list. A 27B model rewrote 1,000 protected facts in seven ways (paraphrase, translation there and back, summary, changed units, split sentences, pronouns, negation), changing 99.96% of the texts. Detectors were scored on rows they had not seen, with 5,000 harmless packets, 91,009 rows in all.</p>
+<p>Pass lines: catch at least 90% overall and 80% on the hardest kind, with false alarms on at most 5% of harmless packets. Two detectors passed every bar. The word list caught <b>0%</b> on all seven kinds, and a third design failed.</p>
+<p>Did the detector only work because its own model family wrote the rewordings? A different family, phi-4, wrote 140 new rewordings per kind (Figure 2).</p>
+<figure>
+<svg viewBox="0 0 760 320" role="img" aria-label="Bar chart of the share of reworded secrets caught. Word list on the main test: 0% on all seven kinds of rewording. Detector on rewordings written by a different model family: synonym swap 100%, translated and back 100%, sentence structure 88.6%, numbers rewritten 100%. The pass line is 80%." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="50" y1="260" x2="740" y2="260" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="50" y1="212.5" x2="740" y2="212.5"/><line x1="50" y1="165" x2="740" y2="165"/><line x1="50" y1="117.5" x2="740" y2="117.5"/><line x1="50" y1="70" x2="740" y2="70"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="44" y="264">0%</text><text x="44" y="216.5">25%</text><text x="44" y="169">50%</text><text x="44" y="121.5">75%</text><text x="44" y="74">100%</text></g>
+<line x1="50" y1="108" x2="740" y2="108" stroke="#4b5866" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="120" y="101" font-size="11" fill="#4b5866" text-anchor="middle">pass line 80%</text>
+<g>
+<rect x="80" y="259" width="80" height="1" fill="#b7791f"/>
+<rect x="220" y="70" width="80" height="190" fill="#1e5a8a"/>
+<rect x="360" y="70" width="80" height="190" fill="#1e5a8a"/>
+<rect x="500" y="91.7" width="80" height="168.3" fill="#1e5a8a"/>
+<rect x="640" y="70" width="80" height="190" fill="#1e5a8a"/>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="120" y="252">0%</text><text x="260" y="64">100%</text><text x="400" y="64">100%</text><text x="540" y="85.7">88.6%</text><text x="680" y="64">100%</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="120" y="278">Word list</text><text x="120" y="293">all 7 kinds</text>
+<text x="260" y="278">Synonym</text><text x="260" y="293">swap</text>
+<text x="400" y="278">Translated</text><text x="400" y="293">and back</text>
+<text x="540" y="278">Sentence</text><text x="540" y="293">structure</text>
+<text x="680" y="278">Numbers</text><text x="680" y="293">rewritten</text>
+</g>
+<text x="50" y="24" font-size="13" fill="#4b5866">Share of reworded secrets caught (higher is better)</text>
+</svg>
+<figcaption><b>Figure 2.</b> The word list on the main test of 91,009 rows, and one passing detector on rewordings written by a model from a different family (140 per kind). The dashed line is the 80% pass line.</figcaption><p class="img-kw">Keywords: Benny Labs, multi-tenant LLM serving, LLM privacy, prefix cache leak, KV cache security, GPU memory leakage, confidential AI inference, data leakage detection, LLM data exfiltration, AI data privacy, GPU tenant isolation, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>Every kind cleared the 80% line. Sentence structure was hardest, 88.6%, against 99.3% when the original model wrote them. A related leak finder, which looks for the smallest set of pieces that give a secret away, found the true smallest set in 94.4% of cases (pass line 90%), using 11.36 tries on average where trying every set takes 255.</p>
+
+<h3>3.5 Rented cards between tenants</h3>
+<p>What does a rented card keep after a job ends? Table 3 sums up.</p>
+<table><caption><b>Table 3. Planted secrets found after a job, by test and arm.</b></caption>
+<tr><th>Test</th><th>Unprotected</th><th>Protected</th><th>Check that the test could see a leak</th></tr>
+<tr><td>Rented machine after a job (1,000 secrets per arm)</td><td>1,000 on disk and 1,000 in the console log</td><td><b>0</b> on disk, console and card, for both of two cleaning methods</td><td>The scanner found 100% of the unprotected copies; a broken cleaner left 1,000</td></tr>
+<tr><td>Card wipe (1,000 secrets per arm)</td><td>1,000 of 1,000</td><td><b>0 of 1,000</b></td><td>A wipe that ran on a copy by mistake left 1,000 of 1,000</td></tr>
+<tr><td>Warm slot (100 customer pairs)</td><td>100 of 100 with the cached start of the last conversation kept</td><td><b>0 of 100</b>, and 0 of 100 for a fully cold restart</td><td>The unsafe arm leaked in every pair</td></tr>
+<tr><td>Model engine after a question (100 trials)</td><td>100 traces in saved state and 89 in probe replies, for a deliberately leaky engine</td><td><b>0</b> and <b>0</b></td><td>The scanner found a planted trace</td></tr>
+</table>
+<p>In the wipe test the same memory block was handed back 1,000 times out of 1,000, so each new owner sat exactly where the old secret had been. The two whole-machine cleaning methods cost no speed: 146.55 tokens per second plain, 152.76 and 158.03 cleaned.</p>
+<p>The warm slot result names the setting to switch off: keeping the cached start of the last conversation handed the first customer's code to the second in every pair.</p>
+<figure><img title="Shared AI Server Privacy: multi-tenant LLM serving, LLM privacy (wipe illustration) | Benny Labs" src="wipe.jpg" alt="A small robot mops out an empty desk drawer while one robot with a suitcase leaves and another waits to come in. A yellow canary sits in a cage on the desk. Labels read: leaving tenant, clean drawer, next tenant." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Wiping the card between tenants. With the wipe, 0 of 1,000 planted secrets were left for the next user; without it, all 1,000 were.</figcaption><p class="img-kw">Keywords: Benny Labs, GPU memory leakage, wiping the card between tenants, GPU tenant isolation, rented GPU, canary test, GPU residue, cloud GPU security, AI data privacy, leftover memory, robots illustration</p></figure>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>The word list failed everywhere.</b> It leaked 30 of 30 secrets and caught 0% of rewordings. An earlier check stopped exact copies but let through 22,000 of 22,000 encoded, reversed, split or reworded ones.</li>
+<li><b>The second version was not airtight.</b> It let 5 of 150 secrets through, and its own check missed 6 of 150 planted leaks. Only the third version reached 0 of 150, on one set of projects; that still allows a true rate up to about 2%.</li>
+<li><b>Small samples.</b> The first version's 0 of 30 allows a true rate up to about 8%.</li>
+<li><b>Keeping the key piece home has a cost.</b> The first version lost 7.33 points of task quality, and whole-document questions such as summaries suffer when a model never sees the key piece.</li>
+<li><b>Disguise alone did not hide the topic.</b> In one small test on a real technical document sent in disguised pieces to five outside chat assistants, two named the real field from a single piece, and a pooled attacker got 4 of 9 key points fully and 4 partly. The piece kept at home was guessed by none. One document, one try.</li>
+<li><b>The leak finder missed many offers:</b> 48.4% of 1,393, reported but not barred.</li>
+<li><b>The cache result is a toy:</b> a stand-in scheduler and made-up prompts, not a real engine under load.</li>
+<li><b>One scan never proved it could see.</b> In the whole-machine test, card memory showed 0 hits in every arm, the unprotected one included. The separate wipe test did see leftovers.</li>
+<li><b>Narrow engines.</b> The warm slot test used a simple engine of our own on one card; the wipe test covered one process and one memory pool.</li>
+<li><b>One result left out.</b> A further test reported 0 of 40 secrets rebuilt, but its detailed files were missing when a later audit looked. We do not count it.</li>
+<li><b>Made-up secrets, our own attacks.</b> A clean result means our attacker failed, not that none can win. Most tests ran once at full size.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p>Shared machines leaking to neighbours is an old cloud worry: Ristenpart and colleagues placed a virtual machine next to a target and learned about it through shared hardware [1], and Saltzer and Schroeder set out the rules for keeping users apart long before [2]. Shared caches are central to cheap AI serving, through PagedAttention in vLLM [3] and SGLang's reuse of shared prompt starts [4], and Gu and colleagues found that response timing in commercial AI services could reveal another user's cached prompt [5]. Leftover graphics memory has leaked web pages [6] and AI model output between processes [7]. Planted canaries come from work on what models memorize [8], and keeping one piece away from every outside party echoes Shamir's secret sharing [9].</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li>Run the shared cache test on a real serving engine with caching on, with the fix and without it.</li>
+<li>Test keeping the key piece at home on real secrets, not made-up ones, and on more attacker models.</li>
+<li>Run the leak detectors on real leaks that nobody planted.</li>
+<li>Make the warm slot setting and the card wipe standard checks before any card is used for secret work.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>Shared AI servers can leak between customers, and planted secrets made the leaks easy to count. A shared cache gave a caller 216 of another customer's blocks, and a small fix took that to 0. A 27B attacker rebuilt 30 of 30 secrets past a word list and none when the key piece stayed home; a later version held a thinking attacker to 0 of 150. Leak detectors held on 91,009 fresh rows. On rented cards, a wipe took leftovers from 1,000 of 1,000 to 0, and one warm-slot setting turned 0 leaks into 100 of 100.</p>
+<p>The limits are just as plain: made-up secrets, attacks we designed, mostly single runs, and a toy cache. The lesson that holds is simple: count leaks with planted secrets, and prove each test can see a leak before trusting a zero.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>T. Ristenpart, E. Tromer, H. Shacham, and S. Savage, "Hey, You, Get Off of My Cloud: Exploring Information Leakage in Third-Party Compute Clouds," Proceedings of the 16th ACM Conference on Computer and Communications Security (CCS), 2009.</li>
+<li>J. H. Saltzer and M. D. Schroeder, "The Protection of Information in Computer Systems," Proceedings of the IEEE, vol. 63, no. 9, pp. 1278-1308, 1975.</li>
+<li>W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, and I. Stoica, "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>L. Zheng, L. Yin, Z. Xie, J. Huang, C. Sun, and others, "SGLang: Efficient Execution of Structured Language Model Programs," arXiv:2312.07104, 2023. <a href="https://arxiv.org/abs/2312.07104">arxiv.org/abs/2312.07104</a></li>
+<li>C. Gu, X. L. Li, R. Kuditipudi, P. Liang, and T. Hashimoto, "Auditing Prompt Caching in Language Model APIs," 2025.</li>
+<li>S. Lee, Y. Kim, J. Kim, and J. Kim, "Stealing Webpages Rendered on Your Browser by Exploiting GPU Vulnerabilities," IEEE Symposium on Security and Privacy, 2014.</li>
+<li>T. Sorensen and H. Khlaaf, "LeftoverLocals: Listening to LLM Responses Through Leaked GPU Local Memory," 2024.</li>
+<li>N. Carlini, C. Liu, Ú. Erlingsson, J. Kos, and D. Song, "The Secret Sharer: Evaluating and Testing Unintended Memorization in Neural Networks," arXiv:1802.08232, 2018. <a href="https://arxiv.org/abs/1802.08232">arxiv.org/abs/1802.08232</a></li>
+<li>A. Shamir, "How to Share a Secret," Communications of the ACM, vol. 22, no. 11, pp. 612-613, 1979.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Shared AI Server Privacy: Can One Customer&#x27;s Data Leak to Another, and What Stopped It in Our Tests," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/shared-server-secrets/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #MultiTenantLLMServing #LLMPrivacy #PrefixCacheLeak #KVCacheSecurity #GPUMemoryLeakage #ConfidentialAIInference #DataLeakageDetection #LLMDataExfiltration #AIDataPrivacy #GPUTenantIsolation #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Privacy and security in AI serving</h2><ul><li><a href="/ai-in-its-infancy/">When a Warm Cache Changes the Answer</a>. How a warm and a cold prefix cache gave different outputs on one engine, and two ways to make them agree.</li><li><a href="/delete-means-delete/paper/">Delete Means Delete</a>. How to make a model that learns from its own work truly forget a fact a customer asked to erase.</li><li><a href="/poisoned-notes/paper/">Poisoned Notes</a>. How an AI that learns from notes keeps planted, hostile notes out of its memory.</li><li><a href="/guides/faster-llm-inference/">Faster LLM inference guide</a>. A plain guide to the serving tricks, such as caching, that make shared AI servers cheap and fast.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
