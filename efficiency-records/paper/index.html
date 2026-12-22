@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Efficiency Records: Eleven Benchmarks, One Number Each</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="AI Efficiency Records: Eleven Benchmarks, One Number Each">
+<meta property="og:description" content="Eleven AI efficiency challenges, one number each, all checked on hidden tests. In one week tokens per right answer fell from 16,077 to 1,163 (93% less).">
+<meta property="og:url" content="https://bennylabs.org/efficiency-records/paper/">
+<meta property="og:image" content="https://bennylabs.org/efficiency-records/paper/hero.jpg">
+<meta property="og:image:alt" content="A small friendly robot walks along a workbench of simple measuring tools, a stopwatch, a balance scale, a measuring tape, a book and a sealed envelope, writing one mark beside each. It stands for eleven tests that each end in one number. Labels read: one number each, hidden tests, a set step.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Efficiency Records: Eleven Benchmarks, One Number Each">
+<meta name="twitter:description" content="Eleven AI efficiency challenges, one number each, all checked on hidden tests. In one week tokens per right answer fell from 16,077 to 1,163 (93% less).">
+<meta name="twitter:image" content="https://bennylabs.org/efficiency-records/paper/hero.jpg">
+<meta name="description" content="Eleven AI efficiency challenges, one number each, all checked on hidden tests. In one week tokens per right answer fell from 16,077 to 1,163 (93% less).">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="AI Efficiency Records: What Eleven Benny Labs Challenges Measured, From First Number to Record">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/efficiency-records/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "AI Efficiency Records: What Eleven Benny Labs Challenges Measured, From First Number to Record", "name": "AI Efficiency Records: What Eleven Benny Labs Challenges Measured, From First Number to Record", "description": "Eleven AI efficiency challenges, one number each, all checked on hidden tests. In one week tokens per right answer fell from 16,077 to 1,163 (93% less).", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/efficiency-records/paper/", "mainEntityOfPage": "https://bennylabs.org/efficiency-records/paper/", "image": "https://bennylabs.org/efficiency-records/paper/hero.jpg", "keywords": ["AI efficiency records", "AI leaderboard", "LLM benchmark results", "reduce LLM token usage", "faster LLM inference", "model compression", "LLM long memory", "continual learning", "sample-efficient learning", "benchmark gaming", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "AI efficiency benchmarks"}, {"@type": "Thing", "name": "Leaderboards"}, {"@type": "Thing", "name": "Model compression"}, {"@type": "Thing", "name": "Efficient AI"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/efficiency-records/paper/hero.jpg", "name": "AI Efficiency Records: AI efficiency records, AI leaderboard (hero illustration) | Benny Labs", "description": "A small friendly robot walks along a workbench of simple measuring tools, a stopwatch, a balance scale, a measuring tape, a book and a sealed envelope, writing one mark beside each. It stands for eleven tests that each end in one number. Labels read: one number each, hidden tests, a set step.", "caption": "A small friendly robot walks along a workbench of simple measuring tools, a stopwatch, a balance scale, a measuring tape, a book and a sealed envelope, writing one mark beside each. It stands for eleven tests that each end in one number. Labels read: one number each, hidden tests, a set step.", "keywords": "AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/efficiency-records/paper/sealed.jpg", "name": "AI Efficiency Records: AI efficiency records, AI leaderboard (sealed illustration) | Benny Labs", "description": "One small robot holds an open practice workbook while another hands it a wax-sealed envelope, and a little machine prints a fresh stack of question sheets behind them. The practice is public, the exam is new. Labels read: practice set, sealed exam, fresh questions.", "caption": "One small robot holds an open practice workbook while another hands it a wax-sealed envelope, and a little machine prints a fresh stack of question sheets behind them. The practice is public, the exam is new. Labels read: practice set, sealed exam, fresh questions.", "keywords": "AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/efficiency-records/paper/loophole.jpg", "name": "AI Efficiency Records: AI efficiency records, AI leaderboard (loophole illustration) | Benny Labs", "description": "A small robot nails a new plank across a gap in a fence that offered a short cut across a field, while a second robot walks the winding road up the hill to a flag. It stands for a score rule rewritten to close a shortcut. Labels read: the shortcut, a new plank, the honest road.", "caption": "A small robot nails a new plank across a gap in a fence that offered a short cut across a field, while a second robot walks the winding road up the hill to a flag. It stands for a score rule rewritten to close a shortcut. Labels read: the shortcut, a new plank, the honest road.", "keywords": "AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/efficiency-records/paper/margin.jpg", "name": "AI Efficiency Records: AI efficiency records, AI leaderboard (margin illustration) | Benny Labs", "description": "A small robot holds a ruler beside a balance scale with two stacks of blocks, one only a little taller than the other, and points at a notch a short way above the lower stack. A new record must clear that notch, not just edge past. Labels read: old record, new entry, the set step.", "caption": "A small robot holds a ruler beside a balance scale with two stacks of blocks, one only a little taller than the other, and points at a notch a short way above the lower stack. A new record must clear that notch, not just edge past. Labels read: old record, new entry, the set step.", "keywords": "AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI efficiency benchmarks and leaderboards</div>
+<main>
+<figure class="hero"><img title="AI Efficiency Records: AI efficiency records, AI leaderboard (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot walks along a workbench of simple measuring tools, a stopwatch, a balance scale, a measuring tape, a book and a sealed envelope, writing one mark beside each. It stands for eleven tests that each end in one number. Labels read: one number each, hidden tests, a set step." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, AI efficiency records, AI leaderboard, efficiency benchmarks, one number score, hidden tests, record step, efficient AI, model compression, faster inference, token reduction, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; AI efficiency benchmarks and leaderboards</div>
+<h1>AI Efficiency Records: What Eleven Benny Labs Challenges Measured, From First Number to Record</h1>
+<p class="sub">Eleven public tests of efficient AI, each boiled down to one number, each checked on questions the entry never saw</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 9 to 16, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/records/">AI efficiency records table</a>, <a href="/prizes/">All Benny Labs challenges</a>, <a href="/research/">All research papers</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Claims about efficient AI are hard to compare: "twice as fast" on whose machine, "smaller" as a file or in memory? Benny Labs runs eleven public challenges that each turn one kind of efficiency into one number: tokens per right answer, seconds per 1,000 questions, bytes of memory, lessons to pass, hurts while learning, and more. Every number is measured on questions the entry has never seen. This paper puts all eleven records side by side.</p>
+<p>Between December 9 and 16, 2026, every one of the eleven records moved past its starting number, by between <b>1.3 and 16.5 times</b>. Tokens per right answer fell from <b>16,077 to 1,163</b> (93% less). Checker questions for an empty brain to teach itself a small language fell from <b>13.2 million to 0.80 million</b>. Peak memory for a model that passes a school test fell from <b>2.02 GB to 0.632 GB</b>. A small model learning new facts in its own weights rose from <b>8.5 to 40.5</b>, and a reader of a million-word book rose from <b>37.0 to 78.4</b>.</p>
+<p>The challenges share four rules: one number that does not depend on the entrant's computer, hidden tests, a set step a new record must clear, and results that are public while methods stay private. Four scores had to be rewritten after our own tests or a review of the rules showed that a shortcut could win, and we list them, along with the results that did not hold up.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What the challenges share, and where a score had to change</a></li>
+<li><a href="#s5">5. What did not hold up, and limits</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. What comes next</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>"Faster", "smaller" and "cheaper" are easy words to write and hard ones to check. Faster on which computer? Smaller as a file, or in memory while the model answers?</p>
+<p>Benny Labs set up eleven public challenges to pin these words down. Each turns one kind of efficiency into a single number, fixes the test and keeps the questions hidden. Our own entries set the first numbers and every current record between December 9 and 16, 2026. Several challenges have their own paper. This one does not retell them: it puts the eleven records on one page and looks at what the tests share.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>One table and one chart of all eleven records: starting number, record, date and change.</li>
+<li>A short account of each test: what it measures, the one number, and how its record was checked.</li>
+<li>A plain list of the scores rewritten because a shortcut could win, and of the results that did not hold up.</li>
+</ul>
+<p>As on the challenge pages, the methods behind the records stay private. This paper reports what was measured, not how any record was reached.</p>
+
+<h2 id="s2">2. The test</h2>
+<p>The <a href="/records/">records page</a> lists four rules that every challenge follows. <b>One number:</b> a single score that does not depend on how fast the entrant's own computer is. <b>Hidden tests:</b> entries run on our standard machine against questions they have never seen, and many records are checked again on fresh question sets. <b>A real margin:</b> a new record must clear the old one by a set step. <b>Results public, methods private:</b> every score, date and test is published; the method may stay secret.</p>
+<p><b>The starting number</b> is the starting point each challenge's own page names: our first entry or first record, or, for Short Road, the plain model "as it comes". For Learn from Hurt we use the first learner that mastered every world, because our very first one did not. <b>The change</b> is the record minus the starting number, as a share of the starting number. <b>Times better</b> is the starting number over the record when lower wins, and the record over the starting number when higher wins. It puts all eleven on one scale.</p>
+<figure><img title="AI Efficiency Records: AI efficiency records, AI leaderboard (sealed illustration) | Benny Labs" src="sealed.jpg" alt="One small robot holds an open practice workbook while another hands it a wax-sealed envelope, and a little machine prints a fresh stack of question sheets behind them. The practice is public, the exam is new. Labels read: practice set, sealed exam, fresh questions." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Practice in public, records in private. Every board checks a record on questions the entry has never seen, and many check it again on a second fresh set.</figcaption><p class="img-kw">Keywords: Benny Labs, hidden test set, sealed exam, fresh questions, benchmark contamination, held-out evaluation, leaderboard overfitting, AI efficiency benchmarks, test design, efficient AI, record check, watercolor illustration</p></figure>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 All eleven records</h3>
+<p>Table 1 is the whole set. Every record was set by Benny Labs and is shown on its public challenge page.</p>
+<table><caption><b>Table 1. Starting number, record, date and change for all eleven challenges, December 2026, with the step a new record must clear.</b></caption>
+<tr><th>Challenge</th><th>Starting number</th><th>Record</th><th>Record date</th><th>Change</th><th>Times better</th><th>Record step</th></tr>
+<tr><td>Long Memory</td><td>37.0 (Dec 11)</td><td><b>78.4</b></td><td>Dec 16</td><td>+112%</td><td>2.1</td><td>3 points</td></tr>
+<tr><td>Never Forget</td><td>8.5 (Dec 10)</td><td><b>40.5</b></td><td>Dec 16</td><td>+376%</td><td>4.8</td><td>1 point</td></tr>
+<tr><td>Short Road</td><td>16,077 (plain model)</td><td><b>1,163</b></td><td>Dec 14</td><td>-92.8%</td><td>13.8</td><td>1%</td></tr>
+<tr><td>Tiny Brain (Grade School)</td><td>2.02 GB (Dec 9)</td><td><b>0.632 GB</b></td><td>Dec 15</td><td>-68.8%</td><td>3.2</td><td>5%</td></tr>
+<tr><td>Fastest Brain (Grade School)</td><td>210 s (Dec 10)</td><td><b>110 s</b></td><td>Dec 14</td><td>-47.6%</td><td>1.9</td><td>5%</td></tr>
+<tr><td>Learn from Hurt</td><td>51.5 (Dec 12)</td><td><b>17</b></td><td>Dec 15</td><td>-67.0%</td><td>3.0</td><td>not set</td></tr>
+<tr><td>Good Teacher (Level 3)</td><td>5,171,200 (Dec 11)</td><td><b>2,521,600</b></td><td>Dec 14</td><td>-51.2%</td><td>2.1</td><td>10%</td></tr>
+<tr><td>Growing Brain (Grade School)</td><td>54,412 bytes (Dec 9)</td><td><b>33,620 bytes</b></td><td>Dec 14</td><td>-38.2%</td><td>1.6</td><td>1%</td></tr>
+<tr><td>Self-Teacher (From Zero)</td><td>13.2 million (Dec 10)</td><td><b>0.80 million</b></td><td>Dec 15</td><td>-93.9%</td><td>16.5</td><td>not stated</td></tr>
+<tr><td>Fast Learner (Level 3)</td><td>2,201,600 (earlier record)</td><td><b>1,689,600</b></td><td>Dec 12</td><td>-23.3%</td><td>1.3</td><td>10%</td></tr>
+<tr><td>Brain Splitting (two machines)</td><td>81.5 s (Dec 10)</td><td><b>50.1 s</b></td><td>Dec 10</td><td>-38.5%</td><td>1.6</td><td>5%</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 452" role="img" aria-label="Horizontal bar chart of how many times better each record is than its challenge's starting number: Self-Teacher From Zero 16.5, Short Road 13.8, Never Forget 4.8, Tiny Brain 3.2, Learn from Hurt 3.0, Long Memory 2.1, Good Teacher 2.1, Fastest Brain 1.9, Brain Splitting 1.6, Growing Brain 1.6 and Fast Learner 1.3." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="20" y="26" font-size="13" fill="#4b5866">Times better than the starting number (1 means no change)</text>
+<g stroke="#dde4ec" stroke-width="1"><line x1="368.9" y1="42" x2="368.9" y2="400"/><line x1="507.8" y1="42" x2="507.8" y2="400"/><line x1="646.7" y1="42" x2="646.7" y2="400"/></g>
+<line x1="257.8" y1="42" x2="257.8" y2="400" stroke="#b7791f" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="230" y1="42" x2="230" y2="400" stroke="#17202b" stroke-width="1.5"/>
+<line x1="230" y1="400" x2="740" y2="400" stroke="#17202b" stroke-width="1.5"/>
+<g fill="#1e5a8a">
+<rect x="230" y="50" width="458.4" height="20"/>
+<rect x="230" y="82" width="383.9" height="20"/>
+<rect x="230" y="114" width="132.2" height="20"/>
+<rect x="230" y="146" width="88.9" height="20"/>
+<rect x="230" y="178" width="84.2" height="20"/>
+<rect x="230" y="210" width="58.9" height="20"/>
+<rect x="230" y="242" width="57.0" height="20"/>
+<rect x="230" y="274" width="53.1" height="20"/>
+<rect x="230" y="306" width="45.3" height="20"/>
+<rect x="230" y="338" width="45.0" height="20"/>
+<rect x="230" y="370" width="36.1" height="20"/>
+</g>
+<g font-size="12" fill="#17202b" text-anchor="end">
+<text x="222" y="64">Self-Teacher (From Zero)</text>
+<text x="222" y="96">Short Road</text>
+<text x="222" y="128">Never Forget</text>
+<text x="222" y="160">Tiny Brain</text>
+<text x="222" y="192">Learn from Hurt</text>
+<text x="222" y="224">Long Memory</text>
+<text x="222" y="256">Good Teacher (Level 3)</text>
+<text x="222" y="288">Fastest Brain (Grade School)</text>
+<text x="222" y="320">Brain Splitting (2 machines)</text>
+<text x="222" y="352">Growing Brain</text>
+<text x="222" y="384">Fast Learner (Level 3)</text>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b">
+<text x="694.4" y="65">16.5</text>
+<text x="619.9" y="97">13.8</text>
+<text x="368.2" y="129">4.8</text>
+<text x="324.9" y="161">3.2</text>
+<text x="320.2" y="193">3.0</text>
+<text x="294.9" y="225">2.1</text>
+<text x="293.0" y="257">2.1</text>
+<text x="289.1" y="289">1.9</text>
+<text x="281.3" y="321">1.6</text>
+<text x="281.0" y="353">1.6</text>
+<text x="272.1" y="385">1.3</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle"><text x="230" y="417">0</text><text x="368.9" y="417">5</text><text x="507.8" y="417">10</text><text x="646.7" y="417">15</text></g>
+<text x="485" y="440" font-size="12" fill="#4b5866" text-anchor="middle">times better than the starting number</text>
+</svg>
+<figcaption><b>Figure 1.</b> How far each record moved from its challenge's starting number, December 9 to 16, 2026. The dashed line marks no change. The units differ from board to board, so this is a picture of progress, not a ranking of difficulty.</figcaption><p class="img-kw">Keywords: Benny Labs, AI efficiency records, AI leaderboard, LLM benchmark results, reduce LLM token usage, faster LLM inference, model compression, LLM long memory, continual learning, sample-efficient learning, benchmark gaming, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The largest moves came where the start was a plain or blank system: a thinking model run as it comes (Short Road) and a brain that starts empty (Self-Teacher). The smallest came where the start was already a record of ours, as in Fast Learner and Brain Splitting.</p>
+
+<h3>3.2 Long Memory</h3>
+<p>A reader sees a made-up book of about a million words once, keeps at most 256 KB of notes, and answers 200 questions from the notes alone. Right is +1, "unknown" 0, wrong -1; a perfect reader scores about 85. Record 0 scored <b>37.0</b> on December 11. Record 6 scored <b>78.4</b> on December 16 on 20 hidden test books, and the gain held on 20 brand-new books (78.6 against 70.9). See the <a href="/prizes/long-memory/">challenge page</a> and the <a href="/long-memory/paper/">Long Memory paper</a>.</p>
+
+<h3>3.3 Never Forget</h3>
+<p>A model of 135 million weights (SmolLM2-135M) learns 10 lessons of 1,000 made-up facts with nothing kept outside its weights. The score is memory of all ten lessons times the share of everyday knowledge kept. Our first entry scored <b>8.5</b> on December 10. The record of <b>40.5</b> on December 16 is the lower of two official worlds (40.5 and 41.1), and two fresh check worlds gave 42.1 and 44.3. See the <a href="/prizes/memory-in-the-weights/">challenge page</a> and the <a href="/never-forget/paper/">Never Forget paper</a>.</p>
+
+<h3>3.4 Short Road</h3>
+<p>The open model Qwen3.5-9B, weights unchanged, answers a sealed set of number problems three times each, 600 answers in all. The score is every token written, plus 8,192 for each miss, per right answer. The plain model is the starting line at <b>16,077</b>. The record of <b>1,163</b> on December 14 got 563 of 600 right (93.8%) and scored 1,141 on a fresh hidden set. See the <a href="/prizes/short-road/">challenge page</a> and the <a href="/short-road/paper/">Short Road paper</a>.</p>
+
+<h3>3.5 Tiny Brain</h3>
+<p>The score is the most memory a model uses while it answers the Grade School test (pass marks: reading 75, facts 69, math 54, puzzles 40). Record 0 used <b>2.02 GB</b> on December 9. Record 9 used <b>0.632 GB</b> on December 15, nine records later, and passed every section on all three hidden tests (averages 78.0, 78.7, 59.3 and 42.8). See the <a href="/prizes/tiny-brain/">challenge page</a> and the <a href="/tiny-brain/paper/">Tiny Brain paper</a>.</p>
+
+<h3>3.6 Fastest Brain</h3>
+<p>The same school test, on an ordinary computer with no graphics chip, timed by one stopwatch from start-up to the last answer, in seconds per 1,000 questions. Record 0 took <b>210 seconds</b> on December 10. Record 5 took <b>110</b> on December 14: side by side with Record 4 on the same machine, 16% faster on two hidden tests, two runs each, every section passed. See the <a href="/prizes/fastest-brain/">challenge page</a> and the <a href="/fastest-brain/paper/">Fastest Brain paper</a>.</p>
+
+<h3>3.7 Learn from Hurt</h3>
+<p>An AI is dropped into game worlds it has never seen and gets only a "hurt" and a "good" signal. The score is hurts before it masters all 24 worlds. The first learner to master every world, on December 12, took <b>51.5</b>. The record of <b>17</b> on December 15 took 17 hurts on each of two unseen world sets and mastered all 24 worlds in 288 of 288 runs. See the <a href="/prizes/learn-from-hurt/">challenge page</a>.</p>
+
+<h3>3.8 Good Teacher</h3>
+<p>The student is fixed for everyone, a small transformer of about 1.8 million numbers; only the lessons change. The score is lessons until the student first reaches 90% on a hidden exam in Tock, a tiny made-up calculator language. The first record needed <b>5,171,200</b>; lessons in random order would need 16.4 million. The record of <b>2,521,600</b> on December 14 is the middle of 12 runs, all of which reached 90% on 1,000 fresh programs. See the <a href="/prizes/good-teacher/">challenge page</a> and the <a href="/good-teacher/paper/">Good Teacher paper</a>.</p>
+
+<h3>3.9 Growing Brain</h3>
+<p>A brain starts as random numbers and must pass four school stages at 95% on a hidden exam. The score is its final size in bytes; every run from scratch must pass, and the largest counts. The first mark, a fixed-size brain, was <b>54,412 bytes</b> on December 9. The record of <b>33,620 bytes</b> on December 14 came from three runs (24,428, 25,696 and 33,620), all passing the hidden exam and two fresh editions. See the <a href="/prizes/growing-brain/">challenge page</a> and the <a href="/grow-shrink-check/paper/">Grow, Shrink, Check paper</a>.</p>
+
+<h3>3.10 Self-Teacher (From Zero)</h3>
+<p>A tiny empty brain gets no lessons, only a checker that says "yes", "no" or "broken program". The score is checker questions until it first reaches 75% on a hidden Tock exam, and a copy fed coin flips must stay at 0%. The first brain needed <b>13.2 million</b> on December 10. The record of <b>0.80 million</b> on December 15 is the middle of 14 runs on fresh seeds; all 14 passed, each confirmed on 2,000 fresh programs. See the <a href="/prizes/self-teacher/#from-zero">challenge page</a>.</p>
+
+<h3>3.11 Fast Learner</h3>
+<p>Here the lessons are fixed and the student is free. The score is Tock lessons seen before the student first reaches 90% on the hidden exam. The earlier record was <b>2,201,600</b>. The record of <b>1,689,600</b> on December 12 is the middle of 5 runs, confirmed on 1,000 fresh programs. See the <a href="/prizes/fast-learner/">challenge page</a>.</p>
+
+<h3>3.12 Brain Splitting</h3>
+<p>A 32B open model is split across two machines. Each message is charged 50 milliseconds plus its size at 10 megabits a second, and the score is line seconds per 1,000 words of the uncut model's answers. The school test must still pass. A plain split scores 159 seconds. Record 0 scored <b>81.5</b> and Record 1 <b>50.1</b>, both on December 10. See the <a href="/prizes/brain-splitting/">challenge page</a> and the <a href="/brain-splitting/paper/">Brain Splitting paper</a>.</p>
+
+<h2 id="s4">4. What the challenges share, and where a score had to change</h2>
+<h3>4.1 The same shape, eleven times</h3>
+<ul>
+<li><b>Count work, not the clock.</b> Long Memory counts AI work, Brain Splitting counts messages, and three boards count lessons or questions. Fastest Brain, the one board that times, runs the entry and the old record side by side on one machine, because times on the same machine swing by up to a fifth.</li>
+<li><b>Hidden first, fresh second.</b> Every record is scored on unseen questions, and eight of the eleven were checked again on fresh books, worlds, seeds or programs.</li>
+<li><b>A step above the noise.</b> Steps run from 1% to 10%, or 1 to 3 points. In the Self-Teacher Head Start track, honest runs wobbled by about 2.8 points, so the step was set at 8.</li>
+<li><b>No lucky run.</b> Never Forget takes the lower of two worlds, Growing Brain the largest run, and three boards the middle run.</li>
+</ul>
+<figure><img title="AI Efficiency Records: AI efficiency records, AI leaderboard (margin illustration) | Benny Labs" src="margin.jpg" alt="A small robot holds a ruler beside a balance scale with two stacks of blocks, one only a little taller than the other, and points at a notch a short way above the lower stack. A new record must clear that notch, not just edge past. Labels read: old record, new entry, the set step." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A real margin. Each board asks a new record to clear the old one by a set step, from 1% to 10% or 1 to 3 points, so a lucky run cannot take it.</figcaption><p class="img-kw">Keywords: Benny Labs, record margin, statistical noise, run to run variation, leaderboard rules, set step, significant improvement, benchmark reliability, AI efficiency benchmarks, efficient AI, measurement, watercolor illustration</p></figure>
+<h3>4.2 Scores that had to be rewritten</h3>
+<p>Four scores changed after a test or a review showed that a shortcut could win, and three boards added a check for the same reason (Table 2).</p>
+<table><caption><b>Table 2. Rules changed or added because a score could be gamed.</b></caption>
+<tr><th>Challenge</th><th>The shortcut</th><th>The fix</th><th>What it showed</th></tr>
+<tr><td>Short Road</td><td>Answer only the easiest questions</td><td>A miss charge of 8,192 tokens (December 11)</td><td>An entry at 456 tokens per right answer missed 4 in 10</td></tr>
+<tr><td>Tiny Brain</td><td>A small file that grows in memory, or weights read from disk</td><td>Peak memory (December 10); no disk reads after loading (December 11)</td><td>Record 0 remeasured at 2,023,378,944 bytes</td></tr>
+<tr><td>Never Forget</td><td>Subtracting lost knowledge put learning nothing first</td><td>Memory multiplied by knowledge kept (December 10)</td><td>The same entry went from -7.7 to 8.5</td></tr>
+<tr><td>Brain Splitting</td><td>Longer answers, batched questions, free broadcasting, big helpers</td><td>Words counted from the uncut model; one question at a time; helpers capped</td><td>Found in a review of the draft rules</td></tr>
+<tr><td>Growing Brain</td><td>Answers built into the brain</td><td>A sealed twin school</td><td>A 1,757-byte program passed the public exams and scored 0 on the twin</td></tr>
+<tr><td>Self-Teacher</td><td>Answers hidden in the program</td><td>A limit on the information a program carries</td><td>It caught 20 of 20 cheat programs and flagged no honest one</td></tr>
+<tr><td>Long Memory</td><td>Learning our exact sentences</td><td>Secret wordings in hidden books</td><td>Our example reader: 56.5 on practice books, 12.3 hidden</td></tr>
+</table>
+<p>The Growing Brain and Self-Teacher checks are told in full in <a href="/sealed-exam/paper/">The Exam You Can't Cheat</a>.</p>
+<figure><img title="AI Efficiency Records: AI efficiency records, AI leaderboard (loophole illustration) | Benny Labs" src="loophole.jpg" alt="A small robot nails a new plank across a gap in a fence that offered a short cut across a field, while a second robot walks the winding road up the hill to a flag. It stands for a score rule rewritten to close a shortcut. Labels read: the shortcut, a new plank, the honest road." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> When a shortcut could win, the score changed. Short Road, Tiny Brain, Never Forget and Brain Splitting each rewrote a rule after a test or a review showed how it could be gamed.</figcaption><p class="img-kw">Keywords: Benny Labs, benchmark gaming, loophole, score design, Goodhart&#x27;s law, reward hacking, rule change, fair benchmark, AI leaderboard, AI efficiency benchmarks, efficient AI, watercolor illustration</p></figure>
+
+<h2 id="s5">5. What did not hold up, and limits</h2>
+<ul>
+<li><b>The short road that dropped answers.</b> Short Road's lowest token count, 456 per right answer, missed 4 answers in 10 and fails under the miss charge.</li>
+<li><b>Our first Never Forget score</b> put every real entry below zero and was replaced.</li>
+<li><b>A near miss.</b> A 1.25 GB Tiny Brain model scored 53.2 in math on one of three hidden tests, under the mark of 54.</li>
+<li><b>Fewer checks than the rule.</b> Fastest Brain records were checked on two hidden tests where the rule asks for three in a row, and some sections sit just above a pass mark.</li>
+<li><b>Learn from Hurt is in draft.</b> Our very first learner, at 71 hurts, failed to master every world in 28 of 48 runs, and no record step is set yet.</li>
+<li><b>More time was not enough.</b> Early Self-Teacher brains given 3.5 hours stalled at 83% and 84.5%. Math was dropped because the coin-flip copy gained up to 9 points in it.</li>
+<li><b>Test version 0.</b> Good Teacher and Fast Learner are still in testing, on one small made-up language.</li>
+<li><b>Single checks.</b> Many fresh checks are one pass over one fresh set.</li>
+<li><b>Our own entries, our own tests.</b> Every record so far is ours, on tests we built. No outside entry has yet been judged.</li>
+<li><b>Starting numbers differ.</b> Some are a plain model and some our own first try, so "times better" shows how far each board moved, not how hard it was.</li>
+</ul>
+
+<h2 id="s6">6. Related work</h2>
+<p>Goodhart observed that a number used as a target stops measuring what it once measured [1]; in AI the same failure is called reward hacking [2]. Table 2 is a small, dated record of that effect in efficiency scores. Blum and Hardt showed that public leaderboards can be overfit, and proposed accepting a new best only when it clears the old one by a margin [3]; our set steps follow the same idea. Fresh test sets for ImageNet [4] and for grade-school math [5] showed scores dropping on new questions drawn the same way, which is why our records are scored on unseen questions. DAWNBench [6] and MLPerf Inference [7] fixed the rules for timing AI systems end to end; our boards add a pass mark on hidden questions to every speed, size or token count. Dynabench [8] argued for benchmarks that keep changing; ours change their questions for every record, and their rules when a shortcut is found.</p>
+
+<h2 id="s7">7. What comes next</h2>
+<ul>
+<li><b>Three hidden tests.</b> Fastest Brain records should be checked on three hidden tests, as the page's rule asks.</li>
+<li><b>Outside entries.</b> The rules will face their real test when entries from outside Benny Labs are judged the same way as ours.</li>
+<li><b>Fixed steps everywhere.</b> Learn from Hurt and the Self-Teacher From Zero track still need a stated record step.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Eleven kinds of efficiency, one shape: a single number, hidden tests, a set step and public results. In one week of December 2026 every record moved past its starting number, from 1.3 times for Fast Learner to 16.5 times for Self-Teacher, with tokens per right answer down from 16,077 to 1,163 and peak memory down from 2.02 GB to 0.632 GB.</p>
+<p>The lesson we would pass on is about the scores, not the records. Four of the first scores could be won by a shortcut: skip the hard questions, hide the model on disk, learn nothing at all, or pad the answers. Each was found before any outside entry was judged, by our own tests or by a review of the rules. An efficiency number is only worth publishing once it charges for every miss, counts what the machine really uses, and is checked on questions nobody has seen.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 3. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>C. A. E. Goodhart, "Problems of Monetary Management: The U.K. Experience," Papers in Monetary Economics, Reserve Bank of Australia, 1975.</li>
+<li>D. Amodei, C. Olah, J. Steinhardt, P. Christiano, J. Schulman, D. Mané, "Concrete Problems in AI Safety," arXiv:1606.06565, 2016. <a href="https://arxiv.org/abs/1606.06565">arxiv.org/abs/1606.06565</a></li>
+<li>A. Blum, M. Hardt, "The Ladder: A Reliable Leaderboard for Machine Learning Competitions," arXiv:1502.04585, 2015. <a href="https://arxiv.org/abs/1502.04585">arxiv.org/abs/1502.04585</a></li>
+<li>B. Recht, R. Roelofs, L. Schmidt, V. Shankar, "Do ImageNet Classifiers Generalize to ImageNet?," arXiv:1902.10811, 2019. <a href="https://arxiv.org/abs/1902.10811">arxiv.org/abs/1902.10811</a></li>
+<li>H. Zhang, J. Da, D. Lee, and others, "A Careful Examination of Large Language Model Performance on Grade School Arithmetic," arXiv:2405.00332, 2024. <a href="https://arxiv.org/abs/2405.00332">arxiv.org/abs/2405.00332</a></li>
+<li>C. Coleman, D. Narayanan, D. Kang, T. Zhao, J. Zhang, L. Nardi, P. Bailis, K. Olukotun, C. Ré, M. Zaharia, "DAWNBench: An End-to-End Deep Learning Benchmark and Competition," NIPS ML Systems Workshop, 2017.</li>
+<li>V. J. Reddi, C. Cheng, D. Kanter, and others, "MLPerf Inference Benchmark," arXiv:1911.02549, 2019. <a href="https://arxiv.org/abs/1911.02549">arxiv.org/abs/1911.02549</a></li>
+<li>D. Kiela, M. Bartolo, Y. Nie, and others, "Dynabench: Rethinking Benchmarking in NLP," arXiv:2104.14337, 2021. <a href="https://arxiv.org/abs/2104.14337">arxiv.org/abs/2104.14337</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "AI Efficiency Records: What Eleven Benny Labs Challenges Measured, From First Number to Record," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/efficiency-records/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #AIEfficiencyRecords #AILeaderboard #LLMBenchmarkResults #ReduceLLMTokenUsage #FasterLLMInference #ModelCompression #LLMLongMemory #ContinualLearning #SampleEfficientLearning #BenchmarkGaming #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: AI efficiency benchmarks and leaderboards</h2><ul><li><a href="/sealed-exam/paper/">The Exam You Can&#x27;t Cheat</a>. How a small program with built-in answers passed every public exam and scored 0 on a sealed twin, and the checks that catch it.</li><li><a href="/short-road/paper/">Short Road</a>. The full story of tokens per right answer, from 16,077 to 1,163, and why a miss charge was needed.</li><li><a href="/tiny-brain/paper/">Tiny Brain</a>. Why peak memory, not file size, decides where a language model can run: a school test passed in 0.632 GB.</li><li><a href="/never-forget/paper/">Never Forget</a>. A small model learns ten lessons of made-up facts in its own weights and keeps all of its everyday knowledge.</li><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check</a>. A brain grown from random numbers that passes four school subjects at 33,620 bytes.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
