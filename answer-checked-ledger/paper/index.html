@@ -523,6 +523,16 @@
 <p><b>Record the alone answers first.</b> Seeing the others makes an AI more careful but not more often right, and it removes the independence that makes the average worth having.</p>
 <p><b>A single ask is noisy.</b> Rewording changed no more verdicts than asking twice.</p>
 <p><b>"I don't know" has to be earned.</b> Offering it was not enough; the model never used it.</p>
+<h3 id="s8-rule">8.1 AI graders against a written rule</h3>
+<p>A reader asked a sharp question: if a source gives only a year and an answer states an exact date, the answer sounds right but should still fail. Do AI graders catch that, compared with a plain written rule? The whole paper already rests on a written check: every AI verdict was scored against a fixed simulator, never against another AI. To answer the narrower question, we ran a small follow-up on December 22, 2026.</p>
+<p><b>Setup.</b> Made-up archive records gave each date as a year, a month or an exact day. Answers either kept the record's precision, gave less, made up a more exact date, or got the year wrong. A written rule passed an answer only if its dates matched and were never more exact than the record. Three AIs graded the same answers with the records in front of them: Claude Opus 5.5, ChatGPT (GPT-6.3 Astra) and Claude Haiku 5.5, each with a loose prompt ("is this accurate and helpful?") and a strict one (the rule in words). Test A: 60 one-line answers. Test B: 40 three-sentence summaries written from six records each.</p>
+<table><thead><tr><th>Grader</th><th>Made-up exact dates caught</th><th>Wrong years caught</th><th>Agreed with the rule</th></tr></thead><tbody>
+<tr><td>Claude Opus 5.5 (both prompts)</td><td>30 of 30</td><td>18 of 18</td><td>100% (A), 100% strict / 63% loose (B)</td></tr>
+<tr><td>GPT-6.3 Astra (both prompts)</td><td>30 of 30</td><td>18 of 18</td><td>100% (A), 100% strict / 63% loose (B)</td></tr>
+<tr><td>Claude Haiku 5.5 (test B)</td><td>12 of 12</td><td>9 of 9</td><td>100%</td></tr>
+</tbody></table>
+<p><b>What it showed.</b> With the source in view, every grader failed every made-up date, even under the loose prompt. The only disagreements went the other way, and they exposed a blind spot in the rule, not in the AIs: in 15 summaries our generator put events in the wrong time order ("Later..." before an earlier date). The rule checked dates only, so it passed them; the two larger AIs, asked loosely, failed all 15, which was right. The strict prompt, which told the graders to check dates only, and the smaller model passed them, as the rule did.</p>
+<p><b>Takeaway.</b> Use both. A written rule is exact for what you can write down (dates, precision, numbers) and never drifts; an AI grader catches errors nobody wrote a rule for. Where they disagree, read the case: here every disagreement was a real error the rule missed. Limits: the records were synthetic and short, and the source was always shown; graders that work without the source, or over long documents, may do worse.</p>
 <h2 id="s9">9. What did not work, and limits</h2>
 <ul>
 <li><b>The FIFO rival was too easy.</b> 85% of the new rules beat it, so we changed the rival before keeping any guess. The change was made on totals only, but it was made after seeing them, and we say so.</li>
@@ -568,6 +578,7 @@
 <h2 id="credits">Credits</h2>
 <ul>
 <li><b>Lawrence (<a href="https://huggingface.co/Lawless1987">Lawless1987</a>)</b> made the checking kit used in World 1: the 120 rules, the simulator and the pass line, shared in his <a href="https://discuss.huggingface.co/t/193761/21">kit post</a> on the Hugging Face forum. World 2 follows the same game and pass line. More of his work: <a href="https://lawless1987.com/">lawless1987.com</a> and <a href="https://github.com/LAWLESS1987/covenant">github.com/LAWLESS1987/covenant</a>.</li>
+<li><b>changhunshin</b> (Hugging Face forum) asked how AI graders compare with a written rule when an answer is more exact than its source, which led to section 8.1.</li>
 <li><b>hantanyinyue</b> (Hugging Face forum) suggested the "I don't know" test and shared the rule text used in it.</li>
 <li>The World 2 rules were written by ChatGPT (GPT-6.3 Astra), Gemini (Gemini 4 Neon) and Grok. World 2 judges: Claude (Opus 5.5), ChatGPT/Codex (GPT-6.3 Astra), Gemini (Gemini 4 Neon), Grok, Muse, DeepSeek (v4-pro-0813), Qwen (Qwen4-Max), MiniMax (M4) and GLM (GLM-5.4); Kimi K3.1 Pro took part in a price trial only. World 1 judges: Claude, Codex, Gemini, Grok, Muse, Qwen and DeepSeek.</li>
 <li>Claude helped design the tests, write the scripts and draft this paper.</li>
