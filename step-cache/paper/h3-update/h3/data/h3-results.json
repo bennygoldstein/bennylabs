@@ -1,0 +1,342 @@
+{
+  "revision": "2026-12-22",
+  "scope": "One five-second clip, one seed, one observation per configuration. All times and energy refer to the source generation, before paired videos were prepared.",
+  "rate_gpu_usd_hour": 9.29,
+  "measured_order": [
+    "video width",
+    "video height",
+    "video frames",
+    "fps",
+    "audio Hz",
+    "audio channels"
+  ],
+  "settings": {
+    "model": "MiniMaxAI/MiniMax-H3",
+    "expected_revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+    "gpu": "NVIDIA B300 SXM6 AC",
+    "diffusers": "0.43.0",
+    "torch": "2.9.1+cu128",
+    "dtype": "bf16",
+    "attention": "FA4",
+    "workflow": "ref2va",
+    "seed": 792513,
+    "crf": 11,
+    "reference_short_edge": 1024,
+    "guide_size": [
+      896,
+      384
+    ],
+    "source_sha256": {
+      "Image1.jpg": "ebbf5382f5e0cd96417ce691bcc51f3c60987531f2efab4ac4bfeae17bf638fe",
+      "Image2.jpg": "b47177cc7e02db02bc5110ed9a860517421276eade4f515f9d5384b48af41896",
+      "Image3.jpg": "bbe9faf1675e655504098b90597115ca8a4891778c176800a87f353242e83fe2",
+      "Image4.jpg": "b3317880b9bc0331c2b6bf8795d8c7a685b276f46dc6b32d042d1fd5bc8c7cfb",
+      "Image5.jpg": "f1d5a367dea94f6ea1411fb2b7616c3bb6d6550f92a96149e96da50463446752",
+      "catch.mp4": "8031110d525184d8d3d6ecb2d981a7cceb628c833e480e3cc2c64006c51b9a34"
+    },
+    "measured": [
+      1792,
+      768,
+      120,
+      24.0,
+      32000,
+      2
+    ],
+    "generated_frames": 124,
+    "rows": {
+      "text_indices": 12890,
+      "audio_indices": 414,
+      "video_indices": 71888,
+      "tensors": {
+        "hidden_states": [
+          1,
+          71888,
+          96
+        ],
+        "audio_hidden_states": [
+          1,
+          414,
+          32
+        ],
+        "encoder_hidden_states": [
+          1,
+          12890,
+          5120
+        ],
+        "timestep": [
+          2
+        ],
+        "timestep_indices": [
+          85192
+        ],
+        "position_ids": [
+          85192,
+          3
+        ],
+        "token_tags": [
+          85192
+        ],
+        "video_indices": [
+          71888
+        ],
+        "audio_indices": [
+          414
+        ],
+        "text_indices": [
+          12890
+        ]
+      }
+    },
+    "prompt_sha256": "09844b317126ee5d602c06170dff272739144fa48c8735f9f7c1ac27e105794f",
+    "prompt_tokens": 1053
+  },
+  "runs": {
+    "IR": {
+      "cache": null,
+      "transformer_seconds": 541.319884,
+      "detected_cut_frames": [
+        38
+      ]
+    },
+    "Y": {
+      "cache": null,
+      "transformer_seconds": 541.312981,
+      "detected_cut_frames": [
+        38
+      ]
+    },
+    "L": {
+      "cache": {
+        "every": 2,
+        "window": [
+          8,
+          43
+        ],
+        "skips_zero_based": [
+          9,
+          11,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35,
+          37,
+          39,
+          41
+        ],
+        "skipped": 17,
+        "fresh": 32,
+        "stack_layers": 50,
+        "residual_bytes": 915984384,
+        "residual_shape": [
+          1,
+          85192,
+          5376
+        ],
+        "dtype": "torch.bfloat16",
+        "skipped_block_calls": 850,
+        "executed_block_calls": 1600
+      },
+      "transformer_seconds": 354.047254,
+      "detected_cut_frames": [
+        38
+      ]
+    },
+    "M": {
+      "cache": {
+        "every": 3,
+        "window": [
+          8,
+          43
+        ],
+        "skips_zero_based": [
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          19,
+          21,
+          22,
+          24,
+          25,
+          27,
+          28,
+          30,
+          31,
+          33,
+          34,
+          36,
+          37,
+          39,
+          40,
+          42
+        ],
+        "skipped": 23,
+        "fresh": 26,
+        "stack_layers": 50,
+        "residual_bytes": 915984384,
+        "residual_shape": [
+          1,
+          85192,
+          5376
+        ],
+        "dtype": "torch.bfloat16",
+        "skipped_block_calls": 1150,
+        "executed_block_calls": 1300
+      },
+      "transformer_seconds": 287.905941,
+      "detected_cut_frames": [
+        38
+      ]
+    },
+    "N": {
+      "cache": null,
+      "transformer_seconds": 353.35795900000005,
+      "detected_cut_frames": [
+        38
+      ]
+    }
+  },
+  "summary": [
+    {
+      "take": "IR",
+      "variant": "Full, fresh inputs",
+      "steps_setting": 50,
+      "calls": 49,
+      "full_passes": 49,
+      "skipped_passes": 0,
+      "seconds": 774.2094762325287,
+      "gpu_usd": 1.9978905650556087,
+      "gpu_joules": 654758.1910000145,
+      "gpu_Wh": 181.87727527778182,
+      "peak_GiB": 144.55,
+      "time_saved_pct_vs_Y": null,
+      "energy_saved_pct_vs_Y": null,
+      "throughput_vs_Y": null,
+      "mean_LPIPS": 0,
+      "p95_LPIPS": 0,
+      "PSNR_dB": null,
+      "positions_per_pass": 85192,
+      "stack_position_visits": 4174408,
+      "residual_bytes": 0,
+      "original_sha256": "9ddaaed527631e72764807e287c23542aa88972eb65f4c80c798b6a0787440cc"
+    },
+    {
+      "take": "Y",
+      "variant": "Full, reused inputs",
+      "steps_setting": 50,
+      "calls": 49,
+      "full_passes": 49,
+      "skipped_passes": 0,
+      "seconds": 552.3837440013885,
+      "gpu_usd": 1.4254569393813608,
+      "gpu_joules": 576001.3739999831,
+      "gpu_Wh": 160.00038166666195,
+      "peak_GiB": 144.56,
+      "time_saved_pct_vs_Y": 0.0,
+      "energy_saved_pct_vs_Y": 0.0,
+      "throughput_vs_Y": 1.0,
+      "mean_LPIPS": 0.0,
+      "p95_LPIPS": 0.0,
+      "PSNR_dB": null,
+      "positions_per_pass": 85192,
+      "stack_position_visits": 4174408,
+      "residual_bytes": 0,
+      "original_sha256": "64a2c194f52003020bdb2725847d098d7b6770159cfea0499a0883a1cc070526"
+    },
+    {
+      "take": "L",
+      "variant": "Cache 1 of 2",
+      "steps_setting": 50,
+      "calls": 49,
+      "full_passes": 32,
+      "skipped_passes": 17,
+      "seconds": 365.224618434906,
+      "gpu_usd": 0.9424824181278546,
+      "gpu_joules": 379080.45600000024,
+      "gpu_Wh": 105.30012666666673,
+      "peak_GiB": 146.26,
+      "time_saved_pct_vs_Y": 33.88208425735498,
+      "energy_saved_pct_vs_Y": 34.18757782338009,
+      "throughput_vs_Y": 1.5124493698385229,
+      "mean_LPIPS": 0.016494337484861413,
+      "p95_LPIPS": 0.021006767731159923,
+      "PSNR_dB": 33.51995465041897,
+      "positions_per_pass": 85192,
+      "stack_position_visits": 2726144,
+      "residual_bytes": 915984384,
+      "original_sha256": "53d930c8d3dbb6ef171fba7614726401666ce8ca99779b5c83ce63a50fbedd68"
+    },
+    {
+      "take": "M",
+      "variant": "Cache 2 of 3",
+      "steps_setting": 50,
+      "calls": 49,
+      "full_passes": 26,
+      "skipped_passes": 23,
+      "seconds": 299.1194841861725,
+      "gpu_usd": 0.7718944466915395,
+      "gpu_joules": 309383.9619999826,
+      "gpu_Wh": 85.9399894444396,
+      "peak_GiB": 146.26,
+      "time_saved_pct_vs_Y": 45.8493325637366,
+      "energy_saved_pct_vs_Y": 46.287634723595005,
+      "throughput_vs_Y": 1.8466993064804296,
+      "mean_LPIPS": 0.025869341365372143,
+      "p95_LPIPS": 0.04028917402029038,
+      "PSNR_dB": 31.354454997488908,
+      "positions_per_pass": 85192,
+      "stack_position_visits": 2214992,
+      "residual_bytes": 915984384,
+      "original_sha256": "dd43fb27bdcc13301a91415160cdb977411246cbf8b9a1b511c1e1824eef53d4"
+    },
+    {
+      "take": "N",
+      "variant": "Fewer steps, no cache",
+      "steps_setting": 33,
+      "calls": 32,
+      "full_passes": 32,
+      "skipped_passes": 0,
+      "seconds": 364.6007628440857,
+      "gpu_usd": 0.9408725241170988,
+      "gpu_joules": 378450.3109999895,
+      "gpu_Wh": 105.12508638888598,
+      "peak_GiB": 144.54,
+      "time_saved_pct_vs_Y": 33.99502306078559,
+      "energy_saved_pct_vs_Y": 34.29697773602869,
+      "throughput_vs_Y": 1.515037268963709,
+      "mean_LPIPS": 0.06897243944307169,
+      "p95_LPIPS": 0.08052968867123127,
+      "PSNR_dB": 23.642084472245074,
+      "positions_per_pass": 85192,
+      "stack_position_visits": 2726144,
+      "residual_bytes": 0,
+      "original_sha256": "28905dded960e85f249ae0fa0f2bf3205733756fc89aa27b410207398affd341"
+    }
+  ],
+  "native_check_IR_Y": {
+    "hash_equal": 120,
+    "count": 120,
+    "decoded_audio_equal": false,
+    "max_pcm_delta": 0.0008514579385519028,
+    "stereo_rms_error": 5.761458305642009e-05,
+    "reference_rms": 0.00734319631010294,
+    "stereo_correlation": [
+      0.9999691944895324,
+      0.9999692458434013
+    ]
+  },
+  "coding": "The source hashes refer to the native clips, not the re-encoded comparison films. Metrics use the decoded original files. The LPIPS reference is IR, whose decoded pictures match Y.",
+  "lpips_variant": "AlexNet v0.1, area downsampling to 448 x 192, 120 aligned RGB frames",
+  "gpu_energy": "NVML board energy, converted from mJ to J."
+}

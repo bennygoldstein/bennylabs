@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faster Video AI: Tested Step Cache | Benny Labs</title>
-<meta name="description" content="A fixed-schedule step cache for open video models: a third to nearly half of the time saved on Wan 2.1 14B with the same clip. Code is open.">
+<title>Step Cache on Wan 2.1 and MiniMax H3 | Benny Labs</title>
+<meta name="description" content="A fixed schedule for video diffusion. The original Wan 2.1 study and a five-second MiniMax H3 case study with synchronized comparisons, time and GPU energy measurements.">
 <meta name="author" content="Benny Goldstein">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="citation_abstract_html_url" content="https://bennylabs.org/step-cache/paper/">
@@ -14,18 +14,19 @@
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="2026-11-26">
 <meta name="twitter:title" content="Faster Video AI: Tested Step Cache | Benny Labs">
-<meta name="twitter:description" content="A fixed-schedule step cache for open video models: a third to nearly half of the time saved on Wan 2.1 14B with the same clip. Code is open.">
+<meta name="twitter:description" content="A fixed schedule for video diffusion. The original Wan 2.1 study and a five-second MiniMax H3 case study with synchronized comparisons, time and GPU energy measurements.">
 <meta name="twitter:image" content="https://bennylabs.org/assets/stepcache-paper/sc-hero-share.jpg">
 <link rel="canonical" href="https://bennylabs.org/step-cache/paper/">
 <meta name="keywords" content="video diffusion, diffusion transformers, inference acceleration, feature caching, residual caching, Wan 2.1, training-free acceleration, open-source video generation">
 <meta name="citation_title" content="Skip a Step, Keep the Clip: A Fixed-Schedule Step Cache for Open Video Models">
 <meta name="citation_author" content="Goldstein, Benny">
+<meta name="contributor" content="Eytan Goldstein (MiniMax H3 case study)">
 <meta name="citation_publication_date" content="2026/11/26">
 <meta name="citation_technical_report_institution" content="Benny Labs Foundation">
 <meta name="citation_language" content="en">
 <meta name="citation_doi" content="10.5281/zenodo.24550880">
 <meta property="og:title" content="Faster Video AI: Tested Step Cache | Benny Labs">
-<meta property="og:description" content="A fixed-schedule step cache for open video models: a third to nearly half of the time saved on Wan 2.1 14B with the same clip. Code is open.">
+<meta property="og:description" content="A fixed schedule for video diffusion. The original Wan 2.1 study and a five-second MiniMax H3 case study with synchronized comparisons, time and GPU energy measurements.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://bennylabs.org/assets/stepcache-paper/sc-hero-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -95,26 +96,27 @@
 @media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
 @media print{.blbar,.blbar-sub{display:none}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Skip a Step, Keep the Clip: A Fixed-Schedule Step Cache for Open Video Models", "name": "Skip a Step, Keep the Clip: A Fixed-Schedule Step Cache for Open Video Models", "description": "A working paper on a very simple way to make open-source video generation faster: on a fixed schedule, skip the model's layer stack and add back one stored change. On Wan 2.1 14B it saved a third to nearly half of the time with 0.6 GB of extra memory, kept the same clip, and stacked with compilation and 4-bit weights. Code is open.", "author": {"@type": "Person", "name": "Benny Goldstein", "affiliation": {"@type": "Organization", "name": "Benny Labs Foundation"}}, "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/", "logo": {"@type": "ImageObject", "url": "https://bennylabs.org/assets/logo.jpg"}, "@id": "https://bennylabs.org/#org"}, "datePublished": "2026-11-26", "dateModified": "2026-12-16", "url": "https://bennylabs.org/step-cache/paper/", "mainEntityOfPage": "https://bennylabs.org/step-cache/paper/", "inLanguage": "en", "isAccessibleForFree": true, "image": "https://bennylabs.org/assets/stepcache-paper/sc-hero-share.jpg", "keywords": ["Faster LLM inference", "KV cache and prefix caching", "LLM quantization (4-bit and 8-bit)", "video diffusion", "diffusion transformers", "inference acceleration", "feature caching", "residual caching", "Wan 2.1", "training-free acceleration", "open-source video generation"], "about": [{"@type": "Thing", "name": "Faster LLM inference"}, {"@type": "Thing", "name": "KV cache and prefix caching"}, {"@type": "Thing", "name": "LLM quantization (4-bit and 8-bit)"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Skip a Step, Keep the Clip: A Fixed-Schedule Step Cache for Open Video Models", "name": "Skip a Step, Keep the Clip: A Fixed-Schedule Step Cache for Open Video Models", "description": "A fixed schedule for video diffusion. The original Wan 2.1 study and a five-second MiniMax H3 case study with synchronized comparisons, time and GPU energy measurements.", "author": {"@type": "Person", "name": "Benny Goldstein", "affiliation": {"@type": "Organization", "name": "Benny Labs Foundation"}}, "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/", "logo": {"@type": "ImageObject", "url": "https://bennylabs.org/assets/logo.jpg"}, "@id": "https://bennylabs.org/#org"}, "datePublished": "2026-11-26", "dateModified": "2026-12-22", "url": "https://bennylabs.org/step-cache/paper/", "mainEntityOfPage": "https://bennylabs.org/step-cache/paper/", "inLanguage": "en", "isAccessibleForFree": true, "image": "https://bennylabs.org/assets/stepcache-paper/sc-hero-share.jpg", "keywords": ["Faster LLM inference", "KV cache and prefix caching", "LLM quantization (4-bit and 8-bit)", "video diffusion", "diffusion transformers", "inference acceleration", "feature caching", "residual caching", "Wan 2.1", "training-free acceleration", "open-source video generation"], "about": [{"@type": "Thing", "name": "Faster LLM inference"}, {"@type": "Thing", "name": "KV cache and prefix caching"}, {"@type": "Thing", "name": "LLM quantization (4-bit and 8-bit)"}], "contributor": {"@type": "Person", "name": "Eytan Goldstein", "description": "Ran the MiniMax H3 case study (Section 8A)"}}</script>
 <script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
 </head>
 <body>
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
-<div class="blbar-sub">Working Paper · <a href="step_cache.py">Code</a> · <a href="paper.pdf">Download PDF</a></div>
+<div class="blbar-sub">Working Paper · <a href="step_cache.py">Code</a> · <a href="paper.pdf">Original PDF</a> · <a href="h3-update/paper.pdf">Revised PDF</a> · <a href="#h3">H3 films</a></div>
 <main>
+<div class="note" style="margin-bottom:1.3rem"><b>22 December 2026 update.</b> <a href="#h3">Compare full and cached H3 films</a> or <a href="h3-update/index.html">explore the interactive edition</a>.</div>
 <figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/step-cache.jpg?v=2" width="1280" height="720"><source src="/assets/videos/step-cache.mp4?v=2" type="video/mp4">Your browser cannot play this video.</video><figcaption>Skip a step, keep the clip, in a minute and a half: watch it first, then read on.</figcaption></figure>
 <figure class="hero"><img src="../../assets/stepcache-paper/sc-hero.jpg" alt="Illustration of a strip of film clearing from grainy static into a sailboat at dawn, with soft amber arcs leaping from frame to frame past a tall stack of glass plates." width="1400" height="933"></figure>
 <div class="kicker">Working paper · Generative video and efficient inference</div>
 <h1>Skip a Step, Keep the Clip</h1>
-<p class="sub">A fixed-schedule step cache for open video models: one stored change, no tuning, a third to nearly half of the generation time saved on Wan 2.1 14B</p>
-<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, November 26, 2026 · Open method and open code. Free for anyone to test, use and build on.<br>DOI: <a href="https://doi.org/10.5281/zenodo.24550880">10.5281/zenodo.24550880</a></div>
+<p class="sub">One saved update per pass, tested on Wan 2.1 and a MiniMax H3 bridge rescue</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, November 26, 2026 · Open method and open code. Free for anyone to test, use and build on.<br>DOI: <a href="https://doi.org/10.5281/zenodo.24550880">10.5281/zenodo.24550880</a><br>MiniMax H3 case study (<a href="#h3">Section 8A</a>), 22 December 2026: experiment run by <strong>Eytan Goldstein</strong>.</div>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">Faster LLM inference</a>, <a href="/guides/faster-llm-inference/">KV cache and prefix caching</a>, <a href="/guides/llm-quantization/">LLM quantization (4-bit and 8-bit)</a>.</p><!--/seo:lead--><section class="abstract">
 <h2>Abstract</h2>
 <p>A video diffusion model makes a clip by running the same large stack of layers many times, once or twice for every denoising step. Most of that work is repeated: from one step to the next, the change the stack makes to its input moves only a little. This paper describes a very small method that uses that fact. On a fixed schedule, known before generation starts, the model skips its whole layer stack and adds back the one change it stored the last time the stack ran. Nothing is trained, nothing is measured at run time, and nothing is fitted to the model.</p>
 <p>On Wan 2.1 T2V-14B (480×832, 49 frames, 30 steps) the method saved 32.9% of the generation time when it reused every second step in the middle of the run, and 46.0% when it reused two of every three, with 0.6 GB of extra memory. The result stays the same clip: the cached video sits at a perceptual distance (LPIPS) of 0.09 to 0.10 from the full 30-step video, where simply taking fewer steps for the same saving lands at 0.35 to 0.42. Automatic quality scores on 24 prompts stayed at the full-quality level. The saving also stacks: it stayed whole on top of a compiled model and on top of 4-bit weights.</p>
-<p>The tests so far cover one model family and a modest number of clips. The method and code are published openly so that others can test them on more models, and the paper ends with the tests that are still to be done.</p>
+<p>On a single MiniMax H3 scene, the same two schedules reduced render time by 33.88% and 45.85% and GPU energy by 34.19% and 46.29%. These comparisons start from the same encoded inputs. The new case study covers one scene, one seed and one run of each configuration. <a href="#h3">See the films and data.</a></p>
 <p class="kw"><b>Keywords:</b> video diffusion, diffusion transformers, inference acceleration, feature caching, residual caching, Wan 2.1, training-free acceleration, open-source video generation</p>
 </section>
 
@@ -127,6 +129,7 @@
 <li><a href="#s6">6. It keeps the same clip</a></li>
 <li><a href="#s7">7. Quality</a></li>
 <li><a href="#s8">8. It stacks with other speed-ups</a></li>
+<li><a href="#h3">8A. MiniMax H3 case study</a></li>
 <li><a href="#s9">9. Related work</a></li>
 <li><a href="#s10">10. What is still to be tested</a></li>
 <li><a href="#s11">11. Conclusion</a></li>
@@ -160,7 +163,7 @@
 <tr><td>Steps 27 to 30</td><td>all fresh</td><td>all fresh</td></tr>
 <tr><td>Stack runs skipped</td><td>10 of 30</td><td>14 of 30</td></tr>
 </table>
-<p>The schedule depends only on the step number. It is the same for every prompt, and it is known before the run starts, which makes the cost of a clip predictable to the second.</p>
+<p>The schedule determines the number of stack passes in advance. Elapsed time also depends on the hardware, input length, model and setup.</p>
 
 <figure><img src="../../assets/stepcache-paper/sc-fig2-schedule.jpg" alt="Illustration of a path of stepping stones across a stream. The first and last stones are blue for fresh steps, and the middle stretch alternates blue and amber for reused steps." width="1400" height="933"><figcaption><b>Figure 3.</b> The schedule as stepping stones. The start and the end always run in full. In the middle, every second step (or two of every three) is reused.</figcaption></figure>
 
@@ -228,6 +231,27 @@ video = pipe(prompt, num_inference_steps=30).frames[0]</pre>
 
 <figure><img src="../../assets/stepcache-paper/sc-fig4-stacking.jpg" alt="Illustration of three objects joined by plus signs: a film frame with a skipping arc labelled step cache, a gear mechanism labelled compiled model and a memory chip labelled 4-bit weights, leading to a stopwatch." width="1400" height="623"><figcaption><b>Figure 5.</b> The cache removes whole runs of the layer stack, so its saving adds to speed-ups that work on other parts of the cost.</figcaption></figure>
 
+<section id="h3">
+<h2>8A. A second model, MiniMax H3</h2>
+<p class="note"><b>Credit.</b> Eytan Goldstein designed and ran this MiniMax H3 experiment, measured the results and made the four comparison films (22 December 2026).</p>
+<p>On a single MiniMax H3 scene, the same two schedules reduced render time by 33.88% and 45.85% and GPU energy by 34.19% and 46.29%. These comparisons start from the same encoded inputs. The new case study covers one scene, one seed and one run of each configuration. The five-second bridge rescue from <i>One Gold Coin</i> uses five reference stills and a silent Blender guide. The paired videos below play in sync at 24 fps. Both views use the same seed.</p>
+<figure class="film"><video controls muted playsinline loop preload="none" width="2724" height="672" poster="h3-update/h3/films/YM.jpg" src="h3-update/h3/films/YM.mp4"></video><figcaption><b>Full H3 and reuse on two of three middle calls.</b> <a href="h3-update/h3/films/YM.mp4">Open film</a></figcaption></figure>
+<div style="overflow-x:auto"><table aria-label="MiniMax H3 measured results"><thead><tr><th>Run and method</th><th>Full passes</th><th>Seconds</th><th>GPU cost</th><th>GPU Wh</th><th>Peak GiB</th><th>LPIPS ↓</th></tr></thead>
+<tbody><tr><td>IR · Full, fresh inputs</td><td>49</td><td>774.21</td><td>$1.9979</td><td>181.88</td><td>144.55</td><td>0.00000</td></tr>
+<tr><td>Y · Full, reused inputs</td><td>49</td><td>552.38</td><td>$1.4255</td><td>160.00</td><td>144.56</td><td>0.00000</td></tr>
+<tr><td>L · Cache 1 of 2</td><td>32</td><td>365.22</td><td>$0.9425</td><td>105.30</td><td>146.26</td><td>0.01649</td></tr>
+<tr class="pick"><td>M · Cache 2 of 3</td><td>26</td><td>299.12</td><td>$0.7719</td><td>85.94</td><td>146.26</td><td>0.02587</td></tr>
+<tr><td>N · Fewer steps, no cache</td><td>32</td><td>364.60</td><td>$0.9409</td><td>105.13</td><td>144.54</td><td>0.06897</td></tr>
+</tbody></table></div>
+<p><b>Reading the table.</b> Each comparison uses the original decoded H3 video. LPIPS is measured against IR at 448 × 192 on all 120 frames with AlexNet v0.1. Smaller values mean greater similarity. Wh is GPU energy. GiB measures peak CUDA memory. Direct compute cost is elapsed seconds × $9.29 / 3,600 on a B300. Setup, prompt writing, disk and idle time are excluded.</p>
+<p>IR prepares the inputs afresh. Y reuses them and produces the same 120 decoded pictures. The audio differs slightly. L and M start from Y’s encoded inputs, as does the shorter control N. With both optimizations M saves 61.36% of elapsed time and 52.75% of GPU energy against IR. Step Cache alone accounts for the smaller comparison to Y above.</p>
+<p><b>How the schedule changes.</b> H3’s BF16 Ref2VA pipeline made 49 calls at a sampler setting of 50. Calls 0 through 7 and 43 through 48 stay fresh. L skips 17 full passes and M skips 23. H3 needs one residual, occupying 0.853 GiB. M avoids 1,959,416 position visits at the entrance to the 50-block stack. The prompt remains 1,053 tokens.</p>
+<figure class="film"><video controls muted playsinline loop preload="none" width="2724" height="672" poster="h3-update/h3/films/YL.jpg" src="h3-update/h3/films/YL.mp4"></video><figcaption><b>Full H3 and reuse on alternating middle calls.</b> <a href="h3-update/h3/films/YL.mp4">Open film</a></figcaption></figure>
+<p><b>The matched comparison.</b> L and N both use 32 full passes. At a difference of only 0.62 seconds, L has 76.09% lower mean perceptual distance to IR. It comes closer in all 120 frames. The frames belong to one shot sequence. They are not independent trials. The corresponding 26-pass control was interrupted.</p>
+<figure class="film"><video controls muted playsinline loop preload="none" width="2724" height="672" poster="h3-update/h3/films/LN.jpg" src="h3-update/h3/films/LN.mp4"></video><figcaption><b>Equal budget, 32 full passes each.</b> <a href="h3-update/h3/films/LN.mp4">Open film</a></figcaption></figure><figure class="film"><video controls muted playsinline loop preload="none" width="2724" height="672" poster="h3-update/h3/films/YN.jpg" src="h3-update/h3/films/YN.mp4"></video><figcaption><b>Full H3 and the shorter sampling schedule.</b> <a href="h3-update/h3/films/YN.mp4">Open film</a></figcaption></figure>
+<p><b>Scope.</b> This checks whether one render survives acceleration. A close match preserves mistakes too. The character’s feet arrive early in the full render as well as the cached ones. Further work needs repeated timings, several scenes and seeds, blind viewers and audio tests. Compilation and 4-bit stacking here remain Wan results.</p>
+<p><a href="h3-update/index.html">Interactive paper and frame plot</a> · <a href="h3-update/paper.pdf">Revised PDF</a> · <a href="h3-update/h3/data/h3-results.json">Run data</a> · <a href="h3-update/h3/code/h3cache.py">H3 adapter</a> · <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3">H3 weights</a></p>
+</section>
 <h2 id="s9">9. Related work</h2>
 <p>Caching for diffusion models is an active field, and this method stands on it. FORA [2] reuses attention and MLP outputs across steps on a static schedule in image models, and Δ-DiT [3] caches different blocks at different stages. TeaCache [4] skips the block stack and adds a cached residual, the same store used here, and decides when to do so from a fitted function of the timestep embedding. First Block Cache, Pyramid Attention Broadcast, FasterCache, MagCache and TaylorSeer are available in Diffusers [5], and EasyCache [6] and SeaCache [7] are recent adaptive methods. DeepCache [8] introduced the idea for U-Net models.</p>
 <p>What this paper adds is the measurement of the simplest member of the family, a fixed schedule with a single whole-stack residual and a protected start and end, on a large current video model, with its memory cost, its fidelity to the full clip against the fewer-steps alternative, and its behaviour next to compilation and quantization. In our own test on Wan 2.1 14B the fixed schedule performed on par with a TeaCache whose threshold we re-fitted for that model, without needing the fitting step. A fixed schedule has practical appeal: no coefficients to calibrate for a new model, and a clip cost known in advance.</p>
@@ -235,7 +259,7 @@ video = pipe(prompt, num_inference_steps=30).frames[0]</pre>
 <h2 id="s10">10. What is still to be tested</h2>
 <p>These results are a first set, and the method is published so others can extend them. The open tests, in the order we plan to run them:</p>
 <ul>
-<li><b>More models.</b> The full set of results is for Wan 2.1 14B. HunyuanVideo, LTX and Wan 2.2 are next. Wan 2.2 switches between two expert models during a run, and the cache should refresh at the switch. In earlier small trials on two smaller models, caches designed for those models did as well or better, so how the benefit depends on model size is an open question.</li>
+<li><b>More models.</b> The H3 result in Section 8A is a first transfer test.  The full set of results is for Wan 2.1 14B. HunyuanVideo, LTX and Wan 2.2 are next. Wan 2.2 switches between two expert models during a run, and the cache should refresh at the switch. In earlier small trials on two smaller models, caches designed for those models did as well or better, so how the benefit depends on model size is an open question.</li>
 <li><b>More clips and blind viewers.</b> The quality edge at nearly half the time saved rests on 24 prompts and one viewer. A larger prompt set with several blind viewers will settle it.</li>
 <li><b>Head-to-head with the newest adaptive caches.</b> SeaCache, EasyCache and TaylorSeer have not yet been run beside this method on the same clips.</li>
 <li><b>Other settings.</b> Longer clips, higher resolution, image-to-video, and other samplers and step counts.</li>
@@ -257,8 +281,9 @@ video = pipe(prompt, num_inference_steps=30).frames[0]</pre>
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s11">11. Conclusion</h2>
 <p>A large video model repeats most of its work from one step to the next. Skipping the layer stack on a fixed schedule and adding back one stored change is enough to recover a third to nearly half of the generation time on Wan 2.1 14B, for 0.6 GB of memory and about forty lines of code. The result is the same clip as the full run, its measured quality holds, and the saving adds to compilation and 4-bit weights. The method is open. We hope others will test it on the models they use.</p>
+<p>On H3, a single five-second test gave similar fractional time savings. The clearest matched comparison used 32 full passes. Keeping the longer sampling grid and reusing updates preserved the reference more closely than the shorter schedule. More trials are needed to estimate average gains.</p>
 
-<p>The code is published with this paper as <a href="step_cache.py">step_cache.py</a>, and the measured numbers behind every table as <a href="results.json">results.json</a>.</p>
+<p>See the <a href="step_cache.py">Wan code</a>, <a href="results.json">Wan measurements</a> and <a href="h3-update/index.html#refs">H3 data, films and implementation</a>. The DOI identifies the original November paper.</p>
 
 <h2 id="refs">References</h2>
 <ol class="refs">

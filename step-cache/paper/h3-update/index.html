@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skip a Step, Keep the Clip | Step Cache on Wan and MiniMax H3</title>
+<meta name="description" content="A fixed schedule for reusing transformer updates. Compare the Wan 2.1 measurements with a five-second MiniMax H3 case study and synchronized video.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:#fbfcfa;color:#132c36;font:18px/1.59 Georgia,'Times New Roman',serif}
+:root{--ink:#102b33;--muted:#4a626a;--line:#cbdad9;--green:#006d60;--sans:system-ui,-apple-system,Arial,sans-serif}
+a{color:#00655e;text-underline-offset:.2em;text-decoration-thickness:.07em}a:hover{color:#a24814}
+header,footer,main{max-width:1170px;margin:auto;padding:0 4vw}header,footer,nav,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding-block:22px;border-bottom:1px solid var(--line);font:600 14px var(--sans)}
+header .brand{font:700 19px Georgia,serif;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
+.brand:before{content:"";display:inline-block;width:13px;height:13px;background:#007568;box-shadow:5px -5px #d79c58;margin-right:13px}
+nav{gap:22px}nav a{text-decoration:none}.eyebrow,.tag,.numeral{font:700 12px/1.5 var(--sans);letter-spacing:.115em;text-transform:uppercase;color:var(--green)}
+.hero{padding:48px 0 24px}h1,h2,h3,p,figure{margin:0}h1{font:normal clamp(42px,6vw,75px)/1.04 Georgia,serif;letter-spacing:-.047em;margin:12px 0 18px}h2{font:normal clamp(28px,4vw,41px)/1.14 Georgia,serif;margin:8px 0 19px;letter-spacing:-.027em}h3{font:600 20px/1.3 var(--sans);margin-top:30px}p{margin:12px 0}p.lede{font-size:clamp(19px,2vw,24px);line-height:1.43;max-width:78ch;color:#294751}
+.meta,figcaption,.help,footer,.caption{font:14px/1.55 var(--sans);color:var(--muted)}.meta{margin-top:20px}
+.section{max-width:820px;margin:50px auto;border-top:1px solid var(--line);padding-top:25px}.wide{max-width:100%;margin:36px auto}
+.equal{display:grid;grid-template-columns:1fr 1fr;gap:30px}aside{border-left:4px solid #bf7335;background:#f6f1e7;padding:14px 20px;margin:24px 0}aside p{margin:.2em 0}
+.formula{text-align:center;padding:18px 12px;background:#eaf3f1;font:italic clamp(18px,3vw,25px) Georgia,serif;letter-spacing:.02em}
+.meter{display:flex;height:28px;gap:3px;margin:8px 0 15px}.meter i{flex:1;background:#134858;border-radius:2px}.meter .skip{background:#dc9c53}
+section ul{padding-left:23px}section li{margin-bottom:9px}code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-block:24px 52px}
+#watch{margin-top:4px}#watch h2{font-size:30px}
+.lab{background:var(--ink);padding:14px 16px 12px;color:#f6fbfa;border-radius:12px;font:14px/1.5 var(--sans)}.lab a{color:#96e5d5}.lab .flex{gap:8px}
+.lab button,.lab select{font:inherit;color:#f6fbfa;border:1px solid #54727a;padding:7px 11px;background:#193c45;border-radius:5px;cursor:pointer}
+.lab button:hover,.lab button[aria-pressed=true]{background:#a3e8d4;color:#11363b;border-color:#a3e8d4}
+#pairs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 11px}.lab video{display:block;width:100%;aspect-ratio:2724/672;object-fit:contain;background:#102b33}
+.lab .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}.lab input{accent-color:#96e5d5;flex:1;min-width:110px}
+#position{font:13px ui-monospace,monospace;color:#d4ede8}#play{min-width:74px}figcaption{margin:12px 0 0}
+#narrative{font:17px/1.5 var(--sans);margin:15px 0 6px}.jump{display:flex;gap:12px;flex-wrap:wrap}.jump button{border:0;padding:2px 0;border-bottom:1px dotted #006d60;color:#00665b;background:none;cursor:pointer;font:600 13px/1.4 var(--sans)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:19px;border-block:1px solid var(--line);padding:17px 0;margin:20px 0}.stats strong{display:block;font:normal 38px/1.2 Georgia,serif;letter-spacing:-.03em;color:var(--green)}
+.stats span{font:14px/1.4 var(--sans)}.scroll{overflow-x:auto;margin:16px 0 10px}table{width:100%;border-collapse:collapse;font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+th,td{text-align:right;white-space:nowrap;padding:11px 8px;border-bottom:1px solid var(--line)}th{border-block:1px solid var(--ink);font-size:13px;color:#385159}th:first-child,td:first-child{text-align:left}
+tr.pick{background:#e2f3ec}td:first-child{font-weight:600}#curve{width:100%;display:block;height:auto}#chart{margin-top:18px}.key{display:flex;flex-wrap:wrap;gap:16px;font:600 14px var(--sans);margin:8px 0}.key span:before{display:inline-block;content:"";width:22px;height:3px;background:currentColor;vertical-align:middle;margin-right:7px}
+#refs{font:15px/1.6 var(--sans)}#refs li{overflow-wrap:anywhere}.chapter{font:600 14px var(--sans);display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:680px){body{font-size:17px}header{padding-block:15px}.hero{padding:30px 0 20px}.section{margin:36px auto}.equal{grid-template-columns:1fr;gap:5px}.stats{gap:8px}.stats strong{font-size:26px}.stats span{font-size:12px}nav{gap:13px;font-size:13px}.lab{margin-inline:-2vw;padding:9px;font-size:12px}.lab button,.lab select{padding:6px 8px}.lab input{order:8;flex-basis:100%}#position{font-size:11px}.meter{gap:1px}td,th{padding:8px 7px}.hero .meta{font-size:13px}#chart{overflow:auto}#curve{min-width:600px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.lab .bar,#pairs,.jump,nav{display:none}.lab{background:#fff}.section{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<header id="top"><a class="brand" href="https://bennylabs.org/">Benny Labs Foundation</a>
+<nav><a href="#watch">Films</a><a href="#results">H3 results</a><a href="#s5">Wan study</a><a href="#refs">Data</a><a href="paper.pdf">PDF ↓</a></nav></header>
+<main>
+<div class="hero">
+<div class="eyebrow">Working paper &nbsp; / &nbsp; Efficient video generation</div>
+<h1>Skip a Step, Keep the Clip</h1>
+<p class="lede">Can a video model skip nearly half its most expensive passes and keep the same action? On one five-second MiniMax H3 scene, Step Cache cut render time from <b>552 to 299 seconds</b>. Watch the catch in both versions.</p>
+<div class="meta"><b>Benny Goldstein</b> &nbsp;·&nbsp; Benny Labs Foundation, New York &nbsp;·&nbsp; Original paper, 26 November 2026<br>MiniMax H3 case study run by <b>Eytan Goldstein</b> &nbsp;·&nbsp; Revision prepared 22 December 2026 &nbsp;·&nbsp; <a href="https://doi.org/10.5281/zenodo.24550880">Original DOI</a></div>
+</div>
+<figure id="watch">
+<div class="lab">
+<div id="pairs" aria-label="Choose a comparison">
+<button data-key="YM" aria-pressed="true">Full vs 2 in 3</button><button data-key="YL" aria-pressed="false">Full vs 1 in 2</button><button data-key="LN" aria-pressed="false">Same budget</button><button data-key="YN" aria-pressed="false">Full vs fewer steps</button>
+</div>
+<video controls loop muted playsinline preload="metadata" id="movie" aria-label="Side by side comparison of the full and cached H3 renders" src="h3/films/YM.mp4" poster="h3/films/YM.jpg"></video>
+<div class="bar" id="bar" hidden style="display:none">
+<button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button>
+<input id="scrub" type="range" min="0" max="119" value="0" aria-label="Frame">
+<output id="position">000 / 119</output>
+<select aria-label="Playback rate" id="rate"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<a id="open" href="h3/films/YM.mp4">MP4 ↗</a>
+</div></div>
+<p id="narrative" aria-live="polite">Both clips cut at frame 38. Watch the sunlit ropes, the edge of the blindfold and the bend of the knees after the catch.</p>
+<div class="jump"><button data-frame="0">Start</button><button data-frame="34">34 · Largest M difference</button><button data-frame="38">38 · Cut</button><button data-frame="54">54 · Boots</button><button data-frame="110">110 · Release</button></div>
+<figcaption>Figure 1. <i>One Gold Coin</i>, bridge rescue. Each pair uses a single video track to keep the views aligned. Five seconds at 24 fps, silent for visual comparison. Labels show direct GPU cost. The source renders include sound. Open the MP4 for a larger view.</figcaption>
+</figure>
+<section class="section" id="s1"><div class="tag">01 &nbsp; / &nbsp; Abstract</div><h2>What can we reuse?</h2>
+<p>Diffusion models repeatedly send a changing sequence through the same stack of transformer blocks. Step Cache saves the change that the stack made on its last full pass. At selected points in the middle of sampling, it adds that change to the current input and skips the stack.</p>
+<p>In the original Wan 2.1 study, the two schedules saved 32.9% and 46.0% of elapsed time across eight clips. A new case study on MiniMax H3 measured 33.88% and 45.85% with encoded inputs already available. In a matched comparison, caching produced a closer visual match to the full render than shortening the sampling schedule.</p>
+<p>H3 was tested on one scene at one seed. The experiment measures preservation of this particular render. It cannot answer how often a viewer would prefer the result across different scenes.</p>
+</section>
+<section id="results" class="section wide"><div class="tag">02 &nbsp; / &nbsp; MiniMax H3</div><h2>Where the 253 seconds went</h2>
+<div class="stats"><div><strong>45.85%</strong><span>less render time</span></div><div><strong>46.29%</strong><span>less GPU energy</span></div><div><strong>$0.654</strong><span>saved per five-second take</span></div></div>
+<p>Compare M with Y. Both have access to the same precomputed inputs. M executes 26 of the 49 full passes, giving 1.85× the throughput. It saves 253.26 seconds and 74.06 Wh on this clip.</p>
+<div class="scroll"><table aria-label="MiniMax H3 measured results"><thead><tr><th>Run and method</th><th>Full passes</th><th>Seconds</th><th>GPU cost</th><th>GPU Wh</th><th>Peak GiB</th><th>LPIPS ↓</th></tr></thead>
+<tbody><tr><td>IR · Full, fresh inputs</td><td>49</td><td>774.21</td><td>$1.9979</td><td>181.88</td><td>144.55</td><td>0.00000</td></tr>
+<tr><td>Y · Full, reused inputs</td><td>49</td><td>552.38</td><td>$1.4255</td><td>160.00</td><td>144.56</td><td>0.00000</td></tr>
+<tr><td>L · Cache 1 of 2</td><td>32</td><td>365.22</td><td>$0.9425</td><td>105.30</td><td>146.26</td><td>0.01649</td></tr>
+<tr class="pick"><td>M · Cache 2 of 3</td><td>26</td><td>299.12</td><td>$0.7719</td><td>85.94</td><td>146.26</td><td>0.02587</td></tr>
+<tr><td>N · Fewer steps, no cache</td><td>32</td><td>364.60</td><td>$0.9409</td><td>105.13</td><td>144.54</td><td>0.06897</td></tr>
+</tbody></table></div>
+<p class="caption">Table 1. The clocks run from reference loading through encoding and stream checks on one loaded B300. Energy comes from the GPU energy counter. At $9.29 per GPU hour the direct cost is seconds × 9.29 / 3,600. This excludes writing the prompt, provisioning, storage and idle time. LPIPS measures visual distance to IR. Smaller is closer.</p>
+<div class="equal"><div><h3>Input reuse alone</h3><p>IR encodes the prompt and references. Y reuses those tensors and still executes all 49 passes. This saves 221.83 seconds, or 28.65%. All 120 native decoded picture hashes match. The stereo audio differs slightly.</p></div>
+<div><h3>Combining the two savings</h3><p>M took 61.36% less time and 52.75% less GPU energy than IR. That comparison includes input reuse. A new setup with fresh encoding would put M near $1.34 if encoding took the same time. This is an estimate.</p></div></div>
+</section>
+<section id="distance" class="section"><div class="tag">03 &nbsp; / &nbsp; Matched comparison</div><h2>What would fewer steps buy?</h2>
+<p>L ran the full stack 32 times over 49 updates. N ran it 32 times over 32 updates. They finished 0.62 seconds apart. L stayed closer to the original at every frame, with a mean LPIPS of 0.01649 against 0.06897 for N. That is a <b>76.09% reduction in measured distance</b>.</p>
+<figure id="chart"><div class="key"><span style="color:#007b69">L · 1 in 2</span><span style="color:#20568e">M · 2 in 3</span><span style="color:#a45015">N · Fewer steps</span></div><svg id="curve" role="img" aria-labelledby="plotname plotdesc" viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg"><title id="plotname">LPIPS to the full H3 render by frame</title><desc id="plotdesc">All L values fall below M, and both are smaller than N across the clip. The camera cuts at frame 38.</desc><g font-family="Arial,sans-serif" font-size="14" fill="#46616b"><path stroke="#cbdad9" d="M50 218.0 h720"/><text x="39" y="222.0" text-anchor="end">0.00</text><path stroke="#cbdad9" d="M50 176.0 h720"/><text x="39" y="180.0" text-anchor="end">0.02</text><path stroke="#cbdad9" d="M50 134.0 h720"/><text x="39" y="138.0" text-anchor="end">0.04</text><path stroke="#cbdad9" d="M50 92.0 h720"/><text x="39" y="96.0" text-anchor="end">0.06</text><path stroke="#cbdad9" d="M50 50.0 h720"/><text x="39" y="54.0" text-anchor="end">0.08</text><text x="50.0" y="239" text-anchor="middle">0</text><text x="171.00840336134453" y="239" text-anchor="middle">20</text><text x="292.01680672268907" y="239" text-anchor="middle">40</text><text x="413.02521008403363" y="239" text-anchor="middle">60</text><text x="534.0336134453781" y="239" text-anchor="middle">80</text><text x="655.0420168067227" y="239" text-anchor="middle">100</text><text x="770.0" y="239" text-anchor="middle">119</text><text x="410" y="257" text-anchor="middle">Frame</text><path stroke="#486973" stroke-dasharray="5,3" d="M279.9159663865546 25 V218"/><text x="279.9159663865546" y="18" text-anchor="middle">Cut · 38</text><polyline points="50.00,65.047 56.05,66.421 62.10,70.150 68.15,70.698 74.20,73.139 80.25,72.215 86.30,71.624 92.35,72.148 98.40,77.498 104.45,77.088 110.50,78.162 116.55,79.727 122.61,82.270 128.66,84.139 134.71,82.051 140.76,79.509 146.81,78.330 152.86,79.059 158.91,78.988 164.96,78.636 171.01,79.335 177.06,79.890 183.11,80.407 189.16,81.239 195.21,83.656 201.26,82.109 207.31,84.530 213.36,82.128 219.41,81.698 225.46,79.781 231.51,77.008 237.56,77.153 243.61,79.193 249.66,81.359 255.71,77.363 261.76,74.007 267.82,71.625 273.87,69.665 279.92,46.469 285.97,43.784 292.02,41.437 298.07,45.760 304.12,48.944 310.17,47.812 316.22,49.043 322.27,43.116 328.32,54.408 334.37,53.518 340.42,57.741 346.47,59.352 352.52,61.090 358.57,61.374 364.62,63.812 370.67,66.497 376.72,65.926 382.77,65.323 388.82,66.544 394.87,66.556 400.92,69.086 406.97,69.204 413.03,67.760 419.08,65.473 425.13,63.932 431.18,64.776 437.23,69.985 443.28,73.868 449.33,74.338 455.38,75.515 461.43,78.654 467.48,77.338 473.53,79.106 479.58,80.608 485.63,77.012 491.68,79.122 497.73,80.943 503.78,79.870 509.83,81.702 515.88,82.184 521.93,86.081 527.98,87.070 534.03,87.129 540.08,84.304 546.13,86.455 552.18,88.213 558.24,88.157 564.29,88.130 570.34,88.950 576.39,88.742 582.44,88.319 588.49,90.077 594.54,89.225 600.59,89.949 606.64,86.853 612.69,86.486 618.74,82.412 624.79,83.550 630.84,83.950 636.89,81.766 642.94,76.039 648.99,73.112 655.04,74.559 661.09,71.188 667.14,67.602 673.19,60.429 679.24,62.848 685.29,64.028 691.34,67.674 697.39,67.650 703.45,68.388 709.50,68.905 715.55,65.735 721.60,67.486 727.65,67.858 733.70,67.274 739.75,68.280 745.80,72.121 751.85,73.416 757.90,69.533 763.95,66.491 770.00,64.482" stroke="#a45015" stroke-width="2.4" fill="none"/><polyline points="50.00,136.586 56.05,136.552 62.10,136.552 68.15,135.889 74.20,136.507 80.25,138.516 86.30,140.328 92.35,140.866 98.40,138.972 104.45,139.590 110.50,142.159 116.55,141.807 122.61,141.050 128.66,138.315 134.71,139.389 140.76,139.075 146.81,138.955 152.86,139.374 158.91,139.138 164.96,139.225 171.01,138.740 177.06,136.636 183.11,132.820 189.16,133.111 195.21,133.277 201.26,132.103 207.31,133.399 213.36,134.491 219.41,134.074 225.46,134.273 231.51,135.488 237.56,135.627 243.61,134.052 249.66,133.514 255.71,131.269 261.76,132.992 267.82,134.139 273.87,133.431 279.92,183.509 285.97,182.805 292.02,184.312 298.07,184.735 304.12,182.568 310.17,180.482 316.22,181.887 322.27,184.241 328.32,182.377 334.37,181.352 340.42,181.739 346.47,181.966 352.52,181.046 358.57,181.381 364.62,181.290 370.67,181.030 376.72,180.708 382.77,180.673 388.82,177.777 394.87,177.942 400.92,179.297 406.97,178.661 413.03,179.291 419.08,179.030 425.13,179.979 431.18,180.026 437.23,180.743 443.28,180.671 449.33,180.370 455.38,180.204 461.43,180.212 467.48,179.310 473.53,178.522 479.58,178.516 485.63,177.288 491.68,177.440 497.73,172.730 503.78,172.343 509.83,176.434 515.88,177.214 521.93,176.820 527.98,177.500 534.03,179.301 540.08,177.904 546.13,176.652 552.18,175.890 558.24,176.399 564.29,176.908 570.34,178.170 576.39,179.485 582.44,177.794 588.49,176.886 594.54,176.340 600.59,176.701 606.64,176.009 612.69,176.352 618.74,176.020 624.79,176.140 630.84,176.431 636.89,175.894 642.94,176.517 648.99,175.699 655.04,174.715 661.09,173.654 667.14,172.211 673.19,172.123 679.24,169.562 685.29,166.444 691.34,166.772 697.39,167.536 703.45,163.601 709.50,165.057 715.55,162.497 721.60,163.339 727.65,163.112 733.70,161.539 739.75,163.600 745.80,166.475 751.85,169.736 757.90,170.154 763.95,171.279 770.00,171.324" stroke="#20568e" stroke-width="2.4" fill="none"/><polyline points="50.00,170.750 56.05,171.703 62.10,171.349 68.15,170.598 74.20,172.008 80.25,174.064 86.30,174.513 92.35,175.068 98.40,175.794 104.45,176.631 110.50,178.595 116.55,179.045 122.61,179.349 128.66,178.483 134.71,179.465 140.76,178.698 146.81,177.966 152.86,177.057 158.91,177.100 164.96,176.933 171.01,177.100 177.06,177.133 183.11,175.793 189.16,175.956 195.21,173.931 201.26,173.927 207.31,174.369 213.36,174.146 219.41,173.107 225.46,174.134 231.51,175.067 237.56,175.060 243.61,174.841 249.66,175.044 255.71,175.896 261.76,176.040 267.82,177.279 273.87,178.361 279.92,192.956 285.97,191.316 292.02,191.513 298.07,192.287 304.12,193.027 310.17,190.998 316.22,191.143 322.27,192.941 328.32,191.975 334.37,191.165 340.42,191.851 346.47,191.730 352.52,191.543 358.57,191.381 364.62,189.973 370.67,189.440 376.72,190.395 382.77,189.966 388.82,184.781 394.87,185.379 400.92,186.079 406.97,185.724 413.03,186.029 419.08,185.454 425.13,186.513 431.18,186.692 437.23,187.692 443.28,187.637 449.33,187.702 455.38,187.945 461.43,187.203 467.48,186.702 473.53,185.415 479.58,185.686 485.63,185.044 491.68,185.742 497.73,183.381 503.78,183.316 509.83,183.453 515.88,185.592 521.93,185.286 527.98,186.347 534.03,187.998 540.08,187.539 546.13,187.250 552.18,186.763 558.24,187.215 564.29,187.722 570.34,188.373 576.39,189.019 582.44,188.487 588.49,186.515 594.54,186.984 600.59,186.844 606.64,186.503 612.69,187.941 618.74,186.402 624.79,187.818 630.84,187.606 636.89,187.435 642.94,187.710 648.99,186.668 655.04,185.372 661.09,183.728 667.14,183.033 673.19,181.456 679.24,182.868 685.29,182.490 691.34,181.851 697.39,180.750 703.45,181.573 709.50,181.916 715.55,181.016 721.60,183.906 727.65,182.738 733.70,184.591 739.75,185.046 745.80,185.542 751.85,186.748 757.90,187.245 763.95,187.909 770.00,186.111" stroke="#007b69" stroke-width="2.4" fill="none"/><line id="playhead" x1="50" x2="50" y1="26" y2="218" stroke="#24323d" opacity=".6" stroke-width="1.5"/></g></svg>
+<figcaption>Figure 2. Per-frame LPIPS to IR. The dashed line marks the cut. Select any point to inspect its frame. M reaches its largest distance at frame 34, before the cut. These 120 samples are adjacent frames of a single performance. <a href="h3/data/lpips.csv">Frame data</a></figcaption></figure>
+<p>Try <a href="#watch" id="budget">L and N side by side</a> around frame 40. Look at the hand, the boots and the distant rock face. The smaller distance says how faithfully L follows the original, including the original’s early landing. It gives no score for how convincingly the hand takes the weight.</p>
+<aside><p>There is no matched 26-pass control for M. That run was interrupted. The four comparisons above use completed renders only.</p></aside>
+</section>
+<section id="s2" class="section"><div class="tag">04 &nbsp; / &nbsp; Method</div><h2>One saved change</h2>
+<p>Let <i>F</i> be the full stack and <i>x</i> the packed input at call <i>t</i>. A fresh call computes its usual output and stores one residual. A reuse call adds the most recent residual to its own fresh input.</p>
+<div class="formula">r<sub>t</sub> = F<sub>t</sub>(x<sub>t</sub>) − x<sub>t</sub> &nbsp;&nbsp;&nbsp; ŷ<sub>u</sub> = x<sub>u</sub> + r<sub>t</sub></div>
+<p>Here <i>t</i> is the last full call before reuse call <i>u</i>. Reset the cache between clips. When guidance requires separate passes, as on Wan, keep each pass’s residual separate. Distilled H3 needs one.</p>
+<h3 id="s3">The schedule on H3</h3>
+<p>A sampler setting of 50 produced 49 actual calls. Keep calls 0 through 7 and 43 through 48 fresh. Within calls 8 through 42, start with a fresh pass, then refresh every second or third call.</p>
+<div class="help">L · 32 full passes and 17 reused updates</div><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="help">M · 26 full passes and 23 reused updates</div><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i class="skip"></i><i></i><i class="skip"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="caption">Figure 3. Each strip shows 49 calls in order. Dark bars run all 50 blocks. Amber bars reuse the last change. The text refiner, projection heads and audio and video schedulers continue to run.</p>
+<h3>How much work disappears?</h3>
+<p>Each full pass processes 71,888 video positions, 414 audio positions and 12,890 conditioning positions. L skips 17 passes, avoiding 1,448,264 position visits to the stack. M skips 23 passes, avoiding 1,959,416 visits. The text prompt stays at 1,053 tokens and the output length stays fixed. These are repeated computations saved, with no reduction in prompt tokens.</p>
+<p>The H3 residual holds 85,192 × 5,376 BF16 values, or 0.853 GiB. Peak CUDA allocation rose by 1.70 GiB over Y. The size of the saved tensor and the change in peak allocation measure different things.</p>
+</section>
+<section id="s4" class="section"><div class="tag">05 &nbsp; / &nbsp; Experiment</div><h2>One scene, one starting seed</h2>
+<p>Five stills and a silent Blender rehearsal guide the rescue. The excerpt begins 8.5 seconds into the scene. The input set, compiled prompt, camera instructions and seed 792513 stay fixed throughout IR, Y, L, M and N. The input cache only reuses an existing encoding when the inputs match in the loaded model.</p>
+<p>MiniMax H3 ran the Ref2VA workflow on one NVIDIA B300 at BF16 with FlashAttention 4. The 896 × 384 guide has four repeated frames at its end to fit the generation grid. The output keeps 120 of 124 frames at 1792 × 768 and 24 fps. Audio is 32 kHz stereo. The measurements cover one run of each setting in the order shown in Table 1.</p>
+<p>We compared all 120 corresponding frames of the original encoded clips at 448 × 192 with LPIPS AlexNet v0.1. We checked Y against IR separately using full-resolution decoded YUV frame hashes. The side-by-side films are scaled display copies. No interpolated frames enter the analysis.</p>
+</section>
+<section id="s5" class="section"><div class="tag">06 &nbsp; / &nbsp; Earlier evidence</div><h2>How the Wan results compare</h2>
+<p>The original experiment used Wan 2.1 T2V-14B on an A100, with 49 frames at 480 × 832, 30 denoising steps and guidance 5.0. The schedules recompute the first five and final four steps. The middle window contains 21 steps. A single residual for each guidance pass replaced the earlier per-layer implementation.</p>
+<div class="scroll"><table aria-label="Wan methods and H3 comparison"><thead><tr><th>Model and sample</th><th>Schedule</th><th>Time saved</th><th>Energy saved</th><th>LPIPS</th></tr></thead>
+<tbody><tr><td>Wan · 8 clips</td><td>1 in 2</td><td>32.89%</td><td>32.67%</td><td>0.09365</td></tr>
+<tr><td>H3 · 1 clip</td><td>1 in 2</td><td>33.88%</td><td>34.19%</td><td>0.01649</td></tr>
+<tr><td>Wan · 8 clips</td><td>2 in 3</td><td>46.04%</td><td>46.06%</td><td>0.10416</td></tr>
+<tr class="pick"><td>H3 · 1 clip</td><td>2 in 3</td><td>45.85%</td><td>46.29%</td><td>0.02587</td></tr></tbody></table></div>
+<p class="caption">Table 2. Wan values use the whole-stack rows of the original eight-clip data. Time and energy are relative to each model’s own baseline. Different inputs, hardware and evaluation conditions prevent an absolute LPIPS ranking across models.</p>
+<h3 id="s6">Saving memory on Wan</h3>
+<p>Peak memory rose from 35.34 GB to 35.92 GB with one stored update per guidance pass. The earlier per-layer implementation used 50.81 GB. Its visual distances were similar in the eight-clip comparison.</p>
+<h3 id="s7">What the larger prompt set showed</h3>
+<p>The separate 24-prompt Wan study used per-layer caching. Mean LPIPS was 0.0762 for moderate reuse and 0.3513 for a 20-step sampler. With heavier reuse, the corresponding distances were 0.0948 and 0.4242 for 16 steps. Text alignment, consistency, aesthetic score, MUSIQ and motion warp error were also measured. Individual scores varied, and these proxies cannot replace a viewer study.</p>
+<h3 id="s8">Compilation and quantization</h3>
+<p>The eight-clip Wan runs with per-layer caching saved 32.44% and 45.62% relative to a compiled baseline. On 4-bit weights the corresponding savings were 32.62% and 45.78%. The MiniMax experiment stopped before those variants ran, so the results here apply to BF16 H3 only.</p>
+</section>
+<section class="section" id="s9"><div class="tag">07 &nbsp; / &nbsp; Interpretation</div><h2>What the evidence supports</h2>
+<p>Like <a href="https://arxiv.org/abs/2312.00858">DeepCache</a> and <a href="https://github.com/ali-vilab/TeaCache">TeaCache</a>, Step Cache exploits the similarity between nearby diffusion updates. Its fixed schedule determines the number of full passes in advance. Actual elapsed time still depends on the system and workload.</p>
+<h3 id="s10">Open questions</h3>
+<p>Repeat the same comparisons across more seeds, shot boundaries, dialogue and fast motion. Randomize the order, measure repeated runs and include the missing 26-pass control. A blinded viewing study should score identity, physical contact, motion and sound separately. This case study supplies no confidence intervals, user preference score or evidence about other providers’ models.</p>
+<h3 id="s11">Conclusion</h3><p>The aggressive schedule saved 45.85% of render time on a five-second H3 shot. The strongest controlled result comes from the moderate schedule. At the same count of expensive passes, it preserved the full render more closely than reducing the sampling grid.</p></section>
+<section class="section" id="refs"><div class="tag">08 &nbsp; / &nbsp; Sources and materials</div><h2>Inspect the evidence</h2>
+<p><a href="h3/data/h3-results.csv">H3 measurements</a> · <a href="h3/data/h3-results.json">Settings and provenance</a> · <a href="h3/data/passes.csv">Call timings</a> · <a href="h3/data/lpips.csv">Frame distances</a> · <a href="h3/data/wan-summary.json">Wan measurements</a></p>
+<p><a href="h3/code/h3cache.py">Step Cache adapter</a> · <a href="h3/code/conditioning.py">Input reuse</a> · <a href="h3/code/verify.py">Check calculations</a> · <a href="h3/code/README.txt">Reproduction notes</a></p>
+<p><b>Silent comparison films</b> &nbsp; <a href="h3/films/YM.mp4">Y / M</a> · <a href="h3/films/YL.mp4">Y / L</a> · <a href="h3/films/LN.mp4">L / N</a> · <a href="h3/films/YN.mp4">Y / N</a></p>
+<ol>
+<li>Benny Goldstein, <a href="https://doi.org/10.5281/zenodo.24550880">Skip a Step, Keep the Clip</a>, Benny Labs Foundation, 26 November 2026. The DOI identifies the original version. <a href="https://bennylabs.org/step-cache/paper/">Paper</a> · <a href="https://bennylabs.org/step-cache/paper/results.json">Wan data</a> · <a href="https://bennylabs.org/step-cache/paper/step_cache.py">Wan code</a></li>
+<li>Wan Team, <a href="https://arxiv.org/abs/2503.20314">Wan video foundation models</a>, 2025. MiniMax, <a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/tree/12253298adb81e36757eabebb81d2ba1c0cc70cc">H3 model revision</a>. <a href="https://huggingface.co/docs/diffusers/main/en/api/pipelines/minimax_h3">Diffusers pipeline</a>.</li>
+<li>R. Zhang et al., <a href="https://arxiv.org/abs/1801.03924">The Unreasonable Effectiveness of Deep Features as a Perceptual Metric</a>, CVPR 2018.</li>
+</ol>
+</section>
+</main>
+<footer><span>Benny Labs Foundation &nbsp; / &nbsp; Step Cache &nbsp; / &nbsp; December 2026 revision</span><a href="#top">Back to top ↑</a></footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const m=$('movie'), slider=$('scrub'), button=$('play'), tabs=Array.from(document.querySelectorAll('#pairs [data-key]'));
+const descriptions={
+ YM:$('narrative').textContent,
+ YL:'L refreshes the stack every second call inside the reuse window. Compare the edges of the rope, the fingers and the shadow across the man’s face.',
+ LN:'Both sides used 32 full passes. L reused the last update on 17 other calls. N used a shorter schedule. Compare the framing just after the cut and the landing.',
+ YN:'N reduces sampling to 32 calls. Use the full result on the left to judge whether the pose, background or camera position changes.'
+};
+let n=0,key='YM',pending=null,token;
+function show(frame){
+ n=Math.min(119,Math.max(0,frame));
+ slider.value=n;$('position').textContent=String(n).padStart(3,'0')+' / 119';
+ const line=$('playhead');if(line){let x=50+720*n/119;line.setAttribute('x1',x);line.setAttribute('x2',x)}
+}
+function tick(){
+ show(Math.floor(m.currentTime*24+.0001));
+ if(!m.paused)token=requestAnimationFrame(tick)
+}
+function seek(frame){
+ m.pause();show(frame);pending=n;
+ if(m.readyState>0){m.currentTime=(n+.2)/24;pending=null}
+}
+function select(k,frame=n){
+ if(k===key){seek(frame);return}
+ m.pause();key=k;
+ tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.key===k)));
+ $('narrative').textContent=descriptions[k];$('open').href='h3/films/'+k+'.mp4';
+ m.setAttribute('aria-label',tabs.find(t=>t.dataset.key===k).textContent);
+ m.poster='h3/films/'+k+'.jpg';m.src='h3/films/'+k+'.mp4';m.load();seek(frame)
+}
+m.onloadedmetadata=()=>{m.playbackRate=Number($('rate').value);if(pending!==null)seek(pending)};
+m.onplay=()=>{button.textContent='Pause';cancelAnimationFrame(token);tick()};
+m.onpause=()=>{button.textContent='Play';cancelAnimationFrame(token)};
+m.onerror=()=>{$('narrative').textContent='Open the MP4 directly. Keep the h3 folder next to this page after unzipping.'};
+function toggle(){if(m.paused)m.play().catch(()=>{m.controls=true});else m.pause()}
+button.onclick=m.onclick=toggle;
+$('prev').onclick=()=>seek(n-1);$('next').onclick=()=>seek(n+1);
+$('rate').onchange=e=>{m.playbackRate=Number(e.target.value)};
+slider.oninput=()=>seek(Number(slider.value));
+tabs.forEach(t=>t.onclick=()=>select(t.dataset.key));
+document.querySelectorAll('#watch [data-frame]').forEach(b=>b.onclick=()=>seek(Number(b.dataset.frame)));
+$('budget').onclick=()=>select('LN',40);
+const g=$('curve');
+if(g){g.style.cursor='pointer';g.onclick=e=>{const p=g.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const x=p.matrixTransform(g.getScreenCTM().inverse()).x;seek(Math.round((x-50)*119/720));$('watch').scrollIntoView({block:'center'})}}
+document.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)||e.altKey||e.metaKey||e.ctrlKey)return;
+ const box=m.getBoundingClientRect();if(box.bottom<0||box.top>window.innerHeight)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(n+(e.key==='ArrowLeft'?-1:1))}
+ if(e.code==='Space'){e.preventDefault();toggle()}
+});
+m.controls=false;$('bar').hidden=false;$('bar').style.display='flex';show(0);
+})();
+
+</script>
+</body></html>
