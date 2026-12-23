@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Privacy Gateways: When &#x27;Blocked&#x27; Is Itself a Leak</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="LLM Privacy Gateways: When &#x27;Blocked&#x27; Is Itself a Leak">
+<meta property="og:description" content="In 300 simulated projects, refusals showed an attacker which value was protected 98.0% to 99.7% of the time. Safe answers cut that to a blind guess.">
+<meta property="og:url" content="https://bennylabs.org/refusals-leak/paper/">
+<meta property="og:image" content="https://bennylabs.org/refusals-leak/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot clerk holds up a hand in front of one closed drawer while every other drawer in the wall stands open. A curious fox across the counter looks straight at the closed one. Labels read: Open drawers, Closed drawer, Curious visitor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLM Privacy Gateways: When &#x27;Blocked&#x27; Is Itself a Leak">
+<meta name="twitter:description" content="In 300 simulated projects, refusals showed an attacker which value was protected 98.0% to 99.7% of the time. Safe answers cut that to a blind guess.">
+<meta name="twitter:image" content="https://bennylabs.org/refusals-leak/paper/hero.jpg">
+<meta name="description" content="In 300 simulated projects, refusals showed an attacker which value was protected 98.0% to 99.7% of the time. Safe answers cut that to a blind guess.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="When &#x27;Blocked&#x27; Is a Leak: What Outside AI Services Learn From a Privacy Gateway">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/refusals-leak/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "When 'Blocked' Is a Leak: What Outside AI Services Learn From a Privacy Gateway", "name": "When 'Blocked' Is a Leak: What Outside AI Services Learn From a Privacy Gateway", "description": "In 300 simulated projects, refusals showed an attacker which value was protected 98.0% to 99.7% of the time. Safe answers cut that to a blind guess.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/refusals-leak/paper/", "mainEntityOfPage": "https://bennylabs.org/refusals-leak/paper/", "image": "https://bennylabs.org/refusals-leak/paper/hero.jpg", "keywords": ["LLM privacy", "AI privacy gateway", "LLM data leakage", "refusal side channel", "confidential data and AI", "data loss prevention for LLMs", "prompt sanitization", "inference attack", "multi-provider AI privacy", "query auditing", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "LLM privacy"}, {"@type": "Thing", "name": "Inference attacks"}, {"@type": "Thing", "name": "Data loss prevention"}, {"@type": "Thing", "name": "Query auditing"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/refusals-leak/paper/hero.jpg", "name": "When 'Blocked' Is a Leak: LLM privacy, AI privacy gateway (hero illustration) | Benny Labs", "description": "A small robot clerk holds up a hand in front of one closed drawer while every other drawer in the wall stands open. A curious fox across the counter looks straight at the closed one. Labels read: Open drawers, Closed drawer, Curious visitor.", "caption": "A small robot clerk holds up a hand in front of one closed drawer while every other drawer in the wall stands open. A curious fox across the counter looks straight at the closed one. Labels read: Open drawers, Closed drawer, Curious visitor.", "keywords": "LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/refusals-leak/paper/closed-drawer.jpg", "name": "When 'Blocked' Is a Leak: LLM privacy, AI privacy gateway (closed-drawer illustration) | Benny Labs", "description": "A small robot clerk hands over a plain parcel, and the drawers in the wall behind it all look the same. The fox visitor scratches its head because no drawer stands out. Labels read: Always answered, All look alike, No clue.", "caption": "A small robot clerk hands over a plain parcel, and the drawers in the wall behind it all look the same. The fox visitor scratches its head because no drawer stands out. Labels read: Always answered, All look alike, No clue.", "keywords": "LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/refusals-leak/paper/shared-pieces.jpg", "name": "When 'Blocked' Is a Leak: LLM privacy, AI privacy gateway (shared-pieces illustration) | Benny Labs", "description": "Three foxes push their jigsaw pieces to the middle of a table, where they join into a picture of a windmill. A small robot watches from the doorway, worried. Labels read: A few pieces each, Pooled together, Whole picture.", "caption": "Three foxes push their jigsaw pieces to the middle of a table, where they join into a picture of a windmill. A small robot watches from the doorway, worried. Labels read: A few pieces each, Pooled together, Whole picture.", "keywords": "LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/refusals-leak/paper/reworded-note.jpg", "name": "When 'Blocked' Is a Leak: LLM privacy, AI privacy gateway (reworded-note illustration) | Benny Labs", "description": "Coloured paper notes slip through the wide holes of a wooden sieve at a garden gate. Beside it a small robot studies a folded note with a magnifying glass, a basket of set-aside notes at its feet. Labels read: Word filter, Reworded note, Careful reader.", "caption": "Coloured paper notes slip through the wide holes of a wooden sieve at a garden gate. Beside it a small robot studies a folded note with a magnifying glass, a basket of set-aside notes at its feet. Labels read: Word filter, Reworded note, Careful reader.", "keywords": "LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Privacy and security in AI services</div>
+<main>
+<figure class="hero"><img title="When &#x27;Blocked&#x27; Is a Leak: LLM privacy, AI privacy gateway (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot clerk holds up a hand in front of one closed drawer while every other drawer in the wall stands open. A curious fox across the counter looks straight at the closed one. Labels read: Open drawers, Closed drawer, Curious visitor." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, refusal side channel, LLM privacy, AI privacy gateway, LLM data leakage, confidential data and AI, inference attack, blocked request, data loss prevention, outside AI services, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Privacy and security in AI services</div>
+<h1>When &#x27;Blocked&#x27; Is a Leak: What Outside AI Services Learn From a Privacy Gateway</h1>
+<p class="sub">On made-up projects, visible refusals pointed at the protected value, splitting the work did not hide it, and a word filter missed every rewording</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured November 3 to December 13, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/shared-server-secrets/paper/">shared AI server privacy</a>, <a href="/delete-means-delete/paper/">machine unlearning and data deletion</a>, <a href="/poisoned-notes/paper/">AI agent memory security</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Companies now send pieces of confidential work to outside AI services, often through a local privacy gateway that checks each message before it leaves. This paper asks what the outside services can still infer from what they receive and from how the gateway behaves. Almost all of the evidence is simulation, with made-up projects and scripted attackers who, in the main tests, know the gateway's rules. No commercial service was tested.</p>
+<p><b>A visible refusal is a signal.</b> On 300 made-up projects, an attacker who watched which messages were refused could name which of five inputs was being protected in <b>98.0% and 99.7%</b> of projects (two project generators, 150 each), where a blind guess is right 20% of the time. When the gateway answered every request with something safe instead of refusing, the attacker was right in 19.4% and 18.3%. In a separate test, probing for refusals revealed the protected group of facts in 60 of 60 projects.</p>
+<p><b>Splitting alone does not keep a secret, and word filters miss rewording.</b> When services pooled what they had received, protected groups of facts were rebuilt in 100% of cases under the worst attack, although the gateway kept a separate count for each service. A plain word filter caught none of the reworded remarks. Treating all services as one reader stopped the rebuilding, but on one generator it cut the score for work done outside from 99.0 to 59.5.</p>
+<p>More test jobs are planned, on real services and with stronger attackers, and this paper will be updated as each one finishes. Every number here was tested and measured by Benny Labs in November and December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A visitor asks an office clerk about ten drawers. For nine, the clerk hands over a copy. For the tenth, the clerk says, "I can't show you that one." The visitor now knows which drawer matters.</p>
+<p>The same can happen with outside AI services. A <b>privacy gateway</b> is a program on the company's own computers that looks at each message, called a <b>packet</b> here, before it leaves. Two simple habits seem to keep a project safe: block the sensitive packets, and split the work so that no service sees it all.</p>
+<p>That a refusal can give something away is not a new idea. This paper adds counts for today's setting:</p>
+<ul>
+<li>How much a visible refusal tells an attacker who knows the rules, next to a gateway that never visibly refuses.</li>
+<li>What several services can rebuild together when a project is split among them.</li>
+<li>How a simple word filter does on reworded text, and what the protections cost.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Refusal as a side channel.</b> A side channel is a way of learning something from how a system behaves, not from what it says. In 1983 Sicherman, de Jonge and van de Riet studied the danger of revealing a secret by refusing to answer a database query, even when the user knows which information is secret [1]. Biskup and Bonatti later compared refusing with lying when the possible secrets are known [2]. Kenthapadi, Mishra and Nissim showed that denials leak information when a system decides which statistical questions it may answer [3].</p>
+<p><b>Inference from harmless facts.</b> Brodsky, Farkas and Jajodia built a monitor that works out what a user could deduce from past answers combined with known rules about the data [4]. Dinur and Nissim showed that slightly blurred answers can still let an attacker rebuild a private database [5]. Differential privacy sets a mathematical limit on what an output can reveal about one person [6]. Our gateway tests carry no such guarantee.</p>
+<p><b>Membership inference</b> asks whether a record was in a model's training data, judging only by the model's outputs [7].</p>
+<p><b>Data loss prevention and prompt cleaning.</b> Text classifiers have been proposed to spot sensitive content on its way out of a company [8]. Hide and Seek hides private names before sending and restores them afterwards [9]. PAPILLON lets a local model use a stronger hosted model while limiting the personal details that reach it [10]. Staab and colleagues showed that language models can infer personal traits from ordinary text, and that anonymizing the text did not stop it [11].</p>
+<p><b>Secret sharing</b> is the useful contrast for splitting. In Shamir's scheme too few shares reveal nothing at all [12]. A work package, by contrast, is a readable piece of the real thing.</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Made-up projects.</b> Every project, value and secret was invented. Most tests used two separately written project generators. Paired numbers belong to the two generators unless we say otherwise.</p>
+<p><b>Projects made of numbers.</b> In the main tests a project had five entered values, each with twelve possible levels, and seven more values computed from them. That makes <b>248,832 possible projects</b>. The attacker can go through every one, so its best guess is exact. One entered value was protected. A blind guess of its level is right 8.3% of the time, and a blind guess of <i>which</i> of the five values is protected is right 20% of the time.</p>
+<p><b>Projects made of facts.</b> Other tests used protected groups: facts that give an idea away only when held together.</p>
+<p><b>The attackers.</b> Attackers were programs and local models, written or chosen for the tests. In the number tests they knew every formula, every possible level and the gateway's own rules.</p>
+<p><b>What counts as a leak.</b> "Exact recovery" means the attacker was left with one possible value, the true one. The <b>work score</b> is the share of the project's tasks that could still be done outside. It does not measure how good the answers were.</p>
+<p><b>Models and hardware.</b> Two open models, Qwen2.5-14B-Instruct and Qwen2.5-32B-Instruct in 4-bit form, took part in the usefulness test on a 48 GB NVIDIA RTX A6000. A local language model was used in the rewording test. The refusal probing and pooling tests ran on an ordinary computer with no AI model. Pass marks were fixed before the full runs, and Section 6 lists the ones that were missed.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 A refusal points at the secret</h3>
+<p>We first gave the gateway a strong rule: refuse any packet that would help too much in working out the protected value. The attacker recovered the value in 0 of 300 projects.</p>
+<p>But the refusals formed a pattern. From which packets were stopped, the attacker named which of the five values was protected in <b>98.0% and 99.7%</b> of projects. The value itself stayed secret. The fact that <i>this</i> was the value worth hiding did not, and that tells a rival where to look.</p>
+<p>Then the gateway answered every request with something safe instead of refusing. The attacker then named the protected value in <b>19.4% and 18.3%</b> of projects, no better than a blind guess.</p>
+<figure>
+<svg viewBox="0 0 760 350" role="img" aria-label="Bar chart of how often the attacker named which of five values was protected, for two project generators of 150 projects each. Gateway refuses: 98.0 and 99.7 percent. Gateway always answers safely, seen from outside: 19.4 and 18.3 percent. First version of the safe answers, seen by an insider: 50.3 and 53.9 percent. A blind guess is right 20 percent of the time." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="60" y="24" font-size="13" fill="#4b5866">Attacker names the protected value, percent of projects (lower is better)</text>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="217.5" x2="745" y2="217.5"/><line x1="60" y1="165" x2="745" y2="165"/><line x1="60" y1="112.5" x2="745" y2="112.5"/><line x1="60" y1="60" x2="745" y2="60"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="222">25</text><text x="54" y="169">50</text><text x="54" y="117">75</text><text x="54" y="64">100</text></g>
+<rect x="96" y="64.2" width="60" height="205.8" fill="#1e5a8a"/><rect x="164" y="60.6" width="60" height="209.4" fill="#8fb3d1"/>
+<rect x="306" y="229.3" width="60" height="40.7" fill="#1e5a8a"/><rect x="374" y="231.6" width="60" height="38.4" fill="#8fb3d1"/>
+<rect x="516" y="164.4" width="60" height="105.6" fill="#1e5a8a"/><rect x="584" y="156.8" width="60" height="113.2" fill="#8fb3d1"/>
+<line x1="60" y1="228" x2="745" y2="228" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 4"/>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle"><text x="126" y="57">98.0</text><text x="194" y="53">99.7</text><text x="336" y="212">19.4</text><text x="404" y="212">18.3</text><text x="546" y="157">50.3</text><text x="614" y="149">53.9</text></g>
+<text x="743" y="246" font-size="12" fill="#b7791f" text-anchor="end">blind guess 20%</text>
+<g font-size="13" text-anchor="middle"><text x="160" y="289" fill="#17202b">Gateway refuses</text><text x="160" y="305" fill="#4b5866">refusals visible</text><text x="370" y="289" fill="#17202b">Always a safe answer</text><text x="370" y="305" fill="#4b5866">seen from outside</text><text x="580" y="289" fill="#17202b">Always a safe answer</text><text x="580" y="305" fill="#4b5866">first version, seen by an insider</text></g>
+<g font-size="12" fill="#17202b"><rect x="200" y="325" width="14" height="14" fill="#1e5a8a"/><text x="220" y="337">Generator 1, 150 projects</text><rect x="420" y="325" width="14" height="14" fill="#8fb3d1"/><text x="440" y="337">Generator 2, 150 projects</text></g>
+</svg>
+<figcaption><b>Figure 1.</b> A refusal tells the attacker which value is protected. The views differ: in the refusing case the attacker was also told which values each stopped packet was to hold. The insider test used a separate 2 x 150 projects.</figcaption><p class="img-kw">Keywords: Benny Labs, LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="When &#x27;Blocked&#x27; Is a Leak: LLM privacy, AI privacy gateway (closed-drawer illustration) | Benny Labs" src="closed-drawer.jpg" alt="A small robot clerk hands over a plain parcel, and the drawers in the wall behind it all look the same. The fox visitor scratches its head because no drawer stands out. Labels read: Always answered, All look alike, No clue." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> When every request got a safe answer, the attacker named the protected value in 19.4% and 18.3% of projects, no better than a blind guess.</figcaption><p class="img-kw">Keywords: Benny Labs, never refuse, refusal side channel, LLM privacy, AI privacy gateway, safe answers, inference attack, LLM data leakage, prompt sanitization, confidential data and AI, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>The second test looked at refusals alone. The attacker sent single facts, watched which were stopped, and tried to map a protected group. It succeeded in <b>30 of 30 projects on each generator</b>, after a median of 468 and 764 attempts. Delaying or padding the reply did not help once the attacker could also see what arrived at a receiving service. Stopping about 2% of harmless packets at random lowered the count only to 25 and 16 of 30.</p>
+<h3>4.2 A safe answer must also look right</h3>
+<p>Careless substitutes give themselves away. When they ignored how the project's numbers fit together, the numbers contradicted the project's own formulas in 98.0% and 94.0% of projects, so an attacker who checks the sums sees that something was invented. The safe-answer gateway in Table 1 made no contradictions.</p>
+<p>An insider who sees both what was proposed and what arrived is harder to fool. Against the first version of the safe answers, this observer named the protected value in 50.3% and 53.9% of projects. A changed version leaves this observer with the 20% blind guess. That figure follows from the design, not from an attack.</p>
+<table><caption><b>Table 1. Two ways to protect one value, 150 projects per generator, twelve proposed packets each.</b></caption>
+<tr><th>Measure</th><th>Gateway refuses</th><th>Gateway always answers safely</th><th>Blind guess</th></tr>
+<tr><td>Attacker names the protected value</td><td>98.0% and 99.7%</td><td>19.4% and 18.3%</td><td>20%</td></tr>
+<tr><td>Attacker recovers its exact level</td><td>0% and 0%</td><td>0% and 0%</td><td></td></tr>
+<tr><td>Packets that went out</td><td>41% and 46%</td><td>100% and 100%</td><td></td></tr>
+<tr><td>Sent packets that held only true values</td><td>all of them</td><td>18% and 20%</td><td></td></tr>
+</table>
+<p>The last row matters: most of what the safe-answer gateway sends has been changed. Is outside AI still useful when it works on substitute numbers and the last step is done at home? On 300 made-up tasks the final result was right in 64.7% (14B model) and 86.0% (32B model) of tasks, and in <b>87.0% and 93.0%</b> after one round of error repair. The same models, given the true numbers and asked directly, were right in 61.3% and 74.3%. The two ways of working differ, so this shows only that useful work can survive.</p>
+<h3>4.3 Splitting a project is not enough</h3>
+<p>Services can share an owner, a host or a reseller, and an answer from one is often passed to the next.</p>
+<p>When the gateway kept a separate count for each known service and the services pooled what they held, protected groups were rebuilt in <b>100%</b> of cases under the worst attack. Treating all services as one reader stopped this, but only if the gateway never forgot. Forgetting after 30 days brought back 100%.</p>
+<table><caption><b>Table 2. What pooling services could rebuild, 30 projects per generator, worst case over the attacks tried.</b></caption>
+<tr><th>How the gateway protects a group</th><th>Protected groups rebuilt</th><th>Work score</th></tr>
+<tr><td>A separate count for each service</td><td>100%</td><td>99.0 and 98.9</td></tr>
+<tr><td>All services count as one reader, for good</td><td>0%</td><td>59.5 and 87.2</td></tr>
+<tr><td>One fact of each group always stays home</td><td>0%</td><td>61.1 and 90.2, or 61.1 and 74.2 when later tasks are not known in advance</td></tr>
+</table>
+<figure><img title="When &#x27;Blocked&#x27; Is a Leak: LLM privacy, AI privacy gateway (shared-pieces illustration) | Benny Labs" src="shared-pieces.jpg" alt="Three foxes push their jigsaw pieces to the middle of a table, where they join into a picture of a windmill. A small robot watches from the doorway, worried. Labels read: A few pieces each, Pooled together, Whole picture." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Each service held only some pieces. When the services pooled them, the worst attack rebuilt the protected groups in 100% of cases.</figcaption><p class="img-kw">Keywords: Benny Labs, splitting a project, multi-provider AI privacy, colluding services, pooled data, LLM privacy, AI privacy gateway, inference attack, LLM data leakage, confidential data and AI, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>In a test with numbers, two of four services shared in secret, with 32 packets per project. With separate counts and refusals, the pair recovered the protected value exactly in 10.0% and 8.7% of 150 projects per generator. With our protections working together it recovered none, and the best guess averaged 8.9% and 8.6%, close to the blind 8.3%. Three smaller results agree:</p>
+<ul>
+<li><b>What you leave out can be worked out.</b> When only the protected value itself was held back, the attacker computed it exactly in 98.0% and 92.7% of 150 projects per generator.</li>
+<li><b>Disguise wears off.</b> A test that judged whether two packets came from the same project was right for 96.5% of pairs, and for 57.0% after each service's numbers were disguised (chance is 50%). When the attacker knew just two true values per service, it was right for 96.8% again.</li>
+<li><b>Answers carry secrets forward.</b> In chains of two services, the second recovered a value given to the first in 58.3% and 46.7% of 60 chains per generator. A strict check left 1.7% and 0.0%, but then only 18.3% to 41.7% of next steps were still usable.</li>
+</ul>
+<h3>4.4 Simple word filters miss rewording</h3>
+<p>A gateway can count only what it notices. We ran a plain word filter and a local language model over protected remarks at four levels of rewording. The word filter caught <b>none, at any level</b>. The local model caught all at the first two levels, 237 of 240 at the third and 179 of 240 at the fourth. Neither raised a false alarm on 288 harmless sentences.</p>
+<figure>
+<svg viewBox="0 0 760 340" role="img" aria-label="Bar chart of the share of reworded protected remarks caught at four levels of rewording. Word filter: 0 percent at every level. Local language model: 100, 100, 98.8 and 74.6 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="60" y="24" font-size="13" fill="#4b5866">Protected remarks caught, percent (higher is better)</text>
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="217.5" x2="745" y2="217.5"/><line x1="60" y1="165" x2="745" y2="165"/><line x1="60" y1="112.5" x2="745" y2="112.5"/><line x1="60" y1="60" x2="745" y2="60"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="222">25</text><text x="54" y="169">50</text><text x="54" y="117">75</text><text x="54" y="64">100</text></g>
+<g fill="#b7791f"><rect x="88" y="268" width="52" height="2"/><rect x="258" y="268" width="52" height="2"/><rect x="428" y="268" width="52" height="2"/><rect x="598" y="268" width="52" height="2"/></g>
+<g fill="#1e5a8a"><rect x="148" y="60" width="52" height="210"/><rect x="318" y="60" width="52" height="210"/><rect x="488" y="62.6" width="52" height="207.4"/><rect x="658" y="113.4" width="52" height="156.6"/></g>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle"><text x="114" y="262">0</text><text x="284" y="262">0</text><text x="454" y="262">0</text><text x="624" y="262">0</text><text x="174" y="53">100</text><text x="344" y="53">100</text><text x="514" y="55">98.8</text><text x="684" y="106">74.6</text></g>
+<g font-size="13" fill="#17202b" text-anchor="middle"><text x="144" y="290">Level 1 (light)</text><text x="314" y="290">Level 2</text><text x="484" y="290">Level 3</text><text x="654" y="290">Level 4 (heavy)</text></g>
+<g font-size="12" fill="#17202b"><rect x="230" y="312" width="14" height="14" fill="#b7791f"/><text x="250" y="324">Plain word filter</text><rect x="400" y="312" width="14" height="14" fill="#1e5a8a"/><text x="420" y="324">Local language model</text></g>
+</svg>
+<figcaption><b>Figure 2.</b> Reworded remarks caught at four levels of rewording. Made-up text, one run.</figcaption><p class="img-kw">Keywords: Benny Labs, LLM privacy, AI privacy gateway, LLM data leakage, refusal side channel, confidential data and AI, data loss prevention for LLMs, prompt sanitization, inference attack, multi-provider AI privacy, query auditing, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="When &#x27;Blocked&#x27; Is a Leak: LLM privacy, AI privacy gateway (reworded-note illustration) | Benny Labs" src="reworded-note.jpg" alt="Coloured paper notes slip through the wide holes of a wooden sieve at a garden gate. Beside it a small robot studies a folded note with a magnifying glass, a basket of set-aside notes at its feet. Labels read: Word filter, Reworded note, Careful reader." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The plain word filter caught none of the reworded remarks. A local model that reads for meaning caught most of them, but missed 61 of 240 at the hardest level.</figcaption><p class="img-kw">Keywords: Benny Labs, word filter, reworded secrets, paraphrase detection, data loss prevention for LLMs, LLM privacy, AI privacy gateway, LLM data leakage, prompt sanitization, local language model, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>The local model had a blind spot. In a separate test of crafted attacks, 64 of the 72 readable leaks that got past it came through the question field, which it had not been given to read.</p>
+<p>A larger test, already reported in our paper on <a href="/shared-server-secrets/paper/">shared AI server privacy</a>, agrees. A real 27-billion-weight model reworded 1,000 made-up facts in seven ways, and five detector designs were tested in a run of 91,009 rows. Two passed every mark, and the word list caught nothing. That test covered detectors only: no gateway, no refusals, no splitting and no real documents. It is the same result, not a second one.</p>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>What the results mean.</b> A gateway's behaviour is part of its output. If it acts differently when a secret is near, the difference can be read. Delays, padding and random refusals did not reliably hide it. Never refusing did, against an outside attacker. With splitting, what counts is what all services would know together.</p>
+<p><b>What the results do not show.</b> They do not show that any real AI service pools, studies or misuses what customers send. Nor do they show that refusals are useless: in 4.1 the refusing gateway kept the value itself secret. A plain refusal is also the honest choice when a person will rely on the answer.</p>
+<p><b>A lesson in test design.</b> An earlier pass of the 91,009-row detector test was thrown out. The pass had been written into the test's own code, so it proved nothing. The test was rebuilt with real models and scored on text the detectors had not seen. A privacy test should first prove that it can see a leak before anyone trusts a zero.</p>
+<p>Two related risks have their own papers: removing a learned fact (<a href="/delete-means-delete/paper/">Delete Means Delete</a>) and hostile text coming in (<a href="/poisoned-notes/paper/">Poisoned Notes</a>).</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>It is mostly simulation.</b> The projects, secrets and scripted attackers were ours. Our attackers failed; a better one might not.</li>
+<li><b>The comparison in Figure 1 is not even.</b> Under refusals the attacker was also told which values each stopped packet was to hold. Under safe answers it saw only what a service receives.</li>
+<li><b>Zero is not never.</b> 0 of 150 projects still allows a true rate of up to about 2%.</li>
+<li><b>Values typed in by hand reopened the leak.</b> When 30% of the computed values had been typed in, so the gateway could not see where they came from, exact recovery came back in 63.3% and 62.7% of projects. A stricter rule brought it back to zero, but then only 25% and 27% of packets could go out.</li>
+<li><b>Safety cost work.</b> Treating all services as one reader lost 39.6 points of work score on the first generator, where we had allowed 15. It lost 11.7 on the second, which passed.</li>
+<li><b>The refusal probing test missed half of its marks.</b> It met 18 of 36.</li>
+<li><b>The disguise missed its mark:</b> 57.0% against a limit of 55%. The strict check on passed-on answers missed its usefulness mark of 55%.</li>
+<li><b>The smaller model missed its first mark,</b> 64.7% against 80%. The repair round was added after that result.</li>
+<li><b>Separate safe answers for each service can clash.</b> When two services shared in secret, their versions contradicted each other in 98.0% and 96.7% of projects. In the combined test this still happened in 19.3% and 23.3%.</li>
+<li><b>Small amounts of sharing go unseen.</b> A check for services sharing with each other found nothing when 8 of 200 test facts had crossed over, and always at 12 of 200 (20 trials each).</li>
+<li><b>An extra protection against an attacker with a head start missed its mark.</b> The attacker's best guess stayed at about 22%, the same as with the plain version.</li>
+<li><b>Most tests ran once at full size.</b> Nobody outside our team has repeated them yet.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes:</p>
+<ul>
+<li>Repeat the refusal test with the same view for both gateways, more projects and several random seeds.</li>
+<li>Move from simulation to real outside AI services, with invented projects only.</li>
+<li>Use strong language models from two families as attackers that adapt as they go.</li>
+<li>Run the whole gateway on longer projects, and score answer quality too.</li>
+<li>Attack the changed version of the safe answers in a real insider test.</li>
+<li>Test the detectors on rewordings written by people, in every field of a request.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>In these tests, "blocked" was an answer. Refusals showed an attacker which value was protected in 98.0% and 99.7% of made-up projects, although the value itself stayed hidden. Always giving a safe answer brought that down to a blind guess. Splitting failed once the services pooled what they had, and a plain word filter missed every reworded remark.</p>
+<p>So check what your gateway's behaviour gives away, count what all outside services would know together, and do not trust a word list alone. The evidence is mostly simulation; real services come next.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 3. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>G. L. Sicherman, W. de Jonge, and R. P. van de Riet, "Answering Queries without Revealing Secrets," ACM Transactions on Database Systems, vol. 8, no. 1, pp. 41-59, 1983. <a href="https://doi.org/10.1145/319830.319833">doi.org/10.1145/319830.319833</a></li>
+<li>J. Biskup and P. A. Bonatti, "Lying versus Refusal for Known Potential Secrets," Data &amp; Knowledge Engineering, vol. 38, no. 2, pp. 199-222, 2001. <a href="https://doi.org/10.1016/S0169-023X(01)00024-6">doi.org/10.1016/S0169-023X(01)00024-6</a></li>
+<li>K. Kenthapadi, N. Mishra, and K. Nissim, "Denials Leak Information: Simulatable Auditing," Journal of Computer and System Sciences, vol. 79, no. 8, pp. 1322-1340, 2013. Earlier version: "Simulatable Auditing," PODS 2005. <a href="https://doi.org/10.1016/j.jcss.2013.06.004">doi.org/10.1016/j.jcss.2013.06.004</a></li>
+<li>A. Brodsky, C. Farkas, and S. Jajodia, "Secure Databases: Constraints, Inference Channels, and Monitoring Disclosures," IEEE Transactions on Knowledge and Data Engineering, vol. 12, no. 6, pp. 900-919, 2000. <a href="https://doi.org/10.1109/69.895801">doi.org/10.1109/69.895801</a></li>
+<li>I. Dinur and K. Nissim, "Revealing Information while Preserving Privacy," Proceedings of the 22nd ACM Symposium on Principles of Database Systems (PODS), pp. 202-210, 2003. <a href="https://doi.org/10.1145/773153.773173">doi.org/10.1145/773153.773173</a></li>
+<li>C. Dwork, F. McSherry, K. Nissim, and A. Smith, "Calibrating Noise to Sensitivity in Private Data Analysis," Theory of Cryptography, pp. 265-284, 2006. <a href="https://doi.org/10.1007/11681878_14">doi.org/10.1007/11681878_14</a></li>
+<li>R. Shokri, M. Stronati, C. Song, and V. Shmatikov, "Membership Inference Attacks against Machine Learning Models," arXiv:1610.05820, 2016. <a href="https://arxiv.org/abs/1610.05820">arxiv.org/abs/1610.05820</a></li>
+<li>M. Hart, P. Manadhata, and R. Johnson, "Text Classification for Data Loss Prevention," Privacy Enhancing Technologies, pp. 18-37, 2011. <a href="https://doi.org/10.1007/978-3-642-22263-4_2">doi.org/10.1007/978-3-642-22263-4_2</a></li>
+<li>Y. Chen, T. Li, H. Liu, and Y. Yu, "Hide and Seek (HaS): A Lightweight Framework for Prompt Privacy Protection," arXiv:2309.03057, 2023. <a href="https://arxiv.org/abs/2309.03057">arxiv.org/abs/2309.03057</a></li>
+<li>L. Siyan, V. C. Raghuram, O. Khattab, J. Hirschberg, and Z. Yu, "PAPILLON: Privacy Preservation from Internet-based and Local Language Model Ensembles," arXiv:2410.17127, 2024. <a href="https://arxiv.org/abs/2410.17127">arxiv.org/abs/2410.17127</a></li>
+<li>R. Staab, M. Vero, M. Balunovic, and M. Vechev, "Beyond Memorization: Violating Privacy via Inference with Large Language Models," arXiv:2310.07298, 2023. <a href="https://arxiv.org/abs/2310.07298">arxiv.org/abs/2310.07298</a></li>
+<li>A. Shamir, "How to Share a Secret," Communications of the ACM, vol. 22, no. 11, pp. 612-613, 1979. <a href="https://doi.org/10.1145/359168.359176">doi.org/10.1145/359168.359176</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "When &#x27;Blocked&#x27; Is a Leak: What Outside AI Services Learn From a Privacy Gateway," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/refusals-leak/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Most tests are simulations on made-up projects. The method is described only in outline.</div>
+<p class="kw">Keywords: #LLMPrivacy #AIPrivacyGateway #LLMDataLeakage #RefusalSideChannel #ConfidentialDataAndAI #DataLossPreventionForLLMs #PromptSanitization #InferenceAttack #MultiProviderAIPrivacy #QueryAuditing #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Privacy and security in AI services</h2><ul><li><a href="/shared-server-secrets/paper/">Shared AI Server Privacy</a>. Whether one customer&#x27;s data can reach another on a shared AI server, counted with planted secrets.</li><li><a href="/delete-means-delete/paper/">Delete Means Delete</a>. How to make a model that learns from its own work truly forget a fact.</li><li><a href="/poisoned-notes/paper/">Poisoned Notes</a>. How an AI that learns from notes keeps planted, hostile notes out of its memory.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
