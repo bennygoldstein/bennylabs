@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer Skipping in LLMs: Which Words Must Not Be Skimmed</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Layer Skipping in LLMs: Which Words Must Not Be Skimmed">
+<meta property="og:description" content="Layer skipping cut a 27B model&#x27;s sums from 79.3% to 67.0%. Reading the question and number context in full brought them back to 78.9%. Limits included.">
+<meta property="og:url" content="https://bennylabs.org/do-not-skim/paper/">
+<meta property="og:image" content="https://bennylabs.org/do-not-skim/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot reads a long paper scroll, sliding past faint grey lines and holding a magnifying glass over a few glowing ones. The scroll runs off the edge of the desk. Labels read: Skimmed words, Key words, Long prompt.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Layer Skipping in LLMs: Which Words Must Not Be Skimmed">
+<meta name="twitter:description" content="Layer skipping cut a 27B model&#x27;s sums from 79.3% to 67.0%. Reading the question and number context in full brought them back to 78.9%. Limits included.">
+<meta name="twitter:image" content="https://bennylabs.org/do-not-skim/paper/hero.jpg">
+<meta name="description" content="Layer skipping cut a 27B model&#x27;s sums from 79.3% to 67.0%. Reading the question and number context in full brought them back to 78.9%. Limits included.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Do Not Skim: Which Words Break the Answer When a Language Model Skips Layers">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/do-not-skim/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Do Not Skim: Which Words Break the Answer When a Language Model Skips Layers", "name": "Do Not Skim: Which Words Break the Answer When a Language Model Skips Layers", "description": "Layer skipping cut a 27B model's sums from 79.3% to 67.0%. Reading the question and number context in full brought them back to 78.9%. Limits included.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/do-not-skim/paper/", "mainEntityOfPage": "https://bennylabs.org/do-not-skim/paper/", "image": "https://bennylabs.org/do-not-skim/paper/hero.jpg", "keywords": ["layer skipping LLM", "early exit LLM", "adaptive computation LLM", "faster LLM inference", "LLM prefill speedup", "long prompt inference", "LLM negation", "LLM arithmetic accuracy", "MMLU accuracy", "Qwen3.8-27B", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Layer skipping"}, {"@type": "Thing", "name": "Early exit"}, {"@type": "Thing", "name": "Faster LLM inference"}, {"@type": "Thing", "name": "LLM accuracy testing"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/do-not-skim/paper/hero.jpg", "name": "Do Not Skim: layer skipping LLM, early exit LLM (hero illustration) | Benny Labs", "description": "A small robot reads a long paper scroll, sliding past faint grey lines and holding a magnifying glass over a few glowing ones. The scroll runs off the edge of the desk. Labels read: Skimmed words, Key words, Long prompt.", "caption": "A small robot reads a long paper scroll, sliding past faint grey lines and holding a magnifying glass over a few glowing ones. The scroll runs off the edge of the desk. Labels read: Skimmed words, Key words, Long prompt.", "keywords": "layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/do-not-skim/paper/broken-sum.jpg", "name": "Do Not Skim: layer skipping LLM, early exit LLM (broken-sum illustration) | Benny Labs", "description": "A small robot holds two jars of marbles and looks puzzled because the paper tags on them have faded to blank. A counting frame stands unused between the jars. Labels read: Clear numbers, Faded meaning, Puzzled reader.", "caption": "A small robot holds two jars of marbles and looks puzzled because the paper tags on them have faded to blank. A counting frame stands unused between the jars. Labels read: Clear numbers, Faded meaning, Puzzled reader.", "keywords": "layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/do-not-skim/paper/whole-question.jpg", "name": "Do Not Skim: layer skipping LLM, early exit LLM (whole-question illustration) | Benny Labs", "description": "A small robot holds up a lamp that lights a long blank banner and all four wooden doors beneath it evenly. No door is left in the dark. Labels read: Whole question, Every option, Full light.", "caption": "A small robot holds up a lamp that lights a long blank banner and all four wooden doors beneath it evenly. No door is left in the dark. Labels read: Whole question, Every option, Full light.", "keywords": "layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/do-not-skim/paper/price.jpg", "name": "Do Not Skim: layer skipping LLM, early exit LLM (price illustration) | Benny Labs", "description": "A small robot adds an open book to one side of a balance scale and watches it tip against a small hourglass on the other side. The stack of open books is neat and growing. Labels read: Read in full, Time saved, Fair trade.", "caption": "A small robot adds an open book to one side of a balance scale and watches it tip against a small hourglass on the other side. The stack of open books is neat and growing. Labels read: Read in full, Time saved, Fair trade.", "keywords": "layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Faster LLM inference and serving</div>
+<main>
+<figure class="hero"><img title="Do Not Skim: layer skipping LLM, early exit LLM (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot reads a long paper scroll, sliding past faint grey lines and holding a magnifying glass over a few glowing ones. The scroll runs off the edge of the desk. Labels read: Skimmed words, Key words, Long prompt." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, layer skipping, early exit LLM, adaptive computation, long prompt, which words matter, faster LLM inference, prompt reading, Qwen3.8-27B, efficient AI, AI efficiency benchmarks, LLM accuracy, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Faster LLM inference and serving</div>
+<h1>Do Not Skim: Which Words Break the Answer When a Language Model Skips Layers</h1>
+<p class="sub">What a 27-billion-weight model lost when it skimmed its prompt, what came back when the question and the numbers were read in full, and what did not</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured October 28 to 31, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">faster LLM inference</a>, <a href="/dynamic-beads/paper/">Dynamic Beads</a>, <a href="/guides/reduce-llm-token-usage/">reducing LLM token usage</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A language model can read a long prompt with less work if ordinary words stop at an early layer and only some words go all the way. This paper asks which words cannot be treated that way. We ran Qwen3.8-27B with per-token layer skipping, found where the answers broke, protected more words, and measured again.</p>
+<p>The first rule skimmed words by how common they are and already kept numbers and negations at full depth. It looked safe: 60 of 60 negation questions and 18 of 18 hidden facts were right. But on 440 sums over a document it scored <b>67.0%</b> against the original model's 79.3%, and on 570 multiple-choice questions 70.5% against 84.6%. Protecting the question, and the words that give each number its meaning, brought the sums back to <b>78.9%</b> and multiple choice to 81.4%. Keeping the whole multiple-choice question and all its options at full depth brought that test to <b>85.4%</b>, level with the original.</p>
+<p>Protection has a price. The reading work on general text rose from 63.9% of the full amount to 70.5%, and on short multiple-choice prompts to 96.5%, where little is left to save. Some jobs were not rescued: chats about a long document, names that look alike, and arithmetic on a second model family. In a real serving engine, reading time on realistic prompts was only level with the original model.</p>
+<p>Every number here was tested and measured by Benny Labs in October 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. What did not hold up, and limits</a></li>
+<li><a href="#s5">5. Related work</a></li>
+<li><a href="#s6">6. What comes next</a></li>
+<li><a href="#s7">7. Conclusion</a></li>
+<li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>People skim. We slide over "the" and slow down at "not", at a price, and at the question we were asked. A language model does not skim. It sends every word of a prompt through every one of its layers, and on a long document that reading is a large part of the wait.</p>
+<p>Layer skipping lets a model skim. Ordinary words stop at an early layer, and other words go all the way. Our <a href="/dynamic-beads/paper/">Dynamic Beads paper</a> describes the idea and reports the speed of reading on a research test bench. This paper is about the words that must not be skimmed: what happens to the answers when they are, and how much comes back when they are read in full.</p>
+<p>The short version: protecting only the obvious words is not enough. This paper makes three contributions:</p>
+<ul>
+<li>A round-by-round record of which answers broke under layer skipping on a 27-billion-weight model, and which protections brought them back.</li>
+<li>The price of each protection, in reading work that is no longer saved.</li>
+<li>A plain list of what protection did not fix.</li>
+</ul>
+
+<h2 id="s2">2. The test</h2>
+<p><b>Model.</b> Qwen3.8-27B, an open model with 64 layers. "The original" always means the same model reading every word through every layer, with nothing added. The skimming versions had a short tune-up, a small set of extra weights trained so that the skimming model copies the original.</p>
+<p><b>Reading work.</b> We count one unit each time one word piece passes through one layer. Full reading is 100%. A figure of 70% means 30% of those steps were never done. This is work, not seconds.</p>
+<p><b>The tasks.</b></p>
+<ul>
+<li><b>Sums from a document:</b> 440 short arithmetic problems in nine families, with the facts placed inside a text of about 1,800 tokens on average.</li>
+<li><b>MMLU [1]:</b> 570 multiple-choice questions, 10 from each of 57 subjects, with no worked examples. The answer is the option letter the model scores highest.</li>
+<li><b>GSM8K [2]:</b> 500 grade-school maths problems, with four worked examples in the prompt. The model had to give the answer directly, with no written working. This makes every score much lower than usual.</li>
+<li><b>Conditions:</b> 300 yes-or-no questions that turn on a "not", an exception, who is who, or which number is larger.</li>
+<li><b>General text:</b> how often the skimming model picks the same next token as the original.</li>
+</ul>
+<p><b>What counts as right.</b> The sums were scored digit by digit: the model was shown the prompt and the correct digits so far, and each next digit had to be its first choice. That is easier than writing a full answer alone. GSM8K answers were written freely by the model. The test sets were fixed before the main run.</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 Round one: the first rule looked safe</h3>
+<p>The first rule set each word's depth by how common it is. It also kept three things at full depth from the start: numbers, negations, and the very last token of the prompt. With the tune-up, it picked the same next token as the original 93.5% of the time on held-out web text, using 63.9% of the reading work. It found 18 of 18 codes hidden in long documents and answered 60 of 60 questions that hinged on "not", the same as the original.</p>
+<p>Finding a negation is harder than it sounds. In a count over 5.7 million tokens of web text, using the vocabulary of a smaller Qwen model, <b>17% of the 29,882 negations had no single token that was a negation by itself</b>. They showed up only when the pieces were joined back into a word. Rare words have the mirror problem: of the rare words that were split, 11.3% were written entirely in very common pieces. This protection is cheap. In that count, protecting negations and numbers added only 1.6 points of reading work, from 62.5% to 64.1%.</p>
+<h3>3.2 What broke: sums and multiple choice</h3>
+<p>Then we asked the model to add two numbers found in a document. On 40 such problems the original got 26 right. The skimming model got 5 before its tune-up and 13 after. The digits themselves had been read in full, so reading the digits was not enough.</p>
+<p>A larger test confirmed it. On 440 sums, the first rule scored 67.0% against 79.3% for the original. On MMLU it scored 70.5% against 84.6%, a loss of 14.1 points. A hidden code can be copied from one place. A sum needs to know what each number counts and what the question wants done with it.</p>
+<figure><img title="Do Not Skim: layer skipping LLM, early exit LLM (broken-sum illustration) | Benny Labs" src="broken-sum.jpg" alt="A small robot holds two jars of marbles and looks puzzled because the paper tags on them have faded to blank. A counting frame stands unused between the jars. Labels read: Clear numbers, Faded meaning, Puzzled reader." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The numbers were read in full, but the words that say what they mean were skimmed. The first rule got 13 of 40 sums right, where the original got 26.</figcaption><p class="img-kw">Keywords: Benny Labs, layer skipping, LLM arithmetic, sums from a document, numbers in context, early exit LLM, accuracy loss, long prompt, Qwen3.8-27B, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>3.3 Round two: protect the question and the meaning around the numbers</h3>
+<p>One version made a narrow fix: protect more of the words around each number and nothing else. It barely moved the score: 300 of 440, against 295. Another version added the question at the end of the prompt, together with some supporting protections that are not described here. That brought the sums to <b>347 of 440 (78.9%)</b>, against 349 for the original. On the 40 earlier sums the score went from 13 to 28, where the original got 27 in the same run.</p>
+<table><caption><b>Table 1. What came back with the first set of protections. Same model and same tune-up in both skimming columns.</b></caption>
+<tr><th>Test</th><th>Questions</th><th>First rule</th><th>With protections</th><th>Original</th></tr>
+<tr><td>Sums from a document, all families</td><td>440</td><td>295 (67.0%)</td><td>347 (78.9%)</td><td>349 (79.3%)</td></tr>
+<tr><td>The 40 earlier sums, part of the 440</td><td>40</td><td>13</td><td>28</td><td>27</td></tr>
+<tr><td>MMLU multiple choice</td><td>570</td><td>70.5%</td><td>81.4%</td><td>84.6%</td></tr>
+<tr><td>Conditions (not, except, who, larger)</td><td>300</td><td>293</td><td>297</td><td>297</td></tr>
+<tr><td>GSM8K</td><td>500</td><td>no figure</td><td>44.0%</td><td>43.6%</td></tr>
+<tr><td>Same next token, four kinds of text</td><td>512 passages</td><td>91.2%</td><td>92.0%</td><td>100% by definition</td></tr>
+</table>
+<p>The gains were uneven. "Leaving some out" problems, such as counting what remains after some are returned, fell from 22 right to 7 under the first rule and came back only to 18. In the paired count against the original, the protected model lost 10 sums and gained 8.</p>
+<table><caption><b>Table 2. Sums right by family, out of 50 each.</b></caption>
+<tr><th>Family</th><th>Original</th><th>First rule</th><th>With protections</th></tr>
+<tr><td>Leaving some out</td><td>22</td><td>7</td><td>18</td></tr>
+<tr><td>Percentages</td><td>35</td><td>23</td><td>33</td></tr>
+<tr><td>Reading a table</td><td>47</td><td>42</td><td>48</td></tr>
+<tr><td>Adding two numbers</td><td>49</td><td>46</td><td>49</td></tr>
+<tr><td>Amount of change</td><td>38</td><td>36</td><td>40</td></tr>
+<tr><td>Facts far apart</td><td>46</td><td>44</td><td>46</td></tr>
+<tr><td>Rates</td><td>35</td><td>34</td><td>35</td></tr>
+<tr><td>Which is larger</td><td>50</td><td>50</td><td>50</td></tr>
+</table>
+<h3>3.4 Round three: the whole multiple-choice question</h3>
+<p>Multiple choice was still 3.2 points short. The likely reason was simple: the protected part covered the end of the prompt, and in a multiple-choice prompt the end is often just the last option. The model could be reading option D with care while skimming the question and the other options.</p>
+<p>When the protection was widened to the whole question and every option, MMLU rose from 81.4% to <b>85.4%</b> (487 of 570). On the same questions that is a gain of 4.0 points, with a 95% range of 2.1 to 6.1. The original scored 84.6%. We call that level, not better, because that gap was not tested by itself. After a second tune-up the gain repeated: 84.7% against 81.8%, a paired gain of 3.0 points (1.1 to 5.1).</p>
+<p>There is a catch. These prompts are short, so the question is most of the prompt. In 496 of the 570, the question and every option were read in full, and the reading work rose from 81.7% to 96.5%. The model had almost stopped skimming.</p>
+<figure>
+<svg viewBox="0 0 760 350" role="img" aria-label="Bar chart of percent right for the first rule, the protected reading and the original model. Sums from a document, 440 problems: 67.0, 78.9 and 79.3. MMLU multiple choice, 570 questions: 70.5, 85.4 and 84.6. GSM8K after the second tune-up, 500 problems: 37.2, 46.4 and 43.6." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="218" x2="745" y2="218"/><line x1="60" y1="165" x2="745" y2="165"/><line x1="60" y1="112" x2="745" y2="112"/><line x1="60" y1="60" x2="745" y2="60"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274">0</text><text x="54" y="222">25</text><text x="54" y="169">50</text><text x="54" y="116">75</text><text x="54" y="64">100</text></g>
+<rect x="85" y="129.3" width="54" height="140.7" fill="#8fb3d1"/>
+<rect x="147" y="104.3" width="54" height="165.7" fill="#1e5a8a"/>
+<rect x="209" y="103.5" width="54" height="166.5" fill="#b7791f"/>
+<rect x="310" y="121.9" width="54" height="148.1" fill="#8fb3d1"/>
+<rect x="372" y="90.7" width="54" height="179.3" fill="#1e5a8a"/>
+<rect x="434" y="92.3" width="54" height="177.7" fill="#b7791f"/>
+<rect x="535" y="191.9" width="54" height="78.1" fill="#8fb3d1"/>
+<rect x="597" y="172.6" width="54" height="97.4" fill="#1e5a8a"/>
+<rect x="659" y="178.4" width="54" height="91.6" fill="#b7791f"/>
+<g font-size="14" font-weight="700" fill="#17202b" text-anchor="middle"><text x="112" y="123.3">67.0</text><text x="174" y="98.3">78.9</text><text x="236" y="97.5">79.3</text><text x="337" y="115.9">70.5</text><text x="399" y="84.7">85.4</text><text x="461" y="86.3">84.6</text><text x="562" y="185.9">37.2</text><text x="624" y="166.6">46.4</text><text x="686" y="172.4">43.6</text></g>
+<g font-size="13" fill="#4b5866" text-anchor="middle"><text x="174" y="289" fill="#17202b">Sums from a document</text><text x="174" y="305">440 problems</text><text x="399" y="289" fill="#17202b">Multiple choice (MMLU)</text><text x="399" y="305">570 questions</text><text x="624" y="289" fill="#17202b">GSM8K, after tune-up</text><text x="624" y="305">500 problems</text></g>
+<g font-size="12" fill="#17202b"><rect x="85" y="324" width="14" height="14" fill="#8fb3d1"/><text x="105" y="336">First skimming rule</text><rect x="290" y="324" width="14" height="14" fill="#1e5a8a"/><text x="310" y="336">With protections</text><rect x="480" y="324" width="14" height="14" fill="#b7791f"/><text x="500" y="336">Original model, full reading</text></g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Percent right (higher is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> What the first rule lost and what the protections brought back on Qwen3.8-27B. The multiple-choice bar is the version that protects the whole question. The original model was never tuned.</figcaption><p class="img-kw">Keywords: Benny Labs, layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="Do Not Skim: layer skipping LLM, early exit LLM (whole-question illustration) | Benny Labs" src="whole-question.jpg" alt="A small robot holds up a lamp that lights a long blank banner and all four wooden doors beneath it evenly. No door is left in the dark. Labels read: Whole question, Every option, Full light." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Lighting up the whole question and every option, not only the last one, brought multiple choice from 81.4% to 85.4%.</figcaption><p class="img-kw">Keywords: Benny Labs, multiple choice, MMLU accuracy, layer skipping, whole question, answer options, early exit LLM, adaptive computation, Qwen3.8-27B, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>3.5 Round four: a second tune-up</h3>
+<p>We then trained the extra weights again with the protections switched on. The fair test is GSM8K, which was never used in training. The protected model scored <b>46.4%</b> of 500, against 43.6% for the original. With the same new weights, the first rule scored only 37.2%. That is a gap of 9.2 points, though these weights were trained for the protected version, and the tuned model ended slightly above the original. No 95% range was computed for GSM8K, and 2.8 points is 14 problems out of 500.</p>
+<p>On the conditions, the protected model with the new weights answered 299 of 300 and the original 297. With the same weights and only the first rule, the score fell to 277.</p>
+<h3>3.6 Round five: can the protection be smaller?</h3>
+<p>Next we tried a smaller, more selective version of the supporting protections. On the 300 conditions, the score stayed at 298 while the reading work fell from 74.6% to 71.6%. On the sums, the work fell further, from 74.7% to 65.7%, but the score went from 347 to 341 (a change of -1.4 points, 95% range -3.2 to +0.5). The drop may be noise, but we did not adopt it as the default.</p>
+
+<h3>3.7 The price of not skimming</h3>
+<p>Every protection gives back some of the saving. On held-out web text, the reading work rose from 63.9% to 70.5% of the full amount. Figure 2 shows the other tests.</p>
+<figure>
+<svg viewBox="0 0 760 320" role="img" aria-label="Bar chart of the share of full reading work still done. Web text with the first rule 63.9 percent. With protections: web text 70.5, conditions 74.6, sums 74.7, four kinds of text 76.8, MMLU with the first protections 81.7, GSM8K 94.9, MMLU with the whole question protected 96.5 percent. Full reading is 100 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="675" y1="36" x2="675" y2="286" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="215" y1="36" x2="215" y2="286" stroke="#17202b" stroke-width="1.5"/>
+<rect x="215" y="44" width="293.9" height="20" fill="#8fb3d1"/><text x="207" y="59" font-size="13" fill="#4b5866" text-anchor="end">Web text, first rule</text><text x="500.9" y="59" font-size="13" font-weight="700" fill="#17202b" text-anchor="end">63.9%</text>
+<rect x="215" y="74" width="324.3" height="20" fill="#1e5a8a"/><text x="207" y="89" font-size="13" fill="#4b5866" text-anchor="end">Web text</text><text x="531.3" y="89" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">70.5%</text>
+<rect x="215" y="104" width="343.2" height="20" fill="#1e5a8a"/><text x="207" y="119" font-size="13" fill="#4b5866" text-anchor="end">Conditions, 300 questions</text><text x="550.2" y="119" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">74.6%</text>
+<rect x="215" y="134" width="343.6" height="20" fill="#1e5a8a"/><text x="207" y="149" font-size="13" fill="#4b5866" text-anchor="end">Sums, 440 problems</text><text x="550.6" y="149" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">74.7%</text>
+<rect x="215" y="164" width="353.3" height="20" fill="#1e5a8a"/><text x="207" y="179" font-size="13" fill="#4b5866" text-anchor="end">Four kinds of text</text><text x="560.3" y="179" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">76.8%</text>
+<rect x="215" y="194" width="375.8" height="20" fill="#1e5a8a"/><text x="207" y="209" font-size="13" fill="#4b5866" text-anchor="end">MMLU, first protections</text><text x="582.8" y="209" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">81.7%</text>
+<rect x="215" y="224" width="436.5" height="20" fill="#1e5a8a"/><text x="207" y="239" font-size="13" fill="#4b5866" text-anchor="end">GSM8K, 500 problems</text><text x="643.5" y="239" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">94.9%</text>
+<rect x="215" y="254" width="443.9" height="20" fill="#1e5a8a"/><text x="207" y="269" font-size="13" fill="#4b5866" text-anchor="end">MMLU, whole question</text><text x="650.9" y="269" font-size="13" font-weight="700" fill="#ffffff" text-anchor="end">96.5%</text>
+<text x="675" y="306" font-size="12" fill="#b7791f" text-anchor="middle">full reading = 100%</text>
+<text x="20" y="24" font-size="13" fill="#4b5866">Share of the full reading work still done (lower means more saved)</text>
+</svg>
+<figcaption><b>Figure 2.</b> The price of protection. The light bar is the first rule; dark bars are with protections.</figcaption><p class="img-kw">Keywords: Benny Labs, layer skipping LLM, early exit LLM, adaptive computation LLM, faster LLM inference, LLM prefill speedup, long prompt inference, LLM negation, LLM arithmetic accuracy, MMLU accuracy, Qwen3.8-27B, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>This changes how the scores should be read. The sums are the best evidence in this paper: back at the original's level with a quarter of the reading work still skipped. The multiple-choice and GSM8K scores show that nothing was lost, but there the model was hardly skimming. Prompts like those are better read in full. Below roughly 1,500 tokens, skimming was slower than plain reading in any case.</p>
+<figure><img title="Do Not Skim: layer skipping LLM, early exit LLM (price illustration) | Benny Labs" src="price.jpg" alt="A small robot adds an open book to one side of a balance scale and watches it tip against a small hourglass on the other side. The stack of open books is neat and growing. Labels read: Read in full, Time saved, Fair trade." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Every protected word is a word read in full. Reading work on web text rose from 63.9% to 70.5% of the full amount.</figcaption><p class="img-kw">Keywords: Benny Labs, layer skipping cost, reading work, protected words, accuracy versus speed, early exit LLM, prefill, long prompt, Qwen3.8-27B, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s4">4. What did not hold up, and limits</h2>
+<ul>
+<li><b>The biggest number is not a general result.</b> After the second tune-up the protected model got 327 of 334 held-back sums right, against 264 for the original. But the tune-up had trained on 106 sums from the same families. Even the first rule reached 311 with those weights. Before that tune-up, the protected model got 262 of the 334 against 264 (-0.6 points, 95% range -3.0 to +1.8), which missed the pass mark we had set.</li>
+<li><b>The sums were scored digit by digit</b>, with the correct digits so far supplied, not from complete written answers.</li>
+<li><b>We cannot say how much each protection adds.</b> The question and the supporting protections were added together. The widened multiple-choice protection was also tested in a build with two other changes.</li>
+<li><b>One key check could not be read.</b> We gave the same amount of extra full reading to random words, to see whether the right words matter or just more reading. That run was scored only by an early method that counted a line break before the answer as a mistake, and gave the original 82 of 440 when its digits were right on 349. By that method random words scored 219, the first rule 256 and the protections 155. The random-words run was never scored again by digits, so the question is still open.</li>
+<li><b>Before any tune-up, the choice of words hardly showed on plain text.</b> At equal work, the first rule matched the original's next token 91.1% of the time, and random skipping 90.9%.</li>
+<li><b>Instructions given far from the question gave no fair result.</b> The scorer marked down harmless formatting, and the original itself scored 15 of 100. A wider rule for instructions cut the skimming model's score from 51 to 25, so we dropped it.</li>
+<li><b>Chat text and negations stayed weakest.</b> After the second tune-up, the same next token was picked 79.9% of the time on chat, against 97.2% on code, and 89.0% of the time at negation tokens, the lowest of the four kinds of token we split out.</li>
+<li><b>Chats about a long document failed.</b> A version repaired for this job scored 0.205 below the original on a preference score over 200 chats, where we allowed 0.03. No amount of extra reading we tried, from 80% to 90% of full work, reached the bar on 150 documents.</li>
+<li><b>Names that look alike were not solved:</b> 52.5% against 72.5% for the original. A protection made for names had no effect.</li>
+<li><b>Following a value through a chain of variables</b> lost about 11 points. A first extra protection got back about 8 and still missed its mark. A later, narrower one scored 84.4% against 82.7% for the original on 360 fresh questions.</li>
+<li><b>Multiple choice with worked examples broke again later.</b> On the 1.4% of prompts that a later build still skimmed, the score was 10.9 points below the original.</li>
+<li><b>A second model family stayed weak at arithmetic.</b> On IBM Granite 4.0-H-Tiny, with the full set of protections and no tune-up made for it, sums were 6.1 points below the original.</li>
+<li><b>In a real serving engine the time saving was gone on realistic prompts.</b> The later work inside vLLM sends short prompts, multiple choice with worked examples and chats about a document to the plain model. The current build reads the rest at parity, 1.00 times the original's speed on average (geometric mean). The <a href="/nested-run/paper/">Nested Run in vLLM paper</a> gives the full account.</li>
+<li><b>The test prompts were short.</b> The conditions prompts had about 1,070 tokens, below the length where skimming pays, and many of the sums were only just above it.</li>
+<li><b>Scope.</b> The main results come from one model family, one tokenizer and English text, with one second tune-up from one random seed. Some sets are small: 40 sums, 60 negation questions, 18 hidden facts. Nobody outside our team has repeated the tests yet.</li>
+</ul>
+
+<h2 id="s5">5. Related work</h2>
+<p><b>Skipping layers.</b> Confident Adaptive Language Modeling stops early when the model is confident enough [3]. Mixture-of-Depths trains a router that lets only some tokens through each block [4]. LayerSkip trains a model to exit early and checks its drafts with the remaining layers [5]. HashEE fixes each token's exit layer from the token itself, with no learned decision [6]. Our question applies to all of them: which tokens cost you the answer if they stop early?</p>
+<p><b>Shorter prompts.</b> LLMLingua removes less useful tokens from a prompt and treats the instruction and the question more gently than the examples [7].</p>
+<p><b>Negation.</b> Ettinger showed that BERT, an earlier language model, was largely insensitive to negation in simple sentences [8].</p>
+
+<h2 id="s6">6. What comes next</h2>
+<ul>
+<li>Score the random-words check properly, on fresh sums, to settle whether the right words matter or only the amount of reading.</li>
+<li>Test each protection by itself, on complete written answers.</li>
+<li>Find a protection for chats about a document and for look-alike names.</li>
+<li>Repeat the rounds on a second model family with its own tune-up.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s7">7. Conclusion</h2>
+<p>A model that skims by how common a word is can pass the easy checks and still fail the work. Ours did, then lost 12 points on sums and 14 on multiple choice. Keeping numbers and negations at full depth was not enough. What brought the answers back was a wider set, with the question itself and the words that give each number its meaning. With that set, sums came back to 78.9% against 79.3%, with a quarter of the reading work still skipped, and multiple choice came back to the original's level by giving up almost all of its saving.</p>
+<p>Two lessons follow. Test a faster reader on sums and multiple choice, not only on hidden facts. And when a prompt is mostly question, do not skim it.</p>
+
+<h2 id="s8">8. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 3. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>D. Hendrycks, C. Burns, S. Basart, A. Zou, M. Mazeika, D. Song, and J. Steinhardt, "Measuring Massive Multitask Language Understanding," International Conference on Learning Representations, 2021. arXiv:2009.03300. <a href="https://arxiv.org/abs/2009.03300">arxiv.org/abs/2009.03300</a></li>
+<li>K. Cobbe, V. Kosaraju, M. Bavarian, M. Chen, H. Jun, L. Kaiser, M. Plappert, J. Tworek, J. Hilton, R. Nakano, C. Hesse, and J. Schulman, "Training Verifiers to Solve Math Word Problems," arXiv:2110.14168, 2021. <a href="https://arxiv.org/abs/2110.14168">arxiv.org/abs/2110.14168</a></li>
+<li>T. Schuster, A. Fisch, J. Gupta, M. Dehghani, D. Bahri, V. Q. Tran, Y. Tay, and D. Metzler, "Confident Adaptive Language Modeling," Advances in Neural Information Processing Systems 35, 2022. arXiv:2207.07061. <a href="https://arxiv.org/abs/2207.07061">arxiv.org/abs/2207.07061</a></li>
+<li>D. Raposo, S. Ritter, B. Richards, T. Lillicrap, P. C. Humphreys, and A. Santoro, "Mixture-of-Depths: Dynamically Allocating Compute in Transformer-Based Language Models," arXiv:2404.02258, 2024. <a href="https://arxiv.org/abs/2404.02258">arxiv.org/abs/2404.02258</a></li>
+<li>M. Elhoushi and others, "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding," Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics, 2024. arXiv:2404.16710. <a href="https://arxiv.org/abs/2404.16710">arxiv.org/abs/2404.16710</a></li>
+<li>T. Sun, X. Liu, W. Zhu, Z. Geng, L. Wu, Y. He, Y. Ni, G. Xie, X. Huang, and X. Qiu, "A Simple Hash-Based Early Exiting Approach for Language Understanding and Generation," Findings of the Association for Computational Linguistics: ACL 2022. arXiv:2203.01670. <a href="https://arxiv.org/abs/2203.01670">arxiv.org/abs/2203.01670</a></li>
+<li>H. Jiang, Q. Wu, C.-Y. Lin, Y. Yang, and L. Qiu, "LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models," Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, 2023. arXiv:2310.05736. <a href="https://arxiv.org/abs/2310.05736">arxiv.org/abs/2310.05736</a></li>
+<li>A. Ettinger, "What BERT Is Not: Lessons from a New Suite of Psycholinguistic Diagnostics for Language Models," Transactions of the Association for Computational Linguistics, vol. 8, 2020. arXiv:1907.13528. <a href="https://arxiv.org/abs/1907.13528">arxiv.org/abs/1907.13528</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Do Not Skim: Which Words Break the Answer When a Language Model Skips Layers," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/do-not-skim/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #LayerSkippingLLM #EarlyExitLLM #AdaptiveComputationLLM #FasterLLMInference #LLMPrefillSpeedup #LongPromptInference #LLMNegation #LLMArithmeticAccuracy #MMLUAccuracy #Qwen3827B #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Faster LLM inference and serving</h2><ul><li><a href="/dynamic-beads/paper/">Dynamic Beads: faster LLM prompt reading, tested</a>. The idea behind this work, with the reading speed on a research test bench.</li><li><a href="/nested-run/paper/">Nested Run in vLLM: layer skipping in a real serving engine</a>. What was left of the saving in a real engine, and which prompts go to the plain model.</li><li><a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a>. The other half of a faster answer: ending it when it is done.</li><li><a href="/energy-not-tokens/paper/">Token savings versus energy</a>. Why work removed is not the same as time or energy saved.</li><li><a href="/guides/prompt-compression/">Prompt compression guide</a>. Another way to read less, with measured results.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
