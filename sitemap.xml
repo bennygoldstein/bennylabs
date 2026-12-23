@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://bennylabs.org/about/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/ai-in-its-infancy/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/audited-stopping/paper/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/close-rule/paper/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bennylabs.org/audited-stopping/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/close-rule/paper/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://bennylabs.org/contact/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/draft-rollback/paper/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/dynamic-beads/paper/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/energy-not-tokens/paper/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bennylabs.org/energy-not-tokens/paper/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://bennylabs.org/ghost-rows/paper/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/guides/ai-that-doesnt-forget/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/guides/faster-llm-inference/</loc><lastmod>2026-12-16</lastmod></url>
@@ -36,16 +36,16 @@
   <url><loc>https://bennylabs.org/thermalcore/paper/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/transactional-traffic/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/transactional-traffic/paper/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/vision-belt/paper/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bennylabs.org/vision-belt/paper/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://bennylabs.org/worm-cargo/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://bennylabs.org/worm-cargo/paper/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/brain-splitting/paper/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://bennylabs.org/one-brain-many-machines/paper/</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://bennylabs.org/never-forget/paper/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://bennylabs.org/new-senses/paper/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://bennylabs.org/good-teacher/paper/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://bennylabs.org/tiny-brain/paper/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://bennylabs.org/sealed-exam/paper/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://bennylabs.org/brain-splitting/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/one-brain-many-machines/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/never-forget/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/new-senses/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/good-teacher/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/tiny-brain/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/sealed-exam/paper/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://bennylabs.org/delete-means-delete/paper/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://bennylabs.org/poisoned-notes/paper/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://bennylabs.org/fixing-a-fact/paper/</loc><lastmod>2026-12-20</lastmod></url>
@@ -54,8 +54,8 @@
   <url><loc>https://bennylabs.org/the-brains/paper/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://bennylabs.org/answer-checked-ledger/paper/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://bennylabs.org/run-jobs/paper/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://bennylabs.org/breathing-brain/paper/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://bennylabs.org/grow-shrink-check/paper/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://bennylabs.org/breathing-brain/paper/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://bennylabs.org/grow-shrink-check/paper/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://bennylabs.org/long-memory/paper/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://bennylabs.org/short-road/paper/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://bennylabs.org/fastest-brain/paper/</loc><lastmod>2026-12-22</lastmod></url>
