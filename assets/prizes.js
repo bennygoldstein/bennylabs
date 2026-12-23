@@ -1,30 +1,9 @@
-/* Benny Labs Prizes: Discussion boxes. */
+/* Benny Labs AI Achievements: discussion boxes. */
 (function () {
   var API = "https://bennylabs-prizes.netlify.app/.netlify/functions/comments";
-  var PP = "https://www.paypal.com/donate/?business=BJDAHBAE75AQ6&no_recurring=0&currency_code=USD";
   var PRIZES = [["general", "Where it is needed most (all challenges)"], ["growing-brain", "Growing Brain"], ["tiny-brain", "Tiny Brain"], ["memory-in-the-weights", "Never Forget: Memory in the Weights"], ["long-memory", "Long Memory"], ["learn-from-hurt", "Learn from Hurt"], ["self-teacher", "Self-Teacher"]];
   function el(t, a, kids) { var e = document.createElement(t); for (var k in (a || {})) { if (k === "text") e.textContent = a[k]; else if (k === "html") e.innerHTML = a[k]; else e.setAttribute(k, a[k]); } (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
   function nameOf(id) { for (var i = 0; i < PRIZES.length; i++) if (PRIZES[i][0] === id) return PRIZES[i][1]; return id; }
-
-  function donate(box) {
-    var pre = box.getAttribute("data-prize") || "general";
-    var sel = el("select", { id: "dn-" + pre, "aria-label": "Which challenge should your gift support?" });
-    PRIZES.forEach(function (p) { var o = el("option", { value: p[0], text: p[1] }); if (p[0] === pre) o.selected = true; sel.appendChild(o); });
-    var amt = "36", amts = el("div", { "class": "dn-amts" });
-    ["18", "36", "100", "180", "500", ""].forEach(function (v) {
-      var b = el("button", { type: "button", "class": "dn-amt" + (v === amt ? " on" : ""), text: v ? "$" + v : "Other" });
-      b.onclick = function () { amt = v; [].forEach.call(amts.children, function (x) { x.classList.remove("on"); }); b.classList.add("on"); };
-      amts.appendChild(b);
-    });
-    var go = el("a", { "class": "btn btn-primary dn-go", href: "#", target: "_blank", rel: "noopener", text: "Donate Now →" });
-    go.onclick = function () { go.href = PP + "&item_name=" + encodeURIComponent("Benny Labs AI Achievements: " + nameOf(sel.value)) + (amt ? "&amount=" + amt : ""); };
-    box.appendChild(el("div", { "class": "dn-card" }, [
-      el("div", { "class": "kicker", text: "Support the challenges" }), el("h2", { text: "Donate Now" }),
-      el("p", { text: "Gifts pay for the computers that test entries and run these challenges. Choose the challenge your gift should support." }),
-      el("label", { "for": "dn-" + pre, "class": "dn-lab", text: "Which challenge should your gift support?" }), sel, amts, go,
-      el("p", { "class": "dn-note", text: "Donations are made through PayPal. Gifts are received by Benny Goldstein, founder of Benny Labs Foundation, and are not tax-deductible." })
-    ]));
-  }
 
   function api(a, body) { return fetch(API + "?a=" + a, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
   function sess() { return localStorage.getItem("blp-session") || ""; }
