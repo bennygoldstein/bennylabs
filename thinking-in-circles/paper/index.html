@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantized LLMs Think in Circles: Loops vs Lost Knowledge</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Quantized LLMs Think in Circles: Loops vs Lost Knowledge">
+<meta property="og:description" content="A 27B LLM squeezed to about 2 bits rose from 63.3% to 76.7% right once its reasoning loops were ended. Good 4-bit files barely loop. Limits included.">
+<meta property="og:url" content="https://bennylabs.org/thinking-in-circles/paper/">
+<meta property="og:image" content="https://bennylabs.org/thinking-in-circles/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot walks around a worn circular path while a glowing card rests on a stone in the middle. A wooden gate at the side stands open to a straight road. Labels read: Same circle, Answer waiting, Open gate.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quantized LLMs Think in Circles: Loops vs Lost Knowledge">
+<meta name="twitter:description" content="A 27B LLM squeezed to about 2 bits rose from 63.3% to 76.7% right once its reasoning loops were ended. Good 4-bit files barely loop. Limits included.">
+<meta name="twitter:image" content="https://bennylabs.org/thinking-in-circles/paper/hero.jpg">
+<meta name="description" content="A 27B LLM squeezed to about 2 bits rose from 63.3% to 76.7% right once its reasoning loops were ended. Good 4-bit files barely loop. Limits included.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Thinking in Circles: How Much of a Quantized Language Model&#x27;s Failure Is Looping, Not Lost Knowledge">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/thinking-in-circles/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Thinking in Circles: How Much of a Quantized Language Model's Failure Is Looping, Not Lost Knowledge", "name": "Thinking in Circles: How Much of a Quantized Language Model's Failure Is Looping, Not Lost Knowledge", "description": "A 27B LLM squeezed to about 2 bits rose from 63.3% to 76.7% right once its reasoning loops were ended. Good 4-bit files barely loop. Limits included.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/thinking-in-circles/paper/", "mainEntityOfPage": "https://bennylabs.org/thinking-in-circles/paper/", "image": "https://bennylabs.org/thinking-in-circles/paper/hero.jpg", "keywords": ["LLM quantization", "quantized LLM reasoning", "LLM reasoning loops", "2-bit quantization LLM", "3-bit quantization LLM", "4-bit quantization accuracy", "LLM stuck in a loop", "LLM overthinking", "early stopping LLM reasoning", "Qwen3.5-9B", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "LLM quantization"}, {"@type": "Thing", "name": "Reasoning loops"}, {"@type": "Thing", "name": "Reasoning efficiency"}, {"@type": "Thing", "name": "Early stopping"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/thinking-in-circles/paper/hero.jpg", "name": "Thinking in Circles: LLM quantization, quantized LLM reasoning (hero illustration) | Benny Labs", "description": "A small robot walks around a worn circular path while a glowing card rests on a stone in the middle. A wooden gate at the side stands open to a straight road. Labels read: Same circle, Answer waiting, Open gate.", "caption": "A small robot walks around a worn circular path while a glowing card rests on a stone in the middle. A wooden gate at the side stands open to a straight road. Labels read: Same circle, Answer waiting, Open gate.", "keywords": "LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/thinking-in-circles/paper/way-out.jpg", "name": "Thinking in Circles: LLM quantization, quantized LLM reasoning (way-out illustration) | Benny Labs", "description": "A small robot steps out of a round hedge maze with a full basket of apples. A counting frame with missing beads lies on the ground behind it. Labels read: Facts kept, Sums damaged, Way out.", "caption": "A small robot steps out of a round hedge maze with a full basket of apples. A counting frame with missing beads lies on the ground behind it. Labels read: Facts kept, Sums damaged, Way out.", "keywords": "LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/thinking-in-circles/paper/second-guess.jpg", "name": "Thinking in Circles: LLM quantization, quantized LLM reasoning (second-guess illustration) | Benny Labs", "description": "A small robot lifts a piece out of a finished puzzle to check it again while a tall sand timer runs out. Crumpled blank paper lies on the floor. Labels read: Finished puzzle, Checking again, Time running out.", "caption": "A small robot lifts a piece out of a finished puzzle to check it again while a tall sand timer runs out. Crumpled blank paper lies on the floor. Labels read: Finished puzzle, Checking again, Time running out.", "keywords": "LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/thinking-in-circles/paper/gentle-squeeze.jpg", "name": "Thinking in Circles: LLM quantization, quantized LLM reasoning (gentle-squeeze illustration) | Benny Labs", "description": "Two small robots press clay houses. The one in the padded press keeps its shape, and the one in the heavy iron press is bent and flat. Labels read: Gentle squeeze, Harsh squeeze, Shape kept.", "caption": "Two small robots press clay houses. The one in the padded press keeps its shape, and the one in the heavy iron press is bent and flat. Labels read: Gentle squeeze, Harsh squeeze, Shape kept.", "keywords": "LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; LLM quantization and reasoning efficiency</div>
+<main>
+<figure class="hero"><img title="Thinking in Circles: LLM quantization, quantized LLM reasoning (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot walks around a worn circular path while a glowing card rests on a stone in the middle. A wooden gate at the side stands open to a straight road. Labels read: Same circle, Answer waiting, Open gate." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, LLM reasoning loops, quantized LLM, LLM quantization, overthinking, 2-bit quantization, early stopping, Qwen3.5-27B, stuck model, small machine AI, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; LLM quantization and reasoning efficiency</div>
+<h1>Thinking in Circles: How Much of a Quantized Language Model&#x27;s Failure Is Looping, Not Lost Knowledge</h1>
+<p class="sub">What came back when an outside rule ended the reasoning loops of heavily squeezed 9B and 27B models, and what did not</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 1 to 12, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/close-rule/paper/">the close rule</a>, <a href="/audited-stopping/paper/">early stopping that audits itself</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Quantization stores the weights of a language model with fewer bits, so the model fits on a smaller machine. Squeezed too hard, a model that reasons before it answers starts to fail. This paper asks how it fails. Does it no longer know the answer, or does it go around in circles and never give one? To tell the two apart, we let an outside rule end the reasoning when it circles, without touching the weights, and counted which answers came back.</p>
+<p>Under harsh squeezing, most failures were runs that never finished. A 9B model with its weights rounded to 3 bits in simulation got 11 of 60 questions right, and 48 of the 60 runs hit the output limit. With the rule it got <b>36 of 60 (60.0%)</b> and wrote 47.2% fewer tokens. A 27B model squeezed to about 2 bits per weight in most of the model got <b>63.3%</b> of 120 questions right, <b>70.8%</b> with the rule, and <b>76.7%</b> with the rule and a one-line instruction. Every answer that this model finished by itself was right: 155 of 155 over two prompt settings.</p>
+<p>The finding is conditional. On properly made 4-bit files there was little to repair: 88.8% to 89.4% on the 9B model, and no change on the 27B. Ending the loop also did not bring everything back. On the 3-bit model short facts recovered to 27 of 30, but sums and logic only to 9 of 30.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A large language model is a very long list of numbers, called weights. Quantization stores each weight with fewer bits: 4, 3 or even 2 in place of 16. A smaller file runs on a cheaper machine. The price is that every weight becomes a little wrong.</p>
+<p>Many current models reason before they answer. They write a stretch of thinking, close it, and then give the answer. This adds a new way to fail. The model can keep thinking, check a result it has already checked, and run into the output limit with nothing delivered. On a score sheet this looks the same as not knowing: zero points. Yet lost knowledge needs better weights. A loop may only need a way out.</p>
+<p>So we measured both. A <b>loop</b> here means reasoning that goes over the same ground without getting anywhere new. A <b>loop rule</b> is a small check outside the model that ends the reasoning when it circles. The model then writes its answer from the thinking it already has. If a miss then turns into a right answer, the model had what it needed and was stuck.</p>
+<p>This paper makes four contributions:</p>
+<ul>
+<li>A split of the failures of two heavily squeezed models into runs that never finished and answers that were wrong.</li>
+<li>A paired measurement of how many of those failures an outside loop rule repairs, and how many right answers it breaks.</li>
+<li>The same rule on properly made 4-bit and 3-bit files, where it had little to do.</li>
+<li>A plain list of what did not work.</li>
+</ul>
+<p>Our <a href="/close-rule/paper/">earlier paper on the close rule</a> tested this kind of rule on models that were not quantized.</p>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Quantizing a finished model.</b> GPTQ brought large models down to 3 or 4 bits per weight with little loss, without training them again [1]. AWQ protects the small share of weights that matter most [2]. QLoRA made 4-bit weights common for tuning on one graphics card [3]. The simple rounding used in one of our tests has none of this care, so it is a harsher treatment.</p>
+<p><b>Quantization and reasoning.</b> Li and others measured a loss of up to 32.39% in mathematical reasoning under aggressive quantization, mainly in calculation and planning [4]. Lotfi and others found that hard quantization makes reasoning longer. In up to 52% of the failures, the model reached the right answer on the way and did not give it as its final answer [5]. The closest work to ours is by Alimaskina and others [6]. They name two failures in 2-bit reasoning models: never finding a path to the answer, and finding the answer but not stopping. Their loop rescue raised Qwen3-8B from 17.2% to 74.2% on MATH-500, a set of competition maths problems. It either commits to an answer or runs the question again at full precision. We do not claim to be the first to see these loops. We add paired counts on other models, a comparison with properly made files, and the cases where ending the loop is not enough.</p>
+<p><b>Repetition.</b> Text generators were known to fall into repetition long before reasoning models [7], and each repeat makes the next one more likely [8]. In reasoning models the meaning starts to repeat before the words do [9].</p>
+<p><b>Stopping early.</b> Budget forcing ends or extends the thinking at a chosen length [10]. DEER stops when the model is confident in a trial answer [11]. A warning comes from Mo and others: an answer that stays the same for a while is not always the final one [12]. Our <a href="/audited-stopping/paper/">paper on stopping that audits itself</a> deals with that risk while a system is running.</p>
+<p>One check uses Cuckoo v1, a public 4-bit release of Qwen3.5-9B by I. M. Zhuk, whose weights were edited to reduce loops [13].</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Three main tests.</b> They differ first of all in how the model was squeezed.</p>
+<table><caption><b>Table 1. The three main tests.</b></caption>
+<tr><th></th><th>Test A</th><th>Test B</th><th>Test C</th></tr>
+<tr><td>Models</td><td>Qwen3.5-9B, Qwen3.8-27B</td><td>Qwen3.5-27B</td><td>Qwen3.5-9B, Qwen3.8-27B</td></tr>
+<tr><td>Squeeze</td><td>3 bits, <b>simulated</b></td><td>About 2 bits, <b>real file</b></td><td>4-bit and 3-bit, <b>real files</b></td></tr>
+<tr><td>Questions</td><td>60: 30 facts, 30 sums and logic</td><td>120: 15 kinds of number problem, 8 each</td><td>160: 80 facts, 80 numbers</td></tr>
+<tr><td>Runs per question</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>Next-word choice</td><td>Always the most likely</td><td>Random sampling</td><td>Random sampling</td></tr>
+<tr><td>Output limit, tokens</td><td>2,048</td><td>8,192</td><td>2,048 and 8,192</td></tr>
+</table>
+<p><b>Simulated and real.</b> In Test A every linear weight matrix was rounded to 3 bits and then put back in its normal format. The errors are real, but the file is not smaller. Tests B and C used real quantized files in an open-source engine. The Test B file is a build squeezed to about 2 bits per weight in most of the model.</p>
+<p><b>Scoring.</b> Every question has one known answer. A run that reaches the output limit without a final answer counts as wrong. In Tests B and C "finished" means that the model closed its reasoning and completed its answer.</p>
+<p><b>Pairing.</b> The rule only reads the output, so nothing changes before the moment it acts. Each run with the rule is compared with the same run without it. We count answers that turned from wrong to right and from right to wrong. The rule went through several versions, and its triggers and settings are kept confidential.</p>
+<p><b>Hardware.</b> Test A ran on one H100 card per model. Test B ran on one A100 card with 80 GB of memory. Speed and energy were not measured.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Test A: a 9B model rounded to 3 bits</h3>
+<p>With its original weights the 9B model got 50 of 60 right. With weights rounded to 3 bits it got 11, and 48 of the 60 runs ran into the output limit. At least 37 of its 49 misses were therefore runs that had been cut off.</p>
+<table><caption><b>Table 2. Test A, Qwen3.5-9B, thinking on, 60 questions, one run each. Rounding is simulated.</b></caption>
+<tr><th></th><th>Right, no rule</th><th>Right, with rule</th><th>Tokens, no rule</th><th>Tokens, with rule</th><th>Rule acted on</th></tr>
+<tr><td>Original weights</td><td>50 (83.3%)</td><td>57 (95.0%)</td><td>60,684</td><td>53,128 (12.4% fewer)</td><td>22 of 60</td></tr>
+<tr><td>Rounded to 3 bits</td><td>11 (18.3%)</td><td><b>36 (60.0%)</b></td><td>102,737</td><td>54,240 (47.2% fewer)</td><td>51 of 60</td></tr>
+</table>
+<p>With the rule, 25 answers turned from wrong to right and none from right to wrong. So the rule repaired 25 of 49 misses, about half. The automatic scorer had first counted 38 right (63.3%). A reading of the answers showed that two of them ended on a different number, so we use 36.</p>
+<p>Figure 1 shows that short facts recovered from 11 to 27 of 30, close to the 30 of 30 that the original weights reached with the rule. Sums and logic went from 0 to only 9 of 30, where the original weights reached 27. Most of the facts were still in the squeezed model, behind the loop. Much of the ability to calculate was not.</p>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of right answers out of 30 on the 9B model. Short facts: 11 at 3 bits without the rule, 27 at 3 bits with the rule, 30 on the original weights with the rule. Sums and logic: 0, 9 and 27." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="200.0" x2="745" y2="200.0"/><line x1="60" y1="130.0" x2="745" y2="130.0"/><line x1="60" y1="60.0" x2="745" y2="60.0"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274.0">0</text><text x="54" y="204.0">10</text><text x="54" y="134.0">20</text><text x="54" y="64.0">30</text></g>
+<rect x="110" y="192.9" width="70" height="77.1" fill="#8fb3d1"/><text x="145.0" y="186.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">11</text>
+<rect x="192" y="81.0" width="70" height="189.0" fill="#1e5a8a"/><text x="227.0" y="75.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">27</text>
+<rect x="274" y="60.0" width="70" height="210.0" fill="#b7791f"/><text x="309.0" y="54.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">30</text>
+<text x="227" y="291" font-size="14" fill="#17202b" text-anchor="middle">Short facts</text><text x="227" y="308" font-size="12" fill="#4b5866" text-anchor="middle">30 questions</text>
+<rect x="440" y="270.0" width="70" height="0.0" fill="#8fb3d1"/><text x="475.0" y="264.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0</text>
+<rect x="522" y="207.0" width="70" height="63.0" fill="#1e5a8a"/><text x="557.0" y="201.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">9</text>
+<rect x="604" y="81.0" width="70" height="189.0" fill="#b7791f"/><text x="639.0" y="75.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">27</text>
+<text x="557" y="291" font-size="14" fill="#17202b" text-anchor="middle">Sums and logic</text><text x="557" y="308" font-size="12" fill="#4b5866" text-anchor="middle">30 questions</text>
+<g font-size="12" fill="#17202b"><rect x="70" y="334" width="14" height="14" fill="#8fb3d1"/><text x="90" y="346">3-bit, no rule</text><rect x="240" y="334" width="14" height="14" fill="#1e5a8a"/><text x="260" y="346">3-bit, with the rule</text><rect x="450" y="334" width="14" height="14" fill="#b7791f"/><text x="470" y="346">Original weights, with the rule</text></g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Right answers out of 30 (higher is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> What came back when the loop was ended, on the 9B model with weights rounded to 3 bits in simulation. Facts came back almost fully. Sums mostly did not.</figcaption><p class="img-kw">Keywords: Benny Labs, LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="Thinking in Circles: LLM quantization, quantized LLM reasoning (way-out illustration) | Benny Labs" src="way-out.jpg" alt="A small robot steps out of a round hedge maze with a full basket of apples. A counting frame with missing beads lies on the ground behind it. Labels read: Facts kept, Sums damaged, Way out." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Once the loop was ended, the 3-bit model gave 27 of 30 facts but only 9 of 30 sums and logic answers.</figcaption><p class="img-kw">Keywords: Benny Labs, 3-bit quantization, LLM facts, LLM arithmetic, reasoning loops, lost knowledge, simulated rounding, Qwen3.5-9B, LLM quantization, model compression, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>The 27B model looped less. With original weights the rule acted on 4 of 60 questions and saved 1.6% of tokens. Rounded to 3 bits, it acted on 29 of 60, saved 17.7% of tokens and changed one answer.</p>
+<h3>4.2 Test B: a 27B model at about 2 bits, a real file</h3>
+<p>We ran the second model with and without the rule. We also ran it with a one-line instruction that asks the model to do the calculation once and not check it again.</p>
+<table><caption><b>Table 3. Test B, Qwen3.5-27B at about 2 bits per weight in most of the model. 120 questions per setting, one run each.</b></caption>
+<tr><th>Setting</th><th>Right</th><th>Reasoning never closed</th><th>Closed, answer cut off</th><th>Finished but wrong</th><th>Tokens</th></tr>
+<tr><td>Plain</td><td>76 (63.3%)</td><td>36</td><td>8</td><td>0</td><td>694,391</td></tr>
+<tr><td>Loop rule</td><td>85 (70.8%)</td><td>30</td><td>5</td><td>0</td><td>643,271</td></tr>
+<tr><td>One-line instruction</td><td>79 (65.8%)</td><td>35</td><td>6</td><td>0</td><td>661,352</td></tr>
+<tr><td>Instruction and loop rule</td><td><b>92 (76.7%)</b></td><td>23</td><td>5</td><td>0</td><td>594,780</td></tr>
+</table>
+<p><b>When the model finished, it was right</b>: 76 of 76 with the plain prompt and 79 of 79 with the instruction. All 85 misses in these two settings were runs that ran out of room.</p>
+<p>The rule repaired 9 misses with the plain prompt and 13 with the instruction. It broke none, although it acted on 52 runs that were going to be right anyway. A sign test, which asks how often chance alone would give such a one-sided count, gives p = 0.004 and p = 0.0002. The instruction alone is a different matter. It gained 12 answers and lost 9, which is no clear gain.</p>
+<p>Did the unfinished runs already hold the answer? We searched the last 2,500 characters of each of the 85 runs. The right number was there in 52 of them (61%). The answers to other questions of the same kind turned up in 7.5% of cases. This is a text search, not proof that the model had settled on that number.</p>
+<p>The rule missed most of the stuck runs. It acted on only 27 of the 85, and 22 of those 27 became right. The weak point was noticing the loop, not what happened after it was ended. In a first trial of 15 questions with a shorter limit, 10 runs never closed. They were second-guessing, not repeating a passage exactly, and the rule never acted.</p>
+<figure><img title="Thinking in Circles: LLM quantization, quantized LLM reasoning (second-guess illustration) | Benny Labs" src="second-guess.jpg" alt="A small robot lifts a piece out of a finished puzzle to check it again while a tall sand timer runs out. Crumpled blank paper lies on the floor. Labels read: Finished puzzle, Checking again, Time running out." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The 2-bit model never finished with a wrong answer. Its misses were runs that ran out of room.</figcaption><p class="img-kw">Keywords: Benny Labs, second guessing, LLM overthinking, output limit, 2-bit quantization, unfinished reasoning, Qwen3.5-27B, reasoning tokens, LLM reasoning loops, quantized LLM, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.3 Test C: properly made 4-bit and 3-bit files</h3>
+<p>On properly made files, with normal sampling, the large effect was gone.</p>
+<table><caption><b>Table 4. Test C, real quantized files, 320 runs per cell (160 questions, two runs each). "Looped or cut off" is at the 2,048 limit.</b></caption>
+<tr><th>Model and file</th><th>Looped or cut off</th><th>Right at 2,048, no rule</th><th>With rule</th><th>Right at 8,192, no rule</th><th>With rule</th></tr>
+<tr><td>9B, 16-bit</td><td>42 (13.1%)</td><td>87.8%</td><td>88.1%</td><td>98.8%</td><td>97.5%</td></tr>
+<tr><td>9B, 4-bit</td><td>37 (11.6%)</td><td>88.8%</td><td>89.4%</td><td>98.4%</td><td>97.8%</td></tr>
+<tr><td>9B, 3-bit</td><td>41 (12.8%)</td><td>86.9%</td><td>88.1%</td><td>98.1%</td><td>98.1%</td></tr>
+<tr><td>27B, 16-bit</td><td>2 (0.6%)</td><td>98.4%</td><td>98.4%</td><td>99.1%</td><td>99.1%</td></tr>
+<tr><td>27B, 4-bit</td><td>2 (0.6%)</td><td>97.8%</td><td>97.8%</td><td>98.4%</td><td>98.4%</td></tr>
+<tr><td>27B, 3-bit</td><td>1 (0.3%)</td><td>98.1%</td><td>98.1%</td><td>98.4%</td><td>98.4%</td></tr>
+</table>
+<p>First, the 9B model looped or was cut off about as often at 16 bits as at 4 or 3. On these questions it is a habit of the model, not damage from squeezing. Second, the rule acted on only 5 to 9 of 320 runs at the short limit, where it broke no right answer. Third, most of these runs were slow, not stuck. In the 9B files, 30 to 35 of 320 runs had not closed their reasoning at 2,048 tokens. At 8,192 tokens only 2 or 3 had not.</p>
+<p>In all 96 unclosed 9B runs at the short limit, over the three file types, the right answer had already been stated in the reasoning. These questions are easy, so this should not be stretched to hard ones.</p>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of percent right without and with the loop rule. 9B, 3-bit, simulated: 18.3 and 60.0. 27B, about 2-bit, real file: 63.3 and 70.8. 27B, about 2-bit, plus instruction: 65.8 and 76.7. 9B, 3-bit, real file: 86.9 and 88.1. 9B, 4-bit, real file: 88.8 and 89.4. 27B, 4-bit, real file: 97.8 and 97.8." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="217.5" x2="745" y2="217.5"/><line x1="60" y1="165.0" x2="745" y2="165.0"/><line x1="60" y1="112.5" x2="745" y2="112.5"/><line x1="60" y1="60.0" x2="745" y2="60.0"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274.0">0</text><text x="54" y="221.5">25</text><text x="54" y="169.0">50</text><text x="54" y="116.5">75</text><text x="54" y="64.0">100</text></g>
+<rect x="70" y="231.6" width="46" height="38.4" fill="#8fb3d1"/><text x="93.0" y="225.6" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">18.3</text>
+<rect x="120" y="144.0" width="46" height="126.0" fill="#1e5a8a"/><text x="143.0" y="138.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">60.0</text>
+<text x="118" y="289" font-size="12" fill="#17202b" text-anchor="middle">9B, 3-bit</text><text x="118" y="305" font-size="12" fill="#4b5866" text-anchor="middle">simulated</text>
+<rect x="183" y="137.1" width="46" height="132.9" fill="#8fb3d1"/><text x="206.0" y="131.1" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">63.3</text>
+<rect x="233" y="121.3" width="46" height="148.7" fill="#1e5a8a"/><text x="256.0" y="115.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">70.8</text>
+<text x="231" y="289" font-size="12" fill="#17202b" text-anchor="middle">27B, about 2-bit</text><text x="231" y="305" font-size="12" fill="#4b5866" text-anchor="middle">real file</text>
+<rect x="296" y="131.8" width="46" height="138.2" fill="#8fb3d1"/><text x="319.0" y="125.8" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">65.8</text>
+<rect x="346" y="108.9" width="46" height="161.1" fill="#1e5a8a"/><text x="369.0" y="102.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">76.7</text>
+<text x="344" y="289" font-size="12" fill="#17202b" text-anchor="middle">27B, about 2-bit</text><text x="344" y="305" font-size="12" fill="#4b5866" text-anchor="middle">plus instruction</text>
+<rect x="409" y="87.5" width="46" height="182.5" fill="#8fb3d1"/><text x="432.0" y="81.5" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">86.9</text>
+<rect x="459" y="85.0" width="46" height="185.0" fill="#1e5a8a"/><text x="482.0" y="79.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">88.1</text>
+<text x="457" y="289" font-size="12" fill="#17202b" text-anchor="middle">9B, 3-bit</text><text x="457" y="305" font-size="12" fill="#4b5866" text-anchor="middle">real file</text>
+<rect x="522" y="83.5" width="46" height="186.5" fill="#8fb3d1"/><text x="545.0" y="77.5" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">88.8</text>
+<rect x="572" y="82.3" width="46" height="187.7" fill="#1e5a8a"/><text x="595.0" y="76.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">89.4</text>
+<text x="570" y="289" font-size="12" fill="#17202b" text-anchor="middle">9B, 4-bit</text><text x="570" y="305" font-size="12" fill="#4b5866" text-anchor="middle">real file</text>
+<rect x="635" y="64.6" width="46" height="205.4" fill="#8fb3d1"/><text x="658.0" y="58.6" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">97.8</text>
+<rect x="685" y="64.6" width="46" height="205.4" fill="#1e5a8a"/><text x="708.0" y="58.6" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">97.8</text>
+<text x="683" y="289" font-size="12" fill="#17202b" text-anchor="middle">27B, 4-bit</text><text x="683" y="305" font-size="12" fill="#4b5866" text-anchor="middle">real file</text>
+<g font-size="12" fill="#17202b"><rect x="70" y="334" width="14" height="14" fill="#8fb3d1"/><text x="90" y="346">Without the rule</text><rect x="260" y="334" width="14" height="14" fill="#1e5a8a"/><text x="280" y="346">With the rule</text></g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Percent right (higher is better)</text>
+</svg>
+<figcaption><b>Figure 2.</b> The rule helped both heavily squeezed models and did little for the real 3-bit and 4-bit files. Compare the two bars inside a pair, not one pair with another: the pairs use different questions, output limits and versions of the rule.</figcaption><p class="img-kw">Keywords: Benny Labs, LLM quantization, quantized LLM reasoning, LLM reasoning loops, 2-bit quantization LLM, 3-bit quantization LLM, 4-bit quantization accuracy, LLM stuck in a loop, LLM overthinking, early stopping LLM reasoning, Qwen3.5-9B, efficient AI, AI efficiency benchmarks, chart</p></figure>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>What the results mean.</b> Under a harsh squeeze, a low score can hide a model that still gets the answer. In Test B every measured failure was a failure to finish. In Test A at least three quarters were. A benchmark that counts "no answer" and "wrong answer" as the same zero cannot show this. We suggest reporting the two apart.</p>
+<p><b>How much comes back.</b> Ending the loop repaired 51% of the misses in Test A. In Test B it repaired 20% with the plain prompt and 32% with the instruction. The full cost of loops may be higher, because the rule did not catch every loop.</p>
+<p><b>Where loops are not the story.</b> With a good 4-bit file, the rule is a safety net. In an earlier test on a 4-bit 9B model, reported in our <a href="/ghost-rows/paper/">Ghost Rows paper</a>, it added almost nothing beside a short instruction and a small weight edit.</p>
+<p><b>What the results do not show.</b> They do not show that quantization in general causes loops. Tests A and C differ in the rounding, in how the next word is chosen, and in the questions. Always taking the most likely word is known to invite repetition [8].</p>
+<figure><img title="Thinking in Circles: LLM quantization, quantized LLM reasoning (gentle-squeeze illustration) | Benny Labs" src="gentle-squeeze.jpg" alt="Two small robots press clay houses. The one in the padded press keeps its shape, and the one in the heavy iron press is bent and flat. Labels read: Gentle squeeze, Harsh squeeze, Shape kept." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A properly made 4-bit file kept its shape, and the rule had little to repair.</figcaption><p class="img-kw">Keywords: Benny Labs, 4-bit quantization, LLM quantization, quantization quality, model compression, low-bit LLM, GPTQ, AWQ, Qwen3.8-27B, real quantized files, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>The biggest gain came from simulated rounding.</b> The rise from 18.3% to 60.0% is one run of 60 questions with crude rounding and the most likely word always chosen. The 95% range for 60.0% is 47% to 71%. The real 3-bit file of the same model, on other questions, did not show the problem.</li>
+<li><b>"No right answer was broken" rests on few cases in Test A.</b> Of the 51 runs the rule acted on, only 3 had been right without it.</li>
+<li><b>The rule can do harm when there is plenty of room.</b> At the 8,192 limit it turned 4 right answers wrong in the 16-bit 9B model, 2 in the 4-bit file and 1 in the 3-bit file, out of 320 runs each. It repaired one in the 3-bit file and none in the others.</li>
+<li><b>It failed on an edited 4-bit model.</b> On Cuckoo v1 [13], the rule cut runs at the limit from 49 to 30 and loops from 11 to 1. But in 298 graded runs it broke 4 right answers and repaired none. It took step-by-step tables for loops.</li>
+<li><b>On hard problems the answer was often not there.</b> In the same check, 20 runs on competition maths never closed. The right answer had been stated in 2 of them and was missing in 18. Ending a loop cannot return an answer that was never found.</li>
+<li><b>Rounding also does damage without loops.</b> With thinking switched off, the same 3-bit rounding took the 9B model from 97.5% to 73.8% on 160 questions, and the 27B from 96.2% to 85.6%.</li>
+<li><b>Protecting the stop signal inside the model did not work.</b> We kept the small set of internal units tied to ending an answer at full quality while the rest was rounded to 3 bits. Nine versions scored 70.6% to 75.0% on the 9B model. The same number of units picked at random scored 71.3% to 73.8%. None of the nine beat its random twin, and none did on the 27B either.</li>
+<li><b>Test B has no reference.</b> The same 27B model was not run at 16 or 4 bits on these 120 questions. We cannot say how much of its failure the squeeze caused.</li>
+<li><b>"Never finished" depends on the limit.</b> Some runs in Test B may only have needed more than 8,192 tokens. Two of the 15 kinds of question were never finished with the plain prompt, with or without the rule.</li>
+<li><b>A token goal was missed.</b> On the original 9B weights in Test A the rule saved 12.4% of tokens. The mark set before the run was 20%.</li>
+<li><b>We corrected our own scoring.</b> The first automatic reading of Test C marked some right answers wrong. For the 4-bit 9B file it gave 85.9% and 87.2%, not 88.8% and 89.4%. In a hand check of 60 answers, the corrected reader was right on 59.</li>
+<li><b>Versions and scope.</b> The rule was not identical in all tests. All models come from one family, Qwen. Tests A and B used one run per question. The questions are short, with one checkable answer.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes:</p>
+<ul>
+<li>Run Test B again with several random seeds and more questions, with the 16-bit and 4-bit versions on the same questions as a reference.</li>
+<li>Repeat Test A with a real 3-bit file, changing one thing at a time: the rounding, then the way the next word is chosen.</li>
+<li>Raise the output limit in steps, to separate slow runs from runs that never end.</li>
+<li>Test one frozen version of the rule on all models, next to a plain token budget that ends the reasoning at a fixed length.</li>
+<li>Add a second model family and harder questions, and measure time and energy in a real serving system.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Two heavily squeezed models mostly failed by not finishing. The 27B model at about 2 bits never finished with a wrong answer in 240 runs; it either got there or ran out of room. An outside rule that ended the circling raised it from 63.3% to 70.8%, and to 76.7% together with a one-line instruction. The rule itself broke no right answer there. On a 9B model rounded to 3 bits in simulation, the same idea raised the score from 18.3% to 60.0%.</p>
+<p>The rule brought back facts better than sums, it missed most of the stuck runs at 2 bits, and on properly made 4-bit files it had almost nothing to do. When a squeezed model scores badly, first check whether it answered at all.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 5. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>E. Frantar, S. Ashkboos, T. Hoefler, and D. Alistarh, "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers," arXiv:2210.17323, 2022. <a href="https://arxiv.org/abs/2210.17323">arxiv.org/abs/2210.17323</a></li>
+<li>J. Lin, J. Tang, H. Tang, S. Yang, W.-M. Chen, W.-C. Wang, G. Xiao, X. Dang, C. Gan, and S. Han, "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration," arXiv:2306.00978, 2023. <a href="https://arxiv.org/abs/2306.00978">arxiv.org/abs/2306.00978</a></li>
+<li>T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, "QLoRA: Efficient Finetuning of Quantized LLMs," arXiv:2305.14314, 2023. <a href="https://arxiv.org/abs/2305.14314">arxiv.org/abs/2305.14314</a></li>
+<li>Z. Li, Y. Su, R. Yang, C. Xie, Z. Wang, Z. Xie, N. Wong, and H. Yang, "Quantization Meets Reasoning: Exploring LLM Low-Bit Quantization Degradation for Mathematical Reasoning," arXiv:2501.03035, 2025. <a href="https://arxiv.org/abs/2501.03035">arxiv.org/abs/2501.03035</a></li>
+<li>S. Lotfi, P. Kirichenko, S. Li, and Z. Liu, "Quantized Reasoning Models Think They Need to Think Longer, but They Do Not," arXiv:2606.00206, 2026. <a href="https://arxiv.org/abs/2606.00206">arxiv.org/abs/2606.00206</a></li>
+<li>E. Alimaskina, D. Rudas, D. Shveykin, G. Molodtsov, P. Vasiliev, and A. Beznosikov, "Extreme Low-Bit Inference in Reasoning Models: Failure Modes and Targeted Recovery," arXiv:2606.02011, 2026. <a href="https://arxiv.org/abs/2606.02011">arxiv.org/abs/2606.02011</a></li>
+<li>A. Holtzman, J. Buys, L. Du, M. Forbes, and Y. Choi, "The Curious Case of Neural Text Degeneration," arXiv:1904.09751, 2019. <a href="https://arxiv.org/abs/1904.09751">arxiv.org/abs/1904.09751</a></li>
+<li>J. Xu, X. Liu, J. Yan, D. Cai, H. Li, and J. Li, "Learning to Break the Loop: Analyzing and Mitigating Repetitions for Neural Text Generation," arXiv:2206.02369, 2022. <a href="https://arxiv.org/abs/2206.02369">arxiv.org/abs/2206.02369</a></li>
+<li>Z. Duan, L. Pang, Z. Wei, W. Duan, Y. Tian, S. Xu, J. Deng, Z. Yin, and X. Cheng, "Circular Reasoning: Understanding Self-Reinforcing Loops in Large Reasoning Models," arXiv:2601.05693, 2026. <a href="https://arxiv.org/abs/2601.05693">arxiv.org/abs/2601.05693</a></li>
+<li>N. Muennighoff, Z. Yang, W. Shi, X. L. Li, L. Fei-Fei, H. Hajishirzi, L. Zettlemoyer, P. Liang, E. Candes, and T. Hashimoto, "s1: Simple Test-Time Scaling," arXiv:2501.19393, 2025. <a href="https://arxiv.org/abs/2501.19393">arxiv.org/abs/2501.19393</a></li>
+<li>C. Yang, Q. Si, Y. Duan, Z. Zhu, C. Zhu, Q. Li, M. Chen, Z. Lin, and W. Wang, "Dynamic Early Exit in Reasoning Models," arXiv:2504.15895, 2025. <a href="https://arxiv.org/abs/2504.15895">arxiv.org/abs/2504.15895</a></li>
+<li>Y. Mo, D. Zhao, and H. Geng, "Stable Answers, Unfinished Reasoning: Why Self-Consensus Is Not a Safe Early-Exit Signal," arXiv:2609.09989, 2026. <a href="https://arxiv.org/abs/2609.09989">arxiv.org/abs/2609.09989</a></li>
+<li>I. M. Zhuk, "Cuckoo Cover v1 (Qwen/Qwen3.5-9B)," Zenodo, December 2026. <a href="https://doi.org/10.5281/zenodo.24706353">doi.org/10.5281/zenodo.24706353</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Thinking in Circles: How Much of a Quantized Language Model&#x27;s Failure Is Looping, Not Lost Knowledge," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/thinking-in-circles/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #LLMQuantization #QuantizedLLMReasoning #LLMReasoningLoops #2BitQuantizationLLM #3BitQuantizationLLM #4BitQuantizationAccuracy #LLMStuckInALoop #LLMOverthinking #EarlyStoppingLLMReasoning #Qwen359B #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: LLM quantization and reasoning efficiency</h2><ul><li><a href="/close-rule/paper/">Stop LLM reasoning loops and save tokens</a>. The close rule on models that were not quantized.</li><li><a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a>. How a stopping rule can be checked while a system is running.</li><li><a href="/ghost-rows/paper/">Ghost Rows: fewer reasoning tokens via tiny edits</a>. A repair from inside the weights, tested on real 4-bit and 3-bit files.</li><li><a href="/guides/llm-quantization/">LLM quantization guide</a>. 4-bit and 8-bit compared, with measured results.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
