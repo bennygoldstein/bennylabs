@@ -107,7 +107,7 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 10 to 14, 2026 · The results are shown here; the full method is open for licensing</div>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
-<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">faster LLM inference</a>, <a href="/prizes/fastest-brain/">the Fastest Brain benchmark</a>, <a href="/guides/llm-quantization/">LLM quantization</a>.</p><!--/seo:lead--><section class="abstract">
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">faster LLM inference</a>, <a href="#record-history">Fastest Brain record history</a>, <a href="/guides/llm-quantization/">LLM quantization</a>.</p><!--/seo:lead--><section class="abstract">
 <h2>Abstract</h2>
 <p>Most AI answers come from large graphics chips in distant data centers. Fastest Brain asks a plainer question: how quickly can a small AI pass a whole school test on an ordinary computer with 8 processor cores and no graphics chip at all? The score is the time for the whole test, start-up included, written as seconds per 1,000 questions. An entry counts only if it still passes every section of the test.</p>
 <p>The first Benny Labs entries, on December 10, 2026, took <b>210 seconds</b> per 1,000 questions at Grade School, <b>645</b> at High School and <b>1,102</b> at College. Four days later the records stood at <b>110</b>, <b>239</b> and <b>353</b>. The Grade School record of 110 seconds came from a run that was 15.8% faster than the previous record of 131, timed side by side on the same machine, on two different hidden tests.</p>
@@ -125,6 +125,7 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><a href="#s6">6. What comes next</a></li>
 <li><a href="#s7">7. Conclusion</a></li>
 <li><a href="#s8">8. About Benny Labs</a></li>
+<li><a href="#record-history">Record history</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
 
@@ -140,7 +141,7 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 </ul>
 
 <h2 id="s2">2. The test</h2>
-<p>The full public rules are on the <a href="/prizes/fastest-brain/">Fastest Brain benchmark page</a>. Table 1 gives the short version.</p>
+<p>Table 1 gives the short version of the public rules. The <a href="#record-history">Record history section</a> of this paper gives the rest.</p>
 <table><caption><b>Table 1. The Fastest Brain test at a glance.</b></caption>
 <tr><th>Part</th><th>What it is</th></tr>
 <tr><td>The machine</td><td>One fixed type of ordinary computer: 8 processor cores, no graphics chip, fixed memory.</td></tr>
@@ -275,9 +276,70 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><b>Under 100 seconds.</b> The benchmark marks a Grade School pass under 100 seconds per 1,000 questions as a milestone. The current record is 110.</li>
 </ul>
 
+<section id="record-history" class="record-history">
+<h2>Record history: how the result got better</h2>
+<p>From December 10 to December 14, 2026, we got better and better. The first Grade School entry needed 210 seconds per 1,000 questions. The record now stands at 110. High School went from 645 to 239, and College from 1,102 to 353. The number is the time for the whole school test, start-up included, divided by the number of questions and multiplied by 1,000. Lower is better, and a time counts only if every section passes.</p>
+
+<p>The tables below list every record at each level, oldest first. They add two things Table 2 does not show: the size of each brain and how each time was checked. All entries are Benny Labs entries, and all passed the school test.</p>
+
+<table><caption><b>Record history. Grade School, seconds per 1,000 questions (size limit 2.5 GB).</b></caption>
+<tr><th>Date (2026)</th><th>Record</th><th>Score</th><th>Size</th><th>How it was checked</th></tr>
+<tr><td>Thu, Dec 10</td><td>Record 0</td><td>210</td><td>1.1 GB</td><td>Three full runs: 208, 210 and 211</td></tr>
+<tr><td>Fri, Dec 11</td><td>Record 1</td><td>169</td><td>1.1 GB</td><td>Side by side with Record 0: 20% faster, two hidden tests, four full runs</td></tr>
+<tr><td>Fri, Dec 11</td><td>Record 2</td><td>143</td><td>1.14 GB</td><td>Side by side with Record 0: 32% faster, two hidden tests</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 4</td><td>131</td><td>1.14 GB</td><td>Side by side with Record 2: 8% faster, two hidden tests, at least two runs each</td></tr>
+<tr><td>Mon, Dec 14</td><td>Record 5</td><td>110</td><td>1.5 GB</td><td>Side by side with Record 4: 15.8% faster, two hidden tests, two runs each</td></tr>
+</table>
+
+<table><caption><b>Record history. High School, seconds per 1,000 questions (size limit 5 GB).</b></caption>
+<tr><th>Date (2026)</th><th>Record</th><th>Score</th><th>Size</th><th>How it was checked</th></tr>
+<tr><td>Thu, Dec 10</td><td>Record 0</td><td>645</td><td>2.8 GB</td><td>One full run of 1,800 questions, start-up included</td></tr>
+<tr><td>Fri, Dec 11</td><td>Record 1</td><td>435</td><td>2.8 GB</td><td>Side by side with Record 0: 32% faster, two hidden tests</td></tr>
+<tr><td>Fri, Dec 11</td><td>Record 2</td><td>348</td><td>2.17 GB</td><td>Side by side with Record 0: 46% faster, two hidden tests</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 4</td><td>317</td><td>2.0 GB</td><td>Side by side with Record 2: 9% faster, two hidden tests, two runs each</td></tr>
+<tr><td>Mon, Dec 14</td><td>Record 5</td><td>288</td><td>2.0 GB</td><td>Side by side with Record 4: 11% and 7% faster on two hidden tests</td></tr>
+<tr><td>Mon, Dec 14</td><td>Record 6</td><td>256</td><td>3.1 GB</td><td>Side by side with Record 5: 12% and 11% faster on two hidden tests</td></tr>
+<tr><td>Mon, Dec 14</td><td>Record 7</td><td>239</td><td>3.1 GB</td><td>Side by side with Record 6: 7% and 6% faster on two hidden tests, two runs each</td></tr>
+</table>
+
+<table><caption><b>Record history. College, seconds per 1,000 questions (size limit 12 GB).</b></caption>
+<tr><th>Date (2026)</th><th>Record</th><th>Score</th><th>Size</th><th>How it was checked</th></tr>
+<tr><td>Thu, Dec 10</td><td>Record 0</td><td>1,102</td><td>4.7 GB</td><td>One full run of 1,900 questions, start-up included</td></tr>
+<tr><td>Fri, Dec 11</td><td>Record 1</td><td>551</td><td>3.3 GB</td><td>Half the time of Record 0 side by side, two hidden tests</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 3</td><td>383</td><td>11.8 GB</td><td>Side by side with Record 0: 65% faster, two hidden tests</td></tr>
+<tr><td>Sat, Dec 12</td><td>Record 5</td><td>353</td><td>11.8 GB</td><td>Side by side with Record 3: 8% faster, two hidden tests, two runs each</td></tr>
+</table>
+
+<h3>More raw times from the first two steps</h3>
+<p>Each pair below is the new entry against Record 0, in seconds, on the same machine.</p>
+<ul>
+<li><b>Record 1, High School:</b> 427.7 against 632.5 on the first hidden test, and 376.9 against 558.4 on the second.</li>
+<li><b>Record 1, College:</b> 414.9 against 877.3 on the first hidden test, and 550.4 against 1,044.2 on the second.</li>
+<li><b>Record 2, Grade School:</b> 114.4 against 170.8 on the first hidden test. On the second, 121.8 and 122.3 against 175.8.</li>
+<li><b>Record 2, High School:</b> 367.9 against 662.5 on the first hidden test, and 352.3 against 673.5 on the second.</li>
+</ul>
+
+<h3>The test, in short</h3>
+<p>Table 1 and Section 2 give the main rules. These are the other public ones.</p>
+<ul>
+<li><b>Two wordings.</b> A pass mark is the percent of questions answered right in both wordings.</li>
+<li><b>All College pass marks:</b> science 61, math 26, reasoning 16 and code 14.</li>
+<li><b>The machine:</b> the 8 cores are pinned, with 16 GB of memory and no internet.</li>
+<li><b>Time limits:</b> up to 10 minutes for start-up plus the first answer, then 60 seconds per answer.</li>
+<li><b>What is allowed:</b> any engine, any programming language and hand-tuned code for the processor. Any way of making the brain smaller or simpler, as long as it fits the size limit and still passes.</li>
+<li><b>The record step:</b> at least 5% faster than that level's record, on three hidden tests in a row. Section 4 says where our records were checked on two.</li>
+<li><b>Other milestones named:</b> Blink, a Grade School pass under 100 seconds per 1,000 questions. Twice as fast, halving a level's record in one step. One core, a Grade School pass on a single processor core in under 1,000 seconds. Quick and tiny, also holding the Tiny Brain record for the same level.</li>
+</ul>
+<p>A free <a href="/downloads/fastest-brain-kit.zip">practice kit</a> holds practice questions for all three levels, the stopwatch program and our Record 0 entry.</p>
+
+<figure><img src="/assets/prizes/fastest-brain.jpg" alt="A small glowing brain with wings races across a finish ribbon above a small computer. An old brass stopwatch stands next to it." title="Fastest Brain: faster LLM inference | Benny Labs" loading="lazy" style="max-width:100%;height:auto"><figcaption><b>Illustration.</b> A smart brain that is also quick.</figcaption><p class="img-kw" style="font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left">Keywords: Benny Labs, Fastest Brain, faster LLM inference, LLM inference on CPU, ordinary computer, stopwatch, school test, AI speed benchmark, small language models, record history, efficient AI</p></figure>
+<p class="icon-row" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:1rem 0"><img src="/assets/prizes/tb-icons/level-grade-school.webp?v=2" alt="Grade School level badge" width="72" height="72" loading="lazy"><img src="/assets/prizes/tb-icons/level-high-school.webp?v=2" alt="High School level badge" width="72" height="72" loading="lazy"><img src="/assets/prizes/tb-icons/level-college.webp?v=2" alt="College level badge" width="72" height="72" loading="lazy"></p>
+
+<p><b>Where the challenge page went.</b> This section holds what used to be the Fastest Brain challenge page. Benny Labs no longer runs it as a challenge: the test, the dates and the results are now part of this paper. Anyone is welcome to test these results and try to do better. Write to <a href="mailto:b@bennylabs.org">b@bennylabs.org</a> with your result and how it was measured.</p>
+</section>
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s7">7. Conclusion</h2>
-<p>A small AI can pass a whole school test on an ordinary 8-core computer with no graphics chip, quickly. In four days the Grade School record fell from 210 to <b>110 seconds per 1,000 questions</b>, High School from 645 to 239 and College from 1,102 to 353, each step timed side by side on the same machine and passing every section on two hidden tests. Reading the question takes most of the time, about 83% to 87% on the full test, so that is where the next gains are. The limits are real: our records were checked on two hidden tests where the rule asks for three, and some sit just above, or on a later test just below, a pass mark. The full rules and a free practice kit are on the <a href="/prizes/fastest-brain/">Fastest Brain benchmark page</a>.</p>
+<p>A small AI can pass a whole school test on an ordinary 8-core computer with no graphics chip, quickly. In four days the Grade School record fell from 210 to <b>110 seconds per 1,000 questions</b>, High School from 645 to 239 and College from 1,102 to 353, each step timed side by side on the same machine and passing every section on two hidden tests. Reading the question takes most of the time, about 83% to 87% on the full test, so that is where the next gains are. The limits are real: our records were checked on two hidden tests where the rule asks for three, and some sit just above, or on a later test just below, a pass mark. The rest of the rules are in the <a href="#record-history">Record history section</a> of this paper, with a free <a href="/downloads/fastest-brain-kit.zip">practice kit</a>.</p>
 
 <h2 id="s8">8. About Benny Labs</h2>
 <p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
@@ -312,7 +374,7 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 
 <div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
 <p class="kw">Keywords: #FasterLlmInference #LlmInferenceOnCpu #CpuInferenceBenchmark #LlmSpeedBenchmark #RunLlmWithoutGpu #SmallLanguageModels #LlmQuantization #PromptCaching #MixtureOfExperts #PrefillVsDecode #EfficientAI #AIEfficiencyBenchmarks</p>
-<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Faster LLM inference on ordinary computers</h2><ul><li><a href="/tiny-brain/paper/">Tiny Brain: peak memory, not file size</a>. The same school test, scored by the least memory a brain needs while it answers.</li><li><a href="/brain-splitting/paper/">Distributed LLM inference over slow networks</a>. The school test passed with one brain split across two machines, timed per 1,000 words.</li><li><a href="/prizes/fastest-brain/">Fastest Brain benchmark page</a>. The full public rules, the three leaderboards and the free practice kit.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>. A plain guide to what makes a model small enough and quick enough for everyday hardware.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Faster LLM inference on ordinary computers</h2><ul><li><a href="/tiny-brain/paper/">Tiny Brain: peak memory, not file size</a>. The same school test, scored by the least memory a brain needs while it answers.</li><li><a href="/brain-splitting/paper/">Distributed LLM inference over slow networks</a>. The school test passed with one brain split across two machines, timed per 1,000 words.</li><li><a href="#record-history">Record history</a>. Every dated record at the three levels, the other public rules and the free practice kit.</li><li><a href="/guides/small-efficient-ai-models/">Small, efficient AI models</a>. A plain guide to what makes a model small enough and quick enough for everyday hardware.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/never-forget/paper/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
 <!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
 </main>
 </body>
