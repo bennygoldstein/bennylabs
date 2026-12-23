@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Unlearning: Facts Kept in Removable Weight Digits</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Machine Unlearning: Facts Kept in Removable Weight Digits">
+<meta property="og:description" content="Machine unlearning test: facts kept in removable weight digits scored 28.8, then 1.3 once wiped. General knowledge held at 90%. Merging two sets failed.">
+<meta property="og:url" content="https://bennylabs.org/facts-you-can-wipe/paper/">
+<meta property="og:image" content="https://bennylabs.org/facts-you-can-wipe/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot slides a thin glowing drawer of blank cards out of a large bookcase full of plain books. The bookcase itself does not move. Labels read: Main knowledge, New facts, Slides out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Machine Unlearning: Facts Kept in Removable Weight Digits">
+<meta name="twitter:description" content="Machine unlearning test: facts kept in removable weight digits scored 28.8, then 1.3 once wiped. General knowledge held at 90%. Merging two sets failed.">
+<meta name="twitter:image" content="https://bennylabs.org/facts-you-can-wipe/paper/hero.jpg">
+<meta name="description" content="Machine unlearning test: facts kept in removable weight digits scored 28.8, then 1.3 once wiped. General knowledge held at 90%. Merging two sets failed.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Facts You Can Wipe: Storing New Knowledge in Removable Low-Order Weight Digits">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/facts-you-can-wipe/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Facts You Can Wipe: Storing New Knowledge in Removable Low-Order Weight Digits", "name": "Facts You Can Wipe: Storing New Knowledge in Removable Low-Order Weight Digits", "description": "Machine unlearning test: facts kept in removable weight digits scored 28.8, then 1.3 once wiped. General knowledge held at 90%. Merging two sets failed.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/facts-you-can-wipe/paper/", "mainEntityOfPage": "https://bennylabs.org/facts-you-can-wipe/paper/", "image": "https://bennylabs.org/facts-you-can-wipe/paper/hero.jpg", "keywords": ["machine unlearning", "LLM unlearning", "right to be forgotten AI", "removable knowledge in LLM weights", "per-user memory LLM", "personalized language model", "continual learning", "catastrophic forgetting", "knowledge editing", "model merging", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Machine unlearning"}, {"@type": "Thing", "name": "Continual learning"}, {"@type": "Thing", "name": "Per-user memory"}, {"@type": "Thing", "name": "Knowledge editing"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/facts-you-can-wipe/paper/hero.jpg", "name": "Facts You Can Wipe: machine unlearning, LLM unlearning (hero illustration) | Benny Labs", "description": "A small robot slides a thin glowing drawer of blank cards out of a large bookcase full of plain books. The bookcase itself does not move. Labels read: Main knowledge, New facts, Slides out.", "caption": "A small robot slides a thin glowing drawer of blank cards out of a large bookcase full of plain books. The bookcase itself does not move. Labels read: Main knowledge, New facts, Slides out.", "keywords": "machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/facts-you-can-wipe/paper/swap.jpg", "name": "Facts You Can Wipe: machine unlearning, LLM unlearning (swap illustration) | Benny Labs", "description": "Two identical robots hand each other a small glowing tray, one amber and one blue, in front of matching shelves of plain books. Only the trays change hands. Labels read: Same shelf, Swap trays, Facts move.", "caption": "Two identical robots hand each other a small glowing tray, one amber and one blue, in front of matching shelves of plain books. Only the trays change hands. Labels read: Same shelf, Swap trays, Facts move.", "keywords": "machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/facts-you-can-wipe/paper/merge.jpg", "name": "Facts You Can Wipe: machine unlearning, LLM unlearning (merge illustration) | Benny Labs", "description": "A small robot pours amber and blue marbles into one shallow bowl, and many spill onto the table. The robot looks worried. Labels read: Two sets, One bowl, Spilled facts.", "caption": "A small robot pours amber and blue marbles into one shallow bowl, and many spill onto the table. The robot looks worried. Labels read: Two sets, One bowl, Spilled facts.", "keywords": "machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/facts-you-can-wipe/paper/tradeoff.jpg", "name": "Facts You Can Wipe: machine unlearning, LLM unlearning (tradeoff illustration) | Benny Labs", "description": "A small robot stands at a fork in a path between an open wooden box of blank cards and a stone wall with cards set into it. It has to pick one way. Labels read: Easy to remove, Here to stay, Choose first.", "caption": "A small robot stands at a fork in a path between an open wooden box of blank cards and a stone wall with cards set into it. It has to pick one way. Labels read: Easy to remove, Here to stay, Choose first.", "keywords": "machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Machine unlearning and continual learning</div>
+<main>
+<figure class="hero"><img title="Facts You Can Wipe: machine unlearning, LLM unlearning (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot slides a thin glowing drawer of blank cards out of a large bookcase full of plain books. The bookcase itself does not move. Labels read: Main knowledge, New facts, Slides out." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, machine unlearning, removable knowledge, LLM unlearning, per-user memory, continual learning, catastrophic forgetting, small language models, right to be forgotten, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Machine unlearning and continual learning</div>
+<h1>Facts You Can Wipe: Storing New Knowledge in Removable Low-Order Weight Digits</h1>
+<p class="sub">Two copies of one small model learned different facts. The facts could be wiped or swapped while general knowledge stayed put, but two sets could not be added together</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 14 to 16, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/delete-means-delete/paper/">deleting a fact for good</a>, <a href="/guides/llm-long-memory/">long-term memory for AI</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A trained language model normally mixes new facts into the same numbers that hold everything else it knows, so there is no clean way to take a fact back out. We ask whether newly learned facts can be kept in a separate, removable part of a model's weights: extra low-order digits, added below the digits that hold the original model.</p>
+<p>Two copies of a 135-million-weight model each learned about 10,000 invented facts from a different made-up world. On a memory scale where 0 is guessing and 100 is perfect, the two copies scored <b>28.8</b> and <b>31.8</b> on their own worlds. With the removable part wiped, the scores were <b>1.3 and 1.7</b>, the level of a model that was never taught. Each removable part brought back its own world and not the other. A 60-question test of general knowledge stayed at 90.0% throughout.</p>
+<p>There are two large limits. Recall is low: a score of 28.8 means 47.7% of four-choice questions right, where guessing gets 25%. And parts do not combine: adding both to one model cut the scores to <b>6.8 and 9.1</b> and general knowledge to 83.3%. Moving the new knowledge up into the main digits after each lesson raised the score to 40.5, but that knowledge is then no longer removable.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A person asks a company to delete what its AI model has learned about them. If the facts sit in a database, that is one deletion. If they were trained into the model's weights, the numbers that hold what it knows, there is no row to delete.</p>
+<p>The same difficulty appears when one model serves many people and should remember something different about each.</p>
+<p>Both would be easier if new facts had their own place. This paper tests one. Think of a weight as a long decimal number. Its leading digits carry the original model. We add further digits at the low end and let new lessons change only those. We call the low-order digits the <b>removable part</b> and the rest the <b>main part</b>. To <b>wipe</b> is to set the removable part back to zero. To <b>swap</b> is to replace one removable part with another.</p>
+<p>The paper makes four contributions:</p>
+<ul>
+<li>A test that shows where new facts are held, by wiping and swapping the removable part.</li>
+<li>A measurement of what removability costs in recall.</li>
+<li>A comparison with the opposite choice, moving new knowledge into the main part, where it becomes permanent.</li>
+<li>A negative result: two removable parts cannot simply be added together.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Machine unlearning</b> means making a trained model behave as if some data had never been used. SISA training [1] prepares for deletion in advance: it splits the data into shards, trains on each separately, and retrains only the affected shard. Liu and colleagues review methods for large language models, where retraining is rarely practical [2]. Hu and colleagues show that a little further training can bring back knowledge an unlearned model seemed to have lost [3]. Our approach is closer to SISA: separate first, so removal is simple later.</p>
+<p><b>Knowledge editing</b> changes chosen facts inside a finished model. ROME [4] edits single associations and MEMIT [5] writes thousands at once. We ask a different question: whether everything learned after a certain day can be lifted out again as a unit.</p>
+<p><b>Continual learning</b> studies models that learn one task after another, and <b>catastrophic forgetting</b> is the loss of old knowledge along the way. Elastic weight consolidation slows learning on weights that mattered before [6]. PackNet gives each task its own set of weights [7], an example of parameter isolation. Bit-Level Information Preserving works on the bits of each weight and protects those that hold information about earlier tasks [8]. Its goal is to keep old tasks; ours is to make new facts removable.</p>
+<p><b>Differences between models.</b> BitDelta stores a fine-tuned model as a shared base plus a heavily compressed difference, partly to serve many versions at once [9]. Matryoshka Quantization trains one model whose leading bits also work alone [10]. Task arithmetic adds and subtracts such differences to combine or remove skills [11]. In exact arithmetic, our removable part is also a difference from a base model. Differences are not new. We measure whether one kept in the low digits can hold thousands of facts and be lifted out cleanly, and what happens when two are added.</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<h3>3.1 Model and facts</h3>
+<p>The main experiments use SmolLM2-135M, an open language model with 135 million weights. The facts come from the test in our <a href="/never-forget/paper/">Never Forget paper</a>. A <b>world</b> is a set of a little over 10,000 invented facts about made-up people, towns, lands, animals and words, so no model can know them beforehand. A computer program writes each world from a different random start. The facts are taught in 10 lessons, one after another.</p>
+<p>The two worlds in the swap test hold different facts, not contradicting ones. This is a test of separation.</p>
+<h3>3.2 How answers were scored</h3>
+<p><b>Facts.</b> The exam has 22,444 questions for world 1 and 22,450 for world 2, in wording never used in the lessons. Each question offers four options, and the model's choice is the one it finds most likely. Facts are asked in two wordings, so the questions are not all independent.</p>
+<p><b>Memory score.</b> Guessing gets 25% right. The memory score puts guessing at 0 and a perfect paper at 100 for each lesson, never below 0, and averages the ten lessons. A score of 28.8 therefore does <i>not</i> mean 28.8% of answers were right. It means 47.7% were right, roughly what a model would get by knowing 30% of the answers and guessing the rest.</p>
+<p><b>General knowledge.</b> The same 60 four-choice questions on capitals, planets, animals and simple sums are asked before and after. The starting model gets 54 right, which is 90.0%. This is a small check: one question is worth 1.7 points, and the 95% range around 54 of 60 is about 80% to 95%.</p>
+<p><b>Never Forget score.</b> Section 4.3 uses the published score of that test: the memory score multiplied by the share of general knowledge kept, counted above guessing. When none is lost, the two scores are equal.</p>
+<h3>3.3 The two-world swap test</h3>
+<p>Two copies of one starting model were trained separately. Copy A learned world 1 and copy B learned world 2. In both, only the removable part could change, so the main part stayed the same as the starting model. We then gave both exams to the model in four states: wiped, with A's part, with B's part, and with both parts added.</p>
+<p>The digits were represented in software, as the difference between each trained weight and its starting value. We did not build a file format that packs them into each stored number. The wiped model is therefore the starting model by construction, and was scored that way.</p>
+<h3>3.4 Hardware and dates</h3>
+<p>The runs used rented machines, each with one NVIDIA RTX A6000 card with 48 GB of memory, between December 14 and 16, 2026.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Wipe and swap: the facts follow the removable part</h3>
+<p>Table 1 gives the result. With A's part, the model knew some of world 1 and nothing of world 2. With B's part, the reverse. Wiped, it knew neither. General knowledge was 54 of 60 in all three states.</p>
+<table><caption><b>Table 1. The two-world swap test. Memory score, with the share of exam questions right in brackets. Guessing scores 0 (25%). One training run per world.</b></caption>
+<tr><th>State of the model</th><th>World 1 facts (22,444 questions)</th><th>World 2 facts (22,450 questions)</th><th>General knowledge (60 questions)</th></tr>
+<tr><td>Removable part wiped</td><td>1.3 (25.8%)</td><td>1.7 (25.9%)</td><td>90.0%</td></tr>
+<tr><td>A's part installed</td><td><b>28.8</b> (47.7%)</td><td>0.5 (24.9%)</td><td>90.0%</td></tr>
+<tr><td>B's part installed</td><td>0.6 (25.3%)</td><td><b>31.8</b> (49.6%)</td><td>90.0%</td></tr>
+<tr><td>A's and B's parts added</td><td>6.8 (30.4%)</td><td>9.1 (32.0%)</td><td>83.3%</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 350" role="img" aria-label="Bar chart of memory scores on two worlds of facts. Wiped: 1.3 and 1.7. Part A installed: 28.8 and 0.5. Part B installed: 0.6 and 31.8. A and B added together: 6.8 and 9.1. General knowledge was 90.0 percent in the first three cases and 83.3 percent when the parts were added." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="217.5" x2="745" y2="217.5"/><line x1="60" y1="165.0" x2="745" y2="165.0"/><line x1="60" y1="112.5" x2="745" y2="112.5"/><line x1="60" y1="60.0" x2="745" y2="60.0"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274.0">0</text><text x="54" y="221.5">10</text><text x="54" y="169.0">20</text><text x="54" y="116.5">30</text><text x="54" y="64.0">40</text></g>
+<rect x="87" y="263.2" width="54" height="6.8" fill="#1e5a8a"/><text x="114" y="257.2" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">1.3</text><rect x="149" y="261.1" width="54" height="8.9" fill="#b7791f"/><text x="176" y="255.1" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">1.7</text><text x="145" y="289" font-size="13" fill="#17202b" text-anchor="middle">Wiped</text><text x="145" y="305" font-size="12" fill="#4b5866" text-anchor="middle">general knowledge 90.0%</text>
+<rect x="258" y="118.8" width="54" height="151.2" fill="#1e5a8a"/><text x="285" y="112.8" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">28.8</text><rect x="320" y="267.4" width="54" height="2.6" fill="#b7791f"/><text x="347" y="261.4" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0.5</text><text x="316" y="289" font-size="13" fill="#17202b" text-anchor="middle">Part A installed</text><text x="316" y="305" font-size="12" fill="#4b5866" text-anchor="middle">general knowledge 90.0%</text>
+<rect x="429" y="266.9" width="54" height="3.1" fill="#1e5a8a"/><text x="456" y="260.9" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0.6</text><rect x="491" y="103.0" width="54" height="167.0" fill="#b7791f"/><text x="518" y="97.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">31.8</text><text x="487" y="289" font-size="13" fill="#17202b" text-anchor="middle">Part B installed</text><text x="487" y="305" font-size="12" fill="#4b5866" text-anchor="middle">general knowledge 90.0%</text>
+<rect x="600" y="234.3" width="54" height="35.7" fill="#1e5a8a"/><text x="627" y="228.3" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">6.8</text><rect x="662" y="222.2" width="54" height="47.8" fill="#b7791f"/><text x="689" y="216.2" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">9.1</text><text x="658" y="289" font-size="13" fill="#17202b" text-anchor="middle">A and B added</text><text x="658" y="305" font-size="12" fill="#4b5866" text-anchor="middle">general knowledge 83.3%</text>
+<g font-size="12" fill="#17202b"><rect x="215" y="324" width="14" height="14" fill="#1e5a8a"/><text x="235" y="336">Facts of world 1</text><rect x="420" y="324" width="14" height="14" fill="#b7791f"/><text x="440" y="336">Facts of world 2</text></g>
+<text x="60" y="24" font-size="13" fill="#4b5866">Memory score: 0 is guessing, 100 is every question right</text>
+</svg>
+<figcaption><b>Figure 1.</b> The facts follow the removable part. Each installed part brings back its own world only. Adding both damages both.</figcaption><p class="img-kw">Keywords: Benny Labs, machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The small scores of 0.5 to 1.7 are not traces of memory. The starting model, never taught either world, scores 1.3 and 1.7, because lucky lessons count and unlucky ones are set to zero.</p>
+<p>We also took B's part out of copy B and put A's in. The result matched copy A on both exams, with 10,705 and 5,597 questions right. This is expected, since both copies share one main part.</p>
+<figure><img title="Facts You Can Wipe: machine unlearning, LLM unlearning (swap illustration) | Benny Labs" src="swap.jpg" alt="Two identical robots hand each other a small glowing tray, one amber and one blue, in front of matching shelves of plain books. Only the trays change hands. Labels read: Same shelf, Swap trays, Facts move." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Two copies of one model exchange their removable parts. The facts go with the part, and the shared knowledge stays.</figcaption><p class="img-kw">Keywords: Benny Labs, swapping model memory, per-user memory, personalized language model, removable knowledge, machine unlearning, continual learning, catastrophic forgetting, small language models, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.2 Adding two parts fails</h3>
+<p>The simplest way to load two parts at once is to add them. It did not work. World 1 fell from 28.8 to 6.8 and world 2 from 31.8 to 9.1, so each lost more than 70% of its score. General knowledge fell from 54 to 50 of 60, the only drop in this test. That is too few questions to measure the loss well.</p>
+<p>The worlds were not built to contradict each other, so clashing answers are not the obvious cause. Each part was learned as if it were the only change to the model, so the two may interfere. We did not test the cause.</p>
+<figure><img title="Facts You Can Wipe: machine unlearning, LLM unlearning (merge illustration) | Benny Labs" src="merge.jpg" alt="A small robot pours amber and blue marbles into one shallow bowl, and many spill onto the table. The robot looks worried. Labels read: Two sets, One bowl, Spilled facts." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Adding two removable parts to one model damaged both: 28.8 and 31.8 fell to 6.8 and 9.1.</figcaption><p class="img-kw">Keywords: Benny Labs, model merging, merging model weights, task arithmetic, per-user memory, open problem, continual learning, catastrophic forgetting, small language models, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.3 The opposite choice: moving knowledge into the main part</h3>
+<p>The removable part has limited room. A second set of tests moved all or half of what had been learned up into the main digits after each lesson, which frees room for the next. Nothing else in the training changed.</p>
+<p>Moving everything up scored 40.51 and 41.14 on worlds 1 and 2. The lower number counts in that test, so the result was 40.5, up from an earlier best of 38.3.</p>
+<table><caption><b>Table 2. Never Forget score for every 10-lesson run. All use the same training apart from the row label. General knowledge started at 90.0%.</b></caption>
+<tr><th>Where new knowledge goes</th><th>World 1</th><th>World 2</th><th>World 1, repeat</th><th>World 2, repeat</th><th>Fresh world 7</th><th>Fresh world 8</th><th>General knowledge at the end</th></tr>
+<tr><td>Removable part, never moved up</td><td>28.78</td><td>31.76</td><td>not run</td><td>not run</td><td>not run</td><td>not run</td><td>90.0% in both</td></tr>
+<tr><td>Half moved up after each lesson</td><td>38.74</td><td>40.48</td><td>35.53</td><td>39.43</td><td>not run</td><td>not run</td><td>86.7% to 91.7%</td></tr>
+<tr><td>All moved up after each lesson</td><td>40.51</td><td>41.14</td><td>40.95</td><td>39.31</td><td>42.12</td><td>44.25</td><td>85.0% to 90.0%</td></tr>
+<tr><td>No separate part</td><td>39.32</td><td>42.76</td><td>37.65</td><td>38.01</td><td>42.71</td><td>39.54</td><td>86.7% to 90.0%</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 320" role="img" aria-label="Bar chart of the average score on worlds 1 and 2. Removable part never moved up: 30.3, from runs of 28.78 and 31.76. Half moved up after each lesson: 38.5, from four runs between 35.53 and 40.48. All moved up after each lesson: 40.5, from four runs between 39.31 and 41.14. Same training with no separate part: 39.4, from four runs between 37.65 and 42.76." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<g stroke="#dde4ec" stroke-width="1"><line x1="60" y1="228.0" x2="745" y2="228.0"/><line x1="60" y1="186.0" x2="745" y2="186.0"/><line x1="60" y1="144.0" x2="745" y2="144.0"/><line x1="60" y1="102.0" x2="745" y2="102.0"/><line x1="60" y1="60.0" x2="745" y2="60.0"/></g>
+<line x1="60" y1="270" x2="745" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274.0">0</text><text x="54" y="232.0">10</text><text x="54" y="190.0">20</text><text x="54" y="148.0">30</text><text x="54" y="106.0">40</text><text x="54" y="64.0">50</text></g>
+<rect x="100" y="142.7" width="90" height="127.3" fill="#1e5a8a"/><circle cx="136" cy="149.1" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="154" cy="136.6" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><text x="145" y="250" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">30.3</text><text x="145" y="289" font-size="13" fill="#17202b" text-anchor="middle">Removable</text><text x="145" y="305" font-size="12" fill="#4b5866" text-anchor="middle">never moved up</text>
+<rect x="271" y="108.3" width="90" height="161.7" fill="#8fb3d1"/><circle cx="289" cy="107.3" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="307" cy="100.0" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="325" cy="120.8" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="343" cy="104.4" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><text x="316" y="250" font-size="15" font-weight="700" fill="#17202b" text-anchor="middle">38.5</text><text x="316" y="289" font-size="13" fill="#17202b" text-anchor="middle">Half moved up</text><text x="316" y="305" font-size="12" fill="#4b5866" text-anchor="middle">after each lesson</text>
+<rect x="442" y="99.9" width="90" height="170.1" fill="#8fb3d1"/><circle cx="460" cy="99.9" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="478" cy="97.2" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="496" cy="98.0" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="514" cy="104.9" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><text x="487" y="250" font-size="15" font-weight="700" fill="#17202b" text-anchor="middle">40.5</text><text x="487" y="289" font-size="13" fill="#17202b" text-anchor="middle">All moved up</text><text x="487" y="305" font-size="12" fill="#4b5866" text-anchor="middle">after each lesson</text>
+<rect x="613" y="104.5" width="90" height="165.5" fill="#b7791f"/><circle cx="631" cy="104.9" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="649" cy="90.4" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="667" cy="111.9" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><circle cx="685" cy="110.4" r="4.5" fill="#fff" stroke="#17202b" stroke-width="1.5"/><text x="658" y="250" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">39.4</text><text x="658" y="289" font-size="13" fill="#17202b" text-anchor="middle">No separate part</text><text x="658" y="305" font-size="12" fill="#4b5866" text-anchor="middle">same training</text>
+<text x="60" y="24" font-size="13" fill="#4b5866">Never Forget score (0 is a model that learns nothing), average of worlds 1 and 2</text>
+</svg>
+<figcaption><b>Figure 2.</b> The price of staying removable. Bars are averages and circles are single runs.</figcaption><p class="img-kw">Keywords: Benny Labs, machine unlearning, LLM unlearning, right to be forgotten AI, removable knowledge in LLM weights, per-user memory LLM, personalized language model, continual learning, catastrophic forgetting, knowledge editing, model merging, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>Two readings matter. First, <b>staying removable costs recall</b>. On worlds 1 and 2 the removable part averaged 30.3, against 39.4 for the same training without it, a loss of about 9 points. Second, <b>moving everything up recovers that loss but adds little beyond it</b>. Over all six runs it averaged 41.4, against 40.0 with no separate part. Repeat runs differed by up to 4.8 points, so a gap of 1.4 is not a settled gain.</p>
+<p>General knowledge held at 90.0% in the run that scored 40.51, but not in every run. Over six runs it ended at 88.3% on average, both with everything moved up and with no separate part.</p>
+<p>A 5-lesson test on three worlds agrees: 49.7 removable, 56.5 with half moved up, 55.2 with no separate part.</p>
+<figure><img title="Facts You Can Wipe: machine unlearning, LLM unlearning (tradeoff illustration) | Benny Labs" src="tradeoff.jpg" alt="A small robot stands at a fork in a path between an open wooden box of blank cards and a stone wall with cards set into it. It has to pick one way. Labels read: Easy to remove, Here to stay, Choose first." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Knowledge can stay removable or be moved into the main part, where recall is higher but a wipe no longer reaches it.</figcaption><p class="img-kw">Keywords: Benny Labs, removable or permanent knowledge, machine unlearning, memory consolidation, continual learning trade-off, continual learning, catastrophic forgetting, small language models, right to be forgotten, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.4 A public benchmark: promising, with a cost</h3>
+<p>TRACE is a public continual-learning benchmark of eight tasks, from stance detection to code and arithmetic [12]. We ran a reduced version on a second model, Qwen2.5-0.5B-Instruct, with 1,000 training examples per task and up to 200 test questions. Our training recipe, with low digits and half of the learning moved up between tasks, was compared with plain training. This tests learning, not wiping.</p>
+<table><caption><b>Table 3. Reduced TRACE benchmark, average of three seeds. Forgetting is the average change on earlier tasks after later ones. General ability is the change on 500 MMLU questions, from 44.6% at the start.</b></caption>
+<tr><th>Training</th><th>Average task score</th><th>Forgetting (closer to 0 is better)</th><th>Change in general ability</th></tr>
+<tr><td>Plain training</td><td>43.9</td><td>-6.6</td><td><b>-9.2</b></td></tr>
+<tr><td>Our recipe with low digits, half moved up</td><td><b>46.2</b></td><td><b>-3.9</b></td><td>-11.5</td></tr>
+</table>
+<p>The recipe scored higher and forgot less on all three seeds, about 40% less on average. It lost more general ability on two of the three. The digits are only one part of the recipe. On one seed, it scored 44.4 without them and 46.3 with them. This is promising, not settled.</p>
+
+<h2 id="s5">5. Discussion</h2>
+<h3>5.1 Removable or permanent</h3>
+<p>Wiping and moving up are opposite choices. New knowledge in the low digits can be taken out or exchanged, but there is less room for it. Once moved into the main digits, it is recalled better, but it is mixed with everything else and a wipe no longer reaches it. The score of 40.5 and the clean wipe come from <i>different</i> settings.</p>
+<p>Knowledge that everyone may share and nobody will withdraw can be moved up. Personal or licensed facts should stay removable, at the price of weaker recall.</p>
+<h3>5.2 What the wipe shows</h3>
+<p>In the swap test the main part never changed, so the wiped model is the starting model and its score is the never-taught level. Removal does not depend on guessing which weights hold a fact.</p>
+<p>This is a narrow result, not a proof that nothing remains anywhere. It covers one model whose main part was held fixed. It says nothing about backups, training logs, the model's earlier outputs, or facts already moved up. A wipe also removes everything in the part at once, not one chosen fact. <a href="/delete-means-delete/paper/">Delete Means Delete</a> covers the other places a deleted fact can return from, and <a href="/fixing-a-fact/paper/">Fixing a Fact</a> covers correcting one.</p>
+<h3>5.3 What it means for per-user memory</h3>
+<p>These results fit one shared model with one removable part per person, loaded one at a time, but not several loaded together. We did not measure how small a part can be made.</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>Adding two parts failed.</b> Scores of 28.8 and 31.8 fell to 6.8 and 9.1, and general knowledge to 83.3%. Combining them is an open problem.</li>
+<li><b>Recall is low in absolute terms.</b> The removable part gave 47.7% and 49.6% right where guessing gives 25%. Even the best setting here got 56 to 59% right.</li>
+<li><b>Old lessons fade.</b> In copy A, the first three lessons were answered 39.3% right on average and the last three 54.2%.</li>
+<li><b>Too little room, no learning.</b> With a much narrower removable part the scores were 1.1 and 2.8, which is guessing level. An earlier design scored 22.3 and 25.5.</li>
+<li><b>Coarse storage lost about half.</b> Keeping the removable part at much lower precision cut the 5-lesson average from 49.7 to 26.7.</li>
+<li><b>The gain from moving everything up is within run-to-run noise</b> (41.4 against 40.0, six runs each).</li>
+<li><b>One run per world.</b> The wipe, swap and add results come from one trained copy per world.</li>
+<li><b>The general-knowledge check is small.</b> A loss of a point or two would not show.</li>
+<li><b>No recovery attack was run.</b> We have not yet tried to bring wiped facts back.</li>
+<li><b>The packed format was not built.</b> Wiping digits inside a stored file, and the size and speed of such a file, are not measured.</li>
+<li><b>The public benchmark is a reduced version.</b> It uses fewer examples and a different measure on one task, so do not compare it with published scores. A first attempt scored 21.1 against 43.5 for plain training. Two attempts to reduce the loss of general ability failed.</li>
+<li><b>Our own test,</b> on one small model for the swap.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes:</p>
+<ul>
+<li><b>Repeat seeds and fresh worlds</b> for the wipe, swap and add tests.</li>
+<li><b>Worlds that contradict each other</b>.</li>
+<li><b>A recovery attack.</b> Try to bring wiped facts back with a small amount of further training.</li>
+<li><b>A wipe after moving up</b>, to measure how much knowledge remains.</li>
+<li><b>Removing one fact</b> while the others stay.</li>
+<li><b>A better way to combine two parts</b>, tested on many pairs of worlds.</li>
+<li><b>A real packed file</b>, with its size, its loading time and the wipe carried out on the stored digits.</li>
+<li><b>A larger model and a second model family</b> for the swap test, a larger general-knowledge test, and answers written freely instead of chosen from four.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Newly learned facts can be kept in the low-order digits of a model's weights, apart from what it knew before. Installing one copy's digits brought back that copy's facts, 28.8 or 31.8 on a scale where guessing is 0. Wiping them returned the model to the never-taught level. General knowledge stayed at 90.0%.</p>
+<p>The separation has a price. The facts are recalled less well, and two sets of digits cannot be added together. Moving knowledge into the main digits restores recall but gives up removal. The practical lesson: decide before training, not after, which knowledge has to stay removable.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>L. Bourtoule, V. Chandrasekaran, C. A. Choquette-Choo, H. Jia, A. Travers, B. Zhang, D. Lie, and N. Papernot, "Machine Unlearning," IEEE Symposium on Security and Privacy, 2021. arXiv:1912.03817. <a href="https://arxiv.org/abs/1912.03817">arxiv.org/abs/1912.03817</a></li>
+<li>S. Liu, Y. Yao, J. Jia, S. Casper, N. Baracaldo, P. Hase, and others, "Rethinking Machine Unlearning for Large Language Models," accepted by Nature Machine Intelligence, first posted 2024. arXiv:2402.08787. <a href="https://arxiv.org/abs/2402.08787">arxiv.org/abs/2402.08787</a></li>
+<li>S. Hu, Y. Fu, Z. S. Wu, and V. Smith, "Unlearning or Obfuscating? Jogging the Memory of Unlearned LLMs via Benign Relearning," International Conference on Learning Representations, 2025. arXiv:2406.13356. <a href="https://arxiv.org/abs/2406.13356">arxiv.org/abs/2406.13356</a></li>
+<li>K. Meng, D. Bau, A. Andonian, and Y. Belinkov, "Locating and Editing Factual Associations in GPT," Advances in Neural Information Processing Systems 35, 2022. arXiv:2202.05262. <a href="https://arxiv.org/abs/2202.05262">arxiv.org/abs/2202.05262</a></li>
+<li>K. Meng, A. Sen Sharma, A. Andonian, Y. Belinkov, and D. Bau, "Mass-Editing Memory in a Transformer," 2022. arXiv:2210.07229. <a href="https://arxiv.org/abs/2210.07229">arxiv.org/abs/2210.07229</a></li>
+<li>J. Kirkpatrick, R. Pascanu, N. Rabinowitz, J. Veness, and others, "Overcoming Catastrophic Forgetting in Neural Networks," 2016. arXiv:1612.00796. <a href="https://arxiv.org/abs/1612.00796">arxiv.org/abs/1612.00796</a></li>
+<li>A. Mallya and S. Lazebnik, "PackNet: Adding Multiple Tasks to a Single Network by Iterative Pruning," 2017. arXiv:1711.05769. <a href="https://arxiv.org/abs/1711.05769">arxiv.org/abs/1711.05769</a></li>
+<li>Y. Shi, L. Yuan, Y. Chen, and J. Feng, "Continual Learning via Bit-Level Information Preserving," IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2021. arXiv:2105.04444. <a href="https://arxiv.org/abs/2105.04444">arxiv.org/abs/2105.04444</a></li>
+<li>J. Liu, G. Xiao, K. Li, J. D. Lee, S. Han, T. Dao, and T. Cai, "BitDelta: Your Fine-Tune May Only Be Worth One Bit," Advances in Neural Information Processing Systems 37, 2024. arXiv:2402.10193. <a href="https://arxiv.org/abs/2402.10193">arxiv.org/abs/2402.10193</a></li>
+<li>P. Nair, P. Datta, J. Dean, P. Jain, and A. Kusupati, "Matryoshka Quantization," 2025. arXiv:2502.06786. <a href="https://arxiv.org/abs/2502.06786">arxiv.org/abs/2502.06786</a></li>
+<li>G. Ilharco, M. T. Ribeiro, M. Wortsman, S. Gururangan, L. Schmidt, H. Hajishirzi, and A. Farhadi, "Editing Models with Task Arithmetic," International Conference on Learning Representations, 2023. arXiv:2212.04089. <a href="https://arxiv.org/abs/2212.04089">arxiv.org/abs/2212.04089</a></li>
+<li>X. Wang, Y. Zhang, T. Chen, S. Gao, S. Jin, X. Yang, and others, "TRACE: A Comprehensive Benchmark for Continual Learning in Large Language Models," 2023. arXiv:2310.06762. <a href="https://arxiv.org/abs/2310.06762">arxiv.org/abs/2310.06762</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Facts You Can Wipe: Storing New Knowledge in Removable Low-Order Weight Digits," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/facts-you-can-wipe/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #MachineUnlearning #LLMUnlearning #RightToBeForgottenAI #RemovableKnowledgeInLLMWeights #PerUserMemoryLLM #PersonalizedLanguageModel #ContinualLearning #CatastrophicForgetting #KnowledgeEditing #ModelMerging #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Machine unlearning and continual learning</h2><ul><li><a href="/never-forget/paper/">Never Forget: learning new lessons without losing old ones</a>. The test used here, its rules and its full record history.</li><li><a href="/delete-means-delete/paper/">Delete Means Delete: proving a model has forgotten</a>. The other places a deleted fact can come back from.</li><li><a href="/fixing-a-fact/paper/">Fixing a Fact in an AI</a>. Correcting one fact, and why the fix can slip back.</li><li><a href="/guides/ai-that-doesnt-forget/">AI that doesn&#x27;t forget</a>. A plain guide to continual learning without catastrophic forgetting.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
