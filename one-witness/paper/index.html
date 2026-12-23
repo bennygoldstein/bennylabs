@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Witness: Copied Sensor Readings Are Not Evidence</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="One Witness: Copied Sensor Readings Are Not Evidence">
+<meta property="og:description" content="When copied sensor readings counted as proof, one bad reading became a lasting false belief 87% to 99.6% of the time. Counting sources once: under 1%.">
+<meta property="og:url" content="https://bennylabs.org/one-witness/paper/">
+<meta property="og:image" content="https://bennylabs.org/one-witness/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot holds up one stone weight while five paper cut-outs of it hang on a line, each tied to the real weight by a thread. The robot points at the real one. Labels read: One real weight, Paper copies, One witness.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One Witness: Copied Sensor Readings Are Not Evidence">
+<meta name="twitter:description" content="When copied sensor readings counted as proof, one bad reading became a lasting false belief 87% to 99.6% of the time. Counting sources once: under 1%.">
+<meta name="twitter:image" content="https://bennylabs.org/one-witness/paper/hero.jpg">
+<meta name="description" content="When copied sensor readings counted as proof, one bad reading became a lasting false belief 87% to 99.6% of the time. Counting sources once: under 1%.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="One Witness: Copied Sensor Readings Are Not Evidence for a Model That Borrows and Rehearses">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/one-witness/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "One Witness: Copied Sensor Readings Are Not Evidence for a Model That Borrows and Rehearses", "name": "One Witness: Copied Sensor Readings Are Not Evidence for a Model That Borrows and Rehearses", "description": "When copied sensor readings counted as proof, one bad reading became a lasting false belief 87% to 99.6% of the time. Counting sources once: under 1%.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/one-witness/paper/", "mainEntityOfPage": "https://bennylabs.org/one-witness/paper/", "image": "https://bennylabs.org/one-witness/paper/hero.jpg", "keywords": ["sensor fusion", "data incest", "double counting evidence", "data provenance machine learning", "faulty sensor detection", "continual learning", "experience replay", "missing sensor data", "pseudoreplication", "AI reliability", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Sensor fusion"}, {"@type": "Thing", "name": "Data provenance"}, {"@type": "Thing", "name": "Continual learning"}, {"@type": "Thing", "name": "AI reliability"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/one-witness/paper/hero.jpg", "name": "One Witness: sensor fusion, data incest (hero illustration) | Benny Labs", "description": "A small robot holds up one stone weight while five paper cut-outs of it hang on a line, each tied to the real weight by a thread. The robot points at the real one. Labels read: One real weight, Paper copies, One witness.", "caption": "A small robot holds up one stone weight while five paper cut-outs of it hang on a line, each tied to the real weight by a thread. The robot points at the real one. Labels read: One real weight, Paper copies, One witness.", "keywords": "sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/one-witness/paper/three-notes.jpg", "name": "One Witness: sensor fusion, data incest (three-notes illustration) | Benny Labs", "description": "Three small robots hold up identical blank cards and nod in agreement, while the crooked kitchen scale behind them has a bent needle. None of them looks at the scale. Labels read: Bent scale, Same note, False agreement.", "caption": "Three small robots hold up identical blank cards and nod in agreement, while the crooked kitchen scale behind them has a bent needle. None of them looks at the scale. Labels read: Bent scale, Same note, False agreement.", "keywords": "sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/one-witness/paper/one-source.jpg", "name": "One Witness: sensor fusion, data incest (one-source illustration) | Benny Labs", "description": "A small robot follows threads from a pile of blank cards back to a single kitchen scale. Beside it, three separate scales each hold a red apple. Labels read: Follow the thread, One source, Three real looks.", "caption": "A small robot follows threads from a pile of blank cards back to a single kitchen scale. Beside it, three separate scales each hold a red apple. Labels read: Follow the thread, One source, Three real looks.", "keywords": "sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/one-witness/paper/empty-shelf.jpg", "name": "One Witness: sensor fusion, data incest (empty-shelf illustration) | Benny Labs", "description": "A small robot stands by a shelf with one empty compartment and politely declines a paper pear offered by its neighbour. Its open hand is empty. Labels read: Empty place, Borrowed guess, Honest unknown.", "caption": "A small robot stands by a shelf with one empty compartment and politely declines a paper pear offered by its neighbour. Its open hand is empty. Labels read: Empty place, Borrowed guess, Honest unknown.", "keywords": "sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Sensor reliability and continual learning</div>
+<main>
+<figure class="hero"><img title="One Witness: sensor fusion, data incest (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot holds up one stone weight while five paper cut-outs of it hang on a line, each tied to the real weight by a thread. The robot points at the real one. Labels read: One real weight, Paper copies, One witness." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, one witness, copied readings, sensor fusion, data incest, double counting evidence, data provenance, faulty sensor, continual learning, experience replay, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Sensor reliability and continual learning</div>
+<h1>One Witness: Copied Sensor Readings Are Not Evidence for a Model That Borrows and Rehearses</h1>
+<p class="sub">How one faulty reading became a lasting false belief through its own copies, and what happened when each measurement counted once</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 16 to 17, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/new-senses/paper/">New Senses for an Old Brain</a>, <a href="/ai-rumors/paper/">rumors among AI models</a>, <a href="/guides/ai-that-doesnt-forget/">AI that does not forget</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>An AI model that lives with sensors often fills gaps with copies. It borrows a reading from a neighbouring sensor when its own is dead, and it replays old readings so that it does not forget them. If those copies are counted as fresh proof, one faulty sensor can confirm its own mistake. This paper measures that failure, and a simple rule against it: a copy keeps the identity of the measurement it came from, and one measurement is one witness, however often it is repeated.</p>
+<p>We trained 20 small models, 10 on a made-up world and 10 on real foods, and gave each the same faulty readings under both ways of counting. When copies counted as proof, the model stated the faulty sensor's false value for <b>99.6%</b> (made-up world) and <b>87.1%</b> (foods) of the objects that sensor had misread, and for 99.6% and 91.3% of the neighbours that had borrowed from it. With one witness per measurement, all four figures fell to between <b>0% and 0.8%</b>. Real changes, measured several separate times, were learned equally well under both rules: 99.6% and 85.4%.</p>
+<p>The limit matters as much as the result. This is a controlled test of a counting rule in a very small model with simulated faults. The rule decides which readings replace stored ones; the model's weights did not change during the test. It shows that the rule works where it should, not that the model gained a new ability to learn or to spot a bad sensor. The rule also has a price: neighbours with a dead sensor answered "unknown" almost every time.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A kitchen scale is broken. It says a bag of flour weighs twice what it does. You write the number down, copy it into a second notebook, and read it to a friend whose own scale is dead, who writes it down too. Now three notes agree. Nothing has been confirmed. There was one weighing, and it was wrong.</p>
+<p>AI models that work with sensors make such copies all the time, for good reasons. A model with a dead sensor can <b>borrow</b> a value from similar, healthy neighbours. A model that keeps learning can <b>replay</b> (rehearse) old readings so that newer ones do not push them out. Both leave several copies of one measurement.</p>
+<p>The danger comes when the system also has a sensible safety habit: do not change a stored belief on the word of one odd reading, wait until several readings agree. If a copy counts as a reading, the habit turns against itself. One bad measurement, copied enough times, meets the bar alone.</p>
+<p>The rule we test is old common sense. Every borrowed or replayed reading keeps the identity of its original measurement, and copies add no weight as evidence. This paper makes three contributions:</p>
+<ul>
+<li>A measurement of the harm when copies count as proof, both for the objects a faulty sensor misread and for the neighbours that borrowed from it.</li>
+<li>The same test with one witness per measurement, on the same trained models and the same readings, including whether real changes still get through.</li>
+<li>A plain account of what the rule costs, and of the cases this test does not cover.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p>Counting the same evidence twice is a known mistake in several fields. We do not claim that discovery.</p>
+<p><b>Sensor fusion.</b> When tracking stations share estimates over a network, one station's reading can come back to it through another and look like news. The field calls this <b>data incest</b>. McLaughlin, Krishnamurthy and Challa studied how to manage it in a distributed sensor network [1]. Julier and Uhlmann took a different route: their method, now known as covariance intersection, combines two estimates safely even when nobody knows how much they have in common [2]. Our rule belongs with the first approach: it tracks where information came from.</p>
+<p><b>Rumors and social learning.</b> Hamdi and Krishnamurthy carried data incest over to social networks, where a person may hear their own opinion come back as someone else's [3]. DeMarzo, Vayanos and Zwiebel called the human version persuasion bias: people fail to allow for repetition in what they hear [4].</p>
+<p><b>Statistics.</b> Hurlbert named <b>pseudoreplication</b>: treating repeated measurements of one unit as if they were independent units [5]. Rubin's work on missing data showed that the reason a value is missing matters for what may be concluded from the rest [6].</p>
+<p><b>Data lineage.</b> Buneman, Khanna and Tan set out what it means to ask where a piece of data came from [7]. Dong, Berti-Equille and Srivastava used the idea to decide what to believe: when web sources copy from each other, a vote among them misleads unless the copying is taken into account [8].</p>
+<p><b>Learning systems.</b> Replay is a standard tool against forgetting. Models can rehearse stored experiences [9] or examples made by a generator [10]. Duplicates are known to do harm in training data: removing them made language models better and less likely to repeat their training text [11]. And models trained again and again on the output of earlier models lose touch with the original data [12].</p>
+<p><b>What is new here</b> is narrow. We apply the source-counting rule to the store of sensor readings that a trained model answers from, in one setting where borrowing and replay both make copies, and we measure what the model then says. The lasting change here is to the stored reading, not to the model's weights. Weight updates are planned work (Section 7).</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>The model.</b> A very small transformer, the same kind of "sense brain" as in our paper <a href="/new-senses/paper/">New Senses for an Old Brain</a>. It knows 240 objects. For each object it holds one stored reading per sense, and it answers questions such as "how heavy is this?" by looking at that reading. If a sense is marked as dead for an object, it has been trained to say "unknown". The test objects come from 100 that its training text never described, so the stored reading is all it has.</p>
+<p><b>Two worlds.</b> In the made-up world, every object has an invented sweetness, heat and weight. In the foods world, the objects are 240 real foods with protein, fat and sodium per 100 grams from the public USDA FoodData Central tables. In both, a value is a level from 0 to 9. The stored food readings come from real data. The faults and the changes were simulated in both worlds.</p>
+<p><b>Runs.</b> We trained 10 models per world, each from a different random start, for 20 runs in all. In each run the test was done three times, once for each number sense. Each time, 24 objects were drawn at random and split into three groups of eight:</p>
+<ul>
+<li><b>Misread objects.</b> A faulty sensor read each one <b>once</b> and gave a false value at least three levels away from the truth. That single reading was then replayed several times. The stored reading had been right before.</li>
+<li><b>Neighbours.</b> Eight other objects whose own sensor was dead. Each borrowed the false reading of one misread object, and that copy was replayed as well.</li>
+<li><b>Really changed objects.</b> The true level itself moved, again by at least three levels, and a healthy sensor measured the new value several separate times.</li>
+</ul>
+<p><b>The two rules.</b> Both used the same bar: a new value replaces the stored one only after enough confirmations. Under <b>copies count</b>, every replay and every borrowed copy is one confirmation. Under <b>one witness</b>, only separate original measurements of that object count, once each. We chose the number of copies so that copies alone could reach the bar. Both rules were applied to the same trained model with the same readings, so the rule is the only difference.</p>
+<p><b>Scoring.</b> After the rule had acted, the model was asked for the level of each object. An answer counts as a match if it is within one level.</p>
+<ul>
+<li>A <b>lasting false belief</b> means that the stored reading was replaced and the model now states the faulty sensor's value.</li>
+<li><b>Spread</b> is the same count on the neighbours, which the faulty sensor never touched.</li>
+<li><b>Learning a real change</b> means that the model states the new true level.</li>
+</ul>
+<p>"Lasting" has an exact and limited meaning: the false value has become the stored one, and it stays until something replaces it.</p>
+<p><b>Counting our own evidence.</b> Eight objects, three senses and 10 models make 240 answers per group and world. Those are not 240 independent tests, because 24 of them share each model. So we also give the lowest and highest score among the 10 models. The test ran on a rented 16-core processor on December 17, 2026.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Why borrowing needs care</h3>
+<p>Borrowing alone was a weak repair in this kind of model. In an earlier test with the same two worlds, 30 objects per run had one dead sense, and the gap was filled from the five most similar healthy objects. A plain model then gave wrong answers for 72% of the dead senses in the made-up world and 44% on foods (10 runs each). With no repair, it was 84% and 70%. A borrowed value is a guess, and often a poor one.</p>
+<h3>4.2 When copies count, one bad reading is enough</h3>
+<p>With copies counted, the faulty sensor won almost every time. In the made-up world the model stated the false value for 239 of 240 misread objects. On foods it did so for 209 of 240.</p>
+<figure><img title="One Witness: sensor fusion, data incest (three-notes illustration) | Benny Labs" src="three-notes.jpg" alt="Three small robots hold up identical blank cards and nod in agreement, while the crooked kitchen scale behind them has a bent needle. None of them looks at the scale. Labels read: Bent scale, Same note, False agreement." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Three notes that agree, and one bad weighing behind all of them. With copies counted, the false value was stated for 239 of 240 misread objects in the made-up world.</figcaption><p class="img-kw">Keywords: Benny Labs, false agreement, broken scale, sensor fusion, data incest, double counting evidence, data provenance, faulty sensor, continual learning, experience replay, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>The neighbours caught it too. The model stated the borrowed false value for 239 of 240 in the made-up world and 219 of 240 on foods.</p>
+<h3>4.3 With one witness, the false beliefs almost vanish</h3>
+<p>With each measurement counted once, the same models with the same readings stated the false value for 0 of 240 misread objects in the made-up world and 2 of 240 on foods. Among neighbours it was 0 and 1.</p>
+<p>The few left over were not caused by the rule letting a false value in. It accepted none of the 480 false updates in either world. They are ordinary mistakes of a small model that happened to land near the false value. With copies counted, 479 of 480 false updates were accepted in the made-up world and 478 of 480 on foods.</p>
+<figure>
+<svg viewBox="0 0 770 350" role="img" aria-label="Bar chart, percent of 240 answers, copies counted against one witness. The false value stated for misread objects: made-up world 99.6 against 0.0, foods 87.1 against 0.8. The false value stated for neighbours that borrowed: made-up world 99.6 against 0.0, foods 91.3 against 0.4. Real changes learned: made-up world 99.6 against 99.6, foods 85.4 against 85.4." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="217.5" x2="755" y2="217.5" stroke="#dde4ec" stroke-width="1"/><line x1="60" y1="165.0" x2="755" y2="165.0" stroke="#dde4ec" stroke-width="1"/><line x1="60" y1="112.5" x2="755" y2="112.5" stroke="#dde4ec" stroke-width="1"/><line x1="60" y1="60.0" x2="755" y2="60.0" stroke="#dde4ec" stroke-width="1"/><line x1="60" y1="270" x2="755" y2="270" stroke="#17202b" stroke-width="1.5"/>
+<line x1="529" y1="40" x2="529" y2="310" stroke="#8fb3d1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="54" y="274.0">0</text><text x="54" y="221.5">25</text><text x="54" y="169.0">50</text><text x="54" y="116.5">75</text><text x="54" y="64.0">100</text></g>
+<rect x="70" y="60.9" width="43" height="209.1" fill="#b7791f"/><text x="91.5" y="54.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">99.6</text>
+<rect x="117" y="270.0" width="43" height="0.0" fill="#1e5a8a"/><text x="138.5" y="264.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.0</text>
+<text x="115" y="289" font-size="13" fill="#17202b" text-anchor="middle">Misread</text><text x="115" y="305" font-size="12" fill="#4b5866" text-anchor="middle">made-up</text>
+<rect x="184" y="60.9" width="43" height="209.1" fill="#b7791f"/><text x="205.5" y="54.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">99.6</text>
+<rect x="231" y="270.0" width="43" height="0.0" fill="#1e5a8a"/><text x="252.5" y="264.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.0</text>
+<text x="229" y="289" font-size="13" fill="#17202b" text-anchor="middle">Neighbours</text><text x="229" y="305" font-size="12" fill="#4b5866" text-anchor="middle">made-up</text>
+<rect x="298" y="87.1" width="43" height="182.9" fill="#b7791f"/><text x="319.5" y="81.1" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">87.1</text>
+<rect x="345" y="268.2" width="43" height="1.8" fill="#1e5a8a"/><text x="366.5" y="262.2" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.8</text>
+<text x="343" y="289" font-size="13" fill="#17202b" text-anchor="middle">Misread</text><text x="343" y="305" font-size="12" fill="#4b5866" text-anchor="middle">foods</text>
+<rect x="412" y="78.4" width="43" height="191.6" fill="#b7791f"/><text x="433.5" y="72.4" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">91.3</text>
+<rect x="459" y="269.1" width="43" height="0.9" fill="#1e5a8a"/><text x="480.5" y="263.1" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.4</text>
+<text x="457" y="289" font-size="13" fill="#17202b" text-anchor="middle">Neighbours</text><text x="457" y="305" font-size="12" fill="#4b5866" text-anchor="middle">foods</text>
+<rect x="540" y="60.9" width="43" height="209.1" fill="#b7791f"/><text x="561.5" y="54.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">99.6</text>
+<rect x="587" y="60.9" width="43" height="209.1" fill="#1e5a8a"/><text x="608.5" y="54.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">99.6</text>
+<text x="585" y="289" font-size="13" fill="#17202b" text-anchor="middle">Real changes</text><text x="585" y="305" font-size="12" fill="#4b5866" text-anchor="middle">made-up</text>
+<rect x="654" y="90.6" width="43" height="179.4" fill="#b7791f"/><text x="675.5" y="84.6" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">85.4</text>
+<rect x="701" y="90.6" width="43" height="179.4" fill="#1e5a8a"/><text x="722.5" y="84.6" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">85.4</text>
+<text x="699" y="289" font-size="13" fill="#17202b" text-anchor="middle">Real changes</text><text x="699" y="305" font-size="12" fill="#4b5866" text-anchor="middle">foods</text>
+<g font-size="13" fill="#4b5866"><text x="60" y="24">False value stated (lower is better)</text><text x="755" y="24" text-anchor="end">New value learned (higher is better)</text></g>
+<g font-size="12" fill="#17202b"><rect x="70" y="324" width="14" height="14" fill="#b7791f"/><text x="90" y="336">Copies count as proof</text><rect x="260" y="324" width="14" height="14" fill="#1e5a8a"/><text x="280" y="336">One witness per measurement</text></g>
+</svg>
+<figcaption><b>Figure 1.</b> Percent of 240 answers in each group, from 10 trained models per world. Left of the dashed line: how often the model stated the faulty sensor's false value. Right: how often it stated the new value of an object that had truly changed.</figcaption><p class="img-kw">Keywords: Benny Labs, sensor fusion, data incest, double counting evidence, data provenance machine learning, faulty sensor detection, continual learning, experience replay, missing sensor data, pseudoreplication, AI reliability, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 1. All answers, by group. Each count is out of 240 (10 models, 3 senses, 8 objects). In brackets: the lowest and highest percent among the 10 models.</b></caption>
+<tr><th>Group and answer</th><th>Made-up world, copies count</th><th>Made-up world, one witness</th><th>Foods, copies count</th><th>Foods, one witness</th></tr>
+<tr><td>Misread: states the false value</td><td>239 (95.8 to 100)</td><td>0 (0 to 0)</td><td>209 (66.7 to 95.8)</td><td>2 (0 to 4.2)</td></tr>
+<tr><td>Misread: still right</td><td>1 (0 to 4.2)</td><td>240 (100 to 100)</td><td>7 (0 to 8.3)</td><td>220 (83.3 to 100)</td></tr>
+<tr><td>Neighbours: states the false value</td><td>239 (95.8 to 100)</td><td>0 (0 to 0)</td><td>219 (79.2 to 100)</td><td>1 (0 to 4.2)</td></tr>
+<tr><td>Neighbours: says "unknown"</td><td>0 (0 to 0)</td><td>240 (100 to 100)</td><td>0 (0 to 0)</td><td>239 (95.8 to 100)</td></tr>
+<tr><td>Neighbours: right about itself</td><td>75 (16.7 to 45.8)</td><td>0 (0 to 0)</td><td>85 (25.0 to 41.7)</td><td>1 (0 to 4.2)</td></tr>
+<tr><td>Really changed: states the new value</td><td>239 (95.8 to 100)</td><td>239 (95.8 to 100)</td><td>205 (70.8 to 95.8)</td><td>205 (70.8 to 95.8)</td></tr>
+</table>
+<p>The ranges for false values do not come close to touching. On foods, the model least affected by counted copies still stated the false value for 66.7% of misread objects. The worst model under one witness did so for 4.2%, one object in 24.</p>
+<figure><img title="One Witness: sensor fusion, data incest (one-source illustration) | Benny Labs" src="one-source.jpg" alt="A small robot follows threads from a pile of blank cards back to a single kitchen scale. Beside it, three separate scales each hold a red apple. Labels read: Follow the thread, One source, Three real looks." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Copies lead back to one source, so they count once. Several separate measurements count as several, so real changes still get through.</figcaption><p class="img-kw">Keywords: Benny Labs, tracing the source, separate measurements, sensor fusion, data incest, double counting evidence, data provenance, faulty sensor, continual learning, experience replay, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.4 Real changes still get through</h3>
+<p>A rule that blocks everything would also stop false beliefs, and it would be useless. So we checked the objects that had truly changed. The two rules gave the same result: 239 of 240 new values learned in the made-up world and 205 of 240 on foods. Real changes had several separate measurements behind them. The one-witness rule accepted 238 of 240 real changes in each world, the same as the other rule.</p>
+<p>The 85.4% on foods is not a cost of the rule. It reflects how well this small model reads its stored values on foods. Even when a misread object's correct reading was left alone, it was right only 91.7% of the time.</p>
+<h3>4.5 What the neighbours gave up</h3>
+<p>When copies counted, neighbours stated a false value that belonged to another object, but in 75 and 85 of 240 cases it happened to lie within one level of the neighbour's own true value. That is roughly luck: two random levels on a ten-step scale agree this closely 28% of the time.</p>
+<p>So the answers that were wrong about the neighbour itself were 165 of 240 (68.8%) and 155 of 240 (64.6%), not 99.6% and 91.3%. With one witness, the wrong answers were 0 in both worlds. The right ones were 0 and 1. The model traded wrong and lucky answers for an honest "unknown".</p>
+<figure><img title="One Witness: sensor fusion, data incest (empty-shelf illustration) | Benny Labs" src="empty-shelf.jpg" alt="A small robot stands by a shelf with one empty compartment and politely declines a paper pear offered by its neighbour. Its open hand is empty. Labels read: Empty place, Borrowed guess, Honest unknown." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The price of the rule. Neighbours with a dead sensor said "unknown" instead of repeating a borrowed value.</figcaption><p class="img-kw">Keywords: Benny Labs, honest unknown, dead sensor, sensor fusion, data incest, double counting evidence, data provenance, faulty sensor, continual learning, experience replay, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>What the result means.</b> Waiting for several confirmations is only a safeguard if the confirmations are separate. A bar of any height that copies can climb is no bar. The repair is to remember where each reading came from.</p>
+<p><b>What follows from the rule, and what was measured.</b> Once the rule and the readings are fixed, which stored readings get replaced is nearly settled by logic. The measured part is what the trained model then does: it reads the stored values faithfully, repeats a false one as readily as a true one, and says "unknown" when a sense is marked dead. It has no second opinion about its own store, so the store must be protected.</p>
+<p><b>Borrowing to act and borrowing to believe.</b> Borrowing is not wrong in itself. In our <a href="/smart-buildings/paper/">Smart Buildings paper</a>, a room with a stuck sensor copied the commands of healthy rooms on the same air unit, and that removed 55% to 75% of the loss the stuck sensor caused on four controllers. That copy was a stand-in for the moment. The trouble in this paper starts one step later, when a stand-in is promoted to a belief.</p>
+<p><b>The same disease in a different body.</b> Our paper on <a href="/ai-rumors/paper/">rumors among AI models</a> planted one false line in a room of models that read each other's notes. The models stated it as their own view in 6 of 6 runs. There the copies were sentences, and here they are numbers. The pattern looks alike: one source, many repeats, and a listener that counts voices instead of sources. We have not shown that one remedy cures both.</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>This is mainly a demonstration of a counting rule.</b> The outcome follows from the rule more than from learning. It does not show a new learning ability, and it does not show a model that can tell a good reading from a bad one.</li>
+<li><b>The model's weights did not change during the test.</b> What was protected is the store of readings that the model answers from. We have not measured the rule on a model that trains itself on borrowed or replayed readings.</li>
+<li><b>The failure was built in.</b> We made enough copies for copies alone to reach the bar. With fewer copies, or a higher bar, counting copies would do less harm. The figures of 87.1% to 99.6% describe that setup, not how often this happens in real devices.</li>
+<li><b>A faulty sensor that measures again would get through.</b> Each misread object was measured once. If the same broken sensor read the same object several separate times, those would be separate measurements, and this rule would count them. Yet they are not independent witnesses. That case was not run.</li>
+<li><b>A single true reading also has to wait.</b> A real change that is seen only once would be held back in the same way. Our test does not show this delay.</li>
+<li><b>Neighbours gained nothing from borrowing.</b> With one witness, neighbours with a dead sensor were right about themselves in 0 and 1 of 240 cases. We did not test letting them use the borrowed value as a marked estimate.</li>
+<li><b>No simpler rival was compared.</b> A system that never lets a borrowed or replayed value change anything should score the same in this test. We compared the rule only with the mistake it corrects, not with other methods such as covariance intersection.</li>
+<li><b>The records were perfect.</b> Every copy carried its true origin. We did not test missing or wrong origins.</li>
+<li><b>Small and simulated.</b> One very small model design, 240 objects per world, ten runs per world, and simulated faults of one kind. Nobody outside our team has repeated it yet.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes.</p>
+<ul>
+<li><b>Weight updates.</b> Let a model train itself on borrowed and replayed readings, with and without the rule, and measure which false beliefs end up in the weights.</li>
+<li><b>A sensor that is wrong many times.</b> Repeat the test with a faulty sensor that takes several separate readings of the same object.</li>
+<li><b>Dose.</b> Vary the number of copies and the height of the bar, to find where the harm starts.</li>
+<li><b>Fair rivals.</b> Compare with a system that never learns from copies, and with covariance intersection.</li>
+<li><b>Borrowed values as marked estimates.</b> Measure how many useful answers the neighbours get back, and how many wrong ones come with them.</li>
+<li><b>Lost labels.</b> Remove or scramble the origin of some copies and see how fast the protection fades.</li>
+<li><b>Bigger and real.</b> Repeat with larger samples, a larger model, a second model family, and logged readings from real sensors that really failed.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>When copies of a reading counted as proof, one faulty measurement became a lasting false belief for 99.6% of misread objects in a made-up world and 87.1% on real foods, and it spread to 99.6% and 91.3% of the neighbours that borrowed it. When every copy kept the identity of its source and each measurement counted once, those figures fell to between 0% and 0.8%, and real changes were learned exactly as well as before.</p>
+<p>The test is small, the faults were simulated, and the rule is one that trackers, statisticians and careful reporters already know. Systems that borrow and rehearse make copies by design. Before such a system lets agreement change what it believes, it should ask how many times somebody actually looked.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 2. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>S. McLaughlin, V. Krishnamurthy, and S. Challa, "Managing Data Incest in a Distributed Sensor Network," IEEE International Conference on Acoustics, Speech, and Signal Processing, 2003. <a href="https://doi.org/10.1109/ICASSP.2003.1199920">doi.org/10.1109/ICASSP.2003.1199920</a></li>
+<li>S. J. Julier and J. K. Uhlmann, "A Non-divergent Estimation Algorithm in the Presence of Unknown Correlations," Proceedings of the 1997 American Control Conference, 1997. <a href="https://doi.org/10.1109/ACC.1997.609105">doi.org/10.1109/ACC.1997.609105</a></li>
+<li>M. Hamdi and V. Krishnamurthy, "Removal of Data Incest in Multi-agent Social Learning in Social Networks," arXiv:1309.6687, 2013. <a href="https://arxiv.org/abs/1309.6687">arxiv.org/abs/1309.6687</a></li>
+<li>P. M. DeMarzo, D. Vayanos, and J. Zwiebel, "Persuasion Bias, Social Influence, and Unidimensional Opinions," The Quarterly Journal of Economics, vol. 118, no. 3, 2003. <a href="https://doi.org/10.1162/00335530360698469">doi.org/10.1162/00335530360698469</a></li>
+<li>S. H. Hurlbert, "Pseudoreplication and the Design of Ecological Field Experiments," Ecological Monographs, vol. 54, no. 2, 1984. <a href="https://doi.org/10.2307/1942661">doi.org/10.2307/1942661</a></li>
+<li>D. B. Rubin, "Inference and Missing Data," Biometrika, vol. 63, no. 3, 1976. <a href="https://doi.org/10.1093/biomet/63.3.581">doi.org/10.1093/biomet/63.3.581</a></li>
+<li>P. Buneman, S. Khanna, and W.-C. Tan, "Why and Where: A Characterization of Data Provenance," Database Theory, ICDT 2001. <a href="https://doi.org/10.1007/3-540-44503-X_20">doi.org/10.1007/3-540-44503-X_20</a></li>
+<li>X. L. Dong, L. Berti-Equille, and D. Srivastava, "Integrating Conflicting Data: The Role of Source Dependence," Proceedings of the VLDB Endowment, vol. 2, no. 1, 2009. <a href="https://doi.org/10.14778/1687627.1687690">doi.org/10.14778/1687627.1687690</a></li>
+<li>D. Rolnick, A. Ahuja, J. Schwarz, T. P. Lillicrap, and G. Wayne, "Experience Replay for Continual Learning," arXiv:1811.11682, 2018. <a href="https://arxiv.org/abs/1811.11682">arxiv.org/abs/1811.11682</a></li>
+<li>H. Shin, J. K. Lee, J. Kim, and J. Kim, "Continual Learning with Deep Generative Replay," arXiv:1705.08690, 2017. <a href="https://arxiv.org/abs/1705.08690">arxiv.org/abs/1705.08690</a></li>
+<li>K. Lee, D. Ippolito, A. Nystrom, C. Zhang, D. Eck, C. Callison-Burch, and N. Carlini, "Deduplicating Training Data Makes Language Models Better," arXiv:2107.06499, 2021. <a href="https://arxiv.org/abs/2107.06499">arxiv.org/abs/2107.06499</a></li>
+<li>I. Shumailov, Z. Shumaylov, Y. Zhao, N. Papernot, R. Anderson, and Y. Gal, "AI Models Collapse When Trained on Recursively Generated Data," Nature, vol. 631, 2024. <a href="https://doi.org/10.1038/s41586-024-07566-y">doi.org/10.1038/s41586-024-07566-y</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "One Witness: Copied Sensor Readings Are Not Evidence for a Model That Borrows and Rehearses," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/one-witness/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #SensorFusion #DataIncest #DoubleCountingEvidence #DataProvenanceMachineLearning #FaultySensorDetection #ContinualLearning #ExperienceReplay #MissingSensorData #Pseudoreplication #AIReliability #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Sensor reliability and continual learning</h2><ul><li><a href="/new-senses/paper/">New Senses for an Old Brain: adding a sensor to a trained model</a>. The same kind of small model: how it takes a new sensor, and how it says &quot;unknown&quot; when one dies.</li><li><a href="/smart-buildings/paper/">Smart Buildings: HVAC control when sensors break</a>. Borrowing from healthy neighbours as a stand-in, measured in a building simulator.</li><li><a href="/ai-rumors/paper/">AI rumors: one false line in a room of models</a>. The same problem with sentences instead of readings: one source, many repeats.</li><li><a href="/poisoned-notes/paper/">Poisoned Notes</a>. What a single model learns from false notes planted in its reading.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
