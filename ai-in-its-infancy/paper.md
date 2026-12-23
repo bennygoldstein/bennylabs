@@ -127,13 +127,13 @@ Three results were weaker, and we report them.
 
 ## 9. Related work
 
-Early exit and layer skipping for language models include EE-LLM, LayerSkip, Mixture-of-Depths and FlexiDepth. SwiftKV lets later layers reuse an earlier layer's state for prompt tokens, uniformly for all tokens; our uniform-depth control is closest to it.
+Early exit and layer skipping for language models include EE-LLM [1], LayerSkip [2], Mixture-of-Depths [3] and FlexiDepth [4]. SwiftKV [5] lets later layers reuse an earlier layer's state for prompt tokens, uniformly for all tokens; our uniform-depth control is closest to it.
 
 vSkipper (Da, Ferhatosmanoglu and Kalyvianaki, arXiv 2609.37062) makes per-token layer skippers run inside SGLang with continuous batching, paged caches and the radix prefix cache, and reports latency and throughput gains. It keeps prefix reuse consistent by having every layer write its own keys and values for skipped tokens and by keeping separate cache namespaces for dense and skipped prefill. Our fix B applies the same principle to a per-document plan, and our setting differs in using exit states, a plan that covers only part of a request, and a hybrid model with coarse reuse boundaries.
 
-Tail-Replay (Liu, Qi, Wu, Liu and Chen, arXiv 2608.30310) describes why hybrid models can be resumed only at recurrent-state checkpoints and proposes rebuilding an approximation of that state by replaying a short suffix instead. The block size of 784 tokens for Qwen3.8-27B is listed in the LMCache documentation (the recipe for the Qwen3.5, Qwen3.6 and Qwen3.8 series, github.com/LMCache/LMCache, docs/source/recipes/qwen3_5.rst) and is logged by vLLM at startup. Prefix caching in vLLM builds on PagedAttention (Kwon et al.).
+Tail-Replay (Liu, Qi, Wu, Liu and Chen, arXiv 2608.30310) describes why hybrid models can be resumed only at recurrent-state checkpoints and proposes rebuilding an approximation of that state by replaying a short suffix instead. The block size of 784 tokens for Qwen3.8-27B is listed in the LMCache documentation (the recipe for the Qwen3.5, Qwen3.6 and Qwen3.8 series, github.com/LMCache/LMCache, docs/source/recipes/qwen3_5.rst) and is logged by vLLM at startup. Prefix caching in vLLM builds on PagedAttention (Kwon et al. [8]).
 
-Run-to-run differences in model output under 16-bit arithmetic were measured by Yuan et al. (NeurIPS 2025); we use deterministic settings and a plain-against-plain control for that reason.
+Run-to-run differences in model output under 16-bit arithmetic were measured by Yuan et al. (NeurIPS 2025) [9]; we use deterministic settings and a plain-against-plain control for that reason.
 
 We are not aware of a published measurement of the cold and warm mismatch for document-only depth plans on a hybrid model, or of the observation that aligning to the nominal block does not remove it. We may have missed one.
 
@@ -142,6 +142,18 @@ We are not aware of a published measurement of the cold and warm mismatch for do
 A depth plan that covers only the document, served through a prefix cache on a hybrid model, gave outputs that depended on whether the cache was warm: none of 240 follow-ups matched a cold request exactly. Aligning the reduced-depth region to 16 tokens did not fix it, because the engine resumes this model only every 784 tokens. Aligning to 784, or re-applying the plan on every request, fixed it on all 240. In our sample no correct answer became wrong, but outputs depended on cache state, which callers generally do not expect.
 
 The practical advice is short. Read the engine's real reuse spacing for your model, run the cold and warm pair test of Section 6, and choose one of the two fixes. Showing that reduced depth also saves time in this setting remains open.
+
+## References
+
+1. Y. Chen et al., "EE-LLM: Large-Scale Training and Inference of Early-Exit Large Language Models with 3D Parallelism," arXiv:2312.04916, 2023. https://arxiv.org/abs/2312.04916
+2. M. Elhoushi et al., "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding," arXiv:2404.16710, 2024. https://arxiv.org/abs/2404.16710
+3. D. Raposo et al., "Mixture-of-Depths: Dynamically allocating compute in transformer-based language models," arXiv:2404.02258, 2024. https://arxiv.org/abs/2404.02258
+4. X. Luo, W. Wang and X. Yan, "Adaptive Layer-skipping in Pre-trained LLMs," arXiv:2503.23798, 2025. https://arxiv.org/abs/2503.23798
+5. A. Qiao et al., "SwiftKV: Fast Prefill-Optimized Inference with Knowledge-Preserving Model Transformation," arXiv:2410.03960, 2024. https://arxiv.org/abs/2410.03960
+6. W. Da, Y. Ferhatosmanoglu and E. Kalyvianaki, "vSkipper: Translating Dynamic Layer Skipping into LLM Serving Gains," arXiv:2609.37062, 2026. https://arxiv.org/abs/2609.37062
+7. Y. Liu, R. Qi, X. Wu, P. Liu and J. Chen, "Tail-Replay: Escaping the Curse of Linear Attention in Prefix Caching for Hybrid LLMs," arXiv:2608.30310, 2026. https://arxiv.org/abs/2608.30310
+8. W. Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. https://arxiv.org/abs/2309.06180
+9. J. Yuan et al., "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference," arXiv:2506.09501, 2025. https://arxiv.org/abs/2506.09501
 
 ## Appendix A. Reference-runner tables
 
@@ -197,5 +209,3 @@ The planned run lost no length-by-position cell against plain or against a unifo
 - Reported cache configuration: block size 784, hash block size 784, recurrent-state block size 784, recurrent-state cache mode "align".
 - Card: NVIDIA H100 PCIe, 80 GB. Temperature 86 to 88 °C during the engine run.
 - We will release the frozen prompts, the scoring scripts with their pass lines as written before the runs, and the per-request rows, including the runs that missed their pass line.
-
-*Methods described in this note are the subject of pending patent applications.*

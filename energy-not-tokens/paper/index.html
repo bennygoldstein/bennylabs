@@ -126,6 +126,7 @@
 <li><a href="#s6">6. Related work</a></li>
 <li><a href="#s7">7. Limits</a></li>
 <li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
 <li><a href="#cite">How to cite</a></li>
 </ul>
 
@@ -257,9 +258,9 @@
 <p>Two repeats of the plain path in the same process were 0.06% apart in time and 0.11% apart in energy. The 24.3-second gain in time is about 4.8%, far larger than that, so it is clear. The energy change of 0.80 Wh is about 0.9%, several times the repeat spread, but it comes from a single run of each arm. A plan for a document of code of 64,000 tokens took about 4 seconds on the central processor, which shows how a slow plan could stall a step. In that mix, of 1,704 steps of the reading lane, 93 held only document rows, 1,205 held only writing rows and 406 held both kinds of row.</p>
 
 <h2 id="s6">6. Related work</h2>
-<p>Continuous batching, where a finished sequence leaves the batch and a waiting one takes its place at the next step, is standard in current serving engines, and its throughput benefits are well known. The refill we measure is that practice; what we add is the measurement of its energy effect for an early-stop rule, and a choice between shrinking and holding the batch when nobody is waiting.</p>
-<p>Work on energy for language-model inference has shown that energy per token and per request depends on batch size, on prompt and output length, and on hardware settings, and that idle power is a significant part of the total. Work on early exit, on length-controlled reasoning and on stopping rules for chain-of-thought mainly reports tokens or latency. Our results suggest that such reports should carry an energy figure measured at the accelerator, under a stated load, with idle draw stated, before a saving in tokens is read as a saving in energy.</p>
-<p>Schedulers that account for output length, and systems that separate the reading phase of a prompt from the writing phase, address related questions about where steps are wasted. We did not compare against them. A direct comparison with named engines and published systems is future work, and we say nothing about how this setup ranks against them.</p>
+<p>Continuous batching, where a finished sequence leaves the batch and a waiting one takes its place at the next step, is standard in current serving engines [1, 2], and its throughput benefits are well known. The refill we measure is that practice; what we add is the measurement of its energy effect for an early-stop rule, and a choice between shrinking and holding the batch when nobody is waiting.</p>
+<p>Work on energy for language-model inference has shown that energy per token and per request depends on batch size, on prompt and output length, and on hardware settings [3, 4], and that idle power is a significant part of the total. Work on early exit [5], on length-controlled reasoning [6] and on stopping rules for chain-of-thought [7] mainly reports tokens or latency. Our results suggest that such reports should carry an energy figure measured at the accelerator, under a stated load, with idle draw stated, before a saving in tokens is read as a saving in energy.</p>
+<p>Schedulers that account for output length [8, 9], and systems that separate the reading phase of a prompt from the writing phase [10, 11], address related questions about where steps are wasted. We did not compare against them. A direct comparison with named engines and published systems is future work, and we say nothing about how this setup ranks against them.</p>
 
 <h2 id="s7">7. Limits</h2>
 <ul>
@@ -292,6 +293,22 @@
 <p>An early-stop rule saves tokens first and energy second, and the second depends on what the server does with the seat the rule frees. In fixed batches, a rule that removed 11.9% of the tokens left the energy within noise. With the freed seat refilled at once, a similar rule removed 12.7% of the tokens and saved 4.9% of the energy per request. Energy per complete and correct answer fell by 19.4%, in part because answers ended on their own. Across output limits, tokens fell by 37% to 64% while energy per request fell by 1% to 9%.</p>
 <p>Three habits follow. Report energy next to tokens, measured at the accelerator, net of idle draw, over a window that ends at the last completed request. Judge a route by energy per complete and correct answer, by request class and load, with the repeat spread in the same units. And do not assume time ranks routes the way energy does: in one case a route that took 1.4% longer used 0.4% less energy. Finally, load is a large lever in its own right: the same work used 104.73 Wh one request at a time and 35.28 Wh with up to 16 at once, and a hold that waits for a slow plan was removed with no change in any output token on 189 of 189 requests.</p>
 <p>These results are one measured setup. We hope others will repeat them on other models and accelerators, and will tell us where they differ.</p>
+
+<h2 id="refs">References</h2>
+
+<ol class="refs">
+<li>G.-I. Yu et al., "Orca: A Distributed Serving System for Transformer-Based Generative Models," OSDI 2022. <a href="https://www.usenix.org/conference/osdi22/presentation/yu">usenix.org/conference/osdi22/presentation/yu</a></li>
+<li>W. Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>S. Samsi et al., "From Words to Watts: Benchmarking the Energy Costs of Large Language Model Inference," arXiv:2310.03003, 2023. <a href="https://arxiv.org/abs/2310.03003">arxiv.org/abs/2310.03003</a></li>
+<li>A. S. Luccioni, Y. Jernite and E. Strubell, "Power Hungry Processing: Watts Driving the Cost of AI Deployment?," arXiv:2311.16863, 2023. <a href="https://arxiv.org/abs/2311.16863">arxiv.org/abs/2311.16863</a></li>
+<li>T. Schuster et al., "Confident Adaptive Language Modeling," arXiv:2207.07061, 2022. <a href="https://arxiv.org/abs/2207.07061">arxiv.org/abs/2207.07061</a></li>
+<li>N. Muennighoff et al., "s1: Simple test-time scaling," arXiv:2501.19393, 2025. <a href="https://arxiv.org/abs/2501.19393">arxiv.org/abs/2501.19393</a></li>
+<li>C. Yang et al., "Dynamic Early Exit in Reasoning Models," arXiv:2504.15895, 2025. <a href="https://arxiv.org/abs/2504.15895">arxiv.org/abs/2504.15895</a></li>
+<li>Z. Zheng et al., "Response Length Perception and Sequence Scheduling: An LLM-Empowered LLM Inference Pipeline," arXiv:2305.13144, 2023. <a href="https://arxiv.org/abs/2305.13144">arxiv.org/abs/2305.13144</a></li>
+<li>Y. Fu et al., "Efficient LLM Scheduling by Learning to Rank," arXiv:2408.15792, 2024. <a href="https://arxiv.org/abs/2408.15792">arxiv.org/abs/2408.15792</a></li>
+<li>P. Patel et al., "Splitwise: Efficient generative LLM inference using phase splitting," arXiv:2311.18677, 2023. <a href="https://arxiv.org/abs/2311.18677">arxiv.org/abs/2311.18677</a></li>
+<li>Y. Zhong et al., "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving," arXiv:2401.09670, 2024. <a href="https://arxiv.org/abs/2401.09670">arxiv.org/abs/2401.09670</a></li>
+</ol>
 
 <h2 id="cite">How to cite</h2>
 <p>B. Goldstein, "Tokens Saved Are Not Energy Saved: Measuring What an Early-Stop Rule Really Saves in a Batched Language-Model Server," Benny Labs Foundation working paper, December 2026.</p>

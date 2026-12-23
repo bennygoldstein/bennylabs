@@ -127,6 +127,7 @@
 <li><a href="#s6">6. Related work</a></li>
 <li><a href="#s7">7. Limits</a></li>
 <li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#refs">References</a></li>
 <li><a href="#cite">How to cite</a></li>
 </ul>
 
@@ -218,7 +219,7 @@
 <p>On the original weights, 248 of 257 outputs were the same token for token between 485 and 487 cache blocks. On the reading arm, 245 of 257 were. Repeats of the original-weights arm inside each setting were identical on 257 of 257, so the difference came from the setting and not from random noise. At the first differing token of the 12 changed outputs of the reading arm, the top two choices of the model were between 0 and 0.25 apart in log probability, and in each of the 12 one of the two settings showed an exact tie.</p>
 <p>A difference of this kind has nothing to do with any stop rule. A token comparison would count it. A comparison of parsed values would not be set off by it, and that is why the audit compares values.</p>
 <h2 id="s6">6. Related work</h2>
-<p>Early stopping of generation is old and widely used, and work on overthinking in reasoning models documents how much output is spent after an answer is available. Serving research has shown that outputs can differ between runs because of batching and the order of floating-point operations. Statistical practice offers upper confidence bounds for zero observed failures, sequential tests that stay valid when looked at after every observation, and shadow testing, in which a new component runs beside the old one without affecting users.</p>
+<p>Early stopping of generation is old and widely used, and work on overthinking in reasoning models documents how much output is spent after an answer is available [1, 2]. Serving research has shown that outputs can differ between runs because of batching and the order of floating-point operations [3, 4]. Statistical practice offers upper confidence bounds for zero observed failures [5], sequential tests that stay valid when looked at after every observation [6], and shadow testing, in which a new component runs beside the old one without affecting users.</p>
 <p>What this paper adds is the combination for one narrow job. The rule is evaluated in shadow on its own traffic at no extra accelerator cost, armed by a bound fixed in advance, audited by continuing the same sequence from the same stored state so that a rerun's numerical drift cannot enter, compared by parsed value so that ties do not raise alarms, and receipted so that the grounds for each stop can be read later.</p>
 
 <h2 id="s7">7. Limits</h2>
@@ -249,6 +250,17 @@
 <!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The main ideas are shown here; the full recipe behind this paper is available for license. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
 <h2 id="s8">8. Conclusion</h2>
 <p>A stop rule is only as safe as the evidence behind it, and a wrong stop removes that evidence. The approach here is to have the rule earn its scope on live traffic in a shadow arm, with a count fixed in advance and a stated statistical limit, and to keep checking it afterwards by continuing a random share of stopped requests from their own stored state, comparing values rather than tokens, with a receipt for every stop. On one prompt format the rule cut output tokens from 17,235 to 2,002 at one request at a time, with no loss in 82 distinct prompts and a 95% upper bound of 3.6%. The next step is to run the full loop on live traffic, across more formats and more models, and to report the bound for each format on its own.</p>
+
+<h2 id="refs">References</h2>
+
+<ol class="refs">
+<li>X. Chen et al., "Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs," arXiv:2412.21187, 2024. <a href="https://arxiv.org/abs/2412.21187">arxiv.org/abs/2412.21187</a></li>
+<li>C. Yang et al., "Dynamic Early Exit in Reasoning Models," arXiv:2504.15895, 2025. <a href="https://arxiv.org/abs/2504.15895">arxiv.org/abs/2504.15895</a></li>
+<li>J. Yuan et al., "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference," arXiv:2506.09501, 2025. <a href="https://arxiv.org/abs/2506.09501">arxiv.org/abs/2506.09501</a></li>
+<li>B. Atil et al., "Non-Determinism of 'Deterministic' LLM Settings," arXiv:2408.04667, 2024. <a href="https://arxiv.org/abs/2408.04667">arxiv.org/abs/2408.04667</a></li>
+<li>J. A. Hanley and A. Lippman-Hand, "If Nothing Goes Wrong, Is Everything All Right? Interpreting Zero Numerators," JAMA 249(13):1743-1745, 1983. <a href="https://doi.org/10.1001/jama.1983.03330370053031">doi.org/10.1001/jama.1983.03330370053031</a></li>
+<li>S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, "Time-uniform, nonparametric, nonasymptotic confidence sequences," arXiv:1810.08240, 2018. <a href="https://arxiv.org/abs/1810.08240">arxiv.org/abs/1810.08240</a></li>
+</ol>
 
 <h2 id="cite">How to cite</h2>
 <p>B. Goldstein, "A Stop Rule That Checks Itself: How to Know an End-of-Answer Rule Is Not Cutting Answers Short on Live Traffic," Benny Labs Foundation working paper, December 2026.</p>
