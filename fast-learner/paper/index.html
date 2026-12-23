@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample-Efficient AI Learning: Fast Learner Test Results</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Sample-Efficient AI Learning: Fast Learner Test Results">
+<meta property="og:description" content="Fast Learner counts the lessons a small AI brain needs to pass a hidden exam. In two days the 90% mark fell from 2,585,600 lessons to 1,689,600.">
+<meta property="og:url" content="https://bennylabs.org/fast-learner/paper/">
+<meta property="og:image" content="https://bennylabs.org/fast-learner/paper/hero.jpg">
+<meta property="og:image:alt" content="Two small robots read the same ribbon of lesson cards. One has a tall pile of used cards, and the other has a short pile and already holds a passed exam envelope. Labels read: Same lessons, Fewer needed, Hidden exam.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sample-Efficient AI Learning: Fast Learner Test Results">
+<meta name="twitter:description" content="Fast Learner counts the lessons a small AI brain needs to pass a hidden exam. In two days the 90% mark fell from 2,585,600 lessons to 1,689,600.">
+<meta name="twitter:image" content="https://bennylabs.org/fast-learner/paper/hero.jpg">
+<meta name="description" content="Fast Learner counts the lessons a small AI brain needs to pass a hidden exam. In two days the 90% mark fell from 2,585,600 lessons to 1,689,600.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Fast Learner: Passing a Hidden Exam After Fewer Lessons, From 2,585,600 to 1,689,600">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/fast-learner/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Fast Learner: Passing a Hidden Exam After Fewer Lessons, From 2,585,600 to 1,689,600", "name": "Fast Learner: Passing a Hidden Exam After Fewer Lessons, From 2,585,600 to 1,689,600", "description": "Fast Learner counts the lessons a small AI brain needs to pass a hidden exam. In two days the 90% mark fell from 2,585,600 lessons to 1,689,600.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-22", "inLanguage": "en", "url": "https://bennylabs.org/fast-learner/paper/", "mainEntityOfPage": "https://bennylabs.org/fast-learner/paper/", "image": "https://bennylabs.org/fast-learner/paper/hero.jpg", "keywords": ["sample-efficient learning", "data-efficient AI training", "learning from few examples", "sample efficiency benchmark", "small language models", "training efficiency", "lessons to pass an exam", "hidden test sets", "LLM training cost", "AI learning benchmark", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Sample-efficient learning"}, {"@type": "Thing", "name": "Small language models"}, {"@type": "Thing", "name": "Benchmark design"}, {"@type": "Thing", "name": "Training efficiency"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fast-learner/paper/hero.jpg", "name": "Fast Learner: sample-efficient learning, data-efficient AI training (hero illustration) | Benny Labs", "description": "Two small robots read the same ribbon of lesson cards. One has a tall pile of used cards, and the other has a short pile and already holds a passed exam envelope. Labels read: Same lessons, Fewer needed, Hidden exam.", "caption": "Two small robots read the same ribbon of lesson cards. One has a tall pile of used cards, and the other has a short pile and already holds a passed exam envelope. Labels read: Same lessons, Fewer needed, Hidden exam.", "keywords": "sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fast-learner/paper/counter.jpg", "name": "Fast Learner: sample-efficient learning, data-efficient AI training (counter illustration) | Benny Labs", "description": "A small robot student reads lesson cards under a brass counter with rolling wheels, while the wall clock is covered with a cloth. Labels read: Lessons counted, Clock ignored, One student.", "caption": "A small robot student reads lesson cards under a brass counter with rolling wheels, while the wall clock is covered with a cloth. Labels read: Lessons counted, Clock ignored, One student.", "keywords": "sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fast-learner/paper/levels.jpg", "name": "Fast Learner: sample-efficient learning, data-efficient AI training (levels illustration) | Benny Labs", "description": "A small robot climbs three wooden steps of rising height, each holding a sealed exam envelope. Labels read: Half right, Seven in ten, Nine in ten.", "caption": "A small robot climbs three wooden steps of rising height, each holding a sealed exam envelope. Labels read: Half right, Seven in ten, Nine in ten.", "keywords": "sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/fast-learner/paper/middle.jpg", "name": "Fast Learner: sample-efficient learning, data-efficient AI training (middle illustration) | Benny Labs", "description": "Five small robots stand in a row holding stacks of lesson cards from shortest to tallest, and the middle robot holds a flag. A sealed box of new cards waits beside them. Labels read: Five runs, Middle one counts, Fresh check.", "caption": "Five small robots stand in a row holding stacks of lesson cards from shortest to tallest, and the middle robot holds a flag. A sealed box of new cards waits beside them. Labels read: Five runs, Middle one counts, Fresh check.", "keywords": "sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Sample-efficient learning and small language models</div>
+<main>
+<figure class="hero"><img title="Fast Learner: sample-efficient learning, data-efficient AI training (hero illustration) | Benny Labs" src="hero.jpg" alt="Two small robots read the same ribbon of lesson cards. One has a tall pile of used cards, and the other has a short pile and already holds a passed exam envelope. Labels read: Same lessons, Fewer needed, Hidden exam." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, sample-efficient learning, data-efficient AI training, learning from few examples, small language models, same lessons for every student, hidden exam, lessons counted, watercolor illustration, efficient AI, AI efficiency benchmarks, Fast Learner</p></figure>
+<div class="kicker">Working paper &middot; Sample-efficient learning and small language models</div>
+<h1>Fast Learner: Passing a Hidden Exam After Fewer Lessons, From 2,585,600 to 1,689,600</h1>
+<p class="sub">The same lessons for every student, in the same order, and one number: how many lessons a small brain had seen when it first passed</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 11 and 12, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/good-teacher/paper/">data-efficient AI training</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/efficiency-records/paper/">AI efficiency records</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A child can learn a new game from a handful of examples. Today's AI often needs millions. Fast Learner is a test of that gap. Every student reads the same stream of lessons, in the same order. Each lesson is a short program in Tock, a tiny calculator language we made up, with its true answer. From time to time the student sits a hidden exam. The score is the number of lessons it had seen when it first passed. Fewer is better.</p>
+<p>The test has three pass marks: 50%, 70% and 90% on the hidden exam. Our first marks, on December 11, 2026, were <b>537,600</b>, <b>819,200</b> and <b>2,585,600</b> lessons. One day later the records stood at <b>243,200</b>, <b>537,600</b> and <b>1,689,600</b>. That is 55% fewer lessons to reach 50%, and about 35% fewer to reach 70% and 90%. Every record from December 12 is the middle of five or more runs, and each pass was confirmed on 1,000 fresh programs.</p>
+<p>The first tests also showed three plain things: letting the same small brain think longer scored 5 points higher after the same number of lessons, extra blank memory made learning slower, and a program handed the shape of a calculator needed about 25 questions where a plain learning brain needs millions. The limits are real too: two days of work, one small made-up language, and a test still marked version 0.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. The test</a></li>
+<li><a href="#s3">3. Results</a></li>
+<li><a href="#s4">4. Record history</a></li>
+<li><a href="#s5">5. What did not hold up, and limits</a></li>
+<li><a href="#s6">6. Related work</a></li>
+<li><a href="#s7">7. What comes next</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Show a child three rounds of a new card game and they can play. Show a language model the same three rounds and it has barely begun. Modern AI learns from huge numbers of examples, and every example costs computing time and money. Good examples are also running short: there is only so much careful human writing in the world [1, 2].</p>
+<p>So it matters how many examples a learner needs. A student that reaches the same skill from fewer lessons is cheaper to train, and it can keep learning in places where data is scarce. Researchers call this sample efficiency.</p>
+<p>It is hard to measure fairly. If two teams use different data, different exams and different computers, nobody can say which student really learned faster. Fast Learner removes those differences. The lessons are fixed, the exam is hidden, and the score does not depend on the computer. Its sister test, <a href="/good-teacher/paper/">The Good Teacher</a>, turns the question around: there the student is fixed and the lessons are free. This paper does not retell it.</p>
+<p>This paper makes three contributions:</p>
+<ul>
+<li>A fixed test of sample-efficient learning: the same lesson stream for every student, a hidden exam, three pass marks, and one number, the lessons seen at the first pass.</li>
+<li>A dated record line at all three pass marks, from the first marks of December 11, 2026 to the records of December 12, each record the middle of several runs and confirmed on fresh programs.</li>
+<li>A plain report of what the first tests showed and what is still missing.</li>
+</ul>
+
+<h2 id="s2">2. The test</h2>
+<p>Table 1 gives the test in short form.</p>
+<table><caption><b>Table 1. The Fast Learner test at a glance.</b></caption>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>The subject</td><td>Tock, a tiny made-up calculator language: digits and six words. A program is a short list of moves, and the answer is the number left at the end. No AI has seen it before.</td></tr>
+<tr><td>The lessons</td><td>One endless stream, the same for every student, in the same order (seed 1). Each lesson is a Tock program of 1 to 12 steps, all lengths equally likely, with its true answer.</td></tr>
+<tr><td>The student</td><td>A small brain and its way of learning. It may look at each lesson as long as it likes, keep notes and go back over old lessons.</td></tr>
+<tr><td>The hidden exam</td><td>Tock programs of 10 to 12 steps that the student never sees in its lessons. The exam is given every 25,600 lessons.</td></tr>
+<tr><td>Three levels</td><td>Level 1 is the first exam at 50% or more, Level 2 at 70% or more, Level 3 at 90% or more.</td></tr>
+<tr><td>The score</td><td>The number of lessons the student had seen when it first passed. Fewer is better.</td></tr>
+<tr><td>The limit</td><td>In this first test, one graphics card and 58 minutes per run.</td></tr>
+<tr><td>A record</td><td>At least 10% fewer lessons than the old record, confirmed on several runs, with the middle run counting, and on 1,000 fresh programs.</td></tr>
+</table>
+<figure><img title="Fast Learner: sample-efficient learning, data-efficient AI training (counter illustration) | Benny Labs" src="counter.jpg" alt="A small robot student reads lesson cards under a brass counter with rolling wheels, while the wall clock is covered with a cloth. Labels read: Lessons counted, Clock ignored, One student." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The score counts lessons, not hours. A faster computer does not change how many lessons a student needed.</figcaption><p class="img-kw">Keywords: Benny Labs, sample efficiency benchmark, lessons counted not hours, data-efficient AI training, training efficiency, fair AI benchmark, small language models, watercolor illustration, efficient AI, AI efficiency benchmarks, Fast Learner, LLM training cost</p></figure>
+<p><b>Why lessons and not hours.</b> A clock rewards whoever has the bigger computer. A count of lessons does not. Two students that read the same stream can be compared lesson for lesson, on any machine. The time limit is there only to keep a run practical.</p>
+<p><b>Why a hidden exam.</b> The lessons run from 1 to 12 steps, but the exam uses only the long programs, 10 to 12 steps, and none of them appear in the lessons. A student cannot pass by remembering lessons. It has to learn what the six words do.</p>
+<p><b>Why the middle run.</b> Learning has luck in it. The same student, started from different random numbers, can pass a little earlier or later. So a record is not the best run. It is the middle run of five or more, and every pass is checked again on 1,000 fresh programs. How the hidden exams behind these tests are kept honest is told in <a href="/sealed-exam/paper/">The Exam You Can't Cheat</a>.</p>
+<figure><img title="Fast Learner: sample-efficient learning, data-efficient AI training (middle illustration) | Benny Labs" src="middle.jpg" alt="Five small robots stand in a row holding stacks of lesson cards from shortest to tallest, and the middle robot holds a flag. A sealed box of new cards waits beside them. Labels read: Five runs, Middle one counts, Fresh check." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> No lucky run. A record is the middle of several runs, and each pass is checked again on 1,000 fresh programs.</figcaption><p class="img-kw">Keywords: Benny Labs, middle of five runs, median run, fresh test programs, benchmark integrity, hidden test sets, sample efficiency benchmark, reproducible AI results, watercolor illustration, efficient AI, AI efficiency benchmarks, Fast Learner</p></figure>
+<p><b>What a student may not do.</b> It may not hold any exam program, or anything copied from the hidden exam. It may not have the rules or answers of the subject written into it by hand. And it may not start from a model that was already trained on the subject.</p>
+
+<h2 id="s3">3. Results</h2>
+<h3>3.1 Three levels, two days</h3>
+<p>Table 2 and Figure 1 show the first mark and the record at each level. The first marks were set on December 11, 2026. All three records were set on December 12, 2026.</p>
+<table><caption><b>Table 2. First mark and record at each level, in lessons seen at the first pass. Fewer is better.</b></caption>
+<tr><th>Level</th><th>Pass mark on the hidden exam</th><th>First mark, December 11</th><th>Record, December 12</th><th>Change</th><th>How the record was checked</th></tr>
+<tr><td>1</td><td>50%</td><td>537,600</td><td><b>243,200</b></td><td>55% fewer</td><td>Middle of 8 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>2</td><td>70%</td><td>819,200</td><td><b>537,600</b></td><td>34% fewer</td><td>Middle of 5 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>3</td><td>90%</td><td>2,585,600</td><td><b>1,689,600</b></td><td>35% fewer</td><td>Middle of 5 runs, confirmed on 1,000 fresh programs</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 340" role="img" aria-label="Grouped bar chart of lessons seen at the first pass, first mark against record: Level 1 at 50 percent, 537,600 against 243,200; Level 2 at 70 percent, 819,200 against 537,600; Level 3 at 90 percent, 2,585,600 against 1,689,600." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="70" y1="280" x2="740" y2="280" stroke="#17202b" stroke-width="1.5"/>
+<g stroke="#dde4ec" stroke-width="1"><line x1="70" y1="240" x2="740" y2="240"/><line x1="70" y1="200" x2="740" y2="200"/><line x1="70" y1="160" x2="740" y2="160"/><line x1="70" y1="120" x2="740" y2="120"/><line x1="70" y1="80" x2="740" y2="80"/></g>
+<g font-size="12" fill="#4b5866" text-anchor="end"><text x="64" y="284">0</text><text x="64" y="244">0.5 M</text><text x="64" y="204">1.0 M</text><text x="64" y="164">1.5 M</text><text x="64" y="124">2.0 M</text><text x="64" y="84">2.5 M</text></g>
+<g>
+<rect x="120" y="237" width="70" height="43" fill="#8fb3d1"/><rect x="200" y="260.5" width="70" height="19.5" fill="#1e5a8a"/>
+<rect x="330" y="214.5" width="70" height="65.5" fill="#8fb3d1"/><rect x="410" y="237" width="70" height="43" fill="#1e5a8a"/>
+<rect x="540" y="73.2" width="70" height="206.8" fill="#8fb3d1"/><rect x="620" y="144.8" width="70" height="135.2" fill="#1e5a8a"/>
+</g>
+<g font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">
+<text x="155" y="231">537,600</text><text x="235" y="254.5">243,200</text>
+<text x="365" y="208.5">819,200</text><text x="445" y="231">537,600</text>
+<text x="575" y="67.2">2,585,600</text><text x="655" y="138.8">1,689,600</text>
+</g>
+<g font-size="12" fill="#4b5866" text-anchor="middle">
+<text x="195" y="298">Level 1 (50%)</text><text x="405" y="298">Level 2 (70%)</text><text x="615" y="298">Level 3 (90%)</text>
+</g>
+<rect x="250" y="314" width="12" height="12" fill="#8fb3d1"/><text x="268" y="325" font-size="12" fill="#4b5866">First mark, December 11</text>
+<rect x="430" y="314" width="12" height="12" fill="#1e5a8a"/><text x="448" y="325" font-size="12" fill="#4b5866">Record, December 12</text>
+<text x="70" y="24" font-size="13" fill="#4b5866">Lessons seen at the first pass (fewer is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> Lessons seen when the student first passed each level of the hidden exam, December 11 and 12, 2026. Each dark bar is the middle of five or more runs.</figcaption><p class="img-kw">Keywords: Benny Labs, sample-efficient learning, data-efficient AI training, learning from few examples, sample efficiency benchmark, small language models, training efficiency, lessons to pass an exam, hidden test sets, LLM training cost, AI learning benchmark, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The largest gain was at the easiest level. Reaching half marks fell from 537,600 lessons to 243,200, in three steps on one day. The two harder levels each fell by about a third. Reaching 90% still takes about seven times as many lessons as reaching 50%: the last points are the expensive ones.</p>
+<figure><img title="Fast Learner: sample-efficient learning, data-efficient AI training (levels illustration) | Benny Labs" src="levels.jpg" alt="A small robot climbs three wooden steps of rising height, each holding a sealed exam envelope. Labels read: Half right, Seven in ten, Nine in ten." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Three levels, one exam. A student is scored at the lesson count where it first reaches 50%, 70% and 90% on the hidden exam.</figcaption><p class="img-kw">Keywords: Benny Labs, three pass marks, hidden exam, sample-efficient learning, learning curve, lessons to pass an exam, AI learning benchmark, small language models, watercolor illustration, efficient AI, AI efficiency benchmarks, Fast Learner</p></figure>
+
+<h3>3.2 What the first tests showed</h3>
+<p>Before the record line began, on December 11, 2026, three plain findings came out of the first tests.</p>
+<ul>
+<li><b>Thinking longer helps.</b> Running the same small brain's layers three times, with no new adjustable numbers, scored 5 points higher after the same number of questions.</li>
+<li><b>Extra blank memory did not help.</b> Giving the brain 16 empty notepad slots made it slower to learn.</li>
+<li><b>Structure is the big lever.</b> A program that was handed the shape of a calculator needed about 25 questions. A plain learning brain needs millions. The record line sits between those two ends.</li>
+</ul>
+<p>The third finding is why the test bans rules written in by hand. A student that is given the shape of the subject is not learning it. A hand-built calculator is kept in a separate, labelled class and does not count as a record.</p>
+
+<span id="record-history"></span>
+<h2 id="s4">4. Record history</h2>
+<p>From December 11 to December 12, 2026, the result got better at every level. Table 3 lists every mark, oldest first. The score is the number of lessons the student had seen when it first passed that level's mark on the hidden exam.</p>
+<table><caption><b>Table 3. Record history. Every Fast Learner mark, oldest first, in lessons seen at the first pass.</b></caption>
+<tr><th>Date</th><th>Level</th><th>Score</th><th>How it was checked</th></tr>
+<tr><td>December 11, 2026</td><td>1 (50%)</td><td>537,600</td><td>First mark</td></tr>
+<tr><td>December 11, 2026</td><td>2 (70%)</td><td>819,200</td><td>First mark</td></tr>
+<tr><td>December 11, 2026</td><td>3 (90%)</td><td>2,585,600</td><td>First mark</td></tr>
+<tr><td>December 12, 2026</td><td>1 (50%)</td><td>358,400</td><td>Middle of 5 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>December 12, 2026</td><td>2 (70%)</td><td>537,600</td><td>Middle of 5 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>December 12, 2026</td><td>1 (50%)</td><td>281,600</td><td>Middle of 6 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>December 12, 2026</td><td>1 (50%)</td><td>243,200</td><td>Middle of 8 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>December 12, 2026</td><td>3 (90%)</td><td>2,201,600</td><td>Middle of 5 runs, confirmed on 1,000 fresh programs</td></tr>
+<tr><td>December 12, 2026</td><td>3 (90%)</td><td>1,689,600</td><td>Middle of 5 runs, confirmed on 1,000 fresh programs</td></tr>
+</table>
+<p>The record steps at Level 1 were each larger than the 10% a new record needs: 537,600 to 358,400, then 281,600, then 243,200. At Level 3 the two steps were 15% and 23%.</p>
+<figure><img src="/assets/prizes/fast-learner.jpg" alt="A cheerful brain in running shoes runs up a winding staircase made of open books toward a glowing light bulb, with a small hourglass floating beside the bulb. The picture stood at the top of the former Fast Learner challenge page." title="Fast Learner: fewer lessons, same skill | Benny Labs" loading="lazy" style="max-width:100%;height:auto"><figcaption><b>Illustration.</b> Fewer lessons, same skill. The picture from the former Fast Learner challenge page.</figcaption><p class="img-kw">Keywords: Benny Labs, Fast Learner, sample-efficient learning, learning from few examples, data-efficient AI training, small language models, brain running on books, light bulb, training efficiency, efficient AI, AI efficiency benchmarks</p></figure>
+<p><b>The test, in short.</b> Test version 0. The numbers may still be adjusted while the test is in testing. The size limit for a student was still to be set. The planned rules bar any exam program or anything copied from the hidden exam, rules or answers for the subject written into the student by hand, and a start from a model already trained on the subject.</p>
+<p><b>How it differs from the other tests.</b> <a href="/fastest-brain/paper/">Fastest Brain</a> measures how fast a finished brain answers. Speed-training races measure clock time. Fast Learner measures how few examples a brain needs.</p>
+<p><b>Where the challenge page went.</b> This section holds what used to be the Fast Learner challenge page. Benny Labs no longer runs it as a challenge: the test, the dates and the results are now part of this paper. Anyone is welcome to test these results and try to do better. Write to <a href="mailto:b@bennylabs.org">b@bennylabs.org</a> with your result and how it was measured.</p>
+
+<h2 id="s5">5. What did not hold up, and limits</h2>
+<ul>
+<li><b>Extra blank memory.</b> Sixteen empty notepad slots made the brain slower to learn, not faster.</li>
+<li><b>Two days of work.</b> Every number here comes from December 11 and 12, 2026. The record line is short, and the test is marked version 0.</li>
+<li><b>The first marks were not checked like the records.</b> The December 11 marks were posted as first marks. The rule of several runs and 1,000 fresh programs applies to every record from December 12.</li>
+<li><b>The last points cost the most.</b> The record needs 243,200 lessons to reach 50% and 1,689,600 to reach 90%. Nothing here shows how many lessons the last ten points would take.</li>
+<li><b>One small language.</b> Tock has digits and six words. A student that learns Tock from few lessons has not been shown to learn English, code or any large subject from few lessons.</li>
+<li><b>A time limit shapes the result.</b> Students were limited to one graphics card and 58 minutes. A student that needs fewer lessons but more time per lesson could run out of clock.</li>
+<li><b>Size is not yet scored.</b> The size limit for a student was still to be set, so these records do not say how small a fast learner can be.</li>
+<li><b>Our own test, our own students.</b> We built the lesson stream, the exam and every student so far. No outside student has yet been measured.</li>
+<li><b>Results, not the recipe.</b> This paper reports what each record scored and how it was checked. It does not describe how the students are built.</li>
+</ul>
+
+<h2 id="s6">6. Related work</h2>
+<p>Lake and colleagues set out how far machine learning is from the way people learn from a few examples [1]. Chollet argued that a fair measure of intelligence must count how much experience a system needed, not only the skill it reached [2]. Fast Learner is a small, concrete version of that idea: one subject, one stream, one count.</p>
+<p>The BabyLM Challenge asks teams to train language models on a small, fixed amount of text, about what a child hears [3]. Fast Learner fixes the data in the same spirit, and adds a hidden exam and a count of lessons at the first pass. DAWNBench timed training to a fixed accuracy from end to end [4]; we count lessons where it counted seconds, so the computer drops out of the score.</p>
+<p>Two of our early findings touch well-known lines of work. Running the same layers again is the idea behind Universal Transformers [5]. Giving a network extra memory to read and write goes back to Neural Turing Machines [6]; in our first test, blank memory slots did not help. Lesson order, the subject of our sister paper, goes back to curriculum learning [7].</p>
+
+<h2 id="s7">7. What comes next</h2>
+<ul>
+<li><b>Set the size limit.</b> A fast learner should also be a small one. The limit has to be fixed before the test leaves version 0.</li>
+<li><b>A second subject.</b> The same stream-and-exam design on a second made-up language would show whether a fast learner of Tock is a fast learner in general.</li>
+<li><b>Past 90%.</b> Add a level above 90% to measure the cost of the last points.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Fast Learner gives every student the same lessons in the same order and counts how many it needed to pass a hidden exam. In two days of December 2026 the count fell at every level: from 537,600 to 243,200 lessons to reach 50%, from 819,200 to 537,600 to reach 70%, and from 2,585,600 to <b>1,689,600</b> to reach 90%. Each record is the middle of five or more runs and was confirmed on 1,000 fresh programs.</p>
+<p>The lesson we would pass on is about the measure. If you want to know whether a learner is efficient, fix the lessons, hide the exam, count the lessons and not the hours, and take the middle run. Then the number means the same thing on any computer.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>B. M. Lake, T. D. Ullman, J. B. Tenenbaum, S. J. Gershman, "Building Machines That Learn and Think Like People," arXiv:1604.00289, 2016. <a href="https://arxiv.org/abs/1604.00289">arxiv.org/abs/1604.00289</a></li>
+<li>F. Chollet, "On the Measure of Intelligence," arXiv:1911.01547, 2019. <a href="https://arxiv.org/abs/1911.01547">arxiv.org/abs/1911.01547</a></li>
+<li>A. Warstadt, L. Choshen, A. Mueller, and others, "Call for Papers: The BabyLM Challenge: Sample-Efficient Pretraining on a Developmentally Plausible Corpus," arXiv:2301.11796, 2023. <a href="https://arxiv.org/abs/2301.11796">arxiv.org/abs/2301.11796</a></li>
+<li>C. Coleman, D. Narayanan, D. Kang, T. Zhao, J. Zhang, L. Nardi, P. Bailis, K. Olukotun, C. Ré, M. Zaharia, "DAWNBench: An End-to-End Deep Learning Benchmark and Competition," NIPS ML Systems Workshop, 2017.</li>
+<li>M. Dehghani, S. Gouws, O. Vinyals, J. Uszkoreit, Ł. Kaiser, "Universal Transformers," arXiv:1807.03819, 2018. <a href="https://arxiv.org/abs/1807.03819">arxiv.org/abs/1807.03819</a></li>
+<li>A. Graves, G. Wayne, I. Danihelka, "Neural Turing Machines," arXiv:1410.5401, 2014. <a href="https://arxiv.org/abs/1410.5401">arxiv.org/abs/1410.5401</a></li>
+<li>Y. Bengio, J. Louradour, R. Collobert, J. Weston, "Curriculum Learning," Proceedings of the 26th International Conference on Machine Learning (ICML), 2009.</li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Fast Learner: Passing a Hidden Exam After Fewer Lessons, From 2,585,600 to 1,689,600," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/fast-learner/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #SampleEfficientLearning #DataEfficientAITraining #LearningFromFewExamples #SampleEfficiencyBenchmark #SmallLanguageModels #TrainingEfficiency #LessonsToPassAnExam #HiddenTestSets #LLMTrainingCost #AILearningBenchmark #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Sample-efficient learning and small language models</h2><ul><li><a href="/good-teacher/paper/">The Good Teacher</a>. The sister test: the same hidden exam with a fixed student and free lessons, passed with 9 to 12 times fewer lessons.</li><li><a href="/yes-and-no/paper/">Self-Taught AI: learning from nothing but yes and no</a>. An empty brain learns the same small language from a checker&#x27;s yes and no alone.</li><li><a href="/sealed-exam/paper/">The Exam You Can&#x27;t Cheat</a>. How the hidden exams behind these tests are kept honest.</li><li><a href="/efficiency-records/paper/">AI Efficiency Records</a>. All eleven Benny Labs records side by side, from first number to record.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/prizes/tiny-brain/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/prizes/memory-in-the-weights/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
