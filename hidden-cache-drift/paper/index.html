@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Cache Drift: Same First Words, Different Memory</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="KV Cache Drift: Same First Words, Different Memory">
+<meta property="og:description" content="In 174 of 200 prompts a fast path matched the first 8 tokens, yet the KV cache differed every time. In 96, a later token changed. Exact replay cost 0.40.">
+<meta property="og:url" content="https://bennylabs.org/hidden-cache-drift/paper/">
+<meta property="og:image" content="https://bennylabs.org/hidden-cache-drift/paper/hero.jpg">
+<meta property="og:image:alt" content="Two small robots hold up identical apple cards, but the notebook shelf behind one is neat and the shelf behind the other is crooked, with one yellow notebook. Labels read: Same card, Neat notebooks, Crooked notebooks.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KV Cache Drift: Same First Words, Different Memory">
+<meta name="twitter:description" content="In 174 of 200 prompts a fast path matched the first 8 tokens, yet the KV cache differed every time. In 96, a later token changed. Exact replay cost 0.40.">
+<meta name="twitter:image" content="https://bennylabs.org/hidden-cache-drift/paper/hero.jpg">
+<meta name="description" content="In 174 of 200 prompts a fast path matched the first 8 tokens, yet the KV cache differed every time. In 96, a later token changed. Exact replay cost 0.40.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Hidden Cache Drift: Same First Words, Different Memory in Fast Language Model Serving">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/hidden-cache-drift/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Hidden Cache Drift: Same First Words, Different Memory in Fast Language Model Serving", "name": "Hidden Cache Drift: Same First Words, Different Memory in Fast Language Model Serving", "description": "In 174 of 200 prompts a fast path matched the first 8 tokens, yet the KV cache differed every time. In 96, a later token changed. Exact replay cost 0.40.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-25", "inLanguage": "en", "url": "https://bennylabs.org/hidden-cache-drift/paper/", "mainEntityOfPage": "https://bennylabs.org/hidden-cache-drift/paper/", "image": "https://bennylabs.org/hidden-cache-drift/paper/hero.jpg", "keywords": ["KV cache", "LLM nondeterminism", "deterministic LLM inference", "floating point rounding error", "key-value cache drift", "reproducible LLM output", "batch invariant inference", "LLM numerical divergence", "exact replay LLM", "verifiable inference", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Key-value cache"}, {"@type": "Thing", "name": "Reproducible inference"}, {"@type": "Thing", "name": "Floating-point rounding"}, {"@type": "Thing", "name": "Language model serving"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/hidden-cache-drift/paper/hero.jpg", "name": "Hidden Cache Drift: KV cache, LLM nondeterminism (hero illustration) | Benny Labs", "description": "Two small robots hold up identical apple cards, but the notebook shelf behind one is neat and the shelf behind the other is crooked, with one yellow notebook. Labels read: Same card, Neat notebooks, Crooked notebooks.", "caption": "Two small robots hold up identical apple cards, but the notebook shelf behind one is neat and the shelf behind the other is crooked, with one yellow notebook. Labels read: Same card, Neat notebooks, Crooked notebooks.", "keywords": "KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/hidden-cache-drift/paper/same-front.jpg", "name": "Hidden Cache Drift: KV cache, LLM nondeterminism (same-front illustration) | Benny Labs", "description": "A robot inspector studies the matching front doors of two toy houses and does not see the tilted boxes in the open back of one of them. Labels read: Matching doors, Inspector, Tilted boxes.", "caption": "A robot inspector studies the matching front doors of two toy houses and does not see the tilted boxes in the open back of one of them. Labels read: Matching doors, Inspector, Tilted boxes.", "keywords": "KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/hidden-cache-drift/paper/later-page.jpg", "name": "Hidden Cache Drift: KV cache, LLM nondeterminism (later-page illustration) | Benny Labs", "description": "Two garden paths start at one gate and run side by side until an oak tree, where they part, with one small robot on each path. Labels read: Shared gate, Paths part here.", "caption": "Two garden paths start at one gate and run side by side until an oak tree, where they part, with one small robot on each path. Labels read: Shared gate, Paths part here.", "keywords": "KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/hidden-cache-drift/paper/halfway-camp.jpg", "name": "Hidden Cache Drift: KV cache, LLM nondeterminism (halfway-camp illustration) | Benny Labs", "description": "A small robot sets off for the peak from an orange tent halfway up a mountain trail, with a wooden hut far below at the foot. Labels read: Trail start, Halfway camp, Peak.", "caption": "A small robot sets off for the peak from an orange tent halfway up a mountain trail, with a wooden hut far below at the foot. Labels read: Trail start, Halfway camp, Peak.", "keywords": "KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Exact language model serving</div>
+<main>
+<figure class="hero"><img title="Hidden Cache Drift: KV cache, LLM nondeterminism (hero illustration) | Benny Labs" src="hero.jpg" alt="Two small robots hold up identical apple cards, but the notebook shelf behind one is neat and the shelf behind the other is crooked, with one yellow notebook. Labels read: Same card, Neat notebooks, Crooked notebooks." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, same first words, different memory, KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, exact replay, verifiable inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Exact language model serving</div>
+<h1>Hidden Cache Drift: Same First Words, Different Memory in Fast Language Model Serving</h1>
+<p class="sub">How often a matching opening hides a different saved state, how soon it shows, and what an exact second look costs</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 20, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">faster LLM inference</a>, <a href="/same-answers-faster/paper/">same answers, faster</a>, <a href="/draft-rollback/paper/">exact draft rollback</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A language model that writes one word at a time keeps a saved memory of everything it has read and written, called the key-value cache. When a server speeds up its arithmetic, a common check is to compare the output with a reference run. This paper shows why that check is not enough. The first words can match exactly while the saved memory underneath is already different.</p>
+<p>We ran 200 prompts through a 1.5-billion-parameter model twice, on a fast arithmetic path and on a fixed reference path. In <b>174 of 200</b> prompts the first 8 output tokens were identical, and in <b>all 174</b> the saved memory was not. In <b>96</b> of those 174 (55.2%) a later token then came out different, 93 of them within 100 words. In the other 78 no difference reached the output before the test ended. In a second test, 200 close-call tokens were recomputed exactly from a saved mid-point of the model. The result was identical to a full exact recomputation in <b>all 200</b> cases, at <b>0.40</b> of its time.</p>
+<p>The limits are plain. This is one small model on one graphics card, each test was run once, and the fast path kept running after the check, so we cannot say how many later changes came from the memory already saved and how many from new rounding. No prompt had identical memory, so there was no comparison group. A complete system that checks or repairs the saved memory has not been measured yet.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Two people copy the same long recipe by hand. After the first line you compare the copies, and they match. You stop checking. But one of them has already written a slightly wrong amount in the notes at the back, and the notes are used on page three.</p>
+<p>A language model works in a similar way. It writes its answer in <b>tokens</b>, pieces of text that are each about three quarters of a word. For every token it has processed, it saves a set of numbers that later tokens read. This store is the <b>key-value cache</b>, or attention memory. It saves the model from reading everything again at each step, and it means that a small error saved now can be read many times later.</p>
+<p>Servers use fast arithmetic. They group many requests together and let the shape of the calculation follow the group. Computers round numbers as they add, so adding in a different order can give a slightly different sum. The usual question is then: did the output change? If the words match, the fast path is declared safe.</p>
+<p>That question looks at the front of the recipe and not at the notes. This paper looks at the notes. It makes three contributions:</p>
+<ul>
+<li>A count of how often the first output tokens match a reference run while the saved attention memory already differs.</li>
+<li>A count of how often, and how soon, a changed token follows in those same answers.</li>
+<li>A measurement of what an exact recomputation costs when it restarts from a saved mid-point of the model instead of from the beginning.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Rounding and order.</b> Floating-point addition is not associative: (a + b) + c can differ from a + (b + c) in the last digits. Shanmugavelu and co-authors studied what this does to reproducibility in high-performance computing and deep learning [1]. Yuan and co-authors measured it in language models. Batch size, the number of graphics cards and the card version changed the answers, and in reasoning models small early differences could grow into different chains of thought [2].</p>
+<p><b>The key-value cache.</b> The cache is a central part of modern serving, and managing its memory well is a research field of its own [3]. Chodavarapu and Xu compared 16-bit runs with the cache on and with it off. The two parted ways in every condition they tested, and the authors traced the cause to the state held in the cache [4]. Their comparison differs from ours, since both of our runs use the cache, but the lesson points the same way.</p>
+<p><b>Repairing the output.</b> LLM-42 borrows from speculative decoding, in which cheap guesses are checked by the full model [5]. It writes tokens on a fast path, replays them on a fixed one and rolls back any that fail [6]. MarginGate checks only the steps where the two best tokens are nearly tied, and on a confirmed mismatch also replaces that step's saved entries. Its authors report that differences in the saved memory stay flat before a token flips, while a small gap between the top two tokens gives much of the warning [7].</p>
+<p><b>Making the arithmetic itself exact.</b> Certunda defines the correct result of each operation, proves that most fast results already equal it and recomputes the rest [8]. Vosti specifies what deterministic inference must mean across batching, prompt splitting and cache reuse, and proves an engine against that specification [9].</p>
+<p><b>Checking someone else's computation.</b> TOPLOC lets a user verify which model and precision a provider ran, using compact fingerprints of the model's inner activations [10].</p>
+<p><b>Saving a mid-point.</b> Keeping a few inner results and recomputing the rest is a classic way to save memory in training [11]. We use a saved mid-point for another purpose, a cheaper exact second look at one doubtful token.</p>
+<p><b>What is new here</b> is narrow. That rounding changes outputs is known, and so is the role of the cache. We measure a specific blind spot: how often a matching opening hides a different saved memory, and what follows in the same answers.</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Model and machine.</b> Both tests used Qwen2.5-1.5B-Instruct, an open model with 1.5 billion parameters [12], in a common 16-bit number format. They ran on one NVIDIA RTX A6000 card on December 20, 2026, in a small inference engine of our own. The model always took its top-scoring token, so there was no random sampling.</p>
+<p><b>The two paths.</b> The <b>fast path</b> does what ordinary servers do: the shape of each calculation follows the requests that happen to be present. The <b>reference path</b> always does the arithmetic in one fixed, repeatable way. Both use the same weights and the same 16-bit format. So "reference" here means repeatable. It does not mean closer to the true mathematical value.</p>
+<h3>3.1 Test one: does matching output mean matching memory?</h3>
+<p>We used 200 prompts. Each was a short page of notes about one of ten made-up users followed by a question. Questions were drawn at random, so some repeat: 172 of the 200 prompts are distinct. Prompts were processed in groups of up to 16 and each group went through both paths side by side.</p>
+<p>After 8 output tokens, about six words, we stopped and compared two things: the tokens written so far, and every number in the saved keys and values of every layer. Then both paths went on writing, for up to 148 tokens in total. We recorded the first place where the two answers differed. A "changed token" means only that the two paths chose differently. It does not mean that either answer was wrong.</p>
+<h3>3.2 Test two: what does an exact second look cost?</h3>
+<p>Here the early part of the model ran on the reference path and the late part on the fast path. The model wrote 48 answers of 64 tokens each. We picked the 200 tokens with the smallest gap between the best and the second-best score, the close calls where rounding is most likely to matter. Each was recomputed exactly in two ways:</p>
+<ul>
+<li><b>From the beginning.</b> The whole text so far goes through the whole model.</li>
+<li><b>From a saved mid-point.</b> The inner result at the end of the early part has been kept, so only the late part is done again.</li>
+</ul>
+<p>We compared the complete list of output scores (the <b>logits</b>), bit for bit, and timed both.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 The words matched, the memory did not</h3>
+<p>In 174 of 200 prompts (87.0%), the first 8 tokens were the same on both paths. A check that stops there would pass all 174. Yet the saved memory differed in every one of them. There was not a single prompt with a matching opening and identical memory.</p>
+<p>The difference was not confined to a corner of the memory either. We divided the saved positions into small blocks, and in all 174 prompts every block held at least one number that differed.</p>
+<figure><img title="Hidden Cache Drift: KV cache, LLM nondeterminism (same-front illustration) | Benny Labs" src="same-front.jpg" alt="A robot inspector studies the matching front doors of two toy houses and does not see the tilted boxes in the open back of one of them. Labels read: Matching doors, Inspector, Tilted boxes." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A check of the front finds nothing. The openings matched in 174 of 200 prompts, and the saved memory behind them differed in all 174.</figcaption><p class="img-kw">Keywords: Benny Labs, hidden difference, output check, KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, exact replay, verifiable inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>Of the remaining 26 prompts, 7 had already parted within the first 8 tokens. The other 19 gave answers too short to reach the check.</p>
+<h3>4.2 In more than half, a later token changed</h3>
+<p>Among the 174 prompts with matching openings, 96 later produced a different token. That is 55.2% of those that passed the early check, and 48.0% of all 200. The other 78 (44.8%) showed no difference before the answer ended or the test stopped.</p>
+<figure>
+<svg viewBox="0 0 770 262" role="img" aria-label="Bar chart of what happened to 200 prompts. Changed within the first 8 tokens: 7. Answer too short to check: 19. First 8 tokens matched, memory differed, a later token changed: 96. First 8 tokens matched, memory differed, no change seen: 78." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="20" y="28" font-size="13" fill="#4b5866">Number of prompts, out of 200</text>
+<line x1="320" y1="42" x2="320" y2="242" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="13" fill="#17202b" text-anchor="end"><text x="310" y="70">Changed within the first 8 tokens</text><text x="310" y="120">Answer too short to check</text><text x="310" y="163">Opening matched, memory differed,</text><text x="310" y="179">a later token changed</text><text x="310" y="213">Opening matched, memory differed,</text><text x="310" y="229">no change seen</text></g>
+<rect x="320" y="50" width="28" height="30" fill="#b7791f"/><rect x="320" y="100" width="76" height="30" fill="#8fb3d1"/><rect x="320" y="150" width="384" height="30" fill="#1e5a8a"/><rect x="320" y="200" width="312" height="30" fill="#8fb3d1"/>
+<g font-size="14" font-weight="700" fill="#17202b"><text x="356" y="70">7</text><text x="404" y="120">19</text><text x="712" y="170">96</text><text x="640" y="220">78</text></g>
+</svg>
+<figcaption><b>Figure 1.</b> What happened to the 200 prompts. The two lower bars together are the 174 prompts that an early output check would have passed. The saved memory differed in all of them.</figcaption><p class="img-kw">Keywords: Benny Labs, KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 1. Test one, 200 prompts, one run.</b></caption>
+<tr><th>Outcome</th><th>Prompts</th><th>Share</th></tr>
+<tr><td>First 8 tokens identical</td><td>174 of 200</td><td>87.0%</td></tr>
+<tr><td>Of these: saved memory different</td><td>174 of 174</td><td>100%</td></tr>
+<tr><td>Of these: saved memory identical</td><td>0 of 174</td><td>0%</td></tr>
+<tr><td>Of these: a later token changed</td><td>96 of 174</td><td>55.2%</td></tr>
+<tr><td>Of these: changed within 100 words of the check</td><td>93 of 174</td><td>53.4%</td></tr>
+<tr><td>Of these: no change seen before the end</td><td>78 of 174</td><td>44.8%</td></tr>
+</table>
+<h3>4.3 How soon it surfaced</h3>
+<p>In 93 of the 96 cases the change came within 100 words of the check. This figure needs care. The test stopped at 148 tokens, which leaves roughly 105 words after the check. So nearly every change that the test could see had to fall within 100 words. The number shows that a change can surface within one ordinary answer. It does not show that changes become rare after 100 words.</p>
+<figure><img title="Hidden Cache Drift: KV cache, LLM nondeterminism (later-page illustration) | Benny Labs" src="later-page.jpg" alt="Two garden paths start at one gate and run side by side until an oak tree, where they part, with one small robot on each path. Labels read: Shared gate, Paths part here." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The answers began alike and parted later. A later token changed in 96 of the 174 prompts whose openings matched.</figcaption><p class="img-kw">Keywords: Benny Labs, diverging answers, later change, KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, exact replay, verifiable inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.4 The size of the difference gave little warning</h3>
+<p>For each prompt we kept the largest single difference anywhere in the saved memory. Its average was 1.104 in the prompts that later changed and 1.064 in those that did not. The two are close, so in this test the size of the largest difference was not a useful alarm. This fits the MarginGate report that differences in the saved memory stay flat before a flip [7]. We recorded absolute differences only, not how large they were next to the numbers themselves.</p>
+<h3>4.5 An exact second look from a saved mid-point</h3>
+<p>In the second test, the replay from the saved mid-point gave exactly the same scores as the full exact recomputation for 200 of 200 tokens. The largest difference was zero. All 200 full recomputations took 4.60 seconds together and the replays took 1.85 seconds, a relative cost of 0.40. The median time for one token fell from 23.0 to 9.3 milliseconds.</p>
+<p>The second look mattered. In 37 of the 200 close calls (18.5%) the exact recomputation chose a different token from the fast path. In the other 163 the fast path had already chosen the same one.</p>
+<p>We also moved the mid-point. All four positions gave identical scores in all 200 cases, and the saving grew as less of the model was left to redo.</p>
+<figure>
+<svg viewBox="0 0 770 312" role="img" aria-label="Bar chart of the time for an exact second look, relative to a full recomputation. Full recomputation 1.00. Replay from the earliest mid-point 0.67, an early mid-point 0.53, the main mid-point 0.40, the latest mid-point 0.27." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="20" y="28" font-size="13" fill="#4b5866">Time relative to a full exact recomputation (lower is better)</text>
+<line x1="270" y1="42" x2="270" y2="292" stroke="#17202b" stroke-width="1.5"/>
+<g font-size="13" fill="#17202b" text-anchor="end"><text x="260" y="70">Full recomputation</text><text x="260" y="120">Replay, earliest mid-point</text><text x="260" y="170">Replay, early mid-point</text><text x="260" y="220">Replay, main mid-point</text><text x="260" y="270">Replay, latest mid-point</text></g>
+<rect x="270" y="50" width="420" height="30" fill="#b7791f"/><rect x="270" y="100" width="280.2" height="30" fill="#8fb3d1"/><rect x="270" y="150" width="221.8" height="30" fill="#8fb3d1"/><rect x="270" y="200" width="169.2" height="30" fill="#1e5a8a"/><rect x="270" y="250" width="111.9" height="30" fill="#8fb3d1"/>
+<g font-size="14" font-weight="700" fill="#17202b"><text x="698" y="70">1.00</text><text x="558" y="120">0.67</text><text x="500" y="170">0.53</text><text x="447" y="220">0.40</text><text x="390" y="270">0.27</text></g>
+</svg>
+<figcaption><b>Figure 2.</b> Time for 200 exact second looks, relative to recomputing everything. The scores were identical to the full recomputation in 200 of 200 cases at each of the four mid-points. The time to make the saved mid-point is not included.</figcaption><p class="img-kw">Keywords: Benny Labs, KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, batch invariant inference, LLM numerical divergence, exact replay LLM, verifiable inference, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 2. Test two, 200 close-call tokens from 48 answers, one run, main mid-point.</b></caption>
+<tr><th>Measure</th><th>Full exact recomputation</th><th>Replay from the mid-point</th></tr>
+<tr><td>Scores identical to the full recomputation</td><td>The reference</td><td>200 of 200</td></tr>
+<tr><td>Total time for 200 tokens</td><td>4.60 s</td><td>1.85 s</td></tr>
+<tr><td>Median time for one token</td><td>23.0 ms</td><td>9.3 ms</td></tr>
+<tr><td>Relative cost</td><td>1.00</td><td>0.40</td></tr>
+</table>
+<figure><img title="Hidden Cache Drift: KV cache, LLM nondeterminism (halfway-camp illustration) | Benny Labs" src="halfway-camp.jpg" alt="A small robot sets off for the peak from an orange tent halfway up a mountain trail, with a wooden hut far below at the foot. Labels read: Trail start, Halfway camp, Peak." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> An exact second look can start from a saved mid-point. It gave identical scores in 200 of 200 cases at 0.40 of the time.</figcaption><p class="img-kw">Keywords: Benny Labs, saved mid-point, cheaper recomputation, KV cache, LLM nondeterminism, deterministic LLM inference, floating point rounding error, key-value cache drift, reproducible LLM output, exact replay, verifiable inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>The mid-point is not free. Keeping it took 0.58 megabytes for the one answer where we recorded the size. In this test the mid-points were made in a separate pass, which took 0.69 seconds for all 48 answers. If that pass is added to the bill, the relative cost rises from 0.40 to 0.55. A server that already computes the early part exactly could keep the result as it goes, but we did not time that.</p>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>What the first test means.</b> Matching output is evidence about the tokens you compared. It is not evidence about the state that later tokens will read. In this test, eight matching tokens told us nothing about the saved memory, because the memory differed every time.</p>
+<p><b>What it does not show.</b> It does not show that the saved difference caused each later change. The fast path went on using fast arithmetic after the check, so new rounding was added at every step. Other work, in a different comparison, has traced divergence to the cache itself [4]. To settle it here, one would let the fast path stop at the check, continue both memories on the reference path, and see which answers still part.</p>
+<p><b>Why it matters for reuse.</b> Saved memory is often kept and used again: for the next turn of a chat, for another request that starts with the same text, or on another machine. A token check done at the time of writing does not travel with the memory. If exactness is promised, the promise has to cover the memory as well as the words.</p>
+<p><b>What the second test adds.</b> When a token is doubtful, the exact answer does not always need the whole model again. If the early part is known to be exact, its result can be kept and only the rest repeated. The cost then follows the share of the model that is left.</p>
+<p><b>How this fits our other papers.</b> <a href="/same-answers-faster/paper/">Same Answers, Faster</a> compared outputs, up to 320 whole answers word for word. That is a much stronger check than eight tokens, and it answers the question a reader of those answers has. It still says nothing about the saved memory. <a href="/draft-rollback/paper/">Our paper on exact draft rollback</a> takes the other view and asks that the state itself be put back exactly. <a href="/ghost-rows/paper/">Ghost Rows</a> compared the tokens of requests that share one model. The present result suggests that such token checks should be joined by a check of the memory wherever it will be reused.</p>
+<p><b>What else belongs to it.</b> The wider design behind this work also covers checking or rebuilding saved memory before later tokens rely on it, a running estimate of rounding error that decides when an exact second look is needed, and a record of which arithmetic paths have passed an equality test. None of these three parts has been measured yet. This paper reports the problem and one building block, not a finished system.</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>No comparison group.</b> Memory differed in all 174 prompts with matching openings. We have no prompts with identical memory to compare with, so we cannot say how much a memory difference raises the chance of a later change.</li>
+<li><b>Cause is not separated.</b> A later change may come from the memory saved before the check, from rounding after it, or from both.</li>
+<li><b>Many differences never showed.</b> In 78 of 174 prompts (44.8%) nothing visible happened before the test ended. A different memory is a risk, not a certain error.</li>
+<li><b>The size of the difference did not help.</b> The averages, 1.104 and 1.064, were too close to serve as a warning.</li>
+<li><b>The "within 100 words" figure is shaped by the test.</b> The test ended soon after that point, so 93 of 96 says little about longer answers.</li>
+<li><b>Changed does not mean worse.</b> We did not grade the answers. Both paths use 16-bit rounding, and the reference is repeatable, not more correct.</li>
+<li><b>Most second looks changed nothing.</b> In 163 of 200 close calls (81.5%) the exact answer agreed with the fast one. Better selection of which tokens to repeat would save more than a faster repeat.</li>
+<li><b>The 0.40 leaves out the saving step.</b> With a separate pass to make the mid-points it was 0.55. The mid-points were also made after the answers were written, not captured in live serving.</li>
+<li><b>The layout was chosen, not found.</b> We decided which part of the model would be exact. If the fast path is inexact from the very start, there is nothing to skip.</li>
+<li><b>The replay repeated the late part for the whole text so far.</b> Recomputing one token on top of an exact saved memory is a different case and was not timed.</li>
+<li><b>Small and single.</b> One model of 1.5 billion parameters, one card, our own small engine, one run of each test, short prompts and short answers. The 200 prompts hold 172 distinct ones, so they are not 200 independent trials.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes.</p>
+<ul>
+<li><b>Separate the cause.</b> Continue both saved memories on the same reference path after the check, and count which answers still change.</li>
+<li><b>Build the missing comparison group.</b> Repair the memory at the check, then let the fast path continue, and compare the rate of later changes.</li>
+<li><b>Longer answers.</b> Extend the test to thousands of tokens, so that the time to a change is no longer cut short.</li>
+<li><b>More prompts and repeat runs.</b> Use at least 1,000 distinct prompts, varied group sizes, and answers graded for being right.</li>
+<li><b>Larger models and a second family.</b> Repeat both tests at 7 billion parameters and above, and on a model from another developer.</li>
+<li><b>A real serving engine.</b> Repeat the memory comparison in a production engine, with its normal mode and its repeatable mode.</li>
+<li><b>Check and repair in full.</b> Measure what it costs to check or rebuild saved memory before it is used, including memory reused by a later request.</li>
+<li><b>Deciding when to look again.</b> Measure how many second looks a running error estimate can avoid, and whether any changed token slips through.</li>
+<li><b>Equality tests for every path.</b> Test whole-prompt reading, split reading, token-by-token writing and repair against the reference, on tokens and memory together.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>In 174 of 200 prompts, a fast arithmetic path and a reference path wrote the same first 8 tokens. In all 174 the saved attention memory was already different, and in 96 a later token changed. An early match in the output is therefore no proof that the saved state is right.</p>
+<p>An exact second look does not have to start from zero. From a saved mid-point it gave identical scores in 200 of 200 cases at 0.40 of the time, or 0.55 when making the mid-point is counted as a separate step. Both results come from one small model and one run each. They support a simple habit: when a system promises the same answer, compare what it remembers as well as what it says.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 3. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>S. Shanmugavelu, M. Taillefumier, C. Culver, O. Hernandez, M. Coletti, and A. Sedova, "Impacts of floating-point non-associativity on reproducibility for HPC and deep learning applications," arXiv:2408.05148, 2024. <a href="https://arxiv.org/abs/2408.05148">arxiv.org/abs/2408.05148</a></li>
+<li>J. Yuan, H. Li, X. Ding, W. Xie, Y.-J. Li, W. Zhao, K. Wan, J. Shi, X. Hu, and Z. Liu, "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference," arXiv:2506.09501, 2025. <a href="https://arxiv.org/abs/2506.09501">arxiv.org/abs/2506.09501</a></li>
+<li>W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, and I. Stoica, "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>R. Chodavarapu and L. Xu, "The Illusion of Equivalence: Systematic FP16 Divergence in KV-Cached Autoregressive Inference," arXiv:2604.15409, 2026. <a href="https://arxiv.org/abs/2604.15409">arxiv.org/abs/2604.15409</a></li>
+<li>Y. Leviathan, M. Kalman, and Y. Matias, "Fast Inference from Transformers via Speculative Decoding," arXiv:2211.17192, 2022. <a href="https://arxiv.org/abs/2211.17192">arxiv.org/abs/2211.17192</a></li>
+<li>R. Gond, A. K. Kamath, R. Ramjee, and A. Panwar, "LLM-42: Enabling Determinism in LLM Inference with Verified Speculation," arXiv:2601.17768, 2026. <a href="https://arxiv.org/abs/2601.17768">arxiv.org/abs/2601.17768</a></li>
+<li>K. Chu, Y. Zhou, and W. Zhang, "MarginGate: Sparse Margin-Triggered Verification for Batch-Invariant LLM Inference," arXiv:2605.30218, 2026. <a href="https://arxiv.org/abs/2605.30218">arxiv.org/abs/2605.30218</a></li>
+<li>Y. Zhang, V. Dimitrov, S. B. Venkatakrishnan, and S. H. Dehshali, "Certunda: Certified Rounding for Bit-Identical LLM Inference Across Independent Implementations," arXiv:2612.12468, 2026. <a href="https://arxiv.org/abs/2612.12468">arxiv.org/abs/2612.12468</a></li>
+<li>J. Qin, A. Du, D. Zhang, M. Lentz, and D. Zhuo, "Vosti: Specifying, Implementing, and Verifying Deterministic LLM Inference," arXiv:2609.38981, 2026. <a href="https://arxiv.org/abs/2609.38981">arxiv.org/abs/2609.38981</a></li>
+<li>J. M. Ong, M. Di Ferrante, A. Pazdera, R. Garner, S. Jaghouar, M. Basra, M. Ryabinin, and J. Hagemann, "TOPLOC: A Locality Sensitive Hashing Scheme for Trustless Verifiable Inference," arXiv:2501.16007, 2025. <a href="https://arxiv.org/abs/2501.16007">arxiv.org/abs/2501.16007</a></li>
+<li>T. Chen, B. Xu, C. Zhang, and C. Guestrin, "Training Deep Nets with Sublinear Memory Cost," arXiv:1604.06174, 2016. <a href="https://arxiv.org/abs/1604.06174">arxiv.org/abs/1604.06174</a></li>
+<li>Qwen Team, "Qwen2.5 Technical Report," arXiv:2412.15115, 2024. <a href="https://arxiv.org/abs/2412.15115">arxiv.org/abs/2412.15115</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Hidden Cache Drift: Same First Words, Different Memory in Fast Language Model Serving," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/hidden-cache-drift/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #KVCache #LLMNondeterminism #DeterministicLLMInference #FloatingPointRoundingError #KeyValueCacheDrift #ReproducibleLLMOutput #BatchInvariantInference #LLMNumericalDivergence #ExactReplayLLM #VerifiableInference #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Exact language model serving</h2><ul><li><a href="/same-answers-faster/paper/">Same Answers, Faster</a>. Four speed-ups checked against the original model&#x27;s output, case by case.</li><li><a href="/draft-rollback/paper/">Exact draft rollback for hybrid models</a>. A design for putting a model&#x27;s saved state back exactly after a rejected draft.</li><li><a href="/ghost-rows/paper/">Ghost Rows</a>. Many agents on one shared model, with each request&#x27;s tokens checked against a dedicated model.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
