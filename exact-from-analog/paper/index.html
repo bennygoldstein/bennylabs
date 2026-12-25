@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exact Answers from a Noisy Analog AI Chip, in Simulation</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Exact Answers from a Noisy Analog AI Chip, in Simulation">
+<meta property="og:description" content="In simulation, an exact digital check cut wrong next words from noisy analog arithmetic from 163 to 0, over 1,698 predictions of a 1.5B language model.">
+<meta property="og:url" content="https://bennylabs.org/exact-from-analog/paper/">
+<meta property="og:image" content="https://bennylabs.org/exact-from-analog/paper/hero.jpg">
+<meta property="og:image:alt" content="A paint-splashed robot quickly pours coloured water into jars while a tidy robot with glasses examines one jar through a magnifying glass. A neat closed book lies at the end of the bench. Labels read: Fast and noisy, Careful check, Same words out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Exact Answers from a Noisy Analog AI Chip, in Simulation">
+<meta name="twitter:description" content="In simulation, an exact digital check cut wrong next words from noisy analog arithmetic from 163 to 0, over 1,698 predictions of a 1.5B language model.">
+<meta name="twitter:image" content="https://bennylabs.org/exact-from-analog/paper/hero.jpg">
+<meta name="description" content="In simulation, an exact digital check cut wrong next words from noisy analog arithmetic from 163 to 0, over 1,698 predictions of a 1.5B language model.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Exact Answers from a Noisy Analog Chip: Pairing Analog Arithmetic with an Exact Digital Check, in Simulation">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/exact-from-analog/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Exact Answers from a Noisy Analog Chip: Pairing Analog Arithmetic with an Exact Digital Check, in Simulation", "name": "Exact Answers from a Noisy Analog Chip: Pairing Analog Arithmetic with an Exact Digital Check, in Simulation", "description": "In simulation, an exact digital check cut wrong next words from noisy analog arithmetic from 163 to 0, over 1,698 predictions of a 1.5B language model.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-25", "inLanguage": "en", "url": "https://bennylabs.org/exact-from-analog/paper/", "mainEntityOfPage": "https://bennylabs.org/exact-from-analog/paper/", "image": "https://bennylabs.org/exact-from-analog/paper/hero.jpg", "keywords": ["analog AI chip", "analog in-memory computing", "in-memory computing LLM", "phase-change memory drift", "analog-to-digital converter energy", "analog AI accelerator", "speculative decoding", "exact LLM inference", "AI chip error detection", "low-energy AI inference", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Analog in-memory computing"}, {"@type": "Thing", "name": "Language model inference"}, {"@type": "Thing", "name": "Error detection"}, {"@type": "Thing", "name": "Speculative decoding"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/exact-from-analog/paper/hero.jpg", "name": "Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (hero illustration) | Benny Labs", "description": "A paint-splashed robot quickly pours coloured water into jars while a tidy robot with glasses examines one jar through a magnifying glass. A neat closed book lies at the end of the bench. Labels read: Fast and noisy, Careful check, Same words out.", "caption": "A paint-splashed robot quickly pours coloured water into jars while a tidy robot with glasses examines one jar through a magnifying glass. A neat closed book lies at the end of the bench. Labels read: Fast and noisy, Careful check, Same words out.", "keywords": "analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/exact-from-analog/paper/two-desks.jpg", "name": "Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (two-desks illustration) | Benny Labs", "description": "A large tray holds many identical blank cards, and a small robot at a desk has only a handful of them in front of it, beside a brass balance scale. Labels read: All candidates, Close calls, Exact scale.", "caption": "A large tray holds many identical blank cards, and a small robot at a desk has only a handful of them in front of it, beside a brass balance scale. Labels read: All candidates, Close calls, Exact scale.", "keywords": "analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/exact-from-analog/paper/one-lamp.jpg", "name": "Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (one-lamp illustration) | Benny Labs", "description": "A small robot points at the one orange, cracked tile in a wall of pale blue tiles. A basket of crumpled blank cards stands beside it. Labels read: Drifting tile, Healthy tiles, Rejected drafts.", "caption": "A small robot points at the one orange, cracked tile in a wall of pale blue tiles. A basket of crumpled blank cards stands beside it. Labels read: Drifting tile, Healthy tiles, Rejected drafts.", "keywords": "analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/exact-from-analog/paper/mirror-scale.jpg", "name": "Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (mirror-scale illustration) | Benny Labs", "description": "A small robot stands behind two identical brass balances. On one the red apple is in the left pan and that side hangs lower. On the other the apple is in the right pan and that side hangs lower. Labels read: First reading, Swapped sides, Lean follows the apple.", "caption": "A small robot stands behind two identical brass balances. On one the red apple is in the left pan and that side hangs lower. On the other the apple is in the right pan and that side hangs lower. Labels read: First reading, Swapped sides, Lean follows the apple.", "keywords": "analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Analog computing and exact language models</div>
+<main>
+<figure class="hero"><img title="Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (hero illustration) | Benny Labs" src="hero.jpg" alt="A paint-splashed robot quickly pours coloured water into jars while a tidy robot with glasses examines one jar through a magnifying glass. A neat closed book lies at the end of the bench. Labels read: Fast and noisy, Careful check, Same words out." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, noisy analog arithmetic, exact digital check, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Analog computing and exact language models</div>
+<h1>Exact Answers from a Noisy Analog Chip: Pairing Analog Arithmetic with an Exact Digital Check, in Simulation</h1>
+<p class="sub">Four simulations of a fast, noisy worker and a careful checker, including two missed targets</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Simulation results measured December 20, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">Faster LLM inference guide</a>, <a href="/same-answers-faster/paper/">Same Answers, Faster</a>, <a href="/draft-rollback/paper/">Exact Rollback for Speculative Decoding</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Analog chips can multiply numbers inside the memory that stores them, which promises large energy savings for language models. The price is noise, and errors that drift with time and heat. This paper asks whether a language model could do heavy arithmetic on such hardware and still release exactly the words of a digital run, by pairing the analog part with an exact digital check. <b>Everything reported here is simulation. No hardware was built.</b></p>
+<p>In the first of four tests we added noise to the final scoring step of a 1.5-billion-parameter language model. At the middle noise level the noisy scores alone picked the wrong next word in <b>163 of 1,698</b> cases. After the exact check, <b>0</b> were wrong. Stopping the analog-to-digital converters early was a disappointment: it saved only <b>3.6%</b> of their bit decisions, against a goal of 50%. In the second test, the words that the check rejected pointed to the one drifting analog tile in <b>50 of 50</b> runs, with no false alarm in 50 runs without drift. In the third, reading a group of columns a second time with the signs reversed flagged 100% of one-sided errors and 0% of purely random ones.</p>
+<p>The fourth test missed its target as well. Letting sensors on the tiles choose how many words to draft before each check gave 3.9% more words per check, against a goal of 10%. Even perfect knowledge of the noise would have given only 4.1%. None of the four tests measured the energy of a device, and the "0 wrong words" follows from how the check is built as long as its assumptions hold.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026, in simulation. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Most of the work in a language model is multiplication by very large tables of weights. In an ordinary chip the weights sit in one place and the arithmetic happens in another, and moving them back and forth costs much of the energy.</p>
+<p>An <b>analog in-memory</b> chip avoids the trip. It stores each weight as a physical quantity, such as how easily a tiny cell lets current through. Drive the inputs in on the rows, and the currents that add up on each column are the answer.</p>
+<p>The trouble is that physics is not exact. Every reading carries a little noise. Cells change slowly after they are written, which is called <b>drift</b>. A column may read slightly high when it is warm. A language model picks its next word by comparing scores, so when two words are nearly tied, a small error can change the word, and everything written after it.</p>
+<p>For many uses "nearly the same answer" is not good enough. A company that has tested a model wants the tested answers. So this paper asks a strict question: can the noisy part do the bulk of the arithmetic while a small exact part guarantees the words?</p>
+<p>The paper makes three contributions, all from simulation:</p>
+<ul>
+<li>A count of how often noisy scores pick the wrong word on real outputs of a language model, and how often a wrong word is left after an exact check.</li>
+<li>Two tests of fault finding: whether the checker's rejections show which part of the chip is drifting, and whether a sign-reversed second reading exposes errors that lean one way.</li>
+<li>Two negative results: stopping the converters early saved very little, and sensors on the chip hardly helped to decide how far the analog part should run ahead.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Computing in memory.</b> Sebastian and others review the devices and their uses [1]. Real chips exist. Ambrogio and others ran speech recognition on a chip with 35 million phase-change memory cells in 34 tiles [2], and Le Gallo and others built a 64-core chip of the same family [3]. A <b>tile</b> is one block of cells with its own rows and columns.</p>
+<p><b>Living with noise and drift.</b> The usual remedy is to train the network so that it tolerates the errors. Joshi and others did this for image networks on phase-change memory and followed the accuracy over a day of drift [4]. Rasch and others extended such hardware-aware training to many network types, transformers included [5]. Spoon and others studied the same goal for the language model BERT [6]. These methods aim at the same accuracy on average. They do not promise the same output every time.</p>
+<p>A recent simulation study by Faria and others shows the need for a check. They put seven language models on simulated chips without retraining. Above a certain noise level accuracy collapsed, and the two largest word-by-word models failed silently, with well-formed but wrong answers [7].</p>
+<p><b>The cost of converters.</b> An analog result must be turned into digits by an <b>analog-to-digital converter</b>, and these converters are a known burden. The ISAAC design used a special encoding to reduce it [8]. RAELLA changed the arithmetic so that simpler converters are enough, with no retraining [9].</p>
+<p><b>Rough worker, exact checker.</b> Le Gallo and others paired an imprecise in-memory unit with a precise digital one to solve systems of linear equations [10]. <b>Speculative decoding</b> lets a cheap model draft several words that the full model checks in one pass [11, 12]. We do not claim either idea. Our <a href="/draft-rollback/paper/">paper on exact rollback</a> covers how to undo rejected drafts, and <a href="/same-answers-faster/paper/">Same Answers, Faster</a> checks digital speed-ups word by word.</p>
+<p><b>Finding faults.</b> Huang and Abraham showed that extra checksums can detect and locate errors in matrix arithmetic [13]. Reversing a signal to separate an offset from the signal itself is known in amplifier design as chopping [14]. Our third test applies that thought to columns of an analog array.</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p>All four tests ran on December 20, 2026, on one rented machine with one graphics processor. Each test had its targets written down before it ran, and each ran once, from one fixed random start. Table 1 lists them.</p>
+<table><caption><b>Table 1. The four simulations. Only the first uses data from a real language model.</b></caption>
+<tr><th>Test</th><th>What was simulated</th><th>Size</th><th>Target</th></tr>
+<tr><td>A. Exact check on noisy scores</td><td>Noise and converters on the final scoring step of Qwen2.5-1.5B-Instruct</td><td>1,698 next-word predictions, 151,936 candidate words each, 3 noise levels</td><td>At least 50% fewer converter bit decisions, and 0 wrong words after the check</td></tr>
+<tr><td>B. Finding a drifting tile</td><td>A made-up scoring chip of 32 tiles, one of them drifting</td><td>50 runs with drift and 50 without, 2,000 words each</td><td>Right tile named in at least 90% of runs, false alarms in at most 10%</td></tr>
+<tr><td>C. Sign-reversed reading</td><td>Groups of 64 columns with four kinds of error</td><td>4,000 cases of each kind</td><td>At least 95% of one-sided errors flagged, under 5% of random ones</td></tr>
+<tr><td>D. Draft length from sensors</td><td>Tile heat, overload bursts and word-by-word acceptance</td><td>256 streams of 8,000 rounds, 3 settings</td><td>At least 10% more words per check than a software rule</td></tr>
+</table>
+<p><b>Test A.</b> We generated 200 short sentences from a list of simple parts and ran them through the real model on an ordinary digital processor. At every position we kept the model's internal state just before its last multiplication, the one that gives every word in the vocabulary a score. Then we simulated that one step as if it ran on analog columns. A fifth of the sentences was used to set the converters' range. The rest gave 1,698 predictions for the test.</p>
+<p>The simulated chip had fixed errors in its weights and fresh noise on each reading. The weight errors were 1%, 3% or 6% of the typical weight size. We call these low, middle and high noise. The middle level was the main test, chosen in advance. A prediction counts as <b>wrong</b> if the chosen word is not the top word of the same step without analog noise.</p>
+<p>We also counted <b>converter bit decisions</b>. The converter modelled here finds its number one bit at a time. All converters work in step on a word and stop together once the leading word is clear. The comparison is a chip that always converts every score in full.</p>
+<p><b>Test B.</b> The chip here is an invented one, with random weights and 1,000 words. In each drift run one tile, picked at random, slowly went wrong over the 2,000 words. A digital check compared every drafted word with the exact one and rejected mismatches. A tracing rule then had to name the bad tile from the rejected words alone, with no special test patterns.</p>
+<p><b>Test C.</b> Each case is a group of 64 columns read with 32 inputs. We read them once normally and once with the input signs reversed. A perfect column gives two mirror images. The errors were about 1% in size. Two kinds leaned the same way in every column. Two kinds were random: one fixed for each column, one fresh at each reading.</p>
+<p><b>Test D.</b> The analog side drafts a few words, then the exact side checks them. Drafting too many wastes work after a mistake. Drafting too few calls the checker too often. We compared two ways to choose the number: from simulated heat and overload sensors on the tile, or from software that only looks at how many recent drafts were accepted. Both had the same average draft length, so neither could win by drafting more. The score is words released per check, including the word that the checker supplies itself. A third version was given the true noise level, to show the best this kind of control could do.</p>
+
+<h2 id="s4">4. Results</h2>
+<table><caption><b>Table 2. All four tests against their targets.</b></caption>
+<tr><th>Test</th><th>Result</th><th>Target met?</th></tr>
+<tr><td>A. Wrong words, middle noise</td><td>163 of 1,698 before the check, 0 after</td><td>Yes</td></tr>
+<tr><td>A. Converter bit decisions saved, middle noise</td><td>3.6%, against a goal of 50%</td><td><b>No</b></td></tr>
+<tr><td>B. Drifting tile named</td><td>50 of 50 runs, 0 false alarms in 50 runs without drift</td><td>Yes</td></tr>
+<tr><td>C. Errors flagged</td><td>100% of one-sided, 0% of random only</td><td>Yes</td></tr>
+<tr><td>D. Words per check</td><td>3.9% more than the software rule</td><td><b>No</b></td></tr>
+</table>
+<h3>4.1 Noisy scores make mistakes, and the check removes them</h3>
+<p>Left alone, the noisy scores picked a different word from the noise-free step in 64 of 1,698 cases at low noise (3.8%), 163 at middle noise (9.6%) and 283 at high noise (16.7%). After the exact digital check there were none at any level.</p>
+<figure>
+<svg viewBox="0 0 770 350" role="img" aria-label="Bar chart, wrong next-word choices out of 1,698 predictions. Noisy analog scores alone: 64 at low noise, 163 at middle noise, 283 at high noise. After the exact digital check: 0 at all three noise levels." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="270.0" x2="755" y2="270.0" stroke="#17202b" stroke-width="1.5"/><text x="54" y="274.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="206.4" x2="755" y2="206.4" stroke="#dde4ec" stroke-width="1"/><text x="54" y="210.4" font-size="12" fill="#4b5866" text-anchor="end">100</text>
+<line x1="60" y1="142.7" x2="755" y2="142.7" stroke="#dde4ec" stroke-width="1"/><text x="54" y="146.7" font-size="12" fill="#4b5866" text-anchor="end">200</text>
+<line x1="60" y1="79.1" x2="755" y2="79.1" stroke="#dde4ec" stroke-width="1"/><text x="54" y="83.1" font-size="12" fill="#4b5866" text-anchor="end">300</text>
+<rect x="101.8" y="229.3" width="70" height="40.7" fill="#b7791f"/><text x="136.8" y="223.3" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">64</text>
+<rect x="179.8" y="270.0" width="70" height="0.0" fill="#1e5a8a"/><text x="214.8" y="264.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0</text>
+<text x="175.8" y="292" font-size="13" fill="#17202b" text-anchor="middle">Low noise</text>
+<rect x="333.5" y="166.3" width="70" height="103.7" fill="#b7791f"/><text x="368.5" y="160.3" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">163</text>
+<rect x="411.5" y="270.0" width="70" height="0.0" fill="#1e5a8a"/><text x="446.5" y="264.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0</text>
+<text x="407.5" y="292" font-size="13" fill="#17202b" text-anchor="middle">Middle noise</text>
+<rect x="565.2" y="89.9" width="70" height="180.1" fill="#b7791f"/><text x="600.2" y="83.9" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">283</text>
+<rect x="643.2" y="270.0" width="70" height="0.0" fill="#1e5a8a"/><text x="678.2" y="264.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0</text>
+<text x="639.2" y="292" font-size="13" fill="#17202b" text-anchor="middle">High noise</text>
+<text x="60" y="26" font-size="13" fill="#4b5866">Wrong next-word choices, out of 1,698 (lower is better)</text>
+<rect x="60" y="318" width="14" height="14" fill="#b7791f"/><text x="80" y="330" font-size="12" fill="#17202b">Noisy analog scores alone</text>
+<rect x="340" y="318" width="14" height="14" fill="#1e5a8a"/><text x="360" y="330" font-size="12" fill="#17202b">After the exact digital check</text>
+</svg>
+<figcaption><b>Figure 1.</b> Wrong next-word choices in Test A, out of 1,698 predictions at each noise level, before and after the exact digital check. Simulated noise on the last step of a 1.5-billion-parameter model.</figcaption><p class="img-kw">Keywords: Benny Labs, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (two-desks illustration) | Benny Labs" src="two-desks.jpg" alt="A large tray holds many identical blank cards, and a small robot at a desk has only a handful of them in front of it, beside a brass balance scale. Labels read: All candidates, Close calls, Exact scale." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The exact check looked at about 7 candidate words on average, out of 151,936, at the middle noise level.</figcaption><p class="img-kw">Keywords: Benny Labs, close calls, exact check on few candidates, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>The check did little work. At middle noise it had to compute exact scores for 7.1 candidate words on average, out of 151,936. At high noise it was 31.2.</p>
+<p>Zero is less surprising than it looks. The check allows for errors up to a certain size, and while no error is larger, a wrong word cannot get through. In this test the largest error reached 92% of that allowance. A chip that behaves worse than its allowance could release a wrong word.</p>
+<h3>4.2 Stopping the converters early saved little</h3>
+<table><caption><b>Table 3. Test A at the three noise levels, 1,698 predictions each.</b></caption>
+<tr><th></th><th>Low noise</th><th>Middle noise</th><th>High noise</th></tr>
+<tr><td>Wrong words before the check</td><td>64 (3.8%)</td><td>163 (9.6%)</td><td>283 (16.7%)</td></tr>
+<tr><td>Wrong words after the check</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Words scored exactly, average</td><td>2.5</td><td>7.1</td><td>31.2</td></tr>
+<tr><td>Converter bit decisions saved</td><td>7.7%</td><td>3.6%</td><td>0.4%</td></tr>
+</table>
+<p>The goal was to save at least 50% of the bit decisions. The simulation saved 3.6% at middle noise, 7.7% at low noise and 0.4% at high noise. All converters keep working on a word until its winner is clear, and with 151,936 candidates that was usually late. More noise makes it later still.</p>
+<p>Even the 3.6% is not an energy saving. It counts decisions inside the converters and leaves out the exact check and the rest of the chip.</p>
+<h3>4.3 Rejected words point to the bad tile</h3>
+<p>In Test B the tracing rule named the right tile in 50 of 50 drift runs. It never named a wrong one, and it stayed silent in all 50 runs without drift. With 50 runs, the 95% confidence interval for the naming rate is 92.9% to 100%.</p>
+<figure><img title="Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (one-lamp illustration) | Benny Labs" src="one-lamp.jpg" alt="A small robot points at the one orange, cracked tile in a wall of pale blue tiles. A basket of crumpled blank cards stands beside it. Labels read: Drifting tile, Healthy tiles, Rejected drafts." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The rejected words pointed to the one drifting tile in 50 of 50 simulated runs.</figcaption><p class="img-kw">Keywords: Benny Labs, drifting tile, fault tracing from rejections, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>It was also quick. In the median run the tile was named after about 190 of the 2,000 words, and 105 words after the drift had caused its first rejection. By then the drift had caused about 4 rejections. The tracing rule had more than those 4 to work with, because ordinary noise causes rejections too: 3.6% of all words were rejected in the runs without drift, against 26.6% in the runs with it.</p>
+<p>No wrong word was released. That is not a separate finding: this check compares every word with the exact one, so it cannot let a wrong word out. Drift costs speed instead. More than a quarter of the words were rejected, since nothing was repaired during the run.</p>
+<h3>4.4 Reading backwards shows errors that lean one way</h3>
+<p>The sign-reversed reading flagged all cases of both one-sided kinds, 4,000 of each, and none of the 4,000 of each random kind. We then made one of the one-sided errors smaller, down to a tenth of the size. It was still flagged in 100% of cases.</p>
+<p>The second half needs care. A random error is an error too, and this test is blind to it. A clean result means "no shared lean was found", not "the reading is right".</p>
+<figure><img title="Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (mirror-scale illustration) | Benny Labs" src="mirror-scale.jpg" alt="A small robot stands behind two identical brass balances. On one the red apple is in the left pan and that side hangs lower. On the other the apple is in the right pan and that side hangs lower. Labels read: First reading, Swapped sides, Lean follows the apple." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Swap the sides and read again. On a healthy scale the lean follows the apple, as here. A scale that leans the same way both times has a fault of its own, and that is what the second reading catches. A scale that only wobbles does not show up this way.</figcaption><p class="img-kw">Keywords: Benny Labs, sign-reversed reading, one-sided error, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.5 The test that missed: sensors and draft length</h3>
+<p>With heat and overload bursts together, sensor control gave 3.9% more words per check than the software rule. With heat alone it gave 0.8%, and with bursts alone 1.0%. All three missed the 10% target.</p>
+<figure>
+<svg viewBox="0 0 770 350" role="img" aria-label="Bar chart, percent more words per check than a software rule. Heat and overload bursts: tile sensors 3.9, perfect knowledge of the noise 4.1. Heat only: 0.8 and 1.1. Overload bursts only: 1.0 and 3.2. The target was 10, above every bar." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<line x1="60" y1="270.0" x2="755" y2="270.0" stroke="#17202b" stroke-width="1.5"/><text x="54" y="274.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="235.0" x2="755" y2="235.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="239.0" font-size="12" fill="#4b5866" text-anchor="end">2</text>
+<line x1="60" y1="200.0" x2="755" y2="200.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="204.0" font-size="12" fill="#4b5866" text-anchor="end">4</text>
+<line x1="60" y1="165.0" x2="755" y2="165.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="169.0" font-size="12" fill="#4b5866" text-anchor="end">6</text>
+<line x1="60" y1="130.0" x2="755" y2="130.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="134.0" font-size="12" fill="#4b5866" text-anchor="end">8</text>
+<line x1="60" y1="95.0" x2="755" y2="95.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="99.0" font-size="12" fill="#4b5866" text-anchor="end">10</text>
+<line x1="60" y1="60.0" x2="755" y2="60.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="64.0" font-size="12" fill="#4b5866" text-anchor="end">12</text>
+<line x1="60" y1="95.0" x2="755" y2="95.0" stroke="#b7791f" stroke-width="2" stroke-dasharray="7 5"/><text x="750" y="88.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="end">Target for this test: 10</text>
+<rect x="101.8" y="201.8" width="70" height="68.2" fill="#1e5a8a"/><text x="136.8" y="195.8" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">3.9</text>
+<rect x="179.8" y="198.2" width="70" height="71.8" fill="#8fb3d1"/><text x="214.8" y="192.2" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">4.1</text>
+<text x="175.8" y="292" font-size="13" fill="#17202b" text-anchor="middle">Heat and overload bursts</text>
+<rect x="333.5" y="256.0" width="70" height="14.0" fill="#1e5a8a"/><text x="368.5" y="250.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0.8</text>
+<rect x="411.5" y="250.8" width="70" height="19.2" fill="#8fb3d1"/><text x="446.5" y="244.8" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">1.1</text>
+<text x="407.5" y="292" font-size="13" fill="#17202b" text-anchor="middle">Heat only</text>
+<rect x="565.2" y="252.5" width="70" height="17.5" fill="#1e5a8a"/><text x="600.2" y="246.5" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">1.0</text>
+<rect x="643.2" y="214.0" width="70" height="56.0" fill="#8fb3d1"/><text x="678.2" y="208.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">3.2</text>
+<text x="639.2" y="292" font-size="13" fill="#17202b" text-anchor="middle">Overload bursts only</text>
+<text x="60" y="26" font-size="13" fill="#4b5866">Percent more words per check than a software rule (higher is better)</text>
+<rect x="60" y="318" width="14" height="14" fill="#1e5a8a"/><text x="80" y="330" font-size="12" fill="#17202b">Set by tile sensors</text>
+<rect x="340" y="318" width="14" height="14" fill="#8fb3d1"/><text x="360" y="330" font-size="12" fill="#17202b">Perfect knowledge of the noise</text>
+</svg>
+<figcaption><b>Figure 2.</b> Test D. Gain in words released per check over a software rule that only watches recent acceptance. The light bars show a controller that was given the true noise level. Every bar is far below the target.</figcaption><p class="img-kw">Keywords: Benny Labs, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The light bars explain the miss. A controller that knew the true noise level would have gained only 4.1% in the main setting. In that setting the sensors got most of what there was to get. The software rule, which needs no sensors, was already close to the best possible, so better sensors would not have reached 10% in this simulation.</p>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>What the results mean.</b> In simulation, noise changed which words were proposed but not which were released. Noise becomes a question of cost instead of quality, for as long as the errors stay within the allowance.</p>
+<p><b>The check is also a measuring tool.</b> A checker that is needed anyway produces rejections, and in Test B they held enough information to find a single failing tile during normal work.</p>
+<p><b>The savings are still open.</b> The case for analog hardware is energy, and we have not measured any. The one saving we counted, in the converters, was small. Our paper <a href="/energy-not-tokens/paper/">Tokens Saved Are Not Energy Saved</a> shows why even a large count would not settle it, on a real digital server: a rule that removed 11.9% of the output tokens saved about 1% of the energy, within the noise of the measurement.</p>
+<p><b>Design elements not yet measured.</b> The wider design also covers clearing an analog array between users, evening out tile heat, placing the digits of the weights by tile quality and temperature, powering part of the array only when needed, tiles without a shared clock, two arrays that check each other, and one accelerator that joins these parts. We have no results for them yet.</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>All of it is simulation.</b> No analog chip was built or used. The noise came from simple formulas, not from measured devices.</li>
+<li><b>Sensor-set draft length missed its target.</b> It gave 3.9% against a goal of 10%, and 0.8% and 1.0% in the other two settings.</li>
+<li><b>Early converter stopping missed its goal by far.</b> It saved 3.6% of the bit decisions at middle noise and 0.4% at high noise, against a goal of 50%. The exact check left 0 wrong words, but the converters gained almost nothing.</li>
+<li><b>No energy was measured.</b> The converter count excludes the exact check.</li>
+<li><b>Only the last step was analog in Test A.</b> All earlier layers ran on a digital processor. Errors that build up through many noisy layers may be much harder to bound.</li>
+<li><b>Single predictions, not long answers.</b> The 1,698 predictions come from simple made-up sentences, and neighbouring positions share a sentence, so they are not fully independent. The "exact" reference is the same step in 32-bit arithmetic without added noise.</li>
+<li><b>"0 wrong words" depends on the check.</b> In Test B it is true by construction. In Test A it holds while errors stay inside the allowance. The noise in Test A did not drift.</li>
+<li><b>One drifting tile at a time.</b> Test B says nothing about several tiles drifting together, or about tiles that always work on the same words and so cannot be told apart.</li>
+<li><b>The tracing rule had good information.</b> It used each tile's own share of the error on the rejected words, not only a count of rejections. A real system would have to compute that share digitally, and its cost was not counted.</li>
+<li><b>Test C judged groups, not single columns.</b> The one-sided errors leaned the same way in all 64 columns. A single leaning column among healthy ones was not simulated, and an error fixed in each column but random across the group was not flagged.</li>
+<li><b>The four tests were not joined.</b> Each ran alone, once, from one random start. Nobody outside our team has repeated them yet.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes.</p>
+<ul>
+<li><b>Energy at device level.</b> Model the energy of the cells, the converters, the control logic and the exact check together, and report the net result.</li>
+<li><b>Several tiles drifting at once.</b> Repeat Test B with two or more bad tiles, with less information for the tracing rule, and with repair during the run.</li>
+<li><b>More of the model on analog.</b> Extend Test A from the last step to earlier layers, and then to long answers compared word by word with the digital run.</li>
+<li><b>Realistic noise.</b> Replace the simple formulas with published device models that include drift, and test errors larger than the allowance on purpose.</li>
+<li><b>Single columns.</b> Repeat Test C with one leaning column in a healthy group, and with fewer readings.</li>
+<li><b>Repeats and a second model family.</b> Run every test from several random starts, on natural text, and on at least one other language model.</li>
+<li><b>Real hardware.</b> Measure the same quantities on a physical analog array, if we can get access to one.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>In simulation, noisy analog scores picked the wrong next word in 163 of 1,698 predictions, and an exact digital check brought that to 0 while computing about 7 exact scores per word. In a separate test, the words that a check rejected were enough to find one drifting tile in 50 of 50 runs. A sign-reversed second reading found every shared one-sided error and no purely random one.</p>
+<p>Two hopes did not hold up. Sensors were hardly better than plain software at setting the draft length, and stopping the converters early saved only 3.6% of their bit decisions. The words can be kept exact on paper. Whether that costs less energy than a digital chip is the next thing to measure.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>A. Sebastian, M. Le Gallo, R. Khaddam-Aljameh, and E. Eleftheriou, "Memory Devices and Applications for In-memory Computing," Nature Nanotechnology, vol. 15, 2020. <a href="https://doi.org/10.1038/s41565-020-0655-z">doi.org/10.1038/s41565-020-0655-z</a></li>
+<li>S. Ambrogio et al., "An Analog-AI Chip for Energy-Efficient Speech Recognition and Transcription," Nature, vol. 620, 2023. <a href="https://doi.org/10.1038/s41586-023-06337-5">doi.org/10.1038/s41586-023-06337-5</a></li>
+<li>M. Le Gallo et al., "A 64-core Mixed-Signal In-memory Compute Chip Based on Phase-Change Memory for Deep Neural Network Inference," Nature Electronics, vol. 6, 2023. <a href="https://doi.org/10.1038/s41928-023-01010-1">doi.org/10.1038/s41928-023-01010-1</a></li>
+<li>V. Joshi et al., "Accurate Deep Neural Network Inference Using Computational Phase-Change Memory," Nature Communications, vol. 11, 2020. <a href="https://doi.org/10.1038/s41467-020-16108-9">doi.org/10.1038/s41467-020-16108-9</a></li>
+<li>M. J. Rasch et al., "Hardware-Aware Training for Large-Scale and Diverse Deep Learning Inference Workloads Using In-memory Computing-Based Accelerators," Nature Communications, vol. 14, 2023. <a href="https://doi.org/10.1038/s41467-023-40770-4">doi.org/10.1038/s41467-023-40770-4</a></li>
+<li>K. Spoon et al., "Toward Software-Equivalent Accuracy on Transformer-Based Deep Neural Networks With Analog Memory Devices," Frontiers in Computational Neuroscience, vol. 15, 2021. <a href="https://doi.org/10.3389/fncom.2021.675741">doi.org/10.3389/fncom.2021.675741</a></li>
+<li>A. Faria, P. G. Morais, P. Murray, and J. L. Vilaca, "Can LLMs Survive Analog In-Memory Computing Without Retraining?," arXiv:2612.13774, 2026. <a href="https://arxiv.org/abs/2612.13774">arxiv.org/abs/2612.13774</a></li>
+<li>A. Shafiee et al., "ISAAC: A Convolutional Neural Network Accelerator with In-Situ Analog Arithmetic in Crossbars," International Symposium on Computer Architecture (ISCA), 2016. <a href="https://doi.org/10.1109/ISCA.2016.12">doi.org/10.1109/ISCA.2016.12</a></li>
+<li>T. Andrulis, J. S. Emer, and V. Sze, "RAELLA: Reforming the Arithmetic for Efficient, Low-Resolution, and Low-Loss Analog PIM: No Retraining Required!," International Symposium on Computer Architecture (ISCA), 2023. <a href="https://doi.org/10.1145/3579371.3589062">doi.org/10.1145/3579371.3589062</a></li>
+<li>M. Le Gallo et al., "Mixed-Precision In-memory Computing," Nature Electronics, vol. 1, 2018. <a href="https://doi.org/10.1038/s41928-018-0054-8">doi.org/10.1038/s41928-018-0054-8</a></li>
+<li>Y. Leviathan, M. Kalman, and Y. Matias, "Fast Inference from Transformers via Speculative Decoding," arXiv:2211.17192, 2022. <a href="https://arxiv.org/abs/2211.17192">arxiv.org/abs/2211.17192</a></li>
+<li>C. Chen, S. Borgeaud, G. Irving, J.-B. Lespiau, L. Sifre, and J. Jumper, "Accelerating Large Language Model Decoding with Speculative Sampling," arXiv:2302.01318, 2023. <a href="https://arxiv.org/abs/2302.01318">arxiv.org/abs/2302.01318</a></li>
+<li>K.-H. Huang and J. A. Abraham, "Algorithm-Based Fault Tolerance for Matrix Operations," IEEE Transactions on Computers, vol. C-33, no. 6, 1984. <a href="https://doi.org/10.1109/TC.1984.1676475">doi.org/10.1109/TC.1984.1676475</a></li>
+<li>C. C. Enz and G. C. Temes, "Circuit Techniques for Reducing the Effects of Op-Amp Imperfections: Autozeroing, Correlated Double Sampling, and Chopper Stabilization," Proceedings of the IEEE, vol. 84, no. 11, 1996. <a href="https://doi.org/10.1109/5.542410">doi.org/10.1109/5.542410</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Exact Answers from a Noisy Analog Chip: Pairing Analog Arithmetic with an Exact Digital Check, in Simulation," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/exact-from-analog/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #AnalogAIChip #AnalogInMemoryComputing #InMemoryComputingLLM #PhaseChangeMemoryDrift #AnalogToDigitalConverterEnergy #AnalogAIAccelerator #SpeculativeDecoding #ExactLLMInference #AIChipErrorDetection #LowEnergyAIInference #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Analog computing and exact language models</h2><ul><li><a href="/same-answers-faster/paper/">Same Answers, Faster: four speed-ups checked against the original</a>. The same strict question on digital hardware: can a model answer faster and still give the same answer?</li><li><a href="/draft-rollback/paper/">Exact Rollback for Speculative Decoding on Hybrid Models</a>. How to undo rejected drafts exactly, so that a wrong guess leaves no trace.</li><li><a href="/energy-not-tokens/paper/">Tokens Saved Are Not Energy Saved</a>. Why a count of saved work is not an energy result, measured on a real server.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
