@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hutter Prize: A Small AI Brain Inside the Zip File</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Hutter Prize: A Small AI Brain Inside the Zip File">
+<meta property="og:description" content="A month inside the Hutter Prize leaders: 71% of the bytes are plain sentences, add-ons stack to about 60 KB, and the 1% bar needs about 934 KB.">
+<meta property="og:url" content="https://bennylabs.org/brain-in-the-zip/paper/">
+<meta property="og:image" content="https://bennylabs.org/brain-in-the-zip/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot sits inside a half-zipped cardboard archive box and reads a thick encyclopedia by a tiny lamp. A brass balance scale stands beside the box. Labels read: Zipped box, Small brain, Scale.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hutter Prize: A Small AI Brain Inside the Zip File">
+<meta name="twitter:description" content="A month inside the Hutter Prize leaders: 71% of the bytes are plain sentences, add-ons stack to about 60 KB, and the 1% bar needs about 934 KB.">
+<meta name="twitter:image" content="https://bennylabs.org/brain-in-the-zip/paper/hero.jpg">
+<meta name="description" content="A month inside the Hutter Prize leaders: 71% of the bytes are plain sentences, add-ons stack to about 60 KB, and the 1% bar needs about 934 KB.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="A Brain in the Zip File: What a Month Inside the Hutter Prize Leaders Taught Me, and Why I Did Not Beat Them">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/brain-in-the-zip/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "A Brain in the Zip File: What a Month Inside the Hutter Prize Leaders Taught Me, and Why I Did Not Beat Them", "name": "A Brain in the Zip File: What a Month Inside the Hutter Prize Leaders Taught Me, and Why I Did Not Beat Them", "description": "A month inside the Hutter Prize leaders: 71% of the bytes are plain sentences, add-ons stack to about 60 KB, and the 1% bar needs about 934 KB.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-25", "inLanguage": "en", "url": "https://bennylabs.org/brain-in-the-zip/paper/", "mainEntityOfPage": "https://bennylabs.org/brain-in-the-zip/paper/", "image": "https://bennylabs.org/brain-in-the-zip/paper/hero.jpg", "keywords": ["Hutter Prize", "enwik9 compression", "neural network text compression", "cmix", "lossless data compression", "Large Text Compression Benchmark", "transformer compression", "quantization-aware training", "compression and intelligence", "context mixing", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Hutter Prize"}, {"@type": "Thing", "name": "Lossless text compression"}, {"@type": "Thing", "name": "Neural network quantization"}, {"@type": "Thing", "name": "Context mixing"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/brain-in-the-zip/paper/hero.jpg", "name": "A Brain in the Zip File: Hutter Prize, enwik9 compression (hero illustration) | Benny Labs", "description": "A small robot sits inside a half-zipped cardboard archive box and reads a thick encyclopedia by a tiny lamp. A brass balance scale stands beside the box. Labels read: Zipped box, Small brain, Scale.", "caption": "A small robot sits inside a half-zipped cardboard archive box and reads a thick encyclopedia by a tiny lamp. A brass balance scale stands beside the box. Labels read: Zipped box, Small brain, Scale.", "keywords": "Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/brain-in-the-zip/paper/guessing-game.jpg", "name": "A Brain in the Zip File: Hutter Prize, enwik9 compression (guessing-game illustration) | Benny Labs", "description": "A small robot at a table holds a fan of blank cards and reaches for a paper strip that covers one word in an open book. Labels read: Covered word, Guess cards, Open book.", "caption": "A small robot at a table holds a fan of blank cards and reaches for a paper strip that covers one word in an open book. Labels read: Covered word, Guess cards, Open book.", "keywords": "Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/brain-in-the-zip/paper/where-bytes-go.jpg", "name": "A Brain in the Zip File: Hutter Prize, enwik9 compression (where-bytes-go illustration) | Benny Labs", "description": "A table holds one very large heap of grey pebbles and two small heaps, one green and one amber, while a small robot studies the green heap with a magnifying glass. Labels read: Plain sentences, New links, Web addresses.", "caption": "A table holds one very large heap of grey pebbles and two small heaps, one green and one amber, while a small robot studies the green heap with a magnifying glass. Labels read: Plain sentences, New links, Web addresses.", "keywords": "Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/brain-in-the-zip/paper/long-run.jpg", "name": "A Brain in the Zip File: Hutter Prize, enwik9 compression (long-run illustration) | Benny Labs", "description": "A small robot runner stands still three quarters of the way along a long track, its power plug lying on the ground behind it, with the finish flag in sight. Labels read: Long run, Pulled plug, Finish flag.", "caption": "A small robot runner stands still three quarters of the way along a long track, its power plug lying on the ground behind it, with the finish flag in sight. Labels read: Long run, Pulled plug, Finish flag.", "keywords": "Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Text compression and small language models</div>
+<main>
+<figure class="hero"><img title="A Brain in the Zip File: Hutter Prize, enwik9 compression (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot sits inside a half-zipped cardboard archive box and reads a thick encyclopedia by a tiny lamp. A brass balance scale stands beside the box. Labels read: Zipped box, Small brain, Scale." width="1536" height="1024"><p class="img-kw">Keywords: Benny Labs, brain in the zip file, Hutter Prize, enwik9 compression, neural network text compression, small language model, cmix, lossless data compression, compression and intelligence, quantized transformer, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Text compression and small language models</div>
+<h1>A Brain in the Zip File: What a Month Inside the Hutter Prize Leaders Taught Me, and Why I Did Not Beat Them</h1>
+<p class="sub">A cost map of a leading enwik9 compressor, fourteen ideas of my own, more than thirty measured dead ends, four lost batches of long runs, and roughly 500 dollars spent</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 2 to 22, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/grow-shrink-check/paper/">model compression to 33 KB</a>, <a href="/tiny-brain/paper/">small language models under a memory limit</a>, <a href="/same-answers-faster/paper/">lossless speedups for language models</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>The strongest text compressors of 2026 carry a small trained language model, a "brain", inside the compressed archive itself. The brain guesses the next piece of text, and the archive stores only how wrong each guess was. The Hutter Prize counts the size of the program together with the size of the archive, so every byte of that brain is paid for, and the brain must earn back more than it weighs. This paper explains the idea in plain terms, says where it came from and who built it, and reports what I measured in a month of trying, and failing, to beat the leading programs.</p>
+<p>I did not beat the leaders, I hold no record, and I have not submitted an entry. What I can offer is a map and a list. In the first two thirds of one leading program's output, <b>71% of the bytes (42.6 of 60.2 MB)</b> go to ordinary sentences, and repeated material is already almost free. The small additions I could fit inside that program stacked to <b>about 60 KB</b> in a run that was cut short, against <b>about 934 KB</b> needed for the 1% step that the prize requires. Two trainings of one network design that differed only in their random starting point ended <b>about 600 KB</b> apart, which is larger than every gain I was looking for.</p>
+<p>The paper lists more than thirty measured dead ends so that nobody has to pay for them again. It sets out fourteen ideas of my own for this problem, with how each one did. It tells how four batches of long runs were lost to outside causes, and it gives the bill: <b>roughly 500 dollars</b> so far for rented machines and AI credits. It also thanks, by name, the people whose open programs and open discussion made the work possible.</p>
+<p>Every number of my own was measured by Benny Labs in December 2026, and partial runs are marked as partial. More test jobs are planned, and this paper will be updated as each one finishes.</p>
+<p class="kw"><b>Keywords:</b> Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Guessing is compressing</a></li>
+<li><a href="#s3">3. Where the idea came from</a></li>
+<li><a href="#s4">4. The prize, and why it matters</a></li>
+<li><a href="#s5">5. The brain in the zip file</a></li>
+<li><a href="#s6">6. The leaders and the community</a></li>
+<li><a href="#s7">7. How I tested</a></li>
+<li><a href="#s8">8. Results: where the bytes go</a></li>
+<li><a href="#s9">9. Results: what helped a little</a></li>
+<li><a href="#s10">10. Results: what did not work</a></li>
+<li><a href="#s11">11. My own ideas, and how each one did</a></li>
+<li><a href="#s12">12. Training noise, and the price of the step that remains</a></li>
+<li><a href="#s13">13. The runs that died</a></li>
+<li><a href="#s14">14. What it cost</a></li>
+<li><a href="#s15">15. What did not hold up, and limits</a></li>
+<li><a href="#s16">16. Planned work</a></li>
+<li><a href="#s17">17. Conclusion</a></li>
+<li><a href="#s18">18. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Take the first billion bytes of the English Wikipedia as it stood in March 2006. The file is called <b>enwik9</b>. An ordinary zip program brings it down to about 300 MB [4]. The best programs of December 2026 bring it below 90 MB [5]. The difference is not a better way of packing letters. It is a better way of <b>guessing</b> them.</p>
+<p>The newest step in that race is the subject of this paper. The leading programs now ship a small trained language model inside the compressed archive. I call it the brain in the zip file. The brain has read the whole file in advance. When the archive is opened, the brain guesses each next piece of text, and the archive only has to say where the brain was wrong. The Hutter Prize counts the program and the archive together, so the brain is not free. It has to save more bytes than it costs.</p>
+<p>I spent a month working inside the published leaders. My aim was the 1% step that the prize pays for. I did not get there. I am sharing everything anyway, because sharing is the purpose of the community around this prize, and because a list of measured dead ends is useful to the next person who tries. At least I am trying, and I am glad to be a small part of a bigger cause.</p>
+<p>The paper makes six contributions:</p>
+<ul>
+<li>A plain account of the central idea, its history and the people behind it, with checkable sources.</li>
+<li>A cost map of a leading program: where its bytes go, by kind of text.</li>
+<li>The small gains that held up, each with its measured size and how far the run got.</li>
+<li>More than thirty measured dead ends, a measurement of training noise, and the price of the one large step that remains.</li>
+<li>My own ideas for this problem, fourteen of them, each with what it is and how it did.</li>
+<li>An honest record of the runs that were lost and of what the month cost.</li>
+</ul>
+
+<h2 id="s2">2. Guessing is compressing</h2>
+<p>Cover the last word of this sentence: "The capital of France is ...". You already know it. If I only have to tell you whether your first guess was right, I need almost nothing to do it. Now cover the last word of "The winning lottery number was ...". Here I have to spell out every digit. A text is cheap to send exactly where a good reader can guess it, and expensive exactly where it is news.</p>
+<figure><img title="A Brain in the Zip File: Hutter Prize, enwik9 compression (guessing-game illustration) | Benny Labs" src="guessing-game.jpg" alt="A small robot at a table holds a fan of blank cards and reaches for a paper strip that covers one word in an open book. Labels read: Covered word, Guess cards, Open book." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The guessing game. A reader who guesses the next word well needs few bits to be told what it really was. Every strong text compressor plays this game.</figcaption><p class="img-kw">Keywords: Benny Labs, guessing game, next word prediction, Hutter Prize, enwik9 compression, neural network text compression, Shannon entropy of English, arithmetic coding, compression and intelligence, lossless data compression, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>A compressor turns this into arithmetic. A <b>predictor</b> gives a probability to each possible next symbol. A <b>coder</b> then spends few bits on a symbol that was given a high probability and many bits on one that was given a low probability [3]. A guess made with 50% confidence costs one bit when it is right. A guess made with 99% confidence costs about one seventieth of a bit when it is right, and almost seven bits when it is wrong. All the skill is in the predictor.</p>
+<p>The decompressor has to make exactly the same guesses in exactly the same order, or it cannot undo the coding. So the predictor must be available on both sides. Either it is rebuilt from nothing while the file is read, on both sides in the same way, or it is carried along. Everything in this paper follows from that choice.</p>
+<p>Claude Shannon set out the link between prediction and information in 1948 [1]. In 1951 he asked people to guess English text one letter at a time and estimated that printed English carries roughly 0.6 to 1.3 bits per letter for a human reader [2]. For comparison, the leading program I studied writes enwik9 in 89,346,392 bytes [5], which is about 0.71 bits for each byte of the file. The comparison is loose, because enwik9 is not only prose. It also holds links, tables and page data. Even so, the machine is now inside the range Shannon measured for people.</p>
+
+<h2 id="s3">3. Where the idea came from</h2>
+<p><b>Prediction as the measure of understanding.</b> Ray Solomonoff showed in 1964 how a universal predictor could in principle be built from the shortest programs that explain the data seen so far [6]. Marcus Hutter extended this into a theory of a universal intelligent agent, known as AIXI, in which good compression and good decisions are two sides of one problem [7]. The Hutter Prize is the practical test that grew out of that theory.</p>
+<p><b>Statistical predictors.</b> Cleary and Witten introduced prediction by partial matching in 1984: guess the next letter from the longest stretch of recent text that has been seen before [8]. For twenty years the best text compressors were refinements of this idea.</p>
+<p><b>Neural predictors.</b> Schmidhuber and Heil used a neural network as the predictor in front of a coder in 1996 [9]. Matt Mahoney made neural text compression fast enough to be practical in 2000 [10], and then built the PAQ family, in which many simple predictors run side by side and a small network learns how much to trust each one [11]. This is called <b>context mixing</b>. Knoll and de Freitas described PAQ8 in machine learning terms [12]. Byron Knoll's cmix, first released in 2014, pushed the same design much further and added a recurrent network as one more predictor [5]. Most of today's leaders descend from cmix, and their names show it.</p>
+<p><b>Networks that learn while they compress.</b> Fabrice Bellard's NNCP used one network as the whole predictor [13], and from 2021 a transformer [14, 15]. The network starts knowing nothing and learns from the text as it goes. The decompressor repeats the same learning step by step, so no trained model has to be stored. The price is time and hardware.</p>
+<p><b>Large language models.</b> Delétang and colleagues showed that large pretrained language models are strong general compressors [16]. Their work also shows the catch. One of their large models writes enwik9 at about 8.3% of its size, but the figure passes 14,000% once the size of the model itself is counted. A model of many gigabytes cannot pay for itself on a file of one gigabyte. The interesting question is how small a brain can be and still pay.</p>
+
+<h2 id="s4">4. The prize, and why it matters</h2>
+<p>Marcus Hutter launched the prize in 2006 with a fund of 50,000 euro and a 100 MB file, enwik8. In 2020 both were made ten times larger: the file became enwik9 and the fund became 500,000 euro [4]. The prize page puts the reason in one line: "While intelligence is a slippery concept, file sizes are hard numbers" [4]. A program that compresses a broad sample of human knowledge better than its predecessors has, in some real sense, understood it better.</p>
+<p>The rules are short [4]:</p>
+<ul>
+<li>The score <b>S</b> is the size of the compressor program plus the size of the archive it produces. The archive must rebuild enwik9 exactly, with no outside data.</li>
+<li>S must be below the previous record. The award is 500,000 euro times the fraction by which the record is improved. The smallest step that is paid is 1%, which is 5,000 euro.</li>
+<li>The run must fit in about 50 hours on a single processor core, under 10 GB of memory, with no graphics card.</li>
+<li>The source code must be published, and each claim is open to public comment before an award is decided.</li>
+</ul>
+<p>Two of these rules do most of the work. Counting the program stops anyone from hiding the file, or a huge model, inside the decompressor. Requiring exact output means nothing can be approximated. Together they make a test that cannot be passed by memorising an answer sheet, which is rare among tests of machine intelligence. The limits on time, memory and hardware keep the race open to one person with one rented machine. That is the only reason I could take part.</p>
+<p>As of December 25, 2026 the prize page lists 85,485 euro paid out in total [4]. The official record is 100,424,672 bytes, set by Vladimir Ivanov in July 2026. Several smaller entries have passed their test runs or are waiting for one (Table 1).</p>
+<p><b>The people who run it.</b> Marcus Hutter founded the prize, acts as arbiter and manages the fund. Matt Mahoney has run the Large Text Compression Benchmark since 2006 and tests the entries himself [5]. Jim Bowery, who proposed a Wikipedia-based compression contest in 2005, verifies claims and keeps a public board of pending tests [4, 5]. The benchmark page names the Computer History Museum as today's sponsor of the prize [5]. This small team has kept one fixed file and one clear rule in place for twenty years. Between June and late September 2026 about a dozen entries arrived, more have followed, and each test run takes two days or more of machine time. They worked through the queue in the open, entry by entry. Everyone who takes part owes them thanks. I do.</p>
+
+<h2 id="s5">5. The brain in the zip file</h2>
+<p>Until the middle of 2026, every record holder learned as it ran. The program began with an empty predictor, learned from the text while compressing it, and the decompressor repeated the same learning. Nothing trained was stored, so nothing trained had to be paid for.</p>
+<p>On July 24, 2026 Vladimir Ivanov submitted fx2-cmix-transformer [5]. It replaced the recurrent network that learned on the fly with a transformer of 6 million weights that had been trained in advance on enwik9 itself. The benchmark page records 26 hours of training on eight graphics cards. The trained weights were stored at 4 bits each and added about 2.9 MB to the compressor and to the decompressor. Running the program needs no graphics card. The record fell from 108,521,870 to 100,424,672 bytes, a step of 7.46%, and the award was 37,300 euro. The prize page's own history calls 2026 the year of the largest improvement ever [4]. As far as the public record shows, this was the first winning entry to ship a trained brain inside the archive.</p>
+<p>At first sight this looks like cheating, because the brain has already seen the file. It is not, and the reason is the heart of the matter. The weights are part of the program, so they are counted. They are in fact counted twice, once in the compressor and once in the archive. In the program I studied, cmix-neif 2.0, the brain is about 9.3 million weights stored in about 3.7 MB, which is about 3.2 bits per weight. By my arithmetic that is about 7.4 MB of a score of 93.4 MB, close to 8%. The brain must save more than that, or it is dead weight. It saves far more.</p>
+<p>So the craft changed. The question is no longer only "how well does the model predict?" It is "how well does it predict per stored byte?" Networks are trained with their final coarse number format already in place, a method known as quantization-aware training [17], and with the stored size of the weights as part of the training goal. A large teacher network can be used to train the small one that ships [18]. Each entry in Table 1 added a piece of this.</p>
+<table>
+<caption><b>Table 1. Leading enwik9 programs that carry a trained brain, as listed on the public benchmark page on December 24, 2026 [5]. S is compressor size plus archive size. The first six are prize submissions. The last two do not fit the prize limits.</b></caption>
+<tr><th>Program</th><th>Author</th><th>Date (2026)</th><th>Archive, bytes</th><th>S, bytes</th><th>Status on the page</th></tr>
+<tr><td>fx2-cmix-transformer</td><td>Vladimir Ivanov</td><td>Jul 24</td><td>96,996,198</td><td>100,424,672</td><td>Awarded, the official record</td></tr>
+<tr><td>cmix-neif-beehive</td><td>Vladimir Malinovskii</td><td>Oct 23</td><td>90,763,792</td><td>94,705,591</td><td>Test passed</td></tr>
+<tr><td>cmix-neif 2.0</td><td>Marcus Wölk</td><td>Oct 30</td><td>89,346,392</td><td>93,388,956</td><td>Test passed</td></tr>
+<tr><td>cmix-neif-brainfreeze 1.0</td><td>Riley Leff</td><td>Dec 8</td><td>88,866,386</td><td>92,377,889</td><td>Test passed</td></tr>
+<tr><td>cmix-ma77e f3b</td><td>Matteo Lombari</td><td>Dec 12</td><td>88,758,065</td><td>92,310,902</td><td>Pending</td></tr>
+<tr><td>cmix-harbor 1.0</td><td>Will Thompson</td><td>Dec 22</td><td>88,138,414</td><td>91,706,706</td><td>Pending</td></tr>
+<tr><td>ex-girlfriend 2.0</td><td>Ryan Landay</td><td>Nov 18</td><td>88,983,124</td><td>not scored</td><td>Over the time and memory limits</td></tr>
+<tr><td>eternal-sunshine 1.0</td><td>Deepak Singh</td><td>Dec 13</td><td>87,959,096</td><td>not scored</td><td>Not eligible, trains while it runs</td></tr>
+</table>
+<figure><svg viewBox="0 0 720 345" role="img" aria-label="Line chart of the total size S of leading Hutter Prize entries, in millions of bytes. fx2-cmix, September 2024: 110.79. cmix-lex, June 2026: 109.67. cmix-obias, July 2026: 108.52. fx2-cmix-transformer, July 2026, the first record with a trained brain inside the archive: 100.42. cmix-neif 1.0, October 2026: 95.91. cmix-neif 2.0, October 2026: 93.39. brainfreeze, December 2026: 92.38. cmix-harbor, December 2026, pending: 91.71.">
+<text x="60" y="22" font-size="12" fill="#4b5866">Total size S, millions of bytes</text>
+<line x1="60" y1="280" x2="700" y2="280" stroke="#4b5866"/>
+<line x1="60" y1="40" x2="60" y2="280" stroke="#4b5866"/>
+<g font-size="11" fill="#4b5866" text-anchor="end"><text x="52" y="284">90</text><text x="52" y="229">95</text><text x="52" y="175">100</text><text x="52" y="120">105</text><text x="52" y="66">110</text></g>
+<g stroke="#e3e7ec"><line x1="60" y1="225.5" x2="700" y2="225.5"/><line x1="60" y1="170.9" x2="700" y2="170.9"/><line x1="60" y1="116.4" x2="700" y2="116.4"/><line x1="60" y1="61.8" x2="700" y2="61.8"/></g>
+<polyline fill="none" stroke="#8fb3d1" stroke-width="2.5" points="100,53.2 180,65.4 260,78.0"/>
+<polyline fill="none" stroke="#1e5a8a" stroke-width="2.5" points="260,78.0 340,166.3 420,215.5 500,243.0 580,254.0 660,261.3"/>
+<g fill="#8fb3d1"><circle cx="100" cy="53.2" r="5"/><circle cx="180" cy="65.4" r="5"/><circle cx="260" cy="78.0" r="5"/></g>
+<g fill="#1e5a8a"><circle cx="340" cy="166.3" r="5"/><circle cx="420" cy="215.5" r="5"/><circle cx="500" cy="243.0" r="5"/><circle cx="580" cy="254.0" r="5"/></g>
+<circle cx="660" cy="261.3" r="5" fill="#ffffff" stroke="#1e5a8a" stroke-width="2.5"/>
+<g font-size="11" fill="#17202b" text-anchor="middle"><text x="100" y="43">110.79</text><text x="180" y="55">109.67</text><text x="268" y="66" text-anchor="start">108.52</text><text x="500" y="230">93.39</text><text x="580" y="242">92.38</text><text x="660" y="249">91.71</text></g>
+<g font-size="11" fill="#17202b"><text x="351" y="164">100.42</text><text x="429" y="210">95.91</text></g>
+<g font-size="11" fill="#1e5a8a"><text x="351" y="134">First record with a trained</text><text x="351" y="148">brain inside the archive</text></g>
+<g font-size="10" fill="#4b5866" text-anchor="middle"><text x="100" y="297">fx2-cmix</text><text x="180" y="297">cmix-lex</text><text x="260" y="297">cmix-obias</text><text x="340" y="297">fx2-cmix-T</text><text x="420" y="297">cmix-neif 1.0</text><text x="500" y="297">cmix-neif 2.0</text><text x="580" y="297">brainfreeze</text><text x="660" y="297">cmix-harbor</text>
+<text x="100" y="311">Sep 2024</text><text x="180" y="311">Jun 2026</text><text x="260" y="311">Jul 2026</text><text x="340" y="311">Jul 2026</text><text x="420" y="311">Oct 2026</text><text x="500" y="311">Oct 2026</text><text x="580" y="311">Dec 2026</text><text x="660" y="311">Dec 2026</text><text x="660" y="325">(pending)</text></g>
+</svg><figcaption><b>Figure 1.</b> Total size S of leading prize entries, from the prize page and the benchmark page [4, 5]. Light points learned as they ran. Dark points carry a trained brain. The open point is waiting for its test run. None of these results is mine.</figcaption><p class="img-kw">Keywords: Benny Labs, Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>James Byrne's zmix rebuilt the surrounding program and added the stored size of the weights to the training goal. Marcus Wölk's cmix-neif combined parts of several earlier entries and then, in version 2.0, added a memory that looks up earlier places in the file where the brain was in a similar state. His notes credit that memory with about 730 KB. Vladimir Malinovskii's beehive brought a new network design and better quantization. Riley Leff's brainfreeze used a teacher network of 100 million weights to train the 9.33 million weights that ship, aiming at prediction and stored size together. Matteo Lombari and Will Thompson have since gone lower again. All of these descriptions are the authors' own, as summarised on the benchmark page [5].</p>
+<p>Two programs in Table 1 show what the limits are for. Ryan Landay's ex-girlfriend 2.0 writes a smaller archive than cmix-neif 2.0 but needs about 24 GB and about 95 hours. Deepak Singh's eternal-sunshine 1.0 has the smallest archive on the whole benchmark. It takes the opposite road: it builds two networks of 453 million weights each while it runs, which took about 139 hours of processor time plus many graphics cards. Both are real advances. Neither fits the prize.</p>
+
+<h2 id="s6">6. The leaders and the community</h2>
+<p>The people in Table 1 are doing remarkable work, and fast. Between June and December 2026 the best tested score went from 109.7 million bytes to 92.4 million. Three people have passed a test run below the official record, and more entries are in the queue. Most of them published their code and their training recipes, so that the next person starts where they stopped. Marcus Wölk and Riley Leff did so, and nothing in this paper would exist without it. Thank you both.</p>
+<p>Around the prize there is a public discussion group [19]. It is small and generous. People post half-finished ideas and get straight answers, often from the organizers themselves. I posted my results there on December 23 and December 25. Ryan Landay answered within two days with two findings of his own that my numbers had prompted (Section 12). Dev Kancheti, a student, has been posting about a compressed copy of enwik9 that can also answer questions, and we have gone back and forth on it. I have also been talking with Schalk Bower. Matt Mahoney and Jim Bowery reply to newcomers in the same thread as to record holders. Nobody in that group is paid to help a rival, and they do it anyway.</p>
+
+<h2 id="s7">7. How I tested</h2>
+<p>I worked inside the published programs, first cmix-neif 2.0 and later brainfreeze. I did not write a compressor of my own.</p>
+<p><b>Rebuild first.</b> Before changing anything I ran the unchanged program in full on two rented machines from two different providers. Both produced the same coded stream of 85,417,870 bytes. Plain rebuilt copies matched the original program's running cost record to within 11 to 193 bytes across machines. That made a fair yardstick: any change could be compared with the unchanged program at the same position in the file.</p>
+<p><b>Read early.</b> One full run takes about 49 to 62 hours on the machines I rented. So each change was read after 2 to 3 hours, read again at about a quarter of the file, and run to the end only when a full result was needed. The expected result was written down before each run. Short previews cannot be trusted: a 20 MB preview misled me more than once.</p>
+<p><b>Count before building.</b> Many ideas were first tested with a cheap count on the text, or on two much weaker public packers, lpaq1 and paq8l. These tests cost between 4 cents and 3 dollars each. Only the survivors were built into the leader.</p>
+<p><b>Three hard facts about the leader.</b> It uses one processor core, so a bigger machine does not make it faster. It cannot be split across machines: the program stops on a cut piece of the file with its error E178. And it keeps what it has learned in memory, so a run that is interrupted cannot be resumed. It also has almost no room left. It already uses 49.2 of the 54.5 hours it is allowed on the test machine and 9.5 of 10 GB, so anything added must be nearly free.</p>
+<p>Machines were rented by the hour at 0.12 to 0.94 dollars. Graphics cards were used only for the training tests in Section 12.</p>
+
+<h2 id="s8">8. Results: where the bytes go</h2>
+<p>The first result is a map. I split the coded output of cmix-neif 2.0 by the kind of text it was paying for. The map covers the first two thirds of the run, 60.2 MB of coded output.</p>
+<table>
+<caption><b>Table 2. Where 60.2 MB of coded output goes in cmix-neif 2.0 (first two thirds of one full run, one run). Shares are of the 60.2 MB. The listed parts add up to 56.9 MB; the rest was not broken down.</b></caption>
+<tr><th>Kind of text</th><th>Coded size</th><th>Share</th></tr>
+<tr><td>Ordinary sentences</td><td>42.6 MB</td><td>71%</td></tr>
+<tr><td>Links seen before</td><td>3.8 MB</td><td>6%</td></tr>
+<tr><td>Census and page data blocks</td><td>2.5 MB</td><td>4%</td></tr>
+<tr><td>Links seen for the first time</td><td>2.4 MB</td><td>4%</td></tr>
+<tr><td>Web addresses</td><td>1.6 MB</td><td>3%</td></tr>
+<tr><td>Maths</td><td>1.0 MB</td><td>2%</td></tr>
+<tr><td>Images, tables, headings, templates, other languages</td><td>about 3 MB</td><td>5%</td></tr>
+</table>
+<figure><svg viewBox="0 0 720 275" role="img" aria-label="Bar chart of where 60.2 megabytes of coded output goes in cmix-neif 2.0. Ordinary sentences 42.6 MB, 71 percent. Links seen before 3.8 MB, 6 percent. Census and page data blocks 2.5 MB, 4 percent. Links seen for the first time 2.4 MB, 4 percent. Web addresses 1.6 MB, 3 percent. Maths 1.0 MB, 2 percent. Images, tables, templates and the rest about 3 MB, 5 percent.">
+<g font-size="12" fill="#17202b" text-anchor="end"><text x="250" y="38">Ordinary sentences</text><text x="250" y="72">Links seen before</text><text x="250" y="106">Census and page data blocks</text><text x="250" y="140">Links seen for the first time</text><text x="250" y="174">Web addresses</text><text x="250" y="208">Maths</text><text x="250" y="242">Images, tables, templates, the rest</text></g>
+<g fill="#1e5a8a"><rect x="260" y="24" width="360.0" height="20"/></g>
+<g fill="#8fb3d1"><rect x="260" y="58" width="32.1" height="20"/><rect x="260" y="92" width="21.1" height="20"/><rect x="260" y="160" width="13.5" height="20"/><rect x="260" y="194" width="8.5" height="20"/><rect x="260" y="228" width="25.4" height="20"/></g>
+<g fill="#b7791f"><rect x="260" y="126" width="20.3" height="20"/></g>
+<g font-size="12" fill="#4b5866"><text x="628" y="38">42.6 MB (71%)</text><text x="300" y="72">3.8 MB (6%)</text><text x="289" y="106">2.5 MB (4%)</text><text x="288" y="140">2.4 MB (4%)</text><text x="282" y="174">1.6 MB (3%)</text><text x="277" y="208">1.0 MB (2%)</text><text x="293" y="242">about 3 MB (5%)</text></g>
+<line x1="260" y1="16" x2="260" y2="256" stroke="#4b5866"/>
+</svg><figcaption><b>Figure 2.</b> Where the bytes go in a leading program. The amber bar is the part where I found the best open lead (Section 9).</figcaption><p class="img-kw">Keywords: Benny Labs, Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="A Brain in the Zip File: Hutter Prize, enwik9 compression (where-bytes-go illustration) | Benny Labs" src="where-bytes-go.jpg" alt="A table holds one very large heap of grey pebbles and two small heaps, one green and one amber, while a small robot studies the green heap with a magnifying glass. Labels read: Plain sentences, New links, Web addresses." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Where the bytes go. Most of what a leading compressor still pays for is ordinary sentences. The small heaps are things it meets for the first time.</figcaption><p class="img-kw">Keywords: Benny Labs, cost map, where the bytes go, Hutter Prize, enwik9 compression, neural network text compression, cmix, Wikipedia links, lossless data compression, context mixing, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>Three more numbers explain the map. A plain word costs this program about 5 bits. A link name it has seen before costs 5 to 14 bits. A web address costs about 47 bits. I also asked what a perfect table of word pairs would cost if it replaced the program's own guessing on the text such a table covers. The table would cost more: 29.2 MB against the 18.0 MB the program pays now. Where a table could win at all, there is only 26 KB of room.</p>
+<p>The reading is simple. Repeats are already almost free. What the program still pays for is information it meets for the first time: a new link name, a web address, a formula, a rare word. Tables, templates and categories together are only about 2 MB. Any idea that works by spotting repetition arrives years too late.</p>
+
+<h2 id="s9">9. Results: what helped a little</h2>
+<p>Table 3 lists what held up. Every row is small. Negative percentages mean a smaller output than the unchanged program at the same position in the file.</p>
+<table>
+<caption><b>Table 3. Changes that helped, with the position at which each was read. One run each. "Partial" means the run did not reach the end of the file. Positions are shares of the stream that the program codes after its own preparation of the text, 501,062,281 bytes.</b></caption>
+<tr><th>Change</th><th>Measured</th><th>What it is worth</th></tr>
+<tr><td>Two light changes carried over from ex-girlfriend 2.0 into cmix-neif 2.0: keep the memory between short stretches instead of wiping it (free), and let one part look at 8 blocks instead of 4 (about 1.6 hours more)</td><td>-0.031% at 2.6% of the file, -0.041% at 12.5%</td><td>About 35 KB projected. Partial.</td></tr>
+<tr><td>Eight small word-level inputs. The leader has exactly 563 predictor slots, so the count must be changed or the build fails (mine needed 571)</td><td>-0.0055% at 26% of the file, -0.0076% at 44.6%</td><td>About 4 to 10 KB. Partial.</td></tr>
+<tr><td>Hints from links and web addresses already decoded</td><td>-0.024% at 58.6% for the best hint, a first build of the link guess below, run alone. A plain memory of links and addresses gave 7 to 8 KB.</td><td>About 20 KB projected for the best hint. Partial.</td></tr>
+<tr><td>Two word-level models</td><td>-0.016% and -0.0085%</td><td>Small. Partial.</td></tr>
+<tr><td><b>Three of these stacked in one run</b> (the carried-over changes, the word-level inputs, the memory of links and addresses)</td><td><b>-0.069% at 78% of the stream: 48,058 bytes saved</b></td><td><b>About 60 KB on the whole file by a straight-line projection. Partial: the machine was lost, and the output was never decoded.</b></td></tr>
+<tr><td>A slimmer decompressor (leftover measuring code switched off)</td><td>198,577 to 182,029 bytes, 16,548 saved, identical output</td><td>Checked on the first 4 MB only. The full-file proof was cut off (Section 13). Nothing else big is left to trim.</td></tr>
+<tr><td>Guessing a new link from page titles seen earlier</td><td>On the first 30 MB: 640,515 links, 77,704 titles, and 56.5% of the nearest-title guesses were right</td><td>Upper limit about 226 KB, from the count. The first build inside the leader gave the -0.024% in the row above. Unfinished.</td></tr>
+<tr><td>Mixing four trainings of one network</td><td>One network 96,928 bytes. Best single one 96,769. Two mixed 96,018. Four mixed 95,453, which is 1.5% smaller</td><td>Measured in a different, much smaller compression test, on saved predictions. Four networks cost four times the decoding time.</td></tr>
+</table>
+<p>The stacked gain grew steadily along the run: 0.054% at 17% of the stream, 0.062% at 34%, 0.064% at 51%, 0.067% at 68% and 0.069% at 78%, where the machine was lost. The link guess was not part of that stack.</p>
+<p>The best open lead is the link guess. Of all the links the program meets for the first time, 38% are a small change from a page title that appeared earlier in the file. A second, weaker signal exists as well: a vote among an article's earlier links puts the right category in the top 16 about 18% of the time, which is worth about 77 KB at most. Counted over the whole file, the same vote was right in 26.2% of cases. The link guess is unfinished. Anyone may take it.</p>
+<p>On brainfreeze I estimate that the same stack is worth 20 to 40 KB, because brainfreeze already covers part of it. That is an estimate, not a measurement. Three measurements on brainfreeze itself are worth passing on:</p>
+<ul>
+<li><b>Its mixer is at its ceiling.</b> I logged the coded cost of 12 parts of the program over 314 million bits and asked what a perfect mixer could gain, one that knew in hindsight which part to trust, after paying for its own side information. The answer was 0.016%.</li>
+<li><b>Its size-aware training is at break-even.</b> I changed the number format of each of its 155 weight tables separately. Every byte saved in storage cost about a byte in worse prediction. The author's balance is right.</li>
+<li><b>A harmless clash.</b> One internal word label reaches only 32,768 rows, so some dictionary words share a slot. Fixing it in two different ways changed the size by less than 15 bytes.</li>
+</ul>
+<p><b>A rule of thumb about hints.</b> The same word hints made the output 1.24% smaller on lpaq1, 0.55% smaller on paq8l and about 0.005% smaller inside the leader. Each step up in the strength of the packer roughly halved the gain, and then it all but vanished. A weak packer is a poor guide to what a strong one needs.</p>
+
+<h2 id="s10">10. Results: what did not work</h2>
+<p>Table 4 is the part I most want people to use. Each row was measured, most of them once. Sizes are for the whole score unless the row says otherwise.</p>
+<table>
+<caption><b>Table 4. Measured dead ends. "Worse" means a larger total size than the unchanged program. Most rows were measured once.</b></caption>
+<tr><th>What was tried</th><th>What came out</th></tr>
+<tr><td colspan="2"><b>The brain's weights</b></td></tr>
+<tr><td>Fewer levels for the shipped weights, no new training</td><td>Best combination of 10 tables: about 4 KB, which is noise. Every group at 3 levels: 1 to 12 MB worse.</td></tr>
+<tr><td>Shrinking the weights of cmix-neif 2.0</td><td>Saves 0.7 to 1.3 MB of weights, costs 2 to 4 MB in worse guesses.</td></tr>
+<tr><td>Removing 12 to 25% of the neurons, then coarser rows and a short training with a teacher</td><td>4 to 8 MB worse. Growing the neurons back recovered only 10 to 15% of that.</td></tr>
+<tr><td>Storing one block of weights as a correction of another</td><td>6 MB worse.</td></tr>
+<tr><td>Mirrored rows (outgoing weights made from incoming ones)</td><td>36 MB worse.</td></tr>
+<tr><td>A smaller design with mixed number formats, trained from nothing</td><td>0.2 to 1.0 MB worse.</td></tr>
+<tr><td>Growing the brain during training, with a teacher</td><td>1.2 to 1.7 MB worse. The worst arm of that test.</td></tr>
+<tr><td>A starting point trained in advance to be a good learner</td><td>Worse, both frozen and while learning.</td></tr>
+<tr><td>Running a smaller brain twice in a loop</td><td>0.9 to 1.4 MB worse than the same brain run once.</td></tr>
+<tr><td>Small specialist heads for list, table and number pages</td><td>No better than one general head. About 280 KB worse.</td></tr>
+<tr><td>Rotating the weights before rounding them</td><td>Worse at every width. At 4 bits, 395 KB bigger. At 3 bits it saved 669 KB but changed 48% of the weights.</td></tr>
+<tr><td>Repacking the weight file without loss</td><td>12 KB at best. Once the row scales are known, the numbers look like noise.</td></tr>
+<tr><td>A longer view with no new training (2560 instead of 2048)</td><td>About 105 KB bigger and 3% slower.</td></tr>
+<tr><td>A bigger correction network (48 cells instead of 32)</td><td>Saves about 11 KB of text, adds about 22 KB of weights. About 10 KB worse.</td></tr>
+<tr><td>Feeding the lookup memory into the brain</td><td>Looked much better before mixing. After mixing, 15 to 35 KB was left.</td></tr>
+<tr><td>Letting all 16 layers learn while packing</td><td>About 30 bytes.</td></tr>
+<tr><td>Learning while decoding, on the released 4-bit brain</td><td>Drifts the wrong way by 0.0002 bits per token and takes 2.6 times as long.</td></tr>
+<tr><td colspan="2"><b>Mixer and settings</b></td></tr>
+<tr><td>Choosing the best learning rate for each block and paying bits for the choice</td><td>165 bytes (0.006%). Four settings differ by only 0.2%, and the stock one is the best.</td></tr>
+<tr><td>Mixer changes borrowed from cmix-wolf</td><td>Under 70 bytes on 30 MB. At most 3% faster.</td></tr>
+<tr><td>Type tags (person, place, year) as an input</td><td>2 to 8% on simple models, 0.018% inside the leader, about 15 KB.</td></tr>
+<tr><td>The kind of text (link, template, table, heading, number) as a mixer selector</td><td>0.016%, far below anything useful.</td></tr>
+<tr><td>A specialist for the worst-coded stretches</td><td>They are scattered. The worst 5% of 4 KB stretches hold only 7.6% of the cost, and 90% of them are ordinary prose.</td></tr>
+<tr><td colspan="2"><b>Special parts of the pages</b></td></tr>
+<tr><td>Purpose-built models for revision times, contributor names and census numbers</td><td>30 to 90% worse than the leader's own guesses. Mixing them in saved 37 bytes.</td></tr>
+<tr><td>Near-duplicate articles</td><td>Only 1.3% of articles, and mostly cheap already. Likely under 100 KB.</td></tr>
+<tr><td>Template families and repeated page types</td><td>Only 1 to 2% of the text.</td></tr>
+<tr><td>The two large extra memories of ex-girlfriend 2.0, shrunk to fit the limits</td><td>54 KB.</td></tr>
+<tr><td colspan="2"><b>Links</b></td></tr>
+<tr><td>Sending an article's list of links once</td><td>Only 14% of links repeat inside the same article. 38 KB at most.</td></tr>
+<tr><td>Dates and identifiers in web addresses</td><td>Only 4% have one nearby. 34 KB at most.</td></tr>
+<tr><td>A notebook of references</td><td>About 21 KB. The 2006 text has few formal references.</td></tr>
+<tr><td>Moving the shown words in front of the link</td><td>A count promised 873 KB. The real packing test lost: 0.015% bigger on lpaq1, 0.049% bigger on paq8l.</td></tr>
+<tr><td colspan="2"><b>Rewriting the text</b></td></tr>
+<tr><td>Short codes for 5,000 to 15,000 very common word groups (my own idea)</td><td>1.8% smaller on lpaq1. With 203,000 codes, 0.56% bigger. With 2.1 million codes, 9% bigger. Inside the leader, nothing.</td></tr>
+<tr><td>A code list that both sides rebuild, so nothing is sent</td><td>1.24% smaller on lpaq1, worse than a short fixed list.</td></tr>
+<tr><td>Phrase codes on top of the leader's word dictionary (1,000 or 5,000 phrases)</td><td>5.6% and 11.6% worse on the coded stretch.</td></tr>
+<tr><td colspan="2"><b>Speed</b></td></tr>
+<tr><td>Exact speed-ups (integer tables, later widening, delayed mixer inputs)</td><td>No measurable time saved on a 52-hour run.</td></tr>
+</table>
+<p>Three lessons run through the table.</p>
+<p><b>A strong packer pays for surprise, not for length.</b> My own favourite idea was to swap common word groups for short codes. It works on a weak packer and does nothing in a strong one, which already predicts those words almost for free. Rewriting the text loses. A code that changes its meaning as the file goes on confuses the predictor.</p>
+<p><b>The brain was trained onto its number grid.</b> Almost every attempt to squeeze the shipped weights after the fact cost more in prediction than it saved in storage. The authors already balanced the two during training.</p>
+<p><b>Counts lie. Real packing tests do not.</b> One count promised 873 KB, and the real test lost. A count says how much text an idea touches. It does not say how much of that text the packer already had.</p>
+
+<h2 id="s11">11. My own ideas, and how each one did</h2>
+<p>The tables above list results. This section lists the ideas behind them that are my own, so that the reader can see the thinking and not only the scores. Most of them follow one rule: anything that the compressor and the decompressor can both work out from text already decoded costs nothing to send. Where a published program does something similar, I say so.</p>
+<table>
+<caption><b>Table 5. My own ideas for this problem and what was measured for each. Results on open compressors far below the leaders are marked as such. Most were measured once.</b></caption>
+<tr><th>Idea</th><th>What it is</th><th>How it did</th></tr>
+<tr><td><b>Free memories</b></td><td>Five small memories that both sides build in the same way from decoded text: the most used words of the current article, a tag for the kind of text (person, place, year, link, list item), a memory of names and their parts, a memory of every web address seen so far, and a memory of word spellings. Each gives the mixer one more guess. Nothing is stored in the file.</td><td>On a mid-strength open compressor the whole stack brought enwik9 to 143,760,698 bytes, 12.6% below the same compressor unchanged, with exact decoding. On a stronger open compressor, on the first 100 MB, the address and spelling memories together saved 0.22% (12,775,978 to 12,747,860 bytes) and the article memory saved 0.143%. Inside the leader: 0.0055% to 0.0076% for the word-level inputs and 0.018% for the tags.</td></tr>
+<tr><td><b>Guessing a name while it is being written</b></td><td>A new link is often a small change from a title seen earlier: a different case, a dropped leading phrase, a plural, an added word in brackets. One model follows the nearest earlier title letter by letter. A second guesses the word in brackets. A third lets the article's earlier links vote for its categories.</td><td>Over the whole file, 37.9% of first-time link targets were near an earlier title, and the vote put the right category in its top 16 in 26.2% of cases. Inside an open compressor, over 30 MB, the title model made 6.02 million letter guesses and 56.5% were right. The bracket model made 179 thousand guesses, 65.7% right. The category model made 128 thousand, 65.3% right. Inside the leader the first build gave 0.024% at 58.6% of the stream, about 20 KB. Upper limit about 226 KB.</td></tr>
+<tr><td><b>A short list of weight changes in the file's header</b></td><td>The compressor first adapts a copy of its predictor to the file. It then sends only a short, coarse list of the rows of weights that changed the most. Both sides apply the list before coding, so both start closer to the file. A library of such lists held by both sides would cost nothing in the file.</td><td>On the first 100 MB, with lists of 16 to 1,024 rows, every file decoded exactly, and rows chosen by the size of their change beat the same number of rows chosen at random. The ceiling is low on a large file: with every adapted weight handed over for free, the output was 0.167% smaller on 100 MB and 1.0% smaller on a 5 MB test. A head start matters on small files and fades on a gigabyte.</td></tr>
+<tr><td><b>Word codes in tiers</b></td><td>Common word groups get codes, and the most used get the shortest.</td><td>As a replacement for the text: 1.8% smaller on a weak packer with 5,000 to 15,000 codes, bigger with more codes, nothing inside the leader. Against plain zip the codes win clearly, 244 MB with their list against about 323 MB. A good packer alone reaches 164.5 MB. A second layer of codes built on the first came out 0.5% to 1.9% bigger. The same codes do better as hints to the packer than as a rewrite (first row).</td></tr>
+<tr><td><b>Learning while coding</b></td><td>Let the shipped brain keep learning from the text it has decoded: in every layer, or in a small side path, or by going back over earlier text at set points.</td><td>All 16 layers learning: about 30 bytes. On the released 4-bit brain it drifts the wrong way, by 0.0002 bits per token, at 2.6 times the run time. On a small, undertrained brain it helps, by 0.011 bits per token, at 2.4 times the run time. Going back over earlier text has not been measured inside the leader.</td></tr>
+<tr><td><b>The lookup memory as an input to the brain</b></td><td>Train the brain with the memory's guess as one more input, so that it spends its capacity on what the memory cannot predict. The author of cmix-neif names the same direction as open.</td><td>15 to 35 KB left after mixing. The leader's mixer already catches most of it.</td></tr>
+<tr><td><b>A larger brain only where the small one is unsure</b></td><td>Both sides watch how unsure the small brain is and call a larger one only for those symbols. The choice depends only on decoded text, so no flag is sent.</td><td>Not yet built inside the leader. One measurement bears on it: the costly places are scattered. The worst 5% of 4 KB stretches hold only 7.6% of the cost, so the switch must be made symbol by symbol and not region by region.</td></tr>
+<tr><td><b>Shadow copies of the mixer</b></td><td>Beside the real mixer, run several copies, each with one change, and let each keep its own count of the bits it would have spent. One two-day run then measures several changes at once. An unchanged copy serves as a check against the real size.</td><td>A testing tool, not a gain. The mixer ceiling in Section 9 is the kind of question it answers.</td></tr>
+<tr><td><b>Keeping and dropping memory keys by usefulness</b></td><td>Both sides score old keys by how often they helped, and resize the memory by the gain so measured.</td><td>Not measured by itself. The nearest result is the two large extra memories of ex-girlfriend 2.0 shrunk to fit the limits: 54 KB.</td></tr>
+<tr><td><b>A seed brain that grows while it decodes</b></td><td>Ship a small trained seed and a map that gives each group of weights its own number of bits. Both sides then grow the seed in step, adding new units whose starting weights are made by rule and cost no stored bytes.</td><td>Not yet measured as a whole. The nearest tests I ran all lost on this file: growing during training with a teacher (1.2 to 1.7 MB worse), a starting point trained to be a good learner (worse), and a mixed-bit design trained from nothing (0.2 to 1.0 MB worse). It suits a looser time limit than this prize's.</td></tr>
+<tr><td><b>Guessing ahead on spare cores</b></td><td>The decompressor guesses the current symbol and starts the next symbol's work on a second core, keeping that work only if the guess was right. The output does not change.</td><td>Outside this prize, which allows one core. Not measured here.</td></tr>
+<tr><td><b>Word families</b></td><td>Both sides keep, in step, for every word the word that most often came before it and the word that most often came after it. Two words with the same pair belong to one family, a rough kind of word. A memory then guesses the next letters from the families of the last two words and the letters typed so far.</td><td>On the light packer, whole file: 0.43% smaller, against a control of 144,939,962 bytes. On the stronger packer, first 100 MB: 0.02% bigger. The stronger packer already knows what the family tells it. Not measured inside the leader.</td></tr>
+<tr><td><b>Number memory</b></td><td>Two memories for digits. One guesses a number from the number before it on the page. The other holds the numbers already written on the page, so that a number that comes again is guessed digit by digit.</td><td>On the light packer, whole file: 0.33% smaller (144,454,775 against 144,939,962 bytes). On the stronger packer, first 100 MB: 0.04% smaller. Together with word families: 143,878,735 bytes, 0.73% smaller. A sharper second version added 0.07% on the whole file and gave 0.054% on the stronger packer, the only one of my hints that did not fade there. Numbers hold about 8.3 MB of the light packer's output. Not measured inside the leader.</td></tr>
+<tr><td><b>Letters out, and vowels second</b></td><td>Two forms. Take the vowels, or the middles of words, out of the text and keep a list to put them back. Or code the consonants of each word first and then guess each vowel from the whole shape of the word and its neighbours.</td><td>Both lost. Vowels out: 13.1 MB of shortened text plus an 11.8 MB put-back list, 24.9 MB against 13.8 MB for the text as it was, which is 80% bigger. Middles out: 20.8 MB, 51% bigger. Vowels second: 2.48 MB for the vowels against 0.70 MB when they are coded in place, 3.6 times more. The letters a reader can skip are exactly the ones a packer already gets almost free.</td></tr>
+</table>
+<p>Read together, the rows say the same thing as Section 10. On a weak packer these ideas are worth whole percents. On the leaders they are worth hundredths of a percent, because the brain already knows most of what the memories would tell it. The idea with the most room left on this file is the name guess.</p>
+
+<p><b>Where the hints do pay: the light end.</b> Since my hints fade as the packer gets stronger, I raced the hint stack against common packers on one machine, one processor core each, on the first 100 MB of the file in the leaders' article order (Table 6).</p>
+<table>
+<caption><b>Table 6. A race at the light end: first 100 MB in article order, same machine, one core each, one run. Blank cells were not recorded.</b></caption>
+<tr><th>Packer</th><th>Output</th><th>Time</th><th>Memory</th></tr>
+<tr><td>bzip2</td><td>21.5 MB</td><td>10 seconds</td><td></td></tr>
+<tr><td>zstd, top level</td><td>20.0 MB</td><td>76 seconds</td><td>0.8 GB</td></tr>
+<tr><td>xz</td><td>19.3 MB</td><td>68 seconds</td><td>0.7 GB</td></tr>
+<tr><td>ppmd</td><td>16.9 MB</td><td>25 seconds</td><td>1.1 GB</td></tr>
+<tr><td>lpaq1, unchanged</td><td>14.95 MB</td><td>2 minutes</td><td>1.4 GB</td></tr>
+<tr><td><b>lpaq1 with my hint stack</b></td><td><b>13.91 MB</b></td><td><b>14 minutes</b></td><td><b>4.3 GB</b></td></tr>
+<tr><td>paq8l</td><td>13.10 MB</td><td>69 minutes</td><td>0.8 GB</td></tr>
+</table>
+<p>The stack makes the light packer 7% smaller and finishes about 5 times sooner than the heavy packer, which is still 6% smaller. It also takes 7 times the time and 3 times the memory of the light packer alone. That is a real middle spot. It is not a winner, and the leaders sit far below all of these.</p>
+
+<h2 id="s12">12. Training noise, and the price of the step that remains</h2>
+<p>Without training a new brain, everything I could stack is worth a few hundred KB at most. That matches what others in the group report. The lever that remains is the network itself. So I measured how reliable a small training test is.</p>
+<p>I trained one brain design twice from nothing, on 63 million tokens, with two different random starting points and nothing else changed. The two copies differed by 0.0099 bits per token, which is about 600 KB of S. That gap is about 9 times larger than any gain worth chasing at that scale. A small-budget comparison between two designs is therefore close to a coin toss unless many starting points are used.</p>
+<figure><svg viewBox="0 0 720 180" role="img" aria-label="Bar chart in kilobytes. All my additions stacked, in a partial run: about 60 KB. Best open lead, the link guess, upper limit from a count: about 226 KB. Gap between two trainings that differ only in their random starting point: about 600 KB. Needed for the 1 percent step against cmix-neif 2.0: about 934 KB.">
+<g font-size="12" fill="#17202b" text-anchor="end"><text x="270" y="38">All my additions stacked (partial run)</text><text x="270" y="74">Best open lead, upper limit (a count)</text><text x="270" y="110">Gap between two trainings, seed only</text><text x="270" y="146">Needed for the 1% step</text></g>
+<rect x="280" y="24" width="21.8" height="20" fill="#1e5a8a"/>
+<rect x="280" y="60" width="82.3" height="20" fill="#8fb3d1"/>
+<rect x="280" y="96" width="218.4" height="20" fill="#b7791f"/>
+<rect x="280" y="132" width="340.0" height="20" fill="#4b5866"/>
+<g font-size="12" fill="#4b5866"><text x="310" y="38">about 60 KB</text><text x="370" y="74">about 226 KB</text><text x="506" y="110">about 600 KB</text><text x="628" y="146">about 934 KB</text></g>
+<line x1="280" y1="16" x2="280" y2="160" stroke="#4b5866"/>
+</svg><figcaption><b>Figure 3.</b> What I found against what the prize step needs. The noise between two trainings of the same design is larger than every gain I measured.</figcaption><p class="img-kw">Keywords: Benny Labs, Hutter Prize, enwik9 compression, neural network text compression, cmix, lossless data compression, Large Text Compression Benchmark, transformer compression, quantization-aware training, compression and intelligence, context mixing, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>Two leads came out of the same small trainings. A view of 4096 tokens instead of 2048, trained in from the start, was better with both starting points, by 0.0044 bits per token. That is still inside the noise, so it is not proven, and it costs about 14% more work in the network. Learning while decoding helped a small, undertrained brain by 0.011 bits per token, at 2.4 times the run time.</p>
+<p><b>What the community added.</b> Ryan Landay replied in public that my noise number had made him look at the last stage of training alone [19]. He reported two findings from his own controlled tests. A change to the step used in the final polish of the weights cut the spread across three starting points from between 29.9 and 45.5 KB down to 6.3 KB. A small tie-breaking pass on the rounded weights then saved 17 KB more in three of three starting points. I could not have afforded to find either. This is the group working as it should.</p>
+<p><b>The price of a retrain.</b> My estimate for training a new brain from nothing is about 360 graphics-card hours, 600 to 900 dollars and 7 to 10 days. Starting from a leader's published weights it is about 180 hours and 400 to 600 dollars. My honest odds were 50% to come out smaller than the leader at all, 20% to come out 0.3% smaller, and about 5% to reach the full 1%. The odds are a judgment, not a measurement. I decided not to buy that ticket.</p>
+
+<h2 id="s13">13. The runs that died</h2>
+<figure><img title="A Brain in the Zip File: Hutter Prize, enwik9 compression (long-run illustration) | Benny Labs" src="long-run.jpg" alt="A small robot runner stands still three quarters of the way along a long track, its power plug lying on the ground behind it, with the finish flag in sight. Labels read: Long run, Pulled plug, Finish flag." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A run that cannot be resumed. One full run takes two days or more on one processor core. If the machine goes away near the end, the whole run has to start again.</figcaption><p class="img-kw">Keywords: Benny Labs, long run lost, pulled plug, Hutter Prize, enwik9 compression, neural network text compression, single core run, rented machines, lossless data compression, cmix, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>A test that takes two days on one core and cannot be resumed is fragile. Table 7 lists what happened to mine. None of these losses had anything to do with compression.</p>
+<table>
+<caption><b>Table 7. Long runs lost to outside causes, December 2026. Costs are from my own machine records.</b></caption>
+<tr><th>When</th><th>What happened</th><th>Cost of the lost runs</th></tr>
+<tr><td>Dec 7</td><td>A provider outage silenced five long runs at once. The machines could not be reached but kept billing. All progress was lost.</td><td>33.50 dollars</td></tr>
+<tr><td>Dec 9</td><td>A disk cleanup on my own computer removed the folder that held the watching tools. The watcher could no longer see its records, judged seven machines to be strays and deleted them, 37 to 45 hours into their runs. The stacked run in Table 3 was one of them.</td><td>110.56 dollars</td></tr>
+<tr><td>Dec 9</td><td>The same cleanup wiped the first full-file proof of the slimmer decompressor after 7.5 hours.</td><td>1.90 dollars</td></tr>
+<tr><td>Dec 12</td><td>A change to my own hour-limit logic counted the hours wrongly and ended the second proof at about 77 of about 100 hours.</td><td>18.55 dollars</td></tr>
+</table>
+<p>That is 164.51 dollars for runs that never reached the end, out of 265.64 dollars in my machine records. Two days after the last of them, my rental balance ran out and every machine I had running, for every project, was deleted at once.</p>
+<p>Not everything was lost. The machines had been sending small progress copies home, and those copies are where the partial readings in Table 3 come from. But the best number in this paper is partial for exactly this reason.</p>
+<p>The rules that came out of it are simple, and I wish I had started with them. Rent the fastest single core, not the biggest machine. Copy progress home every half hour, and raise an alarm if the copies stop. A watcher whose records vanish must stop and ask, not delete. Give every machine its own shut-off. Never clean up a folder that is described only by its size.</p>
+
+<h2 id="s14">14. What it cost</h2>
+<p>So far this work has cost me roughly 500 dollars. That figure counts rented machines and the AI credits I kept topping up to run the work, and it may be a little over.</p>
+<p>The machine part can be checked against records, and the records give a floor of 265.64 dollars for December 2 to 22. The true machine figure is higher, because records from the first week are partly gone and about 35 small tests have no cost written down. Of the recorded amount, 164.51 dollars went to the lost runs in Table 7. The two full reference runs cost 18.30 and about 16.49 dollars. All the other recorded tests together cost about 66 dollars.</p>
+<p>A full run of a leader cost between about 16 and 30 dollars, depending on the hourly price of the machine. Reading at a quarter of the file costs a quarter of that. The cheap counts cost almost nothing, and they killed more ideas than the expensive runs did.</p>
+
+<h2 id="s15">15. What did not hold up, and limits</h2>
+<ul>
+<li><b>No record.</b> I did not beat any leader, I hold no record and I have submitted no entry.</li>
+<li><b>The best number is partial.</b> The stacked gain of 0.069% was read at 78% of the coded stream, when the machine was lost. The 60 KB figure is a straight-line projection from there. The run never reached the end, and its output was never decoded back into the file.</li>
+<li><b>Early readings are projections.</b> Several rows in Table 3 were read at 2.6% to 44.6% of the file and projected to the whole. A gain that is still growing early may flatten later.</li>
+<li><b>The map covers two thirds of one run.</b> The listed parts add up to 56.9 of 60.2 MB. It is a map of cmix-neif 2.0, not of the newer programs.</li>
+<li><b>The noise figure rests on two trainings.</b> Two starting points on 63 million tokens show that the noise is large. They do not measure it well.</li>
+<li><b>The longer view is not proven.</b> The gain was inside the noise.</li>
+<li><b>The slimmer decompressor is checked on 4 MB only.</b> Anyone can make the same change, so it is a thin lead at best.</li>
+<li><b>The seed-mixing result is from another test.</b> It was measured on saved predictions in a much smaller compression test, not by a real encode and decode on enwik9. Here the weights count twice, so extra copies must be very cheap to store.</li>
+<li><b>The 226 KB for the link guess is a count.</b> The first real build gave about 20 KB. Section 10 shows how far a count can be from a real result.</li>
+<li><b>Dead ends were mostly measured once.</b> A better build of the same idea may succeed where mine failed. I would be glad to be proven wrong on any row of Table 4.</li>
+<li><b>The cost is an estimate.</b> The machine records are incomplete, and the AI credits were not itemised by project.</li>
+<li><b>Other people's numbers will change.</b> Table 1 is a snapshot of public pages on December 24 and 25, 2026. Pending entries may pass or fail, and the descriptions of other people's programs are short summaries of their own notes.</li>
+</ul>
+
+<h2 id="s16">16. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes.</p>
+<ul>
+<li>Finish the nearest-title link guess inside a leading program and measure it with a real run.</li>
+<li>Train a brain for the 4096-token view from the start, with several starting points, so that the result can be told from noise.</li>
+<li>Combine a shared warm start with the low-noise polish that Ryan Landay described, so that small-budget tests become readable.</li>
+<li>Repeat the stacked run to the end of the file, and decode it.</li>
+<li>Repeat the cost map on brainfreeze and on the entries that follow it.</li>
+<li>Keep posting every result to the group, good or bad.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s17">17. Conclusion</h2>
+<p>The idea at the centre of this year's records is easy to say. Put a small trained brain inside the archive, let it guess the text, and make it pay for its own weight. Shannon described the game in 1951. Hutter turned it into a prize with a hard rule. Mahoney and Knoll built the mixing machinery. Ivanov put a trained transformer inside the file, and Wölk, Malinovskii, Byrne, Leff, Lombari, Thompson, Landay and others have been making that brain cheaper and sharper ever since.</p>
+<p>I came to this as an outsider and tried for a month. I found where a leading program still spends its bytes, a handful of gains worth tens of kilobytes, one open lead worth perhaps two hundred, and a long list of things that do not work. I also found that the step the prize asks for now sits behind a full retraining with many starting points, which I could not afford. I lost more runs to my own tooling than to any flaw in an idea.</p>
+<p>I did not win. I am sharing all of it because the next person should not have to pay for the same lessons, and because this community shares first and competes second. If you beat any number in this paper, please post it.</p>
+
+<h2 id="s18">18. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 8. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>C. E. Shannon, "A Mathematical Theory of Communication," Bell System Technical Journal, vol. 27, 1948.</li>
+<li>C. E. Shannon, "Prediction and Entropy of Printed English," Bell System Technical Journal, vol. 30, no. 1, 1951.</li>
+<li>I. H. Witten, R. M. Neal, and J. G. Cleary, "Arithmetic Coding for Data Compression," Communications of the ACM, vol. 30, no. 6, 1987.</li>
+<li>M. Hutter, "500'000&euro; Prize for Compressing Human Knowledge" (the Hutter Prize page: task, rules, records, history and committee), read December 25, 2026. <a href="http://prize.hutter1.net/">prize.hutter1.net</a></li>
+<li>M. Mahoney, "Large Text Compression Benchmark" (results table and program descriptions), last updated December 24, 2026. <a href="https://www.mattmahoney.net/dc/text.html">mattmahoney.net/dc/text.html</a></li>
+<li>R. J. Solomonoff, "A Formal Theory of Inductive Inference. Part I," Information and Control, vol. 7, no. 1, 1964.</li>
+<li>M. Hutter, "Universal Artificial Intelligence: Sequential Decisions Based on Algorithmic Probability," Springer, 2005. <a href="https://doi.org/10.1007/b138233">doi.org/10.1007/b138233</a></li>
+<li>J. G. Cleary and I. H. Witten, "Data Compression Using Adaptive Coding and Partial String Matching," IEEE Transactions on Communications, vol. 32, no. 4, 1984.</li>
+<li>J. Schmidhuber and S. Heil, "Sequential Neural Text Compression," IEEE Transactions on Neural Networks, vol. 7, no. 1, 1996.</li>
+<li>M. Mahoney, "Fast Text Compression with Neural Networks," Proceedings of the Florida Artificial Intelligence Research Society Conference (FLAIRS), 2000.</li>
+<li>M. Mahoney, "Adaptive Weighing of Context Models for Lossless Data Compression," Florida Institute of Technology, Technical Report CS-2005-16, 2005.</li>
+<li>B. Knoll and N. de Freitas, "A Machine Learning Perspective on Predictive Coding with PAQ8," Data Compression Conference, 2012. arXiv:1108.3298. <a href="https://arxiv.org/abs/1108.3298">arxiv.org/abs/1108.3298</a></li>
+<li>F. Bellard, "Lossless Data Compression with Neural Networks," 2019. <a href="https://bellard.org/nncp/">bellard.org/nncp</a></li>
+<li>F. Bellard, "NNCP v2: Lossless Data Compression with Transformer," 2021. <a href="https://bellard.org/nncp/">bellard.org/nncp</a></li>
+<li>A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and I. Polosukhin, "Attention Is All You Need," arXiv:1706.03762, 2017. <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a></li>
+<li>G. Del&eacute;tang, A. Ruoss, P.-A. Duquenne, E. Catt, T. Genewein, C. Mattern, J. Grau-Moya, L. K. Wenliang, M. Aitchison, L. Orseau, M. Hutter, and J. Veness, "Language Modeling Is Compression," arXiv:2309.10668, 2023. <a href="https://arxiv.org/abs/2309.10668">arxiv.org/abs/2309.10668</a></li>
+<li>B. Jacob, S. Kligys, B. Chen, M. Zhu, M. Tang, A. Howard, H. Adam, and D. Kalenichenko, "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference," arXiv:1712.05877, 2017. <a href="https://arxiv.org/abs/1712.05877">arxiv.org/abs/1712.05877</a></li>
+<li>G. Hinton, O. Vinyals, and J. Dean, "Distilling the Knowledge in a Neural Network," arXiv:1503.02531, 2015. <a href="https://arxiv.org/abs/1503.02531">arxiv.org/abs/1503.02531</a></li>
+<li>Hutter Prize discussion group, thread "A month of tests on top of cmix-neif and brainfreeze: what helped, and what to skip," December 23 to 25, 2026. <a href="https://groups.google.com/g/hutter-prize/c/fHuZyzH0w8s">groups.google.com/g/hutter-prize</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "A Brain in the Zip File: What a Month Inside the Hutter Prize Leaders Taught Me, and Why I Did Not Beat Them," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/brain-in-the-zip/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No organizer, entrant or other party supported this work. The author holds no record in this competition and has not submitted an entry. Facts about other people's entries are taken from the public prize page, the public benchmark page and the public discussion group, as they stood on December 25, 2026.</div>
+<p class="kw">Keywords: #HutterPrize #Enwik9Compression #NeuralNetworkTextCompression #Cmix #LosslessDataCompression #LargeTextCompressionBenchmark #TransformerCompression #QuantizationAwareTraining #CompressionAndIntelligence #ContextMixing #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Text compression and small language models</h2><ul><li><a href="/grow-shrink-check/paper/">Grow, Shrink, Check: a tiny language model in 33 KB</a>. A small model that is made smaller step by step and is checked after each cut.</li><li><a href="/tiny-brain/paper/">Tiny Brain: peak memory, not file size, limits LLMs</a>. What a small language model can do when the limit is memory in use, not the size of the file.</li><li><a href="/same-answers-faster/paper/">Lossless LLM Speedups: same answers, up to 4.7x faster</a>. Speedups that leave every answer unchanged, measured one by one.</li><li><a href="/dynamic-beads/paper/">Dynamic Beads: faster prompt reading, tested</a>. Short codes for common word groups, measured inside language models, where they do help.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
