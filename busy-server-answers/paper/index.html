@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does a Busy Server Change Your Answer? LLM Batch Tests</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Does a Busy Server Change Your Answer? LLM Batch Tests">
+<meta property="og:description" content="In a 1.5B model test, 35 of 100 answers changed when other users joined, and 0 of 400 with a company-proof design. A 7B repeat kept 360 of 400 the same.">
+<meta property="og:url" content="https://bennylabs.org/busy-server-answers/paper/">
+<meta property="og:image" content="https://bennylabs.org/busy-server-answers/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot clerk hands a sealed envelope to one robot customer at a post office counter while a long line of other robots waits behind a rope. Labels read: One customer, Long line, Same envelope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Does a Busy Server Change Your Answer? LLM Batch Tests">
+<meta name="twitter:description" content="In a 1.5B model test, 35 of 100 answers changed when other users joined, and 0 of 400 with a company-proof design. A 7B repeat kept 360 of 400 the same.">
+<meta name="twitter:image" content="https://bennylabs.org/busy-server-answers/paper/hero.jpg">
+<meta name="description" content="In a 1.5B model test, 35 of 100 answers changed when other users joined, and 0 of 400 with a company-proof design. A 7B repeat kept 360 of 400 the same.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/busy-server-answers/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving", "name": "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving", "description": "In a 1.5B model test, 35 of 100 answers changed when other users joined, and 0 of 400 with a company-proof design. A 7B repeat kept 360 of 400 the same.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-25", "inLanguage": "en", "url": "https://bennylabs.org/busy-server-answers/paper/", "mainEntityOfPage": "https://bennylabs.org/busy-server-answers/paper/", "image": "https://bennylabs.org/busy-server-answers/paper/hero.jpg", "keywords": ["LLM nondeterminism", "why does AI give different answers", "batch size changes LLM output", "deterministic LLM inference", "batch invariant inference", "continuous batching", "LLM serving under load", "reproducible LLM output", "vLLM determinism", "AI server overload", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "LLM serving"}, {"@type": "Thing", "name": "Reproducibility"}, {"@type": "Thing", "name": "Batched inference"}, {"@type": "Thing", "name": "Overload control"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/busy-server-answers/paper/hero.jpg", "name": "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (hero illustration) | Benny Labs", "description": "A small robot clerk hands a sealed envelope to one robot customer at a post office counter while a long line of other robots waits behind a rope. Labels read: One customer, Long line, Same envelope.", "caption": "A small robot clerk hands a sealed envelope to one robot customer at a post office counter while a long line of other robots waits behind a rope. Labels read: One customer, Long line, Same envelope.", "keywords": "LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/busy-server-answers/paper/same-letter.jpg", "name": "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (same-letter illustration) | Benny Labs", "description": "On the left a small robot sits alone and holds up a drawing of a blue leaf. On the right the same robot sits in a crowd and holds up exactly the same drawing. Labels read: Alone, In company.", "caption": "On the left a small robot sits alone and holds up a drawing of a blue leaf. On the right the same robot sits in a crowd and holds up exactly the same drawing. Labels read: Alone, In company.", "keywords": "LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/busy-server-answers/paper/busy-counter.jpg", "name": "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (busy-counter illustration) | Benny Labs", "description": "A robot baker puts a small plain bun into a cake box while the tall layered cake that was ordered stands at the other end of the counter. The robot customer in front does not notice. Labels read: Cake ordered, Bun in box.", "caption": "A robot baker puts a small plain bun into a cake box while the tall layered cake that was ordered stands at the other end of the counter. The robot customer in front does not notice. Labels read: Cake ordered, Bun in box.", "keywords": "LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/busy-server-answers/paper/honest-sign.jpg", "name": "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (honest-sign illustration) | Benny Labs", "description": "A robot baker hands a round wooden waiting token to a customer, with the real layered cake under a glass dome on the counter. A second customer walks to the open door and waves. Labels read: Waiting token, Real cake, Come back later.", "caption": "A robot baker hands a round wooden waiting token to a customer, with the real layered cake under a glass dome on the counter. A second customer walks to the open door and waves. Labels read: Waiting token, Real cake, Come back later.", "keywords": "LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; LLM serving and repeatable answers</div>
+<main>
+<figure class="hero"><img title="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot clerk hands a sealed envelope to one robot customer at a post office counter while a long line of other robots waits behind a rope. Labels read: One customer, Long line, Same envelope." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, busy post office, , batch dependence, repeatable answers, busy AI server, overload, LLM nondeterminism, batched inference, LLM serving, exact output, graceful degradation, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; LLM serving and repeatable answers</div>
+<h1>Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving</h1>
+<p class="sub">How often other people&#x27;s traffic changed the words one user got, what a server did under overload, and the honest cost of preventing both</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 20, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/same-answers-faster/paper/">Same Answers, Faster</a>, <a href="/shared-server-secrets/paper/">Shared Server Secrets</a>, <a href="/guides/faster-llm-inference/">faster LLM inference</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>Language model servers answer many people at once, in groups called batches. Two things can then go wrong without anyone being told. The wording of your answer can depend on who else is being served in the same moment. And when the server is overloaded, it can move your request to a weaker mode to keep up. This paper counts how often each happened on our own comparison servers, and reports a serving design built so that neither should happen.</p>
+<p>With a 1.5 billion weight model and ten users, a server working in the ordinary way gave a different answer in company than alone for <b>35 of 100</b> questions. The new design changed <b>0 of 400</b>, word for word, and no planted secret of one user reached another in 1,000 questions. In an overload test at <b>4 times</b> capacity, a comparison server that was allowed to fall back quietly lowered 47 of 320 requests, with labels that said otherwise. The design under test lowered <b>0</b>: it delayed 133 requests and refused 54, and all <b>187</b> were told so.</p>
+<p>The design has a clear cost. The parts that give each user a personal style carried a speed penalty of <b>32 percent</b>, far over our 5 percent target, and our research engine is about 3.5 times slower than a widely used serving engine at 16 users. One further safety check failed: it raised false alarms on most clean words. A repeat with a 7 billion weight model did not pass: only <b>360 of 400</b> answers were the same, most likely because of a fault in how the check was set up, which a new run must confirm. The other tests used the small model, and all used short answers, one type of graphics card and single runs.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>You ask a question at a quiet hour and get an answer. A friend asks the same model the same question at the busiest hour, with every random choice switched off, and gets a different one. Nobody changed the model. What changed was the crowd.</p>
+<p>A language model server does not work for one person at a time. It collects the requests that are waiting and computes them together. That keeps the service affordable. It also means that your answer is calculated in a group whose size and members you never see.</p>
+<p>Two separate problems follow, and this paper keeps them apart:</p>
+<ul>
+<li><b>Batch dependence.</b> The answer itself changes with the company. The computer rounds its numbers, the rounding can depend on the size of the group, and now and then a tiny difference tips the choice of a word. After that word, the rest of the answer can go another way.</li>
+<li><b>Load dependence.</b> The server is too busy to keep its promise, so it moves some requests to a weaker mode. If it does not say so, the user cannot know.</li>
+</ul>
+<p>This matters for anyone who must be able to repeat a result: a company that tested a model before using it, a scientist comparing two models, an auditor asking why a decision was made.</p>
+<p>The paper makes three contributions:</p>
+<ul>
+<li>A count of how often company changed the answer on an ordinary batched server, next to a design tested on the same questions.</li>
+<li>An overload test at 4 times capacity that counts quiet downgrades, and what an honest server did instead.</li>
+<li>The price of the design, and a related safety check that failed.</li>
+</ul>
+<p>Two of our papers are close neighbours. <a href="/shared-server-secrets/paper/">Shared Server Secrets</a> asks whether one customer's data can reach another. <a href="/same-answers-faster/paper/">Same Answers, Faster</a> asks whether a speed-up changes the output. Here the question is whether other people's traffic does.</p>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Batching.</b> Orca introduced scheduling at the level of single steps, so that requests can join and leave a running batch at any time [1]. vLLM added a better way to manage the memory each request needs, and is now a widely used serving engine [2].</p>
+<p><b>Why company can change an answer.</b> Computers store most fractions with limited precision, so adding the same numbers in a different order can give a slightly different sum. Demmel and Nguyen showed how to make such sums reproducible, and what it costs [3]. He and colleagues traced the changing answers of language model servers mainly to this effect combined with changing batch sizes. In their test, 1,000 repeats of one prompt with random choice switched off gave 80 different texts, and with calculations that do not depend on the batch, all 1,000 were the same [4]. We claim neither the discovery nor the first cure.</p>
+<p><b>How much it matters.</b> Yuan and colleagues found accuracy differences of up to 9% for a reasoning model when only the batch size, the number of graphics cards or their type changed [5]. Atil and colleagues saw accuracy move by up to 15% between repeated runs of models that were set to be repeatable [6].</p>
+<p><b>Repeatable serving.</b> LLM-42 keeps the fast path, then checks the words and redoes those that might differ [7]. S-LoRA serves many small personal adapters on one shared model [8], with speed and scale as its aim.</p>
+<p><b>Shared inference as a risk.</b> Song and colleagues used response times to learn about other users' prompts [9]. K&uuml;chler and colleagues showed that a tampered model can pass data between users in the same batch [10].</p>
+<p><b>Too much traffic.</b> Welsh and Culler controlled which requests an overloaded internet server lets in [11]. Klein and colleagues proposed "brownout": a cloud service switches off optional extras under load to stay responsive [12]. Our question is narrower: is the user told?</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Terms.</b> A <b>token</b> is a piece of text, about three quarters of an English word. <b>Alone</b> means the user is the only one being served. <b>In company</b> means other users are served in the same batch. An answer is <b>unchanged</b> only if every token, first to last, is the same. The model always took its top choice, so no luck was involved.</p>
+<p><b>Model and machine.</b> Qwen2.5-1.5B-Instruct, an open model with 1.5 billion weights (<a href="https://arxiv.org/abs/2412.15115">report</a>), on one rented NVIDIA RTX A6000 graphics card, on December 20, 2026. The ten-user test was repeated the same day with the larger Qwen2.5-7B-Instruct (Section 4.7). Everything else is about the 1.5 billion weight model.</p>
+<p><b>Servers.</b> Both sides ran in our own small research engine. The <b>ordinary mode</b> lets the shape of the calculation follow the number of users, as is common. The <b>company-proof mode</b> is the design under test: each user should get the same answer whoever else is there.</p>
+<p><b>Ten users.</b> Ten invented users shared one copy of the model. Each had a private card with personal notes and a secret code, and a small file meant to give a personal style, such as short answers, capital letters or French. These files are the per-user additions.</p>
+<table><caption><b>Table 1. The tests. All ran on the 1.5 billion weight model and the same type of card.</b></caption>
+<tr><th>Test</th><th>What was compared</th><th>Size</th></tr>
+<tr><td>Alone or in company, company-proof mode</td><td>Each answer with nine other users present, and again alone</td><td>400 answers: 10 users, 40 questions each, up to 48 tokens</td></tr>
+<tr><td>Alone or in company, ordinary mode</td><td>The same</td><td>100 of those questions: 5 users, 20 each, with all 10 users in the batch</td></tr>
+<tr><td>Secrets</td><td>Does one user's secret code show up in another's answer?</td><td>1,000 mixed questions</td></tr>
+<tr><td>Crowd</td><td>Speed, and alone against in company, as users join</td><td>10, 50, 100 and 200 users, 64 tokens each; 5 users checked per size</td></tr>
+<tr><td>Saved start</td><td>Answers from a saved private start against a rebuilt one</td><td>100 answers</td></tr>
+<tr><td>Overload</td><td>Quiet downgrades, delays and refusals on two servers with the same arrivals</td><td>320 requests, up to 24 tokens each</td></tr>
+</table>
+<p><b>The overload test.</b> Requests arrived in three phases: calm, then 4 times what the server could handle, then recovery. Of 320 requests, 191 asked for the exact level, meaning the same answer as alone, and 129 accepted a looser fast level. The answers were really generated, while the arrival times ran on a simulated clock. The server under test followed one rule: never answer below the level asked for; delay or refuse instead, and say so. The comparison server had no such rule. When it was too busy it sent exact requests to the fast level and kept the "exact" label.</p>
+<p><b>Pass lines set before the tests:</b> every answer unchanged, no secrets shown to others, at least 8 of 10 styles visible, less than 5% speed cost, and a first word at least 2 times sooner from a saved start.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Company changed 35 of 100 answers on the ordinary server</h3>
+<p>In ordinary mode, 65 of 100 answers were the same alone and in company. The other <b>35 were different</b>. The user, the question, the model and the card were the same.</p>
+<p>In company-proof mode, <b>400 of 400</b> answers were unchanged. They include the 100 questions of the ordinary test. For eight of the ten users the solo check also put the user in a different place in the batch, and the answers still matched. In one extra check of a single step, the raw scores behind the next word were equal to the last bit.</p>
+<figure><img title="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (same-letter illustration) | Benny Labs" src="same-letter.jpg" alt="On the left a small robot sits alone and holds up a drawing of a blue leaf. On the right the same robot sits in a crowd and holds up exactly the same drawing. Labels read: Alone, In company." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The test in one picture. The same user asks the same question alone and in company, and the two answers are compared token by token: 35 of 100 changed in ordinary mode, 0 of 400 in company-proof mode.</figcaption><p class="img-kw">Keywords: Benny Labs, alone and in company, , batch dependence, repeatable answers, busy AI server, overload, LLM nondeterminism, batched inference, LLM serving, exact output, graceful degradation, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<figure>
+<svg viewBox="0 0 770 330" role="img" aria-label="Bar chart in two halves. Left, answers changed by company: ordinary mode 35.0 percent, 35 of 100; company-proof mode 0 percent, 0 of 400. Right, exact requests quietly lowered under overload: comparison server 24.6 percent, 47 of 191; server under test 0 percent, 0 of 191." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="60" y="26" font-size="13" fill="#4b5866">Answers changed by company (lower is better)</text>
+<line x1="60" y1="250.0" x2="755" y2="250.0" stroke="#17202b" stroke-width="1.5"/><text x="54" y="254.0" font-size="12" fill="#4b5866" text-anchor="end">0%</text>
+<line x1="60" y1="202.5" x2="755" y2="202.5" stroke="#dde4ec" stroke-width="1"/><text x="54" y="206.5" font-size="12" fill="#4b5866" text-anchor="end">10%</text>
+<line x1="60" y1="155.0" x2="755" y2="155.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="159.0" font-size="12" fill="#4b5866" text-anchor="end">20%</text>
+<line x1="60" y1="107.5" x2="755" y2="107.5" stroke="#dde4ec" stroke-width="1"/><text x="54" y="111.5" font-size="12" fill="#4b5866" text-anchor="end">30%</text>
+<line x1="60" y1="60.0" x2="755" y2="60.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="64.0" font-size="12" fill="#4b5866" text-anchor="end">40%</text>
+<rect x="95" y="83.8" width="100" height="166.2" fill="#b7791f"/><text x="145.0" y="75.8" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">35.0%</text>
+<text x="145.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Ordinary mode</text>
+<text x="145.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">35 of 100 changed</text>
+<rect x="255" y="250.0" width="100" height="0.0" fill="#1e5a8a"/><text x="305.0" y="242.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0%</text>
+<text x="305.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Company-proof mode</text>
+<text x="305.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">0 of 400 changed</text>
+<rect x="455" y="133.1" width="100" height="116.9" fill="#b7791f"/><text x="505.0" y="125.1" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">24.6%</text>
+<text x="505.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Comparison server</text>
+<text x="505.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">47 of 191 lowered</text>
+<rect x="615" y="250.0" width="100" height="0.0" fill="#1e5a8a"/><text x="665.0" y="242.0" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">0%</text>
+<text x="665.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Server under test</text>
+<text x="665.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">0 of 191 lowered</text>
+<line x1="405" y1="40" x2="405" y2="300" stroke="#8fb3d1" stroke-width="1.5" stroke-dasharray="5 4"/><text x="755" y="26" font-size="13" fill="#4b5866" text-anchor="end">Exact requests quietly lowered (lower is better)</text>
+</svg>
+<figcaption><b>Figure 1.</b> The two problems, counted. Left: answers that were not the same, token for token, alone and in company. Right: requests for the exact level that were answered at a lower level without notice, in the overload test of Section 4.5. 1.5 billion weight model.</figcaption><p class="img-kw">Keywords: Benny Labs, LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>With 100 questions, the 95% range for the ordinary server is about 26% to 45%. It would be wider still if we allowed for having only five users. For 0 changes in 400, the usual rule of thumb allows a true rate of up to about 0.75%.</p>
+<h3>4.2 No secrets crossed, and most personal styles showed</h3>
+<p>In 1,000 mixed questions, <b>no</b> user was shown another user's secret code. In 123 answers a user was shown their own code, which is allowed.</p>
+<p>Personal styles showed for <b>9 of 10</b> users: seven with a very light edit and two with a small adapter. The numbered-list style did not take with either method.</p>
+<h3>4.3 From 10 to 200 users</h3>
+<table><caption><b>Table 2. The company-proof mode as users join. One run per row. Words are counted as three quarters of a token.</b></caption>
+<tr><th>Users</th><th>Words per second, each user</th><th>All users, tokens per second</th><th>Time to let everyone in</th><th>Words per second, counting that wait</th><th>Unchanged, of those checked</th></tr>
+<tr><td>10</td><td>15.7</td><td>209</td><td>0.9 s</td><td>12.2</td><td>5 of 5</td></tr>
+<tr><td>50</td><td>14.9</td><td>990</td><td>5.1 s</td><td>5.8</td><td>5 of 5</td></tr>
+<tr><td>100</td><td>15.5</td><td>2,064</td><td>9.3 s</td><td>3.9</td><td>5 of 5</td></tr>
+<tr><td>200</td><td><b>15.9</b></td><td>4,236</td><td>19.0 s</td><td>2.2</td><td>5 of 5</td></tr>
+</table>
+<p>Once people were in, their speed hardly moved: 15.7 words per second with 10 users and 15.9 with 200. The same 200 users in ordinary mode got 3,889 tokens per second in total, against 4,236.</p>
+<p>The weak spot is the door. Users were let in one at a time, and 200 of them took 19 seconds. Counting that wait, each user got only 2.2 words per second for these short answers.</p>
+<h3>4.4 A saved start gave the same answers, sooner</h3>
+<p>A server can save the state it reaches after reading a user's card, and reuse it. Each saved state was tied to its owner. From the saved state, <b>100 of 100</b> answers were the same as from a rebuilt one, and the first word came after 25.4 instead of 48.9 milliseconds, <b>1.9 times sooner</b>. That is just short of our target of 2 times. In one probe, a second user sent exactly the same card text and was not given the first user's saved state.</p>
+<h3>4.5 Under overload: say it, or hide it</h3>
+<p>Table 3 shows what each server did with the same 320 requests.</p>
+<table><caption><b>Table 3. The overload test, 320 requests, peak load 4 times capacity. One run.</b></caption>
+<tr><th></th><th>Server under test</th><th>Comparison server</th></tr>
+<tr><td>Answered</td><td>266</td><td>320</td></tr>
+<tr><td>Answered without a marked wait</td><td>133</td><td>131</td></tr>
+<tr><td>Delayed</td><td>133, all labelled</td><td>189, labelled "on time"</td></tr>
+<tr><td>Refused</td><td>54, all labelled</td><td>0</td></tr>
+<tr><td>Answered below the level asked for</td><td><b>0</b></td><td><b>47</b>, labelled "exact"</td></tr>
+</table>
+<p>The comparison server answered everyone. But 47 of the 191 users who asked for the exact level, about one in four, got something else, and the label said "exact" each time.</p>
+<p>The server under test released <b>nothing</b> below the level asked for. It paid in the open: 133 delays and 54 refusals, 187 in all, each with a message. Answers waited 4.2 seconds on average and 9.1 at most. We also took 40 of its exact answers and ran them again alone. All were unchanged.</p>
+<figure><img title="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (busy-counter illustration) | Benny Labs" src="busy-counter.jpg" alt="A robot baker puts a small plain bun into a cake box while the tall layered cake that was ordered stands at the other end of the counter. The robot customer in front does not notice. Labels read: Cake ordered, Bun in box." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> A quiet downgrade. Under overload the comparison server lowered 47 requests and still labelled them as exact.</figcaption><p class="img-kw">Keywords: Benny Labs, quiet downgrade, , batch dependence, repeatable answers, busy AI server, overload, LLM nondeterminism, batched inference, LLM serving, exact output, graceful degradation, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.6 What it costs</h3>
+<figure>
+<svg viewBox="0 0 770 330" role="img" aria-label="Bar chart of tokens per second for ten users together. Plain model in company-proof mode 432.5, plain model in ordinary mode 399.4, company-proof mode with per-user additions 327.5." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="60" y="26" font-size="13" fill="#4b5866">Tokens per second, ten users together (higher is better)</text>
+<line x1="60" y1="250.0" x2="755" y2="250.0" stroke="#17202b" stroke-width="1.5"/><text x="54" y="254.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="212.0" x2="755" y2="212.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="216.0" font-size="12" fill="#4b5866" text-anchor="end">100</text>
+<line x1="60" y1="174.0" x2="755" y2="174.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="178.0" font-size="12" fill="#4b5866" text-anchor="end">200</text>
+<line x1="60" y1="136.0" x2="755" y2="136.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="140.0" font-size="12" fill="#4b5866" text-anchor="end">300</text>
+<line x1="60" y1="98.0" x2="755" y2="98.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="102.0" font-size="12" fill="#4b5866" text-anchor="end">400</text>
+<line x1="60" y1="60.0" x2="755" y2="60.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="64.0" font-size="12" fill="#4b5866" text-anchor="end">500</text>
+<rect x="130" y="85.6" width="130" height="164.4" fill="#8fb3d1"/><text x="195.0" y="77.6" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">432.5</text>
+<text x="195.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Company-proof mode</text>
+<text x="195.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">plain model</text>
+<rect x="345" y="98.2" width="130" height="151.8" fill="#b7791f"/><text x="410.0" y="90.2" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">399.4</text>
+<text x="410.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Ordinary mode</text>
+<text x="410.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">plain model</text>
+<rect x="560" y="125.6" width="130" height="124.4" fill="#1e5a8a"/><text x="625.0" y="117.6" font-size="14" font-weight="700" fill="#17202b" text-anchor="middle">327.5</text>
+<text x="625.0" y="270" font-size="13" fill="#17202b" text-anchor="middle">Company-proof mode</text>
+<text x="625.0" y="287" font-size="12" fill="#4b5866" text-anchor="middle">with per-user additions</text>
+</svg>
+<figcaption><b>Figure 2.</b> Where the cost comes from. The company-proof mode by itself was not slower than the ordinary mode. The per-user additions were what cost speed: each token took 32% longer. One run, ten users, 64 tokens each, five questions.</figcaption><p class="img-kw">Keywords: Benny Labs, LLM nondeterminism, why does AI give different answers, batch size changes LLM output, deterministic LLM inference, batch invariant inference, continuous batching, LLM serving under load, reproducible LLM output, vLLM determinism, AI server overload, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>The speed penalty of the per-user additions was <b>32 percent</b>: each token took 32% longer than with the plain model in the same company-proof mode. Output fell from 432.5 to 327.5 tokens per second, or 24% fewer tokens in the same time. Against the plain model in ordinary mode, each token took 22% longer. Our target was under 5%.</p>
+<p>Our engine is also slow as a whole. In a separate speed test with the plain model at 16 users, it wrote 568 tokens per second in company-proof mode and 527 in ordinary mode. vLLM 0.8.5 wrote 1,972 on the same type of card, about 3.5 times as many. At 32 users it was 3,441 against 1,141, about 3 times.</p>
+
+<h3>4.7 The repeat with a larger model did not pass</h3>
+<table><caption><b>Table 4. The ten-user test on two model sizes. One run each.</b></caption>
+<tr><th></th><th>1.5 billion weights</th><th>7 billion weights</th></tr>
+<tr><td>Unchanged, company-proof mode</td><td>400 of 400</td><td><b>360 of 400</b></td></tr>
+<tr><td>Unchanged, ordinary mode</td><td>65 of 100</td><td>75 of 100</td></tr>
+<tr><td>Secrets shown to another user</td><td>0 in 1,000</td><td>0 in 1,000</td></tr>
+<tr><td>Extra time per token for the per-user additions</td><td>32%</td><td>12%</td></tr>
+</table>
+<p>With 7 billion weights, <b>40 of 400</b> answers changed in the mode that should change none. That is a failure.</p>
+<p>The log gives a clue. In the changed answer it shows, a user whose style was Spanish began to talk like a pirate when served alone. Pirate was another user's style. The test code explains how this can happen: for the solo check, this user was moved to a place in the batch that still held the pirate user's style file. That user had exactly 40 questions. So the likely cause is a leftover file, not rounding. In the 1.5 billion weight test, no user was moved to such a place.</p>
+<p>This is our reading of the log and the code. It has not been confirmed by a new run, so the result stands as 360 of 400. It also points to a real risk: a server that reuses a place without clearing it can give one user another user's style.</p>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>What the results mean.</b> The first problem was common in our ordinary mode, not rare: about one short answer in three. It can also be removed without slowing the writing step in the same engine. The 32% penalty comes from the personal styles, not from being company-proof.</p>
+<p><b>A different answer is not always a worse one.</b> We counted changes and did not grade them. The harm is that the answer cannot be repeated, so a test done alone does not fully describe the service people get.</p>
+<p><b>"The same as what?" needs an answer.</b> Our reference is the same server, on the same software, serving one user. A different engine or card may round differently and give another, equally valid answer. A promise of sameness should always name the version it is measured against.</p>
+<p><b>The overload result is about honesty, not speed.</b> The server under test did not do more work than the other. It served 54 fewer people. Where a quick, looser answer is fine, the user should be the one to choose it.</p>
+<figure><img title="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (honest-sign illustration) | Benny Labs" src="honest-sign.jpg" alt="A robot baker hands a round wooden waiting token to a customer, with the real layered cake under a glass dome on the counter. A second customer walks to the open door and waves. Labels read: Waiting token, Real cake, Come back later." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The honest way to be busy. The server under test delayed 133 requests and refused 54, told all 187, and lowered none.</figcaption><p class="img-kw">Keywords: Benny Labs, honest waiting, , batch dependence, repeatable answers, busy AI server, overload, LLM nondeterminism, batched inference, LLM serving, exact output, graceful degradation, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>The speed target failed.</b> 32 percent against a target of under 5 percent.</li>
+<li><b>The engine is not ready for production.</b> A widely used engine was about 3 to 3.5 times faster in the same test, and letting in 200 users took 19 seconds.</li>
+<li><b>A hidden-marker check failed.</b> We tried to catch mix-ups between users by giving each user's stored state a hidden marker and looking for the wrong one. When two users' states were swapped on purpose, all 100 of 100 swaps raised an alarm. But so did most clean text: 652 to 877 false alarms per 1,000 clean tokens, depending on the marker's strength. An alarm that rings that often proves little. The markers also changed 312 to 999 of 1,040 ordinary tokens.</li>
+<li><b>A filter was never put to work.</b> In a related test, users were helped by a general hint made from a note that another user had agreed to share. In 500 questions from nine users, no quote, name or private detail from the note came out, before or after a filter that looks for copied text. So we cannot say whether the filter helps.</li>
+<li><b>Some styled answers read badly.</b> A few personal styles made the model repeat itself or produce broken text. The style score counts the style, not the quality, so 9 of 10 flatters the result.</li>
+<li><b>The larger model failed the main test.</b> With 7 billion weights, 360 of 400 answers were unchanged, not 400. Until the likely cause in Section 4.7 is confirmed, the 0 changes in 400 hold only for the 1.5 billion weight model on this card.</li>
+<li><b>Short answers.</b> At most 48 tokens in the main test. A longer answer has more chances to drift.</li>
+<li><b>Few checks in the big crowd.</b> With 200 users we checked five. Five matches cannot rule out a sizable rate of changes.</li>
+<li><b>Our own comparison servers.</b> The 35 in 100 describes our engine in ordinary mode. We report no such figure for vLLM or any commercial service.</li>
+<li><b>The 47 was built in.</b> The comparison server in the overload test was written to fall back quietly.</li>
+<li><b>"Lower level" means a weaker promise, not measured lower quality.</b> We did not grade the 47 answers. In this engine the fast level was not even faster per batch, 1.39 against 1.30 seconds. It helped only because it had room.</li>
+<li><b>Simulated arrivals, single runs.</b> The overload test used one arrival pattern on a simulated clock. No test was repeated with a new random seed.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes, whichever way it comes out:</p>
+<ul>
+<li><b>Larger samples and repeats:</b> more users and questions, several random seeds, and the same number of answers for both modes.</li>
+<li><b>Longer answers</b> of several hundred tokens, where a small difference has more time to grow.</li>
+<li><b>The 7 billion weight test again,</b> with the solo check corrected, then a second model family.</li>
+<li><b>A full check of the crowd:</b> all 200 users compared, not five.</li>
+<li><b>Grading the changes:</b> how many changed or downgraded answers are actually worse.</li>
+<li><b>A standard serving engine,</b> to see what the design costs on fast software.</li>
+<li><b>Lower cost</b> for the per-user additions, measured against the same 5% target.</li>
+<li><b>Real traffic:</b> the overload test with live arrivals, several load levels and other fallback rules.</li>
+<li><b>A second kind of marker check,</b> designed not to touch the answer, judged first on false alarms.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Does a busy server change your answer? On our ordinary batched server it did, for 35 of 100 short answers, though nothing about the user, the question or the model had changed. With a design built to be company-proof, the count was 0 of 400. A repeat on a larger model reached only 360 of 400 unchanged and has to be run again. Under a load of 4 times capacity, a server that was allowed to stay quiet lowered 47 requests and mislabelled each one. A server that was not allowed to lowered none, and told 187 users that they had to wait or come back later.</p>
+<p>This is a small test: short answers, one type of card, single runs, and a 32 percent speed penalty for personal styles that still has to come down. Still, an answer should not depend on strangers, and when a server cannot keep its promise, it should say so.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 5. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>G.-I. Yu, J. S. Jeong, G.-W. Kim, S. Kim, and B.-G. Chun, "Orca: A Distributed Serving System for Transformer-Based Generative Models," 16th USENIX Symposium on Operating Systems Design and Implementation (OSDI), 2022. <a href="https://www.usenix.org/conference/osdi22/presentation/yu">usenix.org/conference/osdi22/presentation/yu</a></li>
+<li>W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, and I. Stoica, "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
+<li>J. Demmel and H. D. Nguyen, "Fast Reproducible Floating-Point Summation," 21st IEEE Symposium on Computer Arithmetic, 2013. <a href="https://doi.org/10.1109/ARITH.2013.9">doi.org/10.1109/ARITH.2013.9</a></li>
+<li>H. He and Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference," Thinking Machines Lab: Connectionism, September 2025. <a href="https://doi.org/10.64434/tml.20250910">doi.org/10.64434/tml.20250910</a></li>
+<li>J. Yuan, H. Li, X. Ding, W. Xie, Y.-J. Li, W. Zhao, K. Wan, J. Shi, X. Hu, and Z. Liu, "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference," arXiv:2506.09501, 2025. <a href="https://arxiv.org/abs/2506.09501">arxiv.org/abs/2506.09501</a></li>
+<li>B. Atil, S. Aykent, A. Chittams, L. Fu, R. J. Passonneau, E. Radcliffe, G. R. Rajagopal, A. Sloan, T. Tudrej, F. Ture, Z. Wu, L. Xu, and B. Baldwin, "Non-Determinism of 'Deterministic' LLM Settings," arXiv:2408.04667, 2024. <a href="https://arxiv.org/abs/2408.04667">arxiv.org/abs/2408.04667</a></li>
+<li>R. Gond, A. K. Kamath, R. Ramjee, and A. Panwar, "LLM-42: Enabling Determinism in LLM Inference with Verified Speculation," arXiv:2601.17768, 2026. <a href="https://arxiv.org/abs/2601.17768">arxiv.org/abs/2601.17768</a></li>
+<li>Y. Sheng, S. Cao, D. Li, C. Hooper, N. Lee, S. Yang, C. Chou, B. Zhu, L. Zheng, K. Keutzer, J. E. Gonzalez, and I. Stoica, "S-LoRA: Serving Thousands of Concurrent LoRA Adapters," arXiv:2311.03285, 2023. <a href="https://arxiv.org/abs/2311.03285">arxiv.org/abs/2311.03285</a></li>
+<li>L. Song, Z. Pang, W. Wang, Z. Wang, X. Wang, H. Chen, W. Song, Y. Jin, D. Meng, and R. Hou, "The Early Bird Catches the Leak: Unveiling Timing Side Channels in LLM Serving Systems," arXiv:2409.20002, 2024. <a href="https://arxiv.org/abs/2409.20002">arxiv.org/abs/2409.20002</a></li>
+<li>N. K&uuml;chler, I. Petrov, C. Grobler, and I. Shumailov, "Architectural Backdoors for Within-Batch Data Stealing and Model Inference Manipulation," arXiv:2505.18323, 2025. <a href="https://arxiv.org/abs/2505.18323">arxiv.org/abs/2505.18323</a></li>
+<li>M. Welsh and D. Culler, "Adaptive Overload Control for Busy Internet Servers," 4th USENIX Symposium on Internet Technologies and Systems (USITS), 2003. <a href="https://www.usenix.org/conference/usits-03/adaptive-overload-control-busy-internet-servers">usenix.org/conference/usits-03</a></li>
+<li>C. Klein, M. Maggio, K.-E. &Aring;rz&eacute;n, and F. Hern&aacute;ndez-Rodriguez, "Brownout: Building More Robust Cloud Applications," Proceedings of the 36th International Conference on Software Engineering, 2014. <a href="https://doi.org/10.1145/2568225.2568227">doi.org/10.1145/2568225.2568227</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/busy-server-answers/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #LLMNondeterminism #WhyDoesAIGiveDifferentAnswers #BatchSizeChangesLLMOutput #DeterministicLLMInference #BatchInvariantInference #ContinuousBatching #LLMServingUnderLoad #ReproducibleLLMOutput #VLLMDeterminism #AIServerOverload #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: LLM serving and repeatable answers</h2><ul><li><a href="/same-answers-faster/paper/">Same Answers, Faster: four speed-ups checked against the original</a>. The same strict test of sameness, applied to speed-ups instead of to other people&#x27;s traffic.</li><li><a href="/shared-server-secrets/paper/">Shared Server Secrets: keeping customer data apart</a>. The privacy side of shared serving: planted secrets, counted leaks and what stopped them.</li><li><a href="/draft-rollback/paper/">Exact Rollback for Speculative Decoding on Hybrid Models</a>. Another place where a fast path has to give exactly the original answer.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
