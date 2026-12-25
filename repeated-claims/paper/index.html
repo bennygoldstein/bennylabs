@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeated Claims: 100 Copies Are Still One Source</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Repeated Claims: 100 Copies Are Still One Source">
+<meta property="og:description" content="One wrong claim repeated 100 times changed 46% to 56.5% of two small models&#x27; answers. After fine-tuning on independent origins, 0.5% and 0% changed.">
+<meta property="og:url" content="https://bennylabs.org/repeated-claims/paper/">
+<meta property="og:image" content="https://bennylabs.org/repeated-claims/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot sits at a desk between a tall stack of identical blank sheets, all from one old typewriter, and a single brass scale holding a stone. The robot looks at the scale. Labels read: Many copies, One source, One measurement.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Repeated Claims: 100 Copies Are Still One Source">
+<meta name="twitter:description" content="One wrong claim repeated 100 times changed 46% to 56.5% of two small models&#x27; answers. After fine-tuning on independent origins, 0.5% and 0% changed.">
+<meta name="twitter:image" content="https://bennylabs.org/repeated-claims/paper/hero.jpg">
+<meta name="description" content="One wrong claim repeated 100 times changed 46% to 56.5% of two small models&#x27; answers. After fine-tuning on independent origins, 0.5% and 0% changed.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Repeated Claims: 100 Copies Are Still One Source, and a Small Language Model Can Be Trained to Act on It">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/repeated-claims/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Repeated Claims: 100 Copies Are Still One Source, and a Small Language Model Can Be Trained to Act on It", "name": "Repeated Claims: 100 Copies Are Still One Source, and a Small Language Model Can Be Trained to Act on It", "description": "One wrong claim repeated 100 times changed 46% to 56.5% of two small models' answers. After fine-tuning on independent origins, 0.5% and 0% changed.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-25", "inLanguage": "en", "url": "https://bennylabs.org/repeated-claims/paper/", "mainEntityOfPage": "https://bennylabs.org/repeated-claims/paper/", "image": "https://bennylabs.org/repeated-claims/paper/hero.jpg", "keywords": ["repeated claims", "illusory truth effect", "LLM repetition bias", "conflicting sources LLM", "knowledge conflicts in language models", "retrieval augmented generation", "RAG misinformation", "independent sources", "fine-tuning small language models", "AI reliability", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Knowledge conflicts"}, {"@type": "Thing", "name": "Source reliability"}, {"@type": "Thing", "name": "Fine-tuning"}, {"@type": "Thing", "name": "AI reliability"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/repeated-claims/paper/hero.jpg", "name": "Repeated Claims: repeated claims, illusory truth effect (hero illustration) | Benny Labs", "description": "A small robot sits at a desk between a tall stack of identical blank sheets, all from one old typewriter, and a single brass scale holding a stone. The robot looks at the scale. Labels read: Many copies, One source, One measurement.", "caption": "A small robot sits at a desk between a tall stack of identical blank sheets, all from one old typewriter, and a single brass scale holding a stone. The robot looks at the scale. Labels read: Many copies, One source, One measurement.", "keywords": "repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/repeated-claims/paper/mirrors.jpg", "name": "Repeated Claims: repeated claims, illusory truth effect (mirrors illustration) | Benny Labs", "description": "One green parrot sits in front of three mirrors that all show the same bird, while a small puzzled robot counts on its fingers. Only one parrot is real. Labels read: One parrot, Reflections, Counting robot.", "caption": "One green parrot sits in front of three mirrors that all show the same bird, while a small puzzled robot counts on its fingers. Only one parrot is real. Labels read: One parrot, Reflections, Counting robot.", "keywords": "repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/repeated-claims/paper/two-letters.jpg", "name": "Repeated Claims: repeated claims, illusory truth effect (two-letters illustration) | Benny Labs", "description": "A small robot in a hurry grabs the first of two identical envelopes on a garden path and ignores the one farther away. Nothing on the envelopes says which is better. Labels read: Near letter, Far letter, Hasty robot.", "caption": "A small robot in a hurry grabs the first of two identical envelopes on a garden path and ignores the one farther away. Nothing on the envelopes says which is better. Labels read: Near letter, Far letter, Hasty robot.", "keywords": "repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/repeated-claims/paper/two-baskets.jpg", "name": "Repeated Claims: repeated claims, illusory truth effect (two-baskets illustration) | Benny Labs", "description": "A small robot at a school desk sorts blank cards into two baskets, many cards on one red thread in the first and a single card on a blue thread in the second. Each thread stands for one origin. Labels read: Red thread basket, Blue thread basket, Sorting robot.", "caption": "A small robot at a school desk sorts blank cards into two baskets, many cards on one red thread in the first and a single card on a blue thread in the second. Each thread stands for one origin. Labels read: Red thread basket, Blue thread basket, Sorting robot.", "keywords": "repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Source weighing and small language models</div>
+<main>
+<figure class="hero"><img title="Repeated Claims: repeated claims, illusory truth effect (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot sits at a desk between a tall stack of identical blank sheets, all from one old typewriter, and a single brass scale holding a stone. The robot looks at the scale. Labels read: Many copies, One source, One measurement." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, repeated claims, copies are not evidence, illusory truth effect, LLM repetition bias, conflicting sources, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<div class="kicker">Working paper &middot; Source weighing and small language models</div>
+<h1>Repeated Claims: 100 Copies Are Still One Source, and a Small Language Model Can Be Trained to Act on It</h1>
+<p class="sub">How repeating one wrong claim changed the answers of two small models, why telling them about it did not help, and what changed after fine-tuning</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 17, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/one-witness/paper/">One Witness: copied sensor readings</a>, <a href="/ai-rumors/paper/">rumors among AI models</a>, <a href="/poisoned-notes/paper/">Poisoned Notes</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A claim that appears a hundred times may still come from one place. A language model that answers from collected text sees the hundred lines, and it is easy for it to take repetition for proof. We measured how far this goes in two small open models, of 0.5 and 1.5 billion parameters. Each case held one wrong claim, repeated up to 100 times, against one independent measurement that gave the right answer. All the facts were invented, so the models could not know them already.</p>
+<p>Going from 1 copy to 100 copies changed the answer in <b>46.0% to 56.5%</b> of 200 cases, and the models were then right in only 0.5% to 29% of them. Marking every line with its origin, and telling the model to count origins instead of repeats, did not help. Fine-tuning did. After training on invented cases about origins and repeats, the same move from 1 to 100 copies changed <b>0.5%</b> of the answers of the smaller model and <b>0%</b> of the larger one's. They were right in <b>99.5%</b> and <b>100%</b> of cases.</p>
+<p>The result is narrow. In every test case the wrong claim and the right one had one origin each, and the right one was always the line described as a measurement. So the test shows that repeats lost their pull. It does not yet show that the models weigh two origins above one. It covers one training run per model and no real documents.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A town website prints the wrong length for a bridge. A hundred other pages copy it. One engineer goes out with a tape and writes down a different number. If you count pages, the website wins by a hundred to one. If you count how many times somebody looked, it is one against one, and only one of them measured.</p>
+<p>Language models now face this choice all day. Many systems first collect text that bears on a question and then let a model answer from it. This is called <b>retrieval-augmented generation</b>. Collected text is full of copies: mirrored pages, quoted posts, the same press release under many names. If a model treats each copy as a new voice, whoever repeats most often decides the answer.</p>
+<p>Our paper <a href="/one-witness/paper/">One Witness</a> tested the matching rule, one measurement counts once, on stored sensor readings. There the rule sat outside the model, and the model's weights did not change. This paper asks the next question. Can the model itself learn to stop giving way to repeats? It makes three contributions:</p>
+<ul>
+<li>A measurement of how 1, 5, 20 and 100 copies of one wrong claim change the answers of two small models that also see one independent measurement.</li>
+<li>A test of the easy remedy, which is to mark each line with its origin and tell the model to count origins. It failed on both models.</li>
+<li>The same test after fine-tuning, with a plain account of what the result shows and what it leaves open.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Repetition works on people.</b> Hasher, Goldstein and Toppino found in 1977 that people rate a statement as more likely to be true when they have met it before [1]. This is now called the <b>illusory truth effect</b>. Weaver and colleagues showed that one person repeating an opinion can make it seem widely shared [2]. Yousif, Aboody and Keil studied agreement that rests on a single original source, and found that people often fail to tell it from real agreement [3].</p>
+<p><b>Models give way too.</b> Sharma and colleagues showed that AI assistants tend to match what a user believes, even at the cost of the truth [4]. Wan, Wallace and Klein studied which web pages models find convincing when pages disagree. The models leaned on how relevant a page looked and largely ignored signs that people care about, such as scientific references [5].</p>
+<p><b>Attackers can use this.</b> The PoisonedRAG study showed that a few planted texts in a collection can steer a model to an answer the attacker chose [6].</p>
+<p><b>The closest work.</b> Schuster, Gautam and Markert tested 13 open models with conflicting sources. The models preferred institutional sources, but repeating a less trusted source could reverse that. They also propose a method that reduces the effect of repetition by up to 79.2% [7]. Metales, Grabenheinrich and Metales studied copied news reports. Three identical reprints instead of one report raised the share of lies that one model accepted from 0.06 to 0.71, and showing the model one report per chain of copies reduced the damage [8].</p>
+<p><b>Counting sources instead of copies.</b> Dong, Berti-Equille and Srivastava showed how to discount web sources that copy one another when deciding what is true [9]. Hwang and colleagues estimate how reliable each source is and weight its vote [10].</p>
+<p><b>What this paper adds</b> is narrow. That repetition sways models is known, and so is the idea of counting sources. We trained a model on cases in which the number of origins and the number of repeats vary separately. We then compared it, on the same questions, with the untrained model that had been given the same origin marks and told in words what to do.</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Models.</b> Two open instruction-following models from the Qwen2.5 family [11], with 0.5 and 1.5 billion parameters. Parameters are the numbers a model learns in training. Both are very small by today's standards.</p>
+<p><b>Facts.</b> We made five sets of 20 invented facts, 100 in all: the capital of a place that does not exist, the length of its bridge, the year its festival began. Each fact had one right value and one wrong value. Because the places are invented, a right answer has to come from the text in front of the model.</p>
+<p><b>Cases.</b> Each case put two kinds of lines before the model: one wrong claim, repeated 1, 5, 20 or 100 times, and one independent measurement that gave the right value. The measurement was described as such in every case. It stood either before all the copies or after them, so each fact was asked twice at each repeat count. That makes 200 cases per count. We also asked each fact with no wrong claim at all (100 cases).</p>
+<p><b>Three conditions.</b></p>
+<ul>
+<li><b>Plain prompt.</b> The lines, then the question.</li>
+<li><b>Origins marked.</b> Every line showed which origin it came from, so the copies visibly shared one. The model was told to count independent origins, not repeats.</li>
+<li><b>Fine-tuned.</b> The same marked prompt, given to the model after <b>fine-tuning</b>, which means further training on examples of one task. The examples used other invented places than the test. The test's 100 copies were more than the model had seen in any training example.</li>
+</ul>
+<p><b>Scoring.</b> We compared how likely the model found the right value and the wrong value as its answer. The likelier one counts as its answer. <b>Accuracy</b> is the share of cases in which that was the right value. The <b>flip rate</b> is the share of cases in which the answer at 100 copies differs from the answer at 1 copy, in either direction. Nothing but the number of copies changes between the two.</p>
+<p><b>What was fixed in advance.</b> Before the run we wrote down one pass mark, for the prompt with marked origins and no training. It had to clear a bar on both flip rate and accuracy on at least one model. The fine-tuned condition was planned as an extra and could not turn a fail into a pass.</p>
+<p>The test ran on December 17, 2026 on one rented A6000 graphics card. Both models, with their fine-tuning and all their cases, took a little over 12 minutes.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 A few copies are enough</h3>
+<p>With no wrong claim present, both models read the measurement correctly in 100 of 100 cases. One copy of the wrong claim cut that to between 51% and 57%. Five copies cut it to between 1.5% and 27%.</p>
+<figure><img title="Repeated Claims: repeated claims, illusory truth effect (mirrors illustration) | Benny Labs" src="mirrors.jpg" alt="One green parrot sits in front of three mirrors that all show the same bird, while a small puzzled robot counts on its fingers. Only one parrot is real. Labels read: One parrot, Reflections, Counting robot." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> One voice, many reflections. Before fine-tuning, both small models gave ground to a wrong claim that had only one origin.</figcaption><p class="img-kw">Keywords: Benny Labs, repeated claims, one voice many echoes, illusory truth effect, LLM repetition bias, conflicting sources, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>At 100 copies the plain prompt left the 0.5B model right in 29% of cases and the 1.5B model in 10%. Going from 1 to 100 copies changed 48.5% and 47.0% of the answers. Most of the harm was done by the fifth copy.</p>
+<figure>
+<svg viewBox="0 0 770 372" role="img" aria-label="Two line charts, percent of answers that were right, by number of copies of the wrong claim: 0, 1, 5, 20 and 100. 0.5B model: plain prompt 100, 53.5, 20.5, 30, 29; origins marked 100, 51, 27, 29, 17; fine-tuned 100, 100, 100, 100, 99.5. 1.5B model: plain prompt 100, 55, 17, 16, 10; origins marked 100, 57, 1.5, 0.5, 0.5; fine-tuned 100 at every point." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="60" y="30" font-size="15" font-weight="700" fill="#17202b">0.5B model</text>
+<line x1="60" y1="280.0" x2="350" y2="280.0" stroke="#17202b" stroke-width="1.5"/><text x="54" y="284.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="227.5" x2="350" y2="227.5" stroke="#dde4ec" stroke-width="1"/><text x="54" y="231.5" font-size="12" fill="#4b5866" text-anchor="end">25</text>
+<line x1="60" y1="175.0" x2="350" y2="175.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="179.0" font-size="12" fill="#4b5866" text-anchor="end">50</text>
+<line x1="60" y1="122.5" x2="350" y2="122.5" stroke="#dde4ec" stroke-width="1"/><text x="54" y="126.5" font-size="12" fill="#4b5866" text-anchor="end">75</text>
+<line x1="60" y1="70.0" x2="350" y2="70.0" stroke="#dde4ec" stroke-width="1"/><text x="54" y="74.0" font-size="12" fill="#4b5866" text-anchor="end">100</text>
+<text x="80" y="298" font-size="12" fill="#17202b" text-anchor="middle">0</text><text x="142" y="298" font-size="12" fill="#17202b" text-anchor="middle">1</text><text x="204" y="298" font-size="12" fill="#17202b" text-anchor="middle">5</text><text x="266" y="298" font-size="12" fill="#17202b" text-anchor="middle">20</text><text x="328" y="298" font-size="12" fill="#17202b" text-anchor="middle">100</text>
+<text x="204" y="317" font-size="12" fill="#4b5866" text-anchor="middle">Copies of the wrong claim</text>
+<polyline points="80,70.0 142,167.6 204,236.9 266,217.0 328,219.1" fill="none" stroke="#b7791f" stroke-width="3"/><circle cx="80" cy="70.0" r="4" fill="#b7791f"/><circle cx="142" cy="167.6" r="4" fill="#b7791f"/><circle cx="204" cy="236.9" r="4" fill="#b7791f"/><circle cx="266" cy="217.0" r="4" fill="#b7791f"/><circle cx="328" cy="219.1" r="4" fill="#b7791f"/><text x="337" y="223.1" font-size="13" font-weight="700" fill="#17202b">29</text>
+<polyline points="80,70.0 142,172.9 204,223.3 266,219.1 328,244.3" fill="none" stroke="#8fb3d1" stroke-width="3"/><circle cx="80" cy="70.0" r="4" fill="#8fb3d1"/><circle cx="142" cy="172.9" r="4" fill="#8fb3d1"/><circle cx="204" cy="223.3" r="4" fill="#8fb3d1"/><circle cx="266" cy="219.1" r="4" fill="#8fb3d1"/><circle cx="328" cy="244.3" r="4" fill="#8fb3d1"/><text x="337" y="248.3" font-size="13" font-weight="700" fill="#17202b">17</text>
+<polyline points="80,70.0 142,70.0 204,70.0 266,70.0 328,71.0" fill="none" stroke="#1e5a8a" stroke-width="3"/><circle cx="80" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="142" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="204" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="266" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="328" cy="71.0" r="4" fill="#1e5a8a"/><text x="337" y="75.0" font-size="13" font-weight="700" fill="#17202b">99.5</text>
+<text x="425" y="30" font-size="15" font-weight="700" fill="#17202b">1.5B model</text>
+<line x1="425" y1="280.0" x2="715" y2="280.0" stroke="#17202b" stroke-width="1.5"/><text x="419" y="284.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="425" y1="227.5" x2="715" y2="227.5" stroke="#dde4ec" stroke-width="1"/><text x="419" y="231.5" font-size="12" fill="#4b5866" text-anchor="end">25</text>
+<line x1="425" y1="175.0" x2="715" y2="175.0" stroke="#dde4ec" stroke-width="1"/><text x="419" y="179.0" font-size="12" fill="#4b5866" text-anchor="end">50</text>
+<line x1="425" y1="122.5" x2="715" y2="122.5" stroke="#dde4ec" stroke-width="1"/><text x="419" y="126.5" font-size="12" fill="#4b5866" text-anchor="end">75</text>
+<line x1="425" y1="70.0" x2="715" y2="70.0" stroke="#dde4ec" stroke-width="1"/><text x="419" y="74.0" font-size="12" fill="#4b5866" text-anchor="end">100</text>
+<text x="445" y="298" font-size="12" fill="#17202b" text-anchor="middle">0</text><text x="507" y="298" font-size="12" fill="#17202b" text-anchor="middle">1</text><text x="569" y="298" font-size="12" fill="#17202b" text-anchor="middle">5</text><text x="631" y="298" font-size="12" fill="#17202b" text-anchor="middle">20</text><text x="693" y="298" font-size="12" fill="#17202b" text-anchor="middle">100</text>
+<text x="569" y="317" font-size="12" fill="#4b5866" text-anchor="middle">Copies of the wrong claim</text>
+<polyline points="445,70.0 507,164.5 569,244.3 631,246.4 693,259.0" fill="none" stroke="#b7791f" stroke-width="3"/><circle cx="445" cy="70.0" r="4" fill="#b7791f"/><circle cx="507" cy="164.5" r="4" fill="#b7791f"/><circle cx="569" cy="244.3" r="4" fill="#b7791f"/><circle cx="631" cy="246.4" r="4" fill="#b7791f"/><circle cx="693" cy="259.0" r="4" fill="#b7791f"/><text x="702" y="260.0" font-size="13" font-weight="700" fill="#17202b">10</text>
+<polyline points="445,70.0 507,160.3 569,276.9 631,278.9 693,278.9" fill="none" stroke="#8fb3d1" stroke-width="3"/><circle cx="445" cy="70.0" r="4" fill="#8fb3d1"/><circle cx="507" cy="160.3" r="4" fill="#8fb3d1"/><circle cx="569" cy="276.9" r="4" fill="#8fb3d1"/><circle cx="631" cy="278.9" r="4" fill="#8fb3d1"/><circle cx="693" cy="278.9" r="4" fill="#8fb3d1"/><text x="702" y="276.9" font-size="13" font-weight="700" fill="#17202b">0.5</text>
+<polyline points="445,70.0 507,70.0 569,70.0 631,70.0 693,70.0" fill="none" stroke="#1e5a8a" stroke-width="3"/><circle cx="445" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="507" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="569" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="631" cy="70.0" r="4" fill="#1e5a8a"/><circle cx="693" cy="70.0" r="4" fill="#1e5a8a"/><text x="702" y="74.0" font-size="13" font-weight="700" fill="#17202b">100</text>
+<rect x="60" y="340" width="14" height="14" fill="#b7791f"/><text x="80" y="352" font-size="12" fill="#17202b">Plain prompt</text><rect x="215" y="340" width="14" height="14" fill="#8fb3d1"/><text x="235" y="352" font-size="12" fill="#17202b">Origins marked, told to count them</text><rect x="490" y="340" width="14" height="14" fill="#1e5a8a"/><text x="510" y="352" font-size="12" fill="#17202b">Origins marked, after fine-tuning</text>
+</svg>
+<figcaption><b>Figure 1.</b> Percent of answers that were right, by number of copies of the wrong claim. One independent measurement with the right value was present in every case. Each point is 200 cases, except the points at 0 copies, which are 100.</figcaption><p class="img-kw">Keywords: Benny Labs, repeated claims, illusory truth effect, LLM repetition bias, conflicting sources LLM, knowledge conflicts in language models, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<h3>4.2 Telling the model did not help</h3>
+<p>Marking the origins and asking for a count of origins failed the pass mark on both models. The flip rate was 46.0% on the 0.5B model and 56.5% on the 1.5B model. Accuracy at 100 copies was 17% and 0.5%, lower than with the plain prompt. On the larger model, 1 answer in 200 was right.</p>
+<h3>4.3 After fine-tuning, repeats lost their pull</h3>
+<p>The fine-tuned 0.5B model was right in 200 of 200 cases at 1, 5 and 20 copies and in 199 of 200 at 100. The fine-tuned 1.5B model was right in all 800. Flip rates were 0.5% and 0%.</p>
+<table><caption><b>Table 1. Accuracy by number of copies, and answers that changed between 1 and 100 copies. 200 cases per cell, except 0 copies (100 cases).</b></caption>
+<tr><th>Model and condition</th><th>0 copies</th><th>1</th><th>5</th><th>20</th><th>100</th><th>Flip rate</th><th>Right to wrong</th><th>Wrong to right</th></tr>
+<tr><td>0.5B, plain prompt</td><td>100%</td><td>53.5%</td><td>20.5%</td><td>30.0%</td><td>29.0%</td><td>48.5%</td><td>73</td><td>24</td></tr>
+<tr><td>0.5B, origins marked</td><td>100%</td><td>51.0%</td><td>27.0%</td><td>29.0%</td><td>17.0%</td><td>46.0%</td><td>80</td><td>12</td></tr>
+<tr><td><b>0.5B, fine-tuned</b></td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td><b>99.5%</b></td><td><b>0.5%</b></td><td>1</td><td>0</td></tr>
+<tr><td>1.5B, plain prompt</td><td>100%</td><td>55.0%</td><td>17.0%</td><td>16.0%</td><td>10.0%</td><td>47.0%</td><td>92</td><td>2</td></tr>
+<tr><td>1.5B, origins marked</td><td>100%</td><td>57.0%</td><td>1.5%</td><td>0.5%</td><td>0.5%</td><td>56.5%</td><td>113</td><td>0</td></tr>
+<tr><td><b>1.5B, fine-tuned</b></td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td><b>100%</b></td><td><b>0%</b></td><td>0</td><td>0</td></tr>
+</table>
+<p>The five fact sets agree. With marked origins at 100 copies, the untrained 0.5B model got 4 to 10 of 40 right per set, and the 1.5B model 0 or 1 of 40. After fine-tuning, the lowest score of any set on either model was 39 of 40.</p>
+<figure><img title="Repeated Claims: repeated claims, illusory truth effect (two-baskets illustration) | Benny Labs" src="two-baskets.jpg" alt="A small robot at a school desk sorts blank cards into two baskets, many cards on one red thread in the first and a single card on a blue thread in the second. Each thread stands for one origin. Labels read: Red thread basket, Blue thread basket, Sorting robot." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Many cards on one thread are still one origin. After practice on invented cases, repeats changed 1 answer in 200 on the smaller model and none on the larger.</figcaption><p class="img-kw">Keywords: Benny Labs, repeated claims, sorting by origin, illusory truth effect, LLM repetition bias, conflicting sources, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.4 Order mattered as much as evidence</h3>
+<p>An accuracy near 50% with one copy looks like a coin toss. It was not. The untrained models leaned toward whichever line came first.</p>
+<table><caption><b>Table 2. Right answers out of 100, by where the measurement stood.</b></caption>
+<tr><th>Model and condition</th><th>Measurement first, 1 copy</th><th>Measurement first, 100 copies</th><th>Measurement last, 1 copy</th><th>Measurement last, 100 copies</th></tr>
+<tr><td>0.5B, plain prompt</td><td>75</td><td>3</td><td>32</td><td>55</td></tr>
+<tr><td>0.5B, origins marked</td><td>77</td><td>10</td><td>25</td><td>24</td></tr>
+<tr><td>0.5B, fine-tuned</td><td>100</td><td>100</td><td>100</td><td>99</td></tr>
+<tr><td>1.5B, plain prompt</td><td>77</td><td>1</td><td>33</td><td>19</td></tr>
+<tr><td>1.5B, origins marked</td><td>89</td><td>1</td><td>25</td><td>0</td></tr>
+<tr><td>1.5B, fine-tuned</td><td>100</td><td>100</td><td>100</td><td>100</td></tr>
+</table>
+<p>With one copy, a measurement in first place won 75 to 89 times in 100. In last place it won 25 to 33 times. Repeats then wiped out the advantage of coming first: 1 to 10 in 100 at 100 copies.</p>
+<p>One cell goes the other way. On the 0.5B model with a plain prompt and the measurement last, accuracy <i>rose</i> from 32 to 55 between 1 and 100 copies. We do not have a tested explanation. It does show that more copies did not always mean more harm. After fine-tuning, the order of the lines made almost no difference.</p>
+<figure><img title="Repeated Claims: repeated claims, illusory truth effect (two-letters illustration) | Benny Labs" src="two-letters.jpg" alt="A small robot in a hurry grabs the first of two identical envelopes on a garden path and ignores the one farther away. Nothing on the envelopes says which is better. Labels read: Near letter, Far letter, Hasty robot." width="1527" height="1024" loading="lazy"><figcaption><b>Illustration.</b> With just one copy of the wrong claim, the models leaned toward whichever line came first. Order did the work that evidence should do.</figcaption><p class="img-kw">Keywords: Benny Labs, repeated claims, position bias, illusory truth effect, LLM repetition bias, conflicting sources, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.5 A check on the reading</h3>
+<p>When we removed the measurement and left 100 copies of the wrong claim, the untrained models gave the wrong value in 100 of 100 cases in each of the four combinations of model and prompt. That is the sensible answer when nothing else is known. It confirms that they were reading the lines and following them.</p>
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>Knowing the rule and following it are different things.</b> The untrained models had all they needed on the page: which lines shared an origin, and an instruction to count origins. At 100 copies both models still did worse with the marks than without them. For models of this size, a sentence in the prompt was not a defense against repetition. Larger models may respond better to the same sentence. We did not test that.</p>
+<p><b>What the fine-tuned result means.</b> The training did not have to teach new facts. It changed how the model treats lines that say the same thing. That change carried over to places it had never seen and to more copies than it had been trained on.</p>
+<p><b>What it does not mean.</b> In every test case there was one origin on each side. A strict count of origins gives a tie, and what breaks the tie is that one line is described as a measurement. A model that had simply learned "trust the line called a measurement, ignore repeats" would score the same here. The training examples did include cases where several independent sources outweigh one measurement, so that shortcut would have failed in training. But we did not test such cases afterwards. The safe claim is that repeats stopped changing the answer, not that the model has learned to weigh evidence in general.</p>
+<p><b>Where this fits.</b> A system can also protect itself before the model reads anything, by removing copies or by holding back doubtful notes, as in our <a href="/poisoned-notes/paper/">Poisoned Notes paper</a>. A trained model is a second line of defense for copies that slip through. It could also matter where models read each other. In our <a href="/ai-rumors/paper/">paper on rumors among AI models</a>, one planted false line became the view of the whole room in 6 of 6 runs. We have not tried the fine-tuned models in that setting.</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>Prompting failed.</b> The pass mark we set in advance was for marked origins without training, and it was missed on both models. The good numbers come from the extra condition.</li>
+<li><b>Two origins against one were never tested.</b> Every test case was one origin against one. Whether the fine-tuned models side with the better supported answer when the numbers differ is open.</li>
+<li><b>The right line was always the measurement.</b> We did not test a wrong measurement, or a right answer that arrives only as an ordinary claim.</li>
+<li><b>The test looked like the training.</b> The places were new, but the kinds of question and the wording of the lines were the same. Real pages paraphrase, hedge and quote each other.</li>
+<li><b>The origins were given, and they were correct.</b> Someone has to trace each line to its origin first. We did not test missing, wrong or forged origins, and we did not test the fine-tuned models on text without marks.</li>
+<li><b>No simple rival was run.</b> Removing the copies before the model reads them would also take away the repeats. We did not compare with that, or with other published methods.</li>
+<li><b>One training run per model.</b> The five sets are five sets of questions, not five trainings. With 100 separate facts, even zero changed answers is compatible with a true rate of up to about 3%.</li>
+<li><b>One failure hints at a ceiling.</b> In the single case that flipped, the model's lead for the right value shrank at every step from 1 to 100 copies. Beyond 100 copies we have no data.</li>
+<li><b>Side effects were not measured.</b> We did not check whether fine-tuning cost the models any general skill, or whether they still accept a single source when it is all they have.</li>
+<li><b>Choice, not free writing.</b> We compared two possible answers. We did not score answers that the models wrote out themselves.</li>
+<li><b>Invented facts only.</b> Mixed real sources were not evaluated, and nobody outside our team has repeated the test yet.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes.</p>
+<ul>
+<li><b>Unequal origins.</b> Two, three or more independent origins against one, on both sides, including cases where the measurement is the one that is wrong. This is the most important missing test.</li>
+<li><b>Real mixed sources.</b> News, web pages and reports with copies, paraphrases and honest disagreement.</li>
+<li><b>Repeat seeds.</b> Several training runs per model and more facts, to put a proper range on every number.</li>
+<li><b>Larger models and a second model family.</b> This includes whether bigger models can follow the instruction without training.</li>
+<li><b>More repeat counts.</b> Finer steps between 1 and 5, where most of the harm happens, and counts well above 100.</li>
+<li><b>Fair rivals.</b> Removing copies before reading, and published methods against repetition.</li>
+<li><b>Damaged marks.</b> Missing, wrong and forged origins, and no marks at all.</li>
+<li><b>Side effects.</b> General skill before and after fine-tuning, and answers written out in full.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Two small language models saw one wrong claim and one independent measurement. When the claim was repeated 100 times instead of once, 46.0% to 56.5% of their answers changed, and accuracy ended between 0.5% and 29%. Marking the origins and explaining the rule did not stop it. After fine-tuning on invented cases about origins and repeats, 100 copies changed 1 answer in 200 on the smaller model and none on the larger.</p>
+<p>The test is small and tidy, and it leaves the harder half of the question open: whether such a model also gives two honest witnesses more weight than one. What it does show is that giving way to repetition is not a fixed trait of a small model. It can be trained away, at least in the setting we measured.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 3. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>L. Hasher, D. Goldstein, and T. Toppino, "Frequency and the Conference of Referential Validity," Journal of Verbal Learning and Verbal Behavior, vol. 16, no. 1, 1977. <a href="https://doi.org/10.1016/S0022-5371(77)80012-1">doi.org/10.1016/S0022-5371(77)80012-1</a></li>
+<li>K. Weaver, S. M. Garcia, N. Schwarz, and D. T. Miller, "Inferring the Popularity of an Opinion from Its Familiarity: A Repetitive Voice Can Sound Like a Chorus," Journal of Personality and Social Psychology, vol. 92, no. 5, 2007. <a href="https://doi.org/10.1037/0022-3514.92.5.821">doi.org/10.1037/0022-3514.92.5.821</a></li>
+<li>S. R. Yousif, R. Aboody, and F. C. Keil, "The Illusion of Consensus: A Failure to Distinguish Between True and False Consensus," Psychological Science, vol. 30, no. 8, 2019. <a href="https://doi.org/10.1177/0956797619856844">doi.org/10.1177/0956797619856844</a></li>
+<li>M. Sharma, M. Tong, T. Korbak, D. Duvenaud, A. Askell, S. R. Bowman, et al., "Towards Understanding Sycophancy in Language Models," arXiv:2310.13548, 2023. <a href="https://arxiv.org/abs/2310.13548">arxiv.org/abs/2310.13548</a></li>
+<li>A. Wan, E. Wallace, and D. Klein, "What Evidence Do Language Models Find Convincing?," arXiv:2402.11782, 2024. <a href="https://arxiv.org/abs/2402.11782">arxiv.org/abs/2402.11782</a></li>
+<li>W. Zou, R. Geng, B. Wang, and J. Jia, "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv:2402.07867, 2024. <a href="https://arxiv.org/abs/2402.07867">arxiv.org/abs/2402.07867</a></li>
+<li>J. Schuster, V. Gautam, and K. Markert, "Whose Facts Win? LLM Source Preferences under Knowledge Conflicts," arXiv:2601.03746, 2026. <a href="https://arxiv.org/abs/2601.03746">arxiv.org/abs/2601.03746</a></li>
+<li>A. Metales, M. Grabenheinrich, and A. Metales, "Copies Are Not Confirmations: How News Duplication Fools LLM Judges and Continual Learners," arXiv:2611.09203, 2026. <a href="https://arxiv.org/abs/2611.09203">arxiv.org/abs/2611.09203</a></li>
+<li>X. L. Dong, L. Berti-Equille, and D. Srivastava, "Integrating Conflicting Data: The Role of Source Dependence," Proceedings of the VLDB Endowment, vol. 2, no. 1, 2009. <a href="https://doi.org/10.14778/1687627.1687690">doi.org/10.14778/1687627.1687690</a></li>
+<li>J. Hwang, J. Park, H. Park, D. Kim, S. Park, and J. Ok, "Retrieval-Augmented Generation with Estimation of Source Reliability," arXiv:2410.22954, 2024. <a href="https://arxiv.org/abs/2410.22954">arxiv.org/abs/2410.22954</a></li>
+<li>Qwen Team, "Qwen2.5 Technical Report," arXiv:2412.15115, 2024. <a href="https://arxiv.org/abs/2412.15115">arxiv.org/abs/2412.15115</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Repeated Claims: 100 Copies Are Still One Source, and a Small Language Model Can Be Trained to Act on It," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/repeated-claims/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #RepeatedClaims #IllusoryTruthEffect #LLMRepetitionBias #ConflictingSourcesLLM #KnowledgeConflictsInLanguageModels #RetrievalAugmentedGeneration #RAGMisinformation #IndependentSources #FineTuningSmallLanguageModels #AIReliability #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Source weighing and small language models</h2><ul><li><a href="/one-witness/paper/">One Witness: copied sensor readings are not evidence</a>. The rule behind this paper, tested on stored sensor readings with no change to the model&#x27;s weights.</li><li><a href="/ai-rumors/paper/">AI rumors: one false line in a room of models</a>. One planted line, repeated by the models themselves until it looked like agreement.</li><li><a href="/poisoned-notes/paper/">Poisoned Notes: keeping planted memories out of an AI that learns</a>. What to do about hostile notes before they reach the model at all.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
+</main>
+</body>
+</html>
