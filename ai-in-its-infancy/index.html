@@ -36,147 +36,120 @@
 <script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-in-its-infancy/hero.jpg", "name": "When a Warm Cache Changes the Answer: prefix caching, layer skipping (hero illustration) | Benny Labs", "description": "A robot reads a long scroll in a cold request while another takes a saved notebook from a drawer in a warm cache, and a crossed-out equals sign shows their two answer cards differ.", "caption": "The same question can get a different output depending on whether the cache is warm.", "keywords": "prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-in-its-infancy/reuse-boundary.jpg", "name": "When a Warm Cache Changes the Answer: prefix caching, layer skipping (reuse boundary illustration) | Benny Labs", "description": "A paper path with three checkpoint flags and short stacks of slabs between them, while after the last flag a robot builds tall stacks.", "caption": "The engine resumes this model only every 784 tokens; the document tokens after the last checkpoint are recomputed at full depth, although the first request ran them at reduced depth.", "keywords": "prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-in-its-infancy/two-fixes.jpg", "name": "When a Warm Cache Changes the Answer: prefix caching, layer skipping (two fixes illustration) | Benny Labs", "description": "On the left a robot plants a stop sign at a boundary flag; on the right a robot clips a plan sheet to a box of saved pages, with a green check mark between them.", "caption": "Ending reduced depth on the reuse boundary, or re-applying the plan on every request, each gave exact agreement on all 240 follow-ups.", "keywords": "prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/ai-in-its-infancy/the-check.jpg", "name": "When a Warm Cache Changes the Answer: prefix caching, layer skipping (the check illustration) | Benny Labs", "description": "A robot with a magnifying glass compares two rows of coloured tiles, a cold request above and a follow-up below, and finds one tile that differs.", "caption": "Each follow-up is compared with a cold request for the same full prompt, by token ids and log-probabilities.", "keywords": "prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
 <script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
 <style>
-:root{--green:#16a34a;--green-deep:#15803d;--green-dark:#14532d;--ink:#0d1f14;--slate:#40614e;--line:#dcece1;--wash:#f1faf3;--paper:#fff;
---napkin:#f7f0e1;--napkin-line:#e6d9bd;--pen:#1d2b8f;--red:#c8281c;--wood:#3a2415;--maxw:1120px;--read:760px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.65;font-size:17px;-webkit-text-size-adjust:100%}
-a{color:var(--green-deep)}img{max-width:100%;height:auto;display:block}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;border-radius:8px;z-index:9}
-header.nav{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700}
-.brand img{border-radius:10px}.brand small{display:block;font-weight:500;color:var(--slate);font-size:.74rem}
-.nav-links{display:flex;gap:18px;flex-wrap:wrap}.nav-links a{text-decoration:none;color:var(--slate);font-weight:600;font-size:.95rem}
-.nav-links a:hover{color:var(--green-deep)}
-.hero{background:linear-gradient(180deg,var(--wash),#fff);border-bottom:1px solid var(--line);padding:56px 0 48px}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
-.eyebrow{display:inline-block;background:#eaf7dd;border:1px solid #d3edb6;color:#3f6212;font-weight:700;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 13px;border-radius:999px}
-h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.08;margin:16px 0 14px;letter-spacing:-.02em;text-wrap:balance}
-h1 .accent{color:var(--green-deep)}
-.lede{font-size:1.14rem;color:var(--slate);max-width:38em}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
-.btn{display:inline-block;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--green-deep)}
-.btn-primary{background:var(--green-deep);color:#fff}.btn-ghost{color:var(--green-deep);background:#fff}
-.napkin-frame{background:var(--wood);padding:14px;border-radius:20px;box-shadow:0 22px 50px -22px rgba(40,22,8,.6);transform:rotate(1.2deg)}
-.napkin-frame img{border-radius:8px;width:100%}
-figure{margin:0}figcaption{font-size:.88rem;color:var(--slate);margin-top:12px;text-align:center}
-section{padding:54px 0}.section-head{max-width:var(--read);margin:0 auto 26px}
-.kicker{color:var(--green-deep);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.78rem}
-h2{font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.15;margin:8px 0 12px;letter-spacing:-.01em;text-wrap:balance}
-.prose{max-width:var(--read);margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:var(--maxw);margin:26px auto 0}
-.card{border:1px solid var(--line);border-radius:18px;padding:22px 20px;background:#fff}
-.card h3{margin:0 0 6px;font-size:1.08rem}.card p{margin:0;color:var(--slate);font-size:.97rem}
-.rules{background:var(--wash);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.rules ol{max-width:var(--read);margin:0 auto;padding-left:22px}.rules li{margin:8px 0}
-.paper-wrap{background:var(--napkin);border-top:1px solid var(--napkin-line)}
-article.paper{max-width:var(--read);margin:0 auto;background:#fffdf8;border:1px solid var(--napkin-line);border-radius:18px;padding:40px 44px;box-shadow:0 18px 40px -26px rgba(80,60,20,.5)}
-.paper .label{color:var(--red);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.78rem}
-.paper h2.ptitle{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,3.6vw,2.3rem);color:var(--pen);margin:8px 0 6px}
-.paper .psub{font-family:Georgia,serif;font-style:italic;color:#3b4254;font-size:1.08rem;margin:0 0 14px}
-.paper .byline{font-size:.98rem;margin:0 0 4px}.paper .byline strong{color:var(--ink)}
-.paper .meta{color:#5b6472;font-size:.9rem;margin:0 0 20px}
-.paper h3{font-family:Georgia,serif;font-size:1.38rem;color:var(--pen);margin:38px 0 10px;padding-top:18px;border-top:1px solid var(--napkin-line);scroll-margin-top:80px}
-.paper h4{font-size:1.05rem;margin:24px 0 8px}
-.paper p,.paper li{font-family:Georgia,"Times New Roman",serif;font-size:1.04rem;line-height:1.72}
-.paper ul,.paper ol{padding-left:24px}.paper li{margin:7px 0}
-.tbl{overflow-x:auto;background:#fbf6ea;border:1px solid var(--napkin-line);border-radius:12px;margin:16px 0}
-.tbl pre{margin:0;padding:16px 18px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;color:#1f2433;white-space:pre}
-.pfig{margin:18px 0 22px}.pfig img{border-radius:12px;border:10px solid var(--wood)}.pfig figcaption{font-family:Georgia,serif;font-style:italic;font-size:.93rem;text-align:left}
-.toc{background:#fbf6ea;border:1px solid var(--napkin-line);border-radius:12px;padding:16px 20px;margin:0 0 8px}
-.toc strong{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#5b6472}
-.toc ol{list-style:none;margin:8px 0 0;padding-left:0;columns:2;column-gap:28px}.toc li{font-family:inherit;font-size:.95rem;margin:3px 0;break-inside:avoid}
-.toc a{color:var(--pen)}
-.pnote{font-size:.9rem;color:#5b6472;border-top:1px solid var(--napkin-line);margin-top:30px;padding-top:16px}
-.cite{max-width:var(--read);margin:26px auto 0;font-size:.95rem}
-.cite pre{white-space:pre-wrap;background:#fff;border:1px solid var(--napkin-line);border-radius:12px;padding:14px 16px;font:13.5px/1.5 ui-monospace,Consolas,monospace;margin:8px 0 0}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--slate);font-size:.9rem}
-footer .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a{color:var(--slate)}
-@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:30px}.cards{grid-template-columns:1fr}.napkin-frame{transform:none}}
-@media (max-width:640px){body{font-size:16px}.wrap{padding:0 16px}.nav-inner{padding:10px 16px}.nav-links{display:none}section{padding:40px 0}.hero{padding:36px 0 34px}
-article.paper{padding:26px 18px;border-radius:14px}.toc ol{columns:1}.tbl pre{font-size:12px;padding:12px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}.film video{width:100%;height:auto}.paper-hero{margin:0}.paper-hero img{width:100%;height:auto;border-radius:16px;border:1px solid #e6dcc8;box-shadow:0 18px 40px -22px rgba(40,22,8,.45)}.pfig img{border:1px solid #e6dcc8;width:100%;height:auto}.img-kw{font-size:.72rem;color:#8a8f86;margin:6px 0 0;text-align:left}.kw{font-size:.92rem}</style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<style>/*infancy*/.note-end{font-size:.93rem;color:var(--soft)}.tablewrap,.twrap{overflow-x:auto}code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--wash);padding:1px 4px;border-radius:4px}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to main content</a>
-<header class="nav"><div class="wrap nav-inner">
-  <a class="brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="42" height="42"><span>Benny Labs Foundation<small>501(c)(3) nonprofit · R&amp;D &amp; education</small></span></a>
-  <nav class="nav-links" aria-label="Main navigation"><a href="/learn/">Free learning</a><a href="/programs/">Programs</a><a href="/#projects">Projects</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
-</div></header>
-
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/#papers">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; November 2026 &middot; Prefix caching and layer skipping</div>
 <main id="main">
-<section class="hero"><div class="wrap hero-grid">
-  <div>
-    <span class="eyebrow">A Benny Labs research project</span>
-    <h1>AI in its <span class="accent">infancy.</span></h1>
-    <p class="lede">Today's AI is brilliant and wasteful at the same time. It reads every word with the same full effort, whether the word is "the" or the one number that decides the answer. We think AI is still a child learning to walk, and this project is our work on helping it grow up: getting the same answer with less work, and proving it honestly.</p>
-    <div class="cta"><a class="btn btn-primary" href="#paper">Read Paper 1</a><a class="btn btn-ghost" href="#approach">How we work</a></div>
-  </div>
-  <figure class="paper-hero"><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (hero illustration) | Benny Labs" src="hero.jpg" width="1400" height="933" fetchpriority="high" alt="A robot reads a long scroll in a cold request while another takes a saved notebook from a drawer in a warm cache, and a crossed-out equals sign shows their two answer cards differ."><figcaption>The same question can get a different output depending on whether the cache is warm.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
-</div></section>
-
-<section id="purpose"><div class="wrap">
-  <div class="section-head"><div class="kicker">Why Benny Labs does this</div><!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">KV cache and prefix caching</a>, <a href="/guides/faster-llm-inference/">Faster LLM inference</a>, <a href="/guides/llm-long-memory/">Long-context AI and LLM long memory</a>.</p><!--/seo:lead--><h2>Our purpose is to perfect the AI.</h2></div>
-  <div class="prose">
-    <p>Benny Labs Foundation is a nonprofit for research, invention and education. In AI, our goal is simple to say and hard to do: make AI models better at what they already do, and cheaper to run, so that more people can use them.</p>
-    <p>Most of the cost of an AI answer is arithmetic that changes nothing. A model with dozens of layers spends all of them on every word. Much of our work asks one question from many directions: <strong>which of those steps are really needed?</strong></p>
-    <p>We are a small lab. We cannot train giant models. What we can do is think carefully, test carefully, and publish what we find, including what did not work.</p>
-  </div>
-  <div class="cards">
-    <div class="card"><h3>Fewer steps</h3><p>Let ordinary words finish early and save the deep work for the words that carry the meaning: numbers, names, negations.</p></div>
-    <div class="card"><h3>Read once, reuse</h3><p>When many questions are asked about one document, the document should be read one time. Shortcuts must never change the answer.</p></div>
-    <div class="card"><h3>Protect what matters</h3><p>A short list of words that must never be skimmed can matter more than any clever rule for the rest.</p></div>
-  </div>
-</div></section>
-
-<section class="rules" id="approach"><div class="wrap">
-  <div class="section-head"><div class="kicker">How we work</div><h2>Ideas are cheap. Tests are not.</h2><p>We have logged more than 500 ideas so far. Most will turn out to be wrong, small, or already known. So every idea goes through the same steps before we believe it.</p></div>
-  <ol>
-    <li><strong>The pass line is written first.</strong> Before a test runs, we write down what result would count as a pass and what would count as a fail. We do not move the line afterwards.</li>
-    <li><strong>Every test can fail.</strong> Each one includes a planted fault that the test must catch. If it does not catch it, we throw the test away.</li>
-    <li><strong>The plain model is the judge.</strong> Each result is compared with the unchanged model, and the unchanged model is compared with itself, so we know how much is only noise.</li>
-    <li><strong>Misses are published.</strong> When a result fails its line, we say so in the paper. Paper 1 reports three of its own.</li>
-    <li><strong>We check who got there first.</strong> When others have already found something, we credit them and say what, if anything, we add.</li>
-  </ol>
-</div></section>
-
-<section class="paper-wrap" id="paper"><div class="wrap">
-<article class="paper">
-  <div class="label">Paper 1 · AI in its Infancy</div>
-  <h2 class="ptitle">When a Warm Cache Changes the Answer in Reduced-Depth Inference</h2>
-  <p class="psub">A correctness note on prefix caching with document-only depth plans on a hybrid model</p>
-  <p class="byline"><strong>Benny Goldstein</strong> and <strong>Eytan Yair Goldstein</strong> · Benny Labs Foundation · bennylabs.org</p>
-  <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
-  <p class="meta"><time datetime="2026-11-21">November 21, 2026</time> · <a href="paper.pdf">PDF</a> · <a href="paper.md">Plain-text copy</a></p>
-  <nav class="toc" aria-label="Contents of the paper"><strong>Contents</strong><ol><li><a href="#abstract">Abstract</a></li><li><a href="#1-introduction">1. Introduction</a></li><li><a href="#2-setting">2. Setting</a></li><li><a href="#3-the-failure">3. The failure</a></li><li><a href="#4-two-fixes">4. Two fixes</a></li><li><a href="#5-experiment">5. Experiment</a></li><li><a href="#6-a-test-anyone-can-run">6. A test anyone can run</a></li><li><a href="#7-supporting-results-from-a-reference-runner">7. Supporting results from a reference runner</a></li><li><a href="#8-limitations">8. Limitations</a></li><li><a href="#9-related-work">9. Related work</a></li><li><a href="#10-conclusion">10. Conclusion</a></li><li><a href="#references">References</a></li><li><a href="#appendix-a-reference-runner-tables">Appendix A. Reference-runner tables</a></li><li><a href="#appendix-b-reproducibility">Appendix B. Reproducibility</a></li></ol></nav>
+<div class="kicker">Working paper &middot; AI in its Infancy, Paper 1 &middot; Prefix caching and layer skipping</div>
+<h1>When a Warm Cache Changes the Answer in Reduced-Depth Inference</h1>
+<p class="sub">A correctness note on prefix caching with document-only depth plans on a hybrid model</p>
+<div class="byline"><strong>Benny Goldstein</strong> and <strong>Eytan Yair Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, <time datetime="2026-11-21">November 21, 2026</time> · <a href="paper.pdf">PDF</a> · <a href="paper.md">Plain-text copy</a></div>
 <figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/ai-in-its-infancy.jpg" width="1280" height="720"><source src="/assets/videos/ai-in-its-infancy.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>When a Warm Cache Changes the Answer in about two minutes: watch it first, then read on.</figcaption></figure>
-  <h3 id="abstract">Abstract</h3>
+<!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">KV cache and prefix caching</a>, <a href="/guides/faster-llm-inference/">Faster LLM inference</a>, <a href="/guides/llm-long-memory/">Long-context AI and LLM long memory</a>.</p><!--/seo:lead--><section class="abstract" id="abstract">
+<h2>Abstract</h2>
 <p>Two ways of making long-document question answering cheaper are often wanted together. Depth reduction lets most document tokens run through fewer layers. Prefix caching stores the state of a document once and reuses it for every later question. We show that one way of combining them gives different outputs depending on whether the cache is warm, and we show two ways to remove the difference.</p>
 <p>The setting is a depth plan that applies to the document only, with the question at full depth, served by vLLM with its prefix cache on, on the hybrid model Qwen3.8-27B. The engine can resume this model only at multiples of 784 tokens, because its linear-attention layers keep a recurrent state that is checkpointed at that spacing. This value is documented and is printed by the engine at startup; it is not our finding. Its consequence for depth reduction is. On a follow-up question the engine recomputes up to 783 document tokens after the last checkpoint, and it recomputes them at full depth, while the first request ran them at reduced depth. Over 240 follow-up questions, none reproduced the output log-probabilities of a cold request exactly, and 21 produced different tokens. Ending the reduced-depth region on a multiple of 16 tokens, the engine's nominal block for standard models, did not help: 18 of 240 still produced different tokens, and only 16 matched a cold request exactly.</p>
 <p>Two fixes each gave exact agreement on all 240 follow-ups. The first ends the reduced-depth region on the engine's real reuse boundary. The second re-applies the document's plan on every request. The first needs no plan at follow-up time but gives up reduced-depth work on short documents. The second gives up no reduced-depth work but needs the plan to be stored with the cache entry and applied again.</p>
 <p>We did not measure a speed saving, and say so. This is a note about correctness. It gives a test that anyone combining the two methods can run on their own engine and model.</p>
-<h3 id="1-introduction">1. Introduction</h3>
+<p class="kw"><b>Keywords:</b> prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency</p>
+</section>
+
+<ul class="toc">
+<li><a href="#1-introduction">1. Introduction</a></li><li><a href="#2-setting">2. Setting</a></li><li><a href="#3-the-failure">3. The failure</a></li><li><a href="#4-two-fixes">4. Two fixes</a></li><li><a href="#5-experiment">5. Experiment</a></li><li><a href="#6-a-test-anyone-can-run">6. A test anyone can run</a></li><li><a href="#7-supporting-results-from-a-reference-runner">7. Supporting results from a reference runner</a></li><li><a href="#8-limitations">8. Limitations</a></li><li><a href="#9-related-work">9. Related work</a></li><li><a href="#10-conclusion">10. Conclusion</a></li><li><a href="#references">References</a></li><li><a href="#appendix-a-reference-runner-tables">Appendix A. Reference-runner tables</a></li><li><a href="#appendix-b-reproducibility">Appendix B. Reproducibility</a></li><li><a href="#project">About the AI in its Infancy project</a></li>
+</ul>
+
+<figure class="hero"><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (hero illustration) | Benny Labs" src="hero.jpg" width="1400" height="933" fetchpriority="high" alt="A robot reads a long scroll in a cold request while another takes a saved notebook from a drawer in a warm cache, and a crossed-out equals sign shows their two answer cards differ."><figcaption><b>Illustration.</b> The same question can get a different output depending on whether the cache is warm.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
+<h2 id="1-introduction">1. Introduction</h2>
 <p>A large language model spends the same number of layers on every token. For a long document followed by a short question, nearly all of that work goes into the document. Depth reduction attacks this by letting some tokens run fewer layers. In the variant studied here, a token that stops at layer k keeps its layer-k state, and later tokens and later layers read that state as if it were final. We call this the exit state.</p>
 <p>Prefix caching attacks the same cost from another side. The serving engine stores the state of a prompt prefix, and a later request that starts with the same prefix reuses it. For document question answering, the document is read once and reused for every follow-up.</p>
 <p>A deployment wants both, and a depth plan for cached documents should be made from the document alone, so that one stored state serves every question. The question then runs at full depth. This is the design we study. Its weak point is the stretch of document that the cache cannot serve. An engine resumes a prefix only at certain boundaries. Document tokens after the last boundary are recomputed with each new question. If the first request ran some of them at reduced depth and the follow-up recomputes them at full depth, the two requests are different computations, and the same question can get a different output depending on whether the cache was warm.</p>
 <p>What is and is not new here. That hybrid models can be resumed only at checkpoint boundaries is known: it is described by Liu et al. (Tail-Replay), the 784-token value for this model appears in public cache documentation, and vLLM prints it at startup. That layer skipping and prefix reuse must be kept consistent is also known: vSkipper (Da et al.) serves per-token layer skipping in SGLang with the prefix cache on, and keeps separate cache namespaces for dense and skipped execution. Our contribution is narrower. We measure the mismatch for a document-only depth plan with exit states on a hybrid model in a real engine, we show that aligning to the nominal block does not remove it, and we compare two fixes on the same requests.</p>
-<h3 id="2-setting">2. Setting</h3>
+<h2 id="2-setting">2. Setting</h2>
 <p><strong>Model.</strong> Qwen3.8-27B (revision 1d4bf0f2) has 64 layers. Three of every four (48) are linear-attention layers that carry a recurrent state; every fourth (16) is a full-attention layer with a key and value per token. Weights are 16-bit, about 54 GB.</p>
 <p><strong>Engine.</strong> vLLM 0.32.0, PyTorch 2.13, one NVIDIA H100 80 GB, prefix caching enabled, seed 0, at most 4 sequences, 8,192 batched tokens, context 33,920. The engine reported a unified block size of 784 tokens for this model, used both for hashing prefixes and for checkpointing recurrent state, with recurrent state saved only at multiples of that size. We call this spacing S. Cache hits in our runs came only in multiples of 784 tokens.</p>
 <p><strong>Depth plan.</strong> A planner assigns each document token a depth of 26, 38, 51 or 64 layers from a fixed table, and keeps numbers and negations at full depth. The planner is taken as given in this note. The planned documents ran at about 64% of the layer-steps of full depth. Reduced depth was applied inside the engine by a plug-in that runs the affected layers one at a time.</p>
 <p><strong>Controls.</strong> Each test carries three controls and is discarded if one fails. The plain model run twice must agree with itself. Our plug-in with an all-full-depth plan registered, which should leave the engine's own path untouched, must equal the plain model on every request. A planted fault must be caught by the same pass line. Pass lines were written before the runs and not changed. Where a result missed its line we say so.</p>
-<h3 id="3-the-failure">3. The failure</h3>
-<figure class="pfig"><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (reuse boundary illustration) | Benny Labs" src="reuse-boundary.jpg" width="1400" height="933" loading="lazy" alt="A paper path with three checkpoint flags and short stacks of slabs between them, while after the last flag a robot builds tall stacks."><figcaption>The engine resumes this model only every 784 tokens; the document tokens after the last checkpoint are recomputed at full depth, although the first request ran them at reduced depth.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
+<h2 id="3-the-failure">3. The failure</h2>
+<figure><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (reuse boundary illustration) | Benny Labs" src="reuse-boundary.jpg" width="1400" height="933" loading="lazy" alt="A paper path with three checkpoint flags and short stacks of slabs between them, while after the last flag a robot builds tall stacks."><figcaption><b>Illustration.</b> The engine resumes this model only every 784 tokens; the document tokens after the last checkpoint are recomputed at full depth, although the first request ran them at reduced depth.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
 <p>Let a document have n tokens. The engine can resume at S × floor(n / S). A cold request runs all n document tokens at their planned depths and stores the state. A follow-up reuses the stored state up to the last boundary and recomputes the remaining n mod S document tokens together with the new question. With a document-only plan, the follow-up has no plan for those tokens and runs them at full depth. Every later token then reads a slightly different state than it did on the cold request.</p>
 <p>On a standard transformer served with a 16-token block, the exposed stretch would be at most 15 tokens. On this model S is 784, the stretch is at most 783 tokens, and in our documents every follow-up was exposed.</p>
-<h3 id="4-two-fixes">4. Two fixes</h3>
-<figure class="pfig"><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (two fixes illustration) | Benny Labs" src="two-fixes.jpg" width="1400" height="933" loading="lazy" alt="On the left a robot plants a stop sign at a boundary flag; on the right a robot clips a plan sheet to a box of saved pages, with a green check mark between them."><figcaption>Ending reduced depth on the reuse boundary, or re-applying the plan on every request, each gave exact agreement on all 240 follow-ups.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
+<h2 id="4-two-fixes">4. Two fixes</h2>
+<figure><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (two fixes illustration) | Benny Labs" src="two-fixes.jpg" width="1400" height="933" loading="lazy" alt="On the left a robot plants a stop sign at a boundary flag; on the right a robot clips a plan sheet to a box of saved pages, with a green check mark between them."><figcaption><b>Illustration.</b> Ending reduced depth on the reuse boundary, or re-applying the plan on every request, each gave exact agreement on all 240 follow-ups.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
 <p><strong>A. End the reduced-depth region on a reuse boundary.</strong> Run tokens up to S × floor(n / S) at planned depth and every later token at full depth. Cold and warm requests then perform the same computation. On a cache hit, nothing has to be known at follow-up time; after a cache miss or an eviction the plan is needed again (Section 8). S must be the engine's real reuse spacing for the model at hand; Section 6 says how to find it. The cost is the reduced-depth work given up on at most S − 1 tokens per document.</p>
 <p><strong>B. Re-apply the plan on every request.</strong> Keep the document's plan with the cache entry and apply it again to whatever document tokens a follow-up recomputes. No reduced-depth work is given up. The engine must be able to find the plan from the cached prefix. This is the same principle as keying the cache by execution mode, as vSkipper does with a request's prefill mode.</p>
-<h3 id="5-experiment">5. Experiment</h3>
-<figure class="pfig"><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (the check illustration) | Benny Labs" src="the-check.jpg" width="1400" height="933" loading="lazy" alt="A robot with a magnifying glass compares two rows of coloured tiles, a cold request above and a follow-up below, and finds one tile that differs."><figcaption>Each follow-up is compared with a cold request for the same full prompt, by token ids and log-probabilities.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
+<h2 id="5-experiment">5. Experiment</h2>
+<figure><img title="When a Warm Cache Changes the Answer: prefix caching, layer skipping (the check illustration) | Benny Labs" src="the-check.jpg" width="1400" height="933" loading="lazy" alt="A robot with a magnifying glass compares two rows of coloured tiles, a cold request above and a follow-up below, and finds one tile that differs."><figcaption><b>Illustration.</b> Each follow-up is compared with a cold request for the same full prompt, by token ids and log-probabilities.</figcaption><p class="img-kw">Keywords: Benny Labs, prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency, watercolor illustration</p></figure>
 <p>Thirty documents, ten each at about 2,048, 8,192 and 32,768 tokens, carry planted facts in real web text. Each document is read cold with one question, and then asked eight follow-up questions, giving 240 follow-ups per arm and 4,950 requests in all. For each follow-up we compare the eight generated token ids and their log-probabilities with those of a cold request for the same full prompt. "Exact" below means all sixteen values are identical. We did not dump internal state tensors.</p>
 <div class="tbl" role="region" aria-label="Results table" tabindex="0"><pre>Arm                                      Same tokens     Exact
                                          as cold         (ids and log-probs)
@@ -198,14 +171,14 @@ Plain repeated                         0.96     0.94     1.06
 Reduced depth, ends on 16              0.94     0.94     1.00
 Reduced depth, fix A                   0.94     0.97     1.02</pre></div>
 <p>The reduced-depth arms are inside the variation of the plain model against itself. The card ran at 86 to 88 °C and was throttled for nearly the whole run, so these timings are weak evidence in either direction. Follow-ups took 0.97 to 1.02 of the plain warm time under either fix. Separately from the controls, we forced full depth through the plug-in's layer-by-layer path. Against the engine's compiled path this changed the cold output on 8 of 240 requests, and it cost time. This is the numerical floor of the plug-in path, reported for completeness. It is not one of the controls and does not enter the cold and warm comparisons, which are made within one arm. A uniform depth for all document tokens at the same planned work as fix A scored 197 of 240, against 235 for the plan.</p>
-<h3 id="6-a-test-anyone-can-run">6. A test anyone can run</h3>
+<h2 id="6-a-test-anyone-can-run">6. A test anyone can run</h2>
 <ol><li><strong>Find S.</strong> Read the engine's startup log for the block size it sets for the model. Confirm it: send a long prompt, then a second prompt sharing its first m tokens, and read the number of cached tokens the engine reports. Vary m one token at a time around a suspected boundary; the cached count steps up only at multiples of S. Do not assume the configured block size. For the model here the configured default for standard models is 16 and the real spacing is 784.</li><li><strong>Run the pair.</strong> For a set of documents, issue each full prompt once on an empty cache. Then empty the cache, ask a different question on the same document, and issue the full prompt again as a follow-up. Compare the generated token ids and log-probabilities exactly.</li><li><strong>Check the harness.</strong> The plain model must give exact agreement on every pair, and a reduced-depth cold request issued twice on an empty cache must agree with itself. If either fails, something is not deterministic in your configuration and the test cannot be read. We did not run the second check as a separate arm; in our runs it is implied by the exact agreement of all 240 pairs under each fix.</li><li><strong>Read the result.</strong> Any pair that differs under depth reduction is a cache-consistency fault. Either fix of Section 4 should bring the count to zero.</li></ol>
-<h3 id="7-supporting-results-from-a-reference-runner">7. Supporting results from a reference runner</h3>
+<h2 id="7-supporting-results-from-a-reference-runner">7. Supporting results from a reference runner</h2>
 <p>Before the engine test we studied the same design in a reference runner that compares hidden states byte for byte and models a prefix cache of a chosen block size. Scoring is by teacher forcing on planted-fact tasks. Tables are in Appendix A.</p>
 <ul><li><strong>Rounding at 16, 32 and 64 tokens.</strong> With a modelled cache of each size, rounding to that size gave identical cold and warm state on 270 of 270 prompts, where about half of exposed prompts differed without it. Rounding gave up 0.67%, 1.36% and 2.86% of the skipped layer-steps.</li><li><strong>A plan made without the question.</strong> Over 480 follow-up questions on 60 documents, a plan made from the document alone scored 99.4%, a plan rebuilt for each question 100.0%, and a uniform depth at equal work 84.8%.</li><li><strong>A plan that arrives late.</strong> Starting the first layers before the plan is ready, with delays up to 400 ms, left the stored state byte-identical on 96 of 96 prompts.</li><li><strong>How much can be skipped.</strong> With half of all tokens stopped early, a two-hop lookup at 32,768 tokens scored 98.0% against 100.0% for full depth on 200 prompts (4 lost, none gained), and a uniform depth at equal work scored 80.5%.</li></ul>
 <p>Three results were weaker, and we report them.</p>
 <ul><li><strong>A second model family.</strong> On Mistral-Nemo-Base-2407, a standard transformer, rounding gave identical state on 269 of 270 prompts. The pass line was all of them. We have not found the cause of the one row. The document-only plan was no worse there than a per-question plan, but the plan itself cost about 11 points against the plain model, so our planner did not transfer well.</li><li><strong>A public question set.</strong> On 300 QuALITY questions with generated answers (documents of 4,100 to 8,700 tokens) the plan scored 86.7%, the plain model 87.7%, and a uniform depth at equal work 87.7%. The plan was safe but no better than a uniform cut.</li><li><strong>The longest prompts.</strong> At 131,072 tokens the half-stopped arm ran out of memory on 9 of 60 prompts, so that length has no verdict. On the 51 that ran it lost no answer.</li></ul>
-<h3 id="8-limitations">8. Limitations</h3>
+<h2 id="8-limitations">8. Limitations</h2>
 <p><strong>No speed or cost saving is shown.</strong> Reduced depth was not faster than full depth in the engine, on a throttled card and through a plug-in outside the compiled path. vSkipper reports latency gains for per-token skipping inside SGLang; we have not reproduced that for exit states.</p>
 <p><strong>One engine, one model, one spacing.</strong> The engine result is for vLLM 0.32.0 and Qwen3.8-27B at S = 784. We did not run a standard transformer in the engine, where S should be the configured block, nor a second engine.</p>
 <p><strong>Outputs were compared, not state tensors.</strong> Exact agreement of eight tokens and their log-probabilities is strong evidence that the states agree, but it is not a comparison of the cached state itself.</p>
@@ -213,16 +186,16 @@ Reduced depth, fix A                   0.94     0.97     1.02</pre></div>
 <p><strong>The accuracy advantage over a uniform cut is shown on planted-fact tasks only.</strong> On the public set there was none.</p>
 <p><strong>The planner is taken as given.</strong> A different planner would change the accuracy numbers, though not the consistency argument.</p>
 <p><strong>Checkpoint-free caches are untested.</strong> Tail-Replay removes the fixed boundaries by rebuilding recurrent state from a short suffix. Under such a cache fix A has no boundary to align to, and fix B would be the one to try.</p>
-<h3 id="9-related-work">9. Related work</h3>
+<h2 id="9-related-work">9. Related work</h2>
 <p>Early exit and layer skipping for language models include EE-LLM [1], LayerSkip [2], Mixture-of-Depths [3] and FlexiDepth [4]. SwiftKV [5] lets later layers reuse an earlier layer's state for prompt tokens, uniformly for all tokens; our uniform-depth control is closest to it.</p>
 <p>vSkipper (Da, Ferhatosmanoglu and Kalyvianaki, <a href="https://arxiv.org/abs/2609.37062" rel="noopener">arXiv 2609.37062</a>) makes per-token layer skippers run inside SGLang with continuous batching, paged caches and the radix prefix cache, and reports latency and throughput gains. It keeps prefix reuse consistent by having every layer write its own keys and values for skipped tokens and by keeping separate cache namespaces for dense and skipped prefill. Our fix B applies the same principle to a per-document plan, and our setting differs in using exit states, a plan that covers only part of a request, and a hybrid model with coarse reuse boundaries.</p>
 <p>Tail-Replay (Liu, Qi, Wu, Liu and Chen, <a href="https://arxiv.org/abs/2608.30310" rel="noopener">arXiv 2608.30310</a>) describes why hybrid models can be resumed only at recurrent-state checkpoints and proposes rebuilding an approximation of that state by replaying a short suffix instead. The block size of 784 tokens for Qwen3.8-27B is listed in the LMCache documentation (the recipe for the Qwen3.5, Qwen3.6 and Qwen3.8 series, github.com/LMCache/LMCache, docs/source/recipes/qwen3_5.rst) and is logged by vLLM at startup. Prefix caching in vLLM builds on PagedAttention (Kwon et al. [8]).</p>
 <p>Run-to-run differences in model output under 16-bit arithmetic were measured by Yuan et al. (NeurIPS 2025) [9]; we use deterministic settings and a plain-against-plain control for that reason.</p>
 <p>We are not aware of a published measurement of the cold and warm mismatch for document-only depth plans on a hybrid model, or of the observation that aligning to the nominal block does not remove it. We may have missed one.</p>
-<h3 id="10-conclusion">10. Conclusion</h3>
+<h2 id="10-conclusion">10. Conclusion</h2>
 <p>A depth plan that covers only the document, served through a prefix cache on a hybrid model, gave outputs that depended on whether the cache was warm: none of 240 follow-ups matched a cold request exactly. Aligning the reduced-depth region to 16 tokens did not fix it, because the engine resumes this model only every 784 tokens. Aligning to 784, or re-applying the plan on every request, fixed it on all 240. In our sample no correct answer became wrong, but outputs depended on cache state, which callers generally do not expect.</p>
 <p>The practical advice is short. Read the engine's real reuse spacing for your model, run the cold and warm pair test of Section 6, and choose one of the two fixes. Showing that reduced depth also saves time in this setting remains open.</p>
-<h3 id="references">References</h3>
+<h2 id="references">References</h2>
 <ol class="refs">
 <li>Y. Chen et al., "EE-LLM: Large-Scale Training and Inference of Early-Exit Large Language Models with 3D Parallelism," arXiv:2312.04916, 2023. <a href="https://arxiv.org/abs/2312.04916">arxiv.org/abs/2312.04916</a></li>
 <li>M. Elhoushi et al., "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding," arXiv:2404.16710, 2024. <a href="https://arxiv.org/abs/2404.16710">arxiv.org/abs/2404.16710</a></li>
@@ -234,7 +207,7 @@ Reduced depth, fix A                   0.94     0.97     1.02</pre></div>
 <li>W. Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention," arXiv:2309.06180, 2023. <a href="https://arxiv.org/abs/2309.06180">arxiv.org/abs/2309.06180</a></li>
 <li>J. Yuan et al., "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference," arXiv:2506.09501, 2025. <a href="https://arxiv.org/abs/2506.09501">arxiv.org/abs/2506.09501</a></li>
 </ol>
-<h3 id="appendix-a-reference-runner-tables">Appendix A. Reference-runner tables</h3>
+<h2 id="appendix-a-reference-runner-tables">Appendix A. Reference-runner tables</h2>
 <p>All on Qwen3.8-27B, one H100, teacher forcing, modelled prefix cache.</p>
 <div class="tbl" role="region" aria-label="Results table" tabindex="0"><pre>A.1 Rounding, modelled cache of block size b
 b      Identical after rounding    Unrounded, exposed rows identical    Skipped layer-steps given up
@@ -264,21 +237,31 @@ The 131,072 column is incomplete (9 prompts ran out of memory) and carries no ve
 <div class="tbl" role="region" aria-label="Results table" tabindex="0"><pre>A.5 Retrieval by position, one needle at ten positions, 200 prompts
 Lengths 16,384 / 32,768 / 65,536. Plain 100.0%, 98.8%, 100.0%.
 The planned run lost no length-by-position cell against plain or against a uniform cut at equal work.</pre></div>
-<h3 id="appendix-b-reproducibility">Appendix B. Reproducibility</h3>
+<h2 id="appendix-b-reproducibility">Appendix B. Reproducibility</h2>
 <ul><li>Engine: vLLM 0.32.0, PyTorch 2.13.0 (CUDA 13.0), 16-bit weights, prefix caching on, seed 0, max sequences 4, max batched tokens 8,192, max model length 33,920, GPU memory fraction 0.9.</li><li>Model: Qwen/Qwen3.8-27B at revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0.</li><li>Reported cache configuration: block size 784, hash block size 784, recurrent-state block size 784, recurrent-state cache mode "align".</li><li>Card: NVIDIA H100 PCIe, 80 GB. Temperature 86 to 88 °C during the engine run.</li><li>We will release the frozen prompts, the scoring scripts with their pass lines as written before the runs, and the per-request rows, including the runs that missed their pass line.</li></ul>
-  <p class="kw"><b>Keywords:</b> prefix caching, KV cache, layer skipping, early exit, LLM inference, LLM serving, vLLM, inference correctness, hybrid language models, faster LLM inference, long-context AI, AI efficiency</p>
+  
   <p class="kw">Keywords: #PrefixCaching #KVCache #LayerSkipping #EarlyExit #LLMInference #LLMServing #vLLM #InferenceCorrectness #HybridLanguageModels #FasterLLMInference #LongContextAI #AIEfficiency</p>
   <p class="pnote">Comments and corrections are welcome at <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p>
-</article>
-<div class="cite"><strong>How to cite</strong>
-<pre>Goldstein, B., and Goldstein, E. Y. (2026). When a Warm Cache Changes the Answer in Reduced-Depth Inference. Benny Labs Foundation. https://bennylabs.org/ai-in-its-infancy/</pre></div>
-</div></section>
+
+<h2 id="project">About the AI in its Infancy project</h2>
+<p>Today's AI is brilliant and wasteful at the same time. It reads every word with the same full effort, whether the word is "the" or the one number that decides the answer. We think AI is still a child learning to walk, and this project is our work on helping it grow up: getting the same answer with less work, and proving it honestly.</p>
+<p>Benny Labs Foundation is a nonprofit for research, invention and education. In AI, our goal is simple to say and hard to do: make AI models better at what they already do, and cheaper to run, so that more people can use them.</p>
+    <p>Most of the cost of an AI answer is arithmetic that changes nothing. A model with dozens of layers spends all of them on every word. Much of our work asks one question from many directions: <strong>which of those steps are really needed?</strong></p>
+    <p>We are a small lab. We cannot train giant models. What we can do is think carefully, test carefully, and publish what we find, including what did not work.</p>
+<ul>
+<li><b>Fewer steps.</b> Let ordinary words finish early and save the deep work for the words that carry the meaning: numbers, names, negations.</li><li><b>Read once, reuse.</b> When many questions are asked about one document, the document should be read one time. Shortcuts must never change the answer.</li><li><b>Protect what matters.</b> A short list of words that must never be skimmed can matter more than any clever rule for the rest.</li>
+</ul>
+<h3>How we work: ideas are cheap, tests are not</h3>
+<p>We have logged more than 500 ideas so far. Most will turn out to be wrong, small, or already known. So every idea goes through the same steps before we believe it.</p>
+<ol>
+    <li><strong>The pass line is written first.</strong> Before a test runs, we write down what result would count as a pass and what would count as a fail. We do not move the line afterwards.</li>
+    <li><strong>Every test can fail.</strong> Each one includes a planted fault that the test must catch. If it does not catch it, we throw the test away.</li>
+    <li><strong>The plain model is the judge.</strong> Each result is compared with the unchanged model, and the unchanged model is compared with itself, so we know how much is only noise.</li>
+    <li><strong>Misses are published.</strong> When a result fails its line, we say so in the paper. Paper 1 reports three of its own.</li>
+    <li><strong>We check who got there first.</strong> When others have already found something, we credit them and say what, if anything, we add.</li>
+  </ol>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: KV cache and prefix caching, Faster LLM inference, Long-context AI and LLM long memory</h2><ul><li><a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a>. Output tokens fell from 17,235 to 2,002 with no answer lost on 82 prompts.</li><li><a href="/energy-not-tokens/paper/">Token savings vs energy savings in LLM serving</a>. Refilling the batch turned an 11.9% token cut into 19.4% less energy per correct answer.</li><li><a href="/dynamic-beads/paper/">Dynamic Beads: faster LLM prompt reading with one tag per token</a>. Prompt reading 1.41 to 1.47 times as fast on Qwen3.8-27B.</li><li><a href="/guides/faster-llm-inference/">Faster LLM inference</a>: What makes answers come back sooner, with measured results.</li><li><a href="/guides/llm-long-memory/">LLM long memory</a>: How to give an AI long-term memory, and how to test it.</li><li><a href="/long-memory/paper/">Long Memory</a> (LLM long memory): record 78.4, previous record 71.9.</li><li><a href="/fastest-brain/paper/#record-history">Fastest Brain (Grade School)</a> (faster LLM inference): record 110 s, previous record 131 s.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/#papers">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="/">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/never-forget/paper/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/#papers">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
 <!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@BennyLabs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section><!--/find-us-->
 </main>
-
-<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: KV cache and prefix caching, Faster LLM inference, Long-context AI and LLM long memory</h2><ul><li><a href="/audited-stopping/paper/">Early stopping for LLMs that audits itself</a>. Output tokens fell from 17,235 to 2,002 with no answer lost on 82 prompts.</li><li><a href="/energy-not-tokens/paper/">Token savings vs energy savings in LLM serving</a>. Refilling the batch turned an 11.9% token cut into 19.4% less energy per correct answer.</li><li><a href="/dynamic-beads/paper/">Dynamic Beads: faster LLM prompt reading with one tag per token</a>. Prompt reading 1.41 to 1.47 times as fast on Qwen3.8-27B.</li><li><a href="/guides/faster-llm-inference/">Faster LLM inference</a>: What makes answers come back sooner, with measured results.</li><li><a href="/guides/llm-long-memory/">LLM long memory</a>: How to give an AI long-term memory, and how to test it.</li><li><a href="/long-memory/paper/">Long Memory</a> (LLM long memory): record 78.4, previous record 71.9.</li><li><a href="/fastest-brain/paper/#record-history">Fastest Brain (Grade School)</a> (faster LLM inference): record 110 s, previous record 131 s.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer><div class="wrap foot">
-  <span>© 2026 Benny Labs Foundation Inc. A 501(c)(3) nonprofit public charity.</span>
-  <span><a href="/">Home</a> · <a href="/#projects">Projects</a> · <a href="/contact/">Contact</a></span>
-</div><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="/never-forget/paper/">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
 </body>
 </html>
