@@ -74,6 +74,7 @@
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
 figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
   .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -101,12 +102,11 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; Source weighing and small language models</div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/repeated-claims.jpg" width="1280" height="720"><source src="/assets/videos/repeated-claims.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Repeated Claims in about two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img title="Repeated Claims: repeated claims, illusory truth effect (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot sits at a desk between a tall stack of identical blank sheets, all from one old typewriter, and a single brass scale holding a stone. The robot looks at the scale. Labels read: Many copies, One source, One measurement." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, repeated claims, copies are not evidence, illusory truth effect, LLM repetition bias, conflicting sources, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
 <div class="kicker">Working paper &middot; Source weighing and small language models</div>
 <h1>Repeated Claims: 100 Copies Are Still One Source, and a Small Language Model Can Be Trained to Act on It</h1>
 <p class="sub">How repeating one wrong claim changed the answers of two small models, why telling them about it did not help, and what changed after fine-tuning</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 17, 2026 · The results are shown here; the full method is open for licensing</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/repeated-claims.jpg" width="1280" height="720"><source src="/assets/videos/repeated-claims.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Repeated Claims in about two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/one-witness/paper/">One Witness: copied sensor readings</a>, <a href="/ai-rumors/paper/">rumors among AI models</a>, <a href="/poisoned-notes/paper/">Poisoned Notes</a>.</p><!--/seo:lead--><section class="abstract">
@@ -130,6 +130,8 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><a href="#s9">9. About Benny Labs</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img title="Repeated Claims: repeated claims, illusory truth effect (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot sits at a desk between a tall stack of identical blank sheets, all from one old typewriter, and a single brass scale holding a stone. The robot looks at the scale. Labels read: Many copies, One source, One measurement." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, repeated claims, copies are not evidence, illusory truth effect, LLM repetition bias, conflicting sources, retrieval augmented generation, RAG misinformation, independent sources, fine-tuning small language models, AI reliability, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>A town website prints the wrong length for a bridge. A hundred other pages copy it. One engineer goes out with a tape and writes down a different number. If you count pages, the website wins by a hundred to one. If you count how many times somebody looked, it is one against one, and only one of them measured.</p>

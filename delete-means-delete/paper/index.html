@@ -70,6 +70,7 @@
   @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table{break-inside:avoid}h2,h3{break-after:avoid}}
   main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
 figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -97,12 +98,11 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; Machine unlearning and data deletion &middot; DOI <a href="https://doi.org/10.5281/zenodo.25581869">10.5281/zenodo.25581869</a> &middot; <a href="paper.pdf">Download PDF</a></div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/delete-means-delete.jpg" width="1280" height="720"><source src="/assets/videos/delete-means-delete.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Delete Means Delete in about two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img title="Delete Means Delete: machine unlearning, right to be forgotten (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot holds a big pink eraser over an open logbook, between a glass jar with a glowing brain inside and a small night-time school desk under a crescent moon. The labels read the weights, the log and nightly relearning." width="1527" height="1024"></figure>
 <div class="kicker">Working paper &middot; Machine unlearning and data deletion</div>
 <h1>Delete Means Delete: Proving a Language Model Has Really Forgotten a Fact</h1>
 <p class="sub">A fact deleted from one place comes back from another. Delete it from the weights, the log and the nightly relearning together, then prove it on the final file</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/delete-means-delete.jpg" width="1280" height="720"><source src="/assets/videos/delete-means-delete.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Delete Means Delete in about two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: machine unlearning, data deletion and privacy, <a href="/guides/ai-that-doesnt-forget/">continual learning</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>.</p><!--/seo:lead--><section class="abstract">
@@ -127,6 +127,8 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><a href="#s10">10. About Benny Labs</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img title="Delete Means Delete: machine unlearning, right to be forgotten (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot holds a big pink eraser over an open logbook, between a glass jar with a glowing brain inside and a small night-time school desk under a crescent moon. The labels read the weights, the log and nightly relearning." width="1527" height="1024"></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>In Europe, the GDPR gives every person a right to erasure [1]. Similar rules exist in many places. A customer asks a firm to forget their address or their account number, and the firm must do it. With an ordinary database this is one line of code. With a language model that learns from its own work, it is not.</p>

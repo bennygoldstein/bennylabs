@@ -75,6 +75,7 @@
   pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
   main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -100,12 +101,11 @@
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; DOI <a href="https://doi.org/10.5281/zenodo.25401761">10.5281/zenodo.25401761</a> &middot; Model compression and small language models &middot; <a href="paper.pdf">Download PDF</a></div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/grow-shrink-check.jpg" width="1280" height="720"><source src="/assets/videos/grow-shrink-check.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Grow, Shrink, Check in under two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img src="hero.jpg" alt="A small friendly robot sits at a wooden school desk and holds a tiny glowing brain in its open hand. A stack of books lies beside it and large machines fade into the background." width="1536" height="864"></figure>
 <div class="kicker">Working paper &middot; Model compression and small language models</div>
 <h1>Grow, Shrink, Check: Model Compression to 33 KB for a Small Language Model That Passes Hidden Exams</h1>
 <p class="sub">A small language model that starts from random numbers, learns four school subjects and passes hidden exams, in a file smaller than a single phone photo</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 9 to 16, 2026 · The main ideas are given in brief; the full recipe is available for license</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/grow-shrink-check.jpg" width="1280" height="720"><source src="/assets/videos/grow-shrink-check.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Grow, Shrink, Check in under two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/small-efficient-ai-models/">small, efficient AI models</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>.</p><!--/seo:lead--><section class="abstract">
@@ -131,6 +131,8 @@
 <li><a href="#record-history">Record history</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img src="hero.jpg" alt="A small friendly robot sits at a wooden school desk and holds a tiny glowing brain in its open hand. A stack of books lies beside it and large machines fade into the background." width="1536" height="864"></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>Most work on artificial intelligence makes models larger. This paper goes the other way. We fix what a brain must know, then ask how few bytes it needs to know it.</p>

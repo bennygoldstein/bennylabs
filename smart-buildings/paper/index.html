@@ -76,6 +76,7 @@
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
 figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
   .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -103,12 +104,11 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; Smart buildings and HVAC control &middot; <a href="paper.pdf">Download PDF</a></div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/smart-buildings.jpg" width="1280" height="720"><source src="/assets/videos/smart-buildings.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Smart Buildings in under two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img title="Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (hero illustration) | Benny Labs" src="hero.jpg" alt="A cut-away office building with six rooms on one shared air duct, where small robots work comfortably in five rooms. In the sixth room the wall thermometer is cracked and the robot shivers under a blanket by a frosted window. Labels read: shared air unit, stuck sensor, cold room." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, smart building, HVAC control, stuck sensor, sensor fault, shared air unit, cold room, building comfort, fault tolerant control, heating and cooling, building simulation, watercolor illustration</p></figure>
 <div class="kicker">Working paper &middot; Smart buildings and HVAC control</div>
 <h1>Who Pays for a Bad Sensor: Smart Building Controllers That Win on Clean Data Can Break First</h1>
 <p class="sub">Five heating and cooling controllers, ten buildings, broken sensors in one room in ten, and 32 hold-out buildings never used for tuning</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 13 to 19, 2026 · The results are shown here; the full method is open for licensing</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/smart-buildings.jpg" width="1280" height="720"><source src="/assets/videos/smart-buildings.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Smart Buildings in under two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/research/">AI research papers</a>, <a href="/records/">measured efficiency records</a>, <a href="/thermalcore/paper/">computing heat for buildings</a>.</p><!--/seo:lead--><section class="abstract">
@@ -131,6 +131,8 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><a href="#s8">8. About Benny Labs</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img title="Who Pays for a Bad Sensor: smart building HVAC control, HVAC sensor fault (hero illustration) | Benny Labs" src="hero.jpg" alt="A cut-away office building with six rooms on one shared air duct, where small robots work comfortably in five rooms. In the sixth room the wall thermometer is cracked and the robot shivers under a blanket by a frosted window. Labels read: shared air unit, stuck sensor, cold room." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, smart building, HVAC control, stuck sensor, sensor fault, shared air unit, cold room, building comfort, fault tolerant control, heating and cooling, building simulation, watercolor illustration</p></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>An office building has a thermometer in every room. A controller reads them every few minutes and decides how much warm or cool air each room gets, how hot the heating water should be, and when to start warming up before people arrive.</p>

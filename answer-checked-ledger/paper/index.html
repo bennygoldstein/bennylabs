@@ -80,6 +80,7 @@
   blockquote.rule{margin:1rem 0;padding:.6rem 1.1rem;border-left:3px solid var(--accent);background:var(--wash);font-style:italic}
   .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4}
 figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -107,12 +108,11 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; AI evaluation and forecasting &middot; DOI <a href="https://doi.org/10.5281/zenodo.25633501">10.5281/zenodo.25633501</a> &middot; <a href="paper.pdf">Download PDF</a></div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/answer-checked-ledger.jpg" width="1280" height="720"><source src="/assets/videos/answer-checked-ledger.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Can AIs Predict Which Ideas Will Work? in about two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img title="Which AI Should You Ask? | Benny Labs" width="1536" height="1024" src="hero-cover.jpg" alt="Watercolor on grid paper: nine small robots stand in a row under the hand-lettered title Which AI Should You Ask?, each holding a tool that shows its character: a magnifying glass, a spirit level, a toolbox, a megaphone, a compass, an umbrella, a sketchbook, a clipboard and a lantern."><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI personalities, which AI should you ask, which AI to use, AI Roundtable, LLM as a judge, AI strengths, model comparison, multi-agent AI, robots in a row, watercolor illustration</p></figure>
 <div class="kicker">Working paper &middot; AI evaluation and forecasting</div>
 <h1>Can AIs Predict Which Ideas Will Work? An Answer-Checked Ledger for AI Roundtables</h1>
 <p class="sub">Several AIs guess, before any test, whether an idea will pass a hidden, automatically checked exam. We lock the guesses, run the exam and keep score.</p>
 <div class="byline"><strong>Benny Goldstein</strong> &middot; Benny Labs Foundation, New York &middot; <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 &middot; Results measured December 20 to 21, 2026 &middot; Companion to <a href="/the-brains/paper/">The Brains: How Fifteen AIs Work One Question Through Six Stages and a Shared Ledger</a></div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/answer-checked-ledger.jpg" width="1280" height="720"><source src="/assets/videos/answer-checked-ledger.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Can AIs Predict Which Ideas Will Work? in about two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <section class="abstract">
@@ -165,6 +165,8 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><b>AI personalities from about 7.8 million words.</b> Across 98 Roundtables, word counts show steady habits: Gemini is the data-dense analyst (137 numbers per 1,000 words, the most by far), ChatGPT/Codex the careful checker (most checking words, fewest sure words), and Qwen proposes the most ideas per question (see <a href="#s6">Section 6</a>).</li>
 </ol>
 </section>
+<figure class="hero"><img title="Which AI Should You Ask? | Benny Labs" width="1536" height="1024" src="hero-cover.jpg" alt="Watercolor on grid paper: nine small robots stand in a row under the hand-lettered title Which AI Should You Ask?, each holding a tool that shows its character: a magnifying glass, a spirit level, a toolbox, a megaphone, a compass, an umbrella, a sketchbook, a clipboard and a lantern."><p class="img-kw">Keywords: Benny Labs, answer-checked ledger, AI personalities, which AI should you ask, which AI to use, AI Roundtable, LLM as a judge, AI strengths, model comparison, multi-agent AI, robots in a row, watercolor illustration</p></figure>
+
 <h2 id="s1">1. The problem</h2>
 <p>A common way to use AI today is to put a question to several models and read what they say. At Benny Labs we do this ourselves in what we call a Roundtable: several AIs discuss an idea, suggest changes and give their views on whether it will work. How a Roundtable runs is described in the companion paper, <a href="/the-brains/paper/">The Brains</a> [11]. It is fast and cheap, and it often produces good ideas.</p>
 <p>But a Roundtable has a blind spot. If an AI says an idea has an 80% chance of working, we rarely go back and check. Without checking, we cannot tell a careful judge from a confident one, and we cannot tell whether our way of asking helps or hurts.</p>

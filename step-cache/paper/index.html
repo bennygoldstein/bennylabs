@@ -79,6 +79,7 @@
   pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
   main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -104,12 +105,11 @@
 <div class="blbar-sub">Working Paper · <a href="step_cache.py">Code</a> · <a href="paper.pdf">Original PDF</a> · <a href="h3-update/paper.pdf">Revised PDF</a> · <a href="#h3">H3 films</a></div>
 <main>
 <div class="note" style="margin-bottom:1.3rem"><b>22 December 2026 update.</b> <a href="#h3">Compare full and cached H3 films</a> or <a href="h3-update/index.html">explore the interactive edition</a>.</div>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/step-cache.jpg?v=2" width="1280" height="720"><source src="/assets/videos/step-cache.mp4?v=2" type="video/mp4">Your browser cannot play this video.</video><figcaption>Skip a step, keep the clip, in a minute and a half: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img src="../../assets/stepcache-paper/sc-hero.jpg" alt="Illustration of a strip of film clearing from grainy static into a sailboat at dawn, with soft amber arcs leaping from frame to frame past a tall stack of glass plates." width="1400" height="933"></figure>
 <div class="kicker">Working paper · Generative video and efficient inference</div>
 <h1>Skip a Step, Keep the Clip</h1>
 <p class="sub">One saved update per pass, tested on Wan 2.1 and a MiniMax H3 bridge rescue</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, November 26, 2026 · Open method and open code. Free for anyone to test, use and build on.<br>DOI: <a href="https://doi.org/10.5281/zenodo.24550880">10.5281/zenodo.24550880</a><br>MiniMax H3 case study (<a href="#h3">Section 8A</a>), 22 December 2026: experiment run by <strong>Eytan Goldstein</strong>. Revised version DOI: <a href="https://doi.org/10.5281/zenodo.25532892">10.5281/zenodo.25532892</a>.</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/step-cache.jpg?v=2" width="1280" height="720"><source src="/assets/videos/step-cache.mp4?v=2" type="video/mp4">Your browser cannot play this video.</video><figcaption>Skip a step, keep the clip, in a minute and a half: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">Faster LLM inference</a>, <a href="/guides/faster-llm-inference/">KV cache and prefix caching</a>, <a href="/guides/llm-quantization/">LLM quantization (4-bit and 8-bit)</a>.</p><!--/seo:lead--><section class="abstract">
@@ -135,6 +135,8 @@
 <li><a href="#s11">11. Conclusion</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img src="../../assets/stepcache-paper/sc-hero.jpg" alt="Illustration of a strip of film clearing from grainy static into a sailboat at dawn, with soft amber arcs leaping from frame to frame past a tall stack of glass plates." width="1400" height="933"></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>Open-source video models have become very good and very slow. Wan 2.1 T2V-14B, the model used in this paper, needs about four and a half minutes on an 80 GB data-centre card to make one three-second clip at 480p [1]. Almost all of that time is spent in one place: a stack of 40 transformer layers that is run twice at each of 30 denoising steps, 60 passes in total.</p>

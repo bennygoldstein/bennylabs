@@ -74,6 +74,7 @@
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
 figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
   .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -101,12 +102,11 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; Analog computing and exact language models</div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/exact-from-analog.jpg" width="1280" height="720"><source src="/assets/videos/exact-from-analog.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Exact from Analog in about two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img title="Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (hero illustration) | Benny Labs" src="hero.jpg" alt="A paint-splashed robot quickly pours coloured water into jars while a tidy robot with glasses examines one jar through a magnifying glass. A neat closed book lies at the end of the bench. Labels read: Fast and noisy, Careful check, Same words out." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, noisy analog arithmetic, exact digital check, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
 <div class="kicker">Working paper &middot; Analog computing and exact language models</div>
 <h1>Exact Answers from a Noisy Analog Chip: Pairing Analog Arithmetic with an Exact Digital Check, in Simulation</h1>
 <p class="sub">Four simulations of a fast, noisy worker and a careful checker, including two missed targets</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Simulation results measured December 20, 2026 · The results are shown here; the full method is open for licensing</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/exact-from-analog.jpg" width="1280" height="720"><source src="/assets/videos/exact-from-analog.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Exact from Analog in about two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">Faster LLM inference guide</a>, <a href="/same-answers-faster/paper/">Same Answers, Faster</a>, <a href="/draft-rollback/paper/">Exact Rollback for Speculative Decoding</a>.</p><!--/seo:lead--><section class="abstract">
@@ -130,6 +130,8 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><a href="#s9">9. About Benny Labs</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img title="Exact Answers from a Noisy Analog Chip: analog AI chip, analog in-memory computing (hero illustration) | Benny Labs" src="hero.jpg" alt="A paint-splashed robot quickly pours coloured water into jars while a tidy robot with glasses examines one jar through a magnifying glass. A neat closed book lies at the end of the bench. Labels read: Fast and noisy, Careful check, Same words out." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, noisy analog arithmetic, exact digital check, analog AI chip, analog in-memory computing, in-memory computing LLM, phase-change memory drift, analog-to-digital converter energy, analog AI accelerator, speculative decoding, exact LLM inference, AI chip error detection, low-energy AI inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>Most of the work in a language model is multiplication by very large tables of weights. In an ordinary chip the weights sit in one place and the arithmetic happens in another, and moving them back and forth costs much of the energy.</p>

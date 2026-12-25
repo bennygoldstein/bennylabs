@@ -76,6 +76,7 @@
   pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
   main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -101,12 +102,11 @@
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; DOI <a href="https://doi.org/10.5281/zenodo.25072078">10.5281/zenodo.25072078</a> &middot; <a href="https://zenodo.org/records/25072078/files/draft-rollback.pdf?download=1">Download PDF</a></div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/draft-rollback.jpg?v=2" width="1280" height="720"><source src="/assets/videos/draft-rollback.mp4?v=2" type="video/mp4">Your browser cannot play this video.</video><figcaption>Guess ahead, undo perfectly, in a minute and a half: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img src="hero.jpg" alt="Illustration of a friendly robot sliding a bookmark back along a long row of pages, while beside it another robot photographs a chalkboard before wiping it." width="1536" height="1024"></figure>
 <div class="kicker">Working paper &middot; Language models and efficient inference</div>
 <h1>Exact Rollback for Speculative Decoding on Hybrid Models</h1>
 <p class="sub">Attention caches undo a rejected draft by moving a cursor. Running-memory layers overwrite themselves, so they need a saved copy. A design for doing this exactly and cheaply</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Design paper: no speed measurements are reported</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/draft-rollback.jpg?v=2" width="1280" height="720"><source src="/assets/videos/draft-rollback.mp4?v=2" type="video/mp4">Your browser cannot play this video.</video><figcaption>Guess ahead, undo perfectly, in a minute and a half: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/guides/faster-llm-inference/">Faster LLM inference</a>, <a href="/guides/faster-llm-inference/">KV cache and prefix caching</a>.</p><!--/seo:lead--><section class="abstract">
@@ -128,6 +128,8 @@
 </ul>
 
 <div class="more-box" style="background:#fff8ea;border:1px solid #f0d9a8;border-radius:10px;padding:16px 22px;margin:0 0 30px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:.95rem;line-height:1.55"><b>There's more to this work.</b> This paper covers the core idea. The full work goes much deeper, with more versions, design details and results, and Benny Goldstein is glad to share it with anyone interested in a licensing agreement. You are welcome to try these ideas for personal, non-commercial use; commercial use needs a license. Contact <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+<figure class="hero"><img src="hero.jpg" alt="Illustration of a friendly robot sliding a bookmark back along a long row of pages, while beside it another robot photographs a chalkboard before wiping it." width="1536" height="1024"></figure>
+
 <h2 id="s1">1. Introduction</h2>
 <p>Generating text one token at a time leaves most of a modern accelerator idle, because each step reads all the model's weights to produce one token. Speculative decoding [1, 2] uses that spare capacity. A small, fast source of guesses proposes several next tokens. The full model then reads the guesses in a single pass, which costs little more than one ordinary step, and keeps the longest run of guesses it agrees with. If the guesses are good, several tokens are won for the price of one pass.</p>
 <p>The trick has a catch that is easy to forget in a pure attention model and hard to forget in a hybrid one. The pass that checks the guesses has already written them into the model's state. If the third guess is wrong, guesses three to five must be taken back out, and the state must be left exactly as if they had never been written. "Nearly" is not good enough: a state that differs in the last decimal place will give a slightly different next token sooner or later, and a server that cannot promise the same text with and without drafting cannot be trusted to use it.</p>

@@ -74,6 +74,7 @@
   figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
 figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
   .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
 </style>
 <style id="blbar-css">
 .blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -101,12 +102,11 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
 <div class="blbar-sub">Working Paper &middot; December 2026 &middot; LLM serving and repeatable answers</div>
 <main>
-<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/busy-server-answers.jpg" width="1280" height="720"><source src="/assets/videos/busy-server-answers.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Busy Server in about two minutes: watch it first, then read on.</figcaption></figure>
-<figure class="hero"><img title="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot clerk hands a sealed envelope to one robot customer at a post office counter while a long line of other robots waits behind a rope. Labels read: One customer, Long line, Same envelope." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, busy post office, , batch dependence, repeatable answers, busy AI server, overload, LLM nondeterminism, batched inference, LLM serving, exact output, graceful degradation, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
 <div class="kicker">Working paper &middot; LLM serving and repeatable answers</div>
 <h1>Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving</h1>
 <p class="sub">How often other people&#x27;s traffic changed the words one user got, what a server did under overload, and the honest cost of preventing both</p>
 <div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 20, 2026 · The results are shown here; the full method is open for licensing</div>
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/busy-server-answers.jpg" width="1280" height="720"><source src="/assets/videos/busy-server-answers.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Busy Server in about two minutes: watch it first, then read on.</figcaption></figure>
 <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
 
 <!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/same-answers-faster/paper/">Same Answers, Faster</a>, <a href="/shared-server-secrets/paper/">Shared Server Secrets</a>, <a href="/guides/faster-llm-inference/">faster LLM inference</a>.</p><!--/seo:lead--><section class="abstract">
@@ -130,6 +130,8 @@ figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-ra
 <li><a href="#s9">9. About Benny Labs</a></li>
 <li><a href="#refs">References</a></li>
 </ul>
+
+<figure class="hero"><img title="Does a Busy Server Change Your Answer? Batch and Load Dependence in Language Model Serving: LLM nondeterminism, why does AI give different answers (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot clerk hands a sealed envelope to one robot customer at a post office counter while a long line of other robots waits behind a rope. Labels read: One customer, Long line, Same envelope." width="1527" height="1024"><p class="img-kw">Keywords: Benny Labs, busy post office, , batch dependence, repeatable answers, busy AI server, overload, LLM nondeterminism, batched inference, LLM serving, exact output, graceful degradation, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
 
 <h2 id="s1">1. Introduction</h2>
 <p>You ask a question at a quiet hour and get an answer. A friend asks the same model the same question at the busiest hour, with every random choice switched off, and gets a different one. Nobody changed the model. What changed was the crowd.</p>
