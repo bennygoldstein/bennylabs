@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Layer Skipping: A Safety Valve From Measured Damage</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="LLM Layer Skipping: A Safety Valve From Measured Damage">
+<meta property="og:description" content="At 63% of the layer work a word table matched the full LLM on 86.4% of next words, 92.1% after a short tune-up, 92.8% with a measured-damage valve.">
+<meta property="og:url" content="https://bennylabs.org/skip-safety-valve/paper/">
+<meta property="og:image" content="https://bennylabs.org/skip-safety-valve/paper/hero.jpg">
+<meta property="og:image:alt" content="A small robot librarian sorts index cards into a shallow tray and a deep tray, and one card passes through a brass valve between them. Labels read: Shallow tray, Deep tray, Safety valve.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLM Layer Skipping: A Safety Valve From Measured Damage">
+<meta name="twitter:description" content="At 63% of the layer work a word table matched the full LLM on 86.4% of next words, 92.1% after a short tune-up, 92.8% with a measured-damage valve.">
+<meta name="twitter:image" content="https://bennylabs.org/skip-safety-valve/paper/hero.jpg">
+<meta name="description" content="At 63% of the layer work a word table matched the full LLM on 86.4% of next words, 92.1% after a short tune-up, 92.8% with a measured-damage valve.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="LLM Layer Skipping: A Router Taught From Measured Damage, Stacked on a Word Table as a Safety Valve">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/skip-safety-valve/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "LLM Layer Skipping: A Router Taught From Measured Damage, Stacked on a Word Table as a Safety Valve", "name": "LLM Layer Skipping: A Router Taught From Measured Damage, Stacked on a Word Table as a Safety Valve", "description": "At 63% of the layer work a word table matched the full LLM on 86.4% of next words, 92.1% after a short tune-up, 92.8% with a measured-damage valve.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-27", "inLanguage": "en", "url": "https://bennylabs.org/skip-safety-valve/paper/", "mainEntityOfPage": "https://bennylabs.org/skip-safety-valve/paper/", "image": "https://bennylabs.org/skip-safety-valve/paper/hero.jpg", "keywords": ["LLM layer skipping", "early exit language model", "dynamic depth transformer", "token-level routing LLM", "router training frozen LLM", "straight-through estimator", "adaptive computation LLM", "faster LLM inference", "Qwen3", "GPT-2 medium", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Layer skipping"}, {"@type": "Thing", "name": "Early exit"}, {"@type": "Thing", "name": "Dynamic depth routing"}, {"@type": "Thing", "name": "LLM inference efficiency"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/skip-safety-valve/paper/hero.jpg", "name": "LLM Layer Skipping: LLM layer skipping, early exit language model (hero illustration) | Benny Labs", "description": "A small robot librarian sorts index cards into a shallow tray and a deep tray, and one card passes through a brass valve between them. Labels read: Shallow tray, Deep tray, Safety valve.", "caption": "A small robot librarian sorts index cards into a shallow tray and a deep tray, and one card passes through a brass valve between them. Labels read: Shallow tray, Deep tray, Safety valve.", "keywords": "LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/skip-safety-valve/paper/measured-damage.jpg", "name": "LLM Layer Skipping: LLM layer skipping, early exit language model (measured-damage illustration) | Benny Labs", "description": "A small robot measures how far a toy bridge sags after one block was taken out, next to a complete bridge. Labels read: Whole bridge, Missing block, Ruler.", "caption": "A small robot measures how far a toy bridge sags after one block was taken out, next to a complete bridge. Labels read: Whole bridge, Missing block, Ruler.", "keywords": "LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/skip-safety-valve/paper/number-guard.jpg", "name": "LLM Layer Skipping: LLM layer skipping, early exit language model (number-guard illustration) | Benny Labs", "description": "One robot slides plain envelopes into a fast chute while a guard robot carries a sealed letter by hand. Labels read: Fast chute, Sealed letter, Guard.", "caption": "One robot slides plain envelopes into a fast chute while a guard robot carries a sealed letter by hand. Labels read: Fast chute, Sealed letter, Guard.", "keywords": "LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/skip-safety-valve/paper/stack.jpg", "name": "LLM Layer Skipping: LLM layer skipping, early exit language model (stack illustration) | Benny Labs", "description": "A small robot climbs three wooden steps coloured grey, green and amber, with a flag on the top step. Labels read: Word table, Safety valve, Short tune-up.", "caption": "A small robot climbs three wooden steps coloured grey, green and amber, with a flag on the top step. Labels read: Word table, Safety valve, Short tune-up.", "keywords": "LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Layer skipping and faster LLM inference</div>
+<main>
+<div class="kicker">Working paper &middot; Layer skipping and faster LLM inference</div>
+<h1>LLM Layer Skipping: A Router Taught From Measured Damage, Stacked on a Word Table as a Safety Valve</h1>
+<p class="sub">Six ways to teach a model which words may stop early, one hidden failure, and a stack whose gain is split between its parts at the same amount of work</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 3 to 27, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--score-box--><aside class="score-box" aria-label="Benny Labs paper rating" style="display:flex;gap:16px;align-items:flex-start;background:rgba(253,224,71,.2);border:1px solid rgba(202,138,4,.35);border-radius:14px;padding:16px 20px;margin:1.1rem 0 1rem"><img src="/assets/trophies/trophy-gold.png" alt="Gold trophy" width="56" height="56" style="width:56px;height:56px;flex:none;object-fit:contain"><div><p style="margin:0 0 6px;font-weight:800;font-size:calc(1.08rem - 1pt)">Gold paper</p><p style="margin:0 0 8px;font-size:calc(100% - 2pt);line-height:1.5">Every company that runs a language model pays for reading prompts, and this paper reads them 1.29 to 1.40 times faster on two models while about 95% of next words stay the same. It earns its place with twenty-seven runs, pass lines written before the tests, a second model family and a real clock, and it reports every miss beside the wins.</p><p style="margin:0;font-size:calc(.88rem - 2pt);opacity:.85">How we rate every paper: how much society can use it (40%), how new the idea is (35%) and how strong the proof is (25%).</p></div></aside><!--/score-box--> <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/do-not-skim/paper/">which words must not be skimmed</a>, <a href="/brain-splitting/paper/">splitting a model across two machines</a>, <a href="/audited-stopping/paper/">stopping early with an audit</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A language model can save work if ordinary words stop at an early layer and only some words go all the way. Something has to decide which words, and that decider is called a router. This paper tests a plain way to teach one: run the frozen model with and without a word's early stop, measure how much worse the output became, and fit a small router to those measurements. Two earlier papers already use labels of this kind. We test the label as the only training signal on a frozen language model, against five other ways to get a router, and then stack the result on a fixed word table.</p>
+<p>On frozen GPT-2 medium, over <b>5 seeds</b>, the router fitted to measured damage reached a test loss of <b>4.381</b>. Flip and check reached 4.513, a frequency table 4.538, REINFORCE 4.594, a tuned straight-through estimator 4.692 and random choice 4.752. It won in every seed. The full model scores 3.0745 and a perfect picker 3.380, so the router closes only 27% of the distance to a perfect choice.</p>
+<p>On Qwen3-0.6B at 63% of the layer work, the router used alone raised agreement with the full model from 86.34% to 88.01% of next words and, at the same time, cut number copying from 101 of 102 to between 5 and 34. Used as a safety valve on top of the word table and its rules, it added <b>1.35 to 1.72 points</b> in all 5 seeds on fresh text and kept number copying at 102 of 102. A short tune-up on the skimmed words gave the largest gain. Over 4 seeds it brought the table alone to 92.03% to 92.14% and the table with the valve to <b>92.65% to 93.02%</b>, against 86.40% before. About nine tenths of the stack's gain comes from the tune-up, and the valve adds 0.54 to 0.88 points on top of it. On the larger Qwen3-4B the shape was the same: 90.23% for the table, 93.84% with the tune-up and 94.25% with the valve too, where the valve's extra 0.41 points fell short of its line of 0.5. A tune-up four times as long added 0.70 points on the smaller model, and a longer one added 0.28 on the larger, both under their lines.</p>
+<p>Speed took three builds. The first build that gave the right answers ran 4.6 times slower than the plain compiled model at a batch of 16. A rebuilt runner then ran <b>1.29 times faster</b> than the plain compiled model on Qwen3-4B at a batch of 16, and a second version reached 1.37 times, just under its line of 1.40. Skipping was faster from a batch of 4 up and slower with one or two prompts. On Qwen3-0.6B it reached 1.06 times, under its line of 1.10. A control against a plain smaller model held: the skipping Qwen3-4B kept <b>93%</b> of the larger model's lead in loss over Qwen3-1.7B for 62% of the extra time. A small change to the depth rules brought negation on Qwen3-0.6B from 100 to 128 of 200, where the full model scores 126. On Qwen3-4B the same change with a 1,300-step tune-up reached <b>95.09%</b> agreement at 65.33% layer work and 1.29 times the plain speed at a batch of 16, and both of its lines passed. The recipe carried to a second model family: on SmolLM2-1.7B the table scored 80.18%, 92.78% with the tune-up and 93.95% with the change. In a reading test with 150 questions inside 2,048-token prompts, the skipping Qwen3-4B answered as well as the full model (F1 of 72.8 against 70.5, a gap inside the noise) at <b>1.33 times</b> the speed. On Qwen3-14B, a model 3.5 times larger, the recipe reached <b>95.40%</b> at 65.57% layer work and 1.399 times the plain speed, 0.001 under its speed line; a second seed gave 95.39% and 1.36 times. Inside a 4-bit copy of Qwen3-4B, skipping cost 0.78 points more than the rounding alone. Two further changes to how depth is chosen brought Qwen3-4B to <b>95.84%</b> at slightly less layer work when used together, though each alone stayed under its line. Other things did not hold up. Exact memory entries for stopped words missed their line. Drafting from an early layer, two ways of choosing depth at run time and four changes aimed at memory failed theirs. A first run on Qwen3-32B stopped at 92.69% and 1.18 times, under both of its lines. On a large tuned model the valve added 0.00 to 0.22 points. Every number here was tested and measured by Benny Labs in December 2026. More test jobs are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<figure class="hero"><img title="LLM Layer Skipping: LLM layer skipping, early exit language model (hero illustration) | Benny Labs" src="hero.jpg" alt="A small robot librarian sorts index cards into a shallow tray and a deep tray, and one card passes through a brass valve between them. Labels read: Shallow tray, Deep tray, Safety valve." width="1536" height="1024"><p class="img-kw">Keywords: Benny Labs, safety valve, shallow and deep trays, LLM layer skipping, early exit language models, token routing, router training, frozen language model, Qwen3, GPT-2 medium, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s1">1. Introduction</h2>
+<p>A reader who skims does not give every word the same attention. A language model can do something similar. While it reads a prompt, each word normally passes through every layer of the model. If ordinary words stop at an early layer, and only some words go all the way, the model does less work.</p>
+<p>Something has to decide which words may stop. That decider is called a <b>router</b>. A router can be a fixed table, such as "common words stop early", or a small learned network that looks at each word and scores it. Teaching a learned router is awkward, because its decision is a hard yes or no, and the usual training method needs smooth signals.</p>
+<p>This paper tests a plain way around that problem. Leave the model frozen. For a sample of words, run the model twice, once with the word stopped early and once without, and write down how much worse the output became. Call that number the word's <b>measured damage</b>. Then fit the router to those numbers, like any ordinary curve fit.</p>
+<p>The label is not our invention. A vision paper from 2023 trains a token filter on the measured change in loss [13], and a study from April 2026 uses the same kind of label for depth routing in a language model, as a helper next to another training signal, and reports that the helper slightly hurt [14]. What we add is a set of measurements:</p>
+<ul>
+<li>A head-to-head ranking on a frozen language model, where measured damage is the <i>only</i> training signal, against five other ways to get a router, over 5 seeds.</li>
+<li>A failure that the average score hid: used alone, the learned router scored higher than a hand-made word table and at the same time lost almost all ability to copy a number.</li>
+<li>A stack with the credit split between its parts: the word table, the learned router as a <b>safety valve</b> on top of it, and a short tune-up on the skimmed words. At the same amount of work, agreement with the full model went from 86.40% to about 92.8%. The tune-up gives about nine tenths of that gain, with or without the valve, and the valve gives the rest. The same shape held on a model about seven times larger.</li>
+<li>A real clock. Our first correct skipping build was 4.6 times slower than the plain compiled model. Two rebuilt runners were 1.29 and 1.37 times faster on the larger model at a batch of 16, faster from a batch of 4 up, and still slower with one prompt at a time.</li>
+<li>A control against a plain smaller model. At a batch of 16 the skipping Qwen3-4B was faster than the plain Qwen3-4B, and its loss was lower than any mix of the plain Qwen3-4B and the plain Qwen3-1.7B gives at the same time.</li>
+<li>Checks on how far this carries: 95.09% agreement at 1.29 times the plain speed on Qwen3-4B and 95.40% at 1.40 times on Qwen3-14B, the same recipe on a model of another family, a reading test with 2,048-token prompts in which the skipping model answered as well as the full one, and skipping inside a 4-bit model.</li>
+<li>A plain account of what did not hold up.</li>
+</ul>
+
+<h2 id="s2">2. Background and related work</h2>
+<p><b>Stopping early.</b> Depth-adaptive transformers let each output word use a different number of layers [1]. DeeBERT added exits to a pretrained encoder [2], and BERxiT trained a small module to decide when to leave [3]. CALM exits per generated word with a confidence rule and a statistical guarantee [4]. LayerSkip trains a model so that early exits stay accurate, and uses the remaining layers to check the draft [5].</p>
+<p><b>Routers.</b> Mixture-of-Depths trains a router together with the model, so that only some words pass through each block [6]. Router-Tuning keeps the model fixed and trains only the routers [7]. FlexiDepth adds a router and a small adapter to a pretrained model and skips layers per generated word [8]. Dr.LLM attaches routers to a frozen model and teaches them from layer plans found by tree search [9]. SkipNet, in vision, trains its gates in two stages, the second with reinforcement learning [10].</p>
+<p><b>Training a hard decision.</b> Two standard tools exist. The straight-through estimator pretends the hard decision was smooth when it sends the training signal backwards [11]. REINFORCE tries decisions at random and makes the ones that turned out well more likely [12].</p>
+<p><b>Measured labels.</b> The closest work to ours measures the effect of one decision and trains on it directly. In vision, a small network was trained to predict each image token's effect on the loss, and tokens with a small predicted effect were dropped [13]. For language models, a study of April 2026 computed, for a word at a layer, the loss with the cheap path minus the loss with the full path, and used it as an auxiliary loss next to a straight-through signal. Removing the auxiliary loss slightly improved the result in 3 of 3 seeds. The author traces this to labels that assume every later layer still runs in full [14]. That study did not include a router trained on the measured label alone. We did not rerun its recipe, so our results and its results are not a direct comparison.</p>
+<p><b>Our earlier work.</b> The word table used here, and the rules that keep numbers and negations at full depth, come from our study of <a href="/do-not-skim/paper/">which words must not be skimmed</a>. What later words read from a stopped word is the subject of the December update to <a href="/brain-splitting/paper/">our split-model paper</a>.</p>
+
+<h2 id="s3">3. Experimental setup</h2>
+<h3>3.1 Terms</h3>
+<p><b>Layer work</b> is the share of word-by-layer steps that actually run while the prompt is read. The full model is 100%. Within one comparison, every method runs at the same layer work, so a better score means better choices and not more work. A stopped word keeps the state it had when it stopped, and later words can still read it.</p>
+<p>A <b>perfect picker</b> is a router that is handed every word's true measured damage. No real router can have this. It shows how much is possible by choosing well.</p>
+<h3>3.2 Ranking test on GPT-2 medium</h3>
+<p>The first model is the public GPT-2 medium, with 24 layers. Its weights were frozen. At a late layer, 30% of the words continued and the rest stopped, which saves about 12% of the layer work. Six ways to obtain the router were compared, each with the same number of forward passes where that applies:</p>
+<ul>
+<li>random choice;</li>
+<li>a <b>frequency table</b>, which decides by how common the word is;</li>
+<li>REINFORCE [12];</li>
+<li>the straight-through estimator [11], the only method here that needs a backward pass, tuned over five learning rates;</li>
+<li><b>flip and check</b>, which flips a few decisions and keeps the flips that lowered the loss;</li>
+<li><b>measured damage</b>, a plain regression on the measured labels.</li>
+</ul>
+<p>The score is the loss on held-out text, where lower is better. There were 5 seeds. The pass lines, three in all, were written down before the run. Measured damage first appeared in an earlier run of 3 seeds, where it was added after the first numbers were in. The 5-seed run is the repeat with the lines set first.</p>
+<p>Before this, we tried a much smaller model of 37.7 million weights and 8 layers. It could not answer the question, as Section 4.1 shows.</p>
+<h3>3.3 Stack tests on Qwen3-0.6B and Qwen3-4B</h3>
+<p>The second model is Qwen3-0.6B [15], with 28 layers, frozen. Here the starting point is not random. It is the <b>word table</b> of our earlier work: each word gets a reading depth, mostly by how common it is, and fixed rules keep numbers, negations and a few other kinds of words at full depth. Every method ran at about 63% layer work (62.98% to 63.1%).</p>
+<p>Scores were taken on 300 held-out text windows from the FineWeb-Edu collection, with 128 predictions per window, or 38,400 predictions per seed:</p>
+<ul>
+<li><b>Same next word</b>: how often the skipping model picks the same next word as the full model.</li>
+<li><b>Divergence</b>: the KL divergence from the full model's prediction. Lower is better.</li>
+<li><b>Number copying</b>: 102 items. A number is planted in a long text, and the model must give it back.</li>
+<li><b>Negation</b>: 200 yes or no items that turn on a negation. Half of the right answers are yes and half are no, so 100 of 200 is what a model scores by always giving the same answer.</li>
+</ul>
+<p>The tests came in four rounds: a first test with 3 seeds, a repeat with 5 seeds on fresh text, a stack test with 5 seeds on text from a part of the collection that neither the word table nor any earlier test had read, and a tune-up test with 4 seeds on the same windows as the stack test. Routers never saw the test windows. In every round, the pass lines were written before the run.</p>
+<p>One more run put the same stack on Qwen3-4B, a model of the same family with 36 layers, frozen, with the same kind of word table scaled to its depth, at 63.10% layer work. The valve size was picked on separate text before any test number was read. This run had 5 router seeds, one tune-up seed and four lines written first.</p>
+<p>Three follow-up runs on December 26 used the same windows and scores. They tested a longer tune-up on both models, two changes on Qwen3-0.6B (separate tune-up weights for each depth level, and a change to the depth rules aimed at negation), a second version of the fast runner, and a control against the plain Qwen3-1.7B, the next smaller model of the same family. All of them used the plain table without the valve and one seed, with lines written first.</p>
+<p>Six more runs on December 26 and 27 extended these. On Qwen3-4B they scored the depth-rule change of Section 4.9 at three settings, added 300 tune-up steps with and without that change in place during training, and timed the result. One run rebuilt the recipe from the start on SmolLM2-1.7B [17], a model of another family with 24 layers. One run was a reading test: 150 questions from the SQuAD set [18], each placed with its passage among passages from other articles in a prompt of exactly 2,048 tokens, with the answer scored by the usual F1 and exact match. The prompt was read at the skipping depths, and the answer words were produced at full depth. Two runs tested three further ideas, which failed. All six used the plain table without the valve and one seed, with lines written first.</p>
+<p>Three last runs on December 27 followed. One put the whole recipe on Qwen3-14B, a model of the same family with 40 layers, with a fresh 400-step tune-up and a clock. One scored the Qwen3-4B stack inside a copy of the model whose weights were rounded to 4 bits. These runs also scored several further changes aimed at less layer work and less memory. All used one seed, with lines written first.</p>
+<p>Four more runs on December 27 came after those. One repeated the Qwen3-14B run with a second seed. One put the recipe on Qwen3-32B, which has 64 layers, on two A100 cards with every number in 16 bits, the scoring included. One timed the change that lowers layer work on Qwen3-4B on an H100 card, with the recipe without it timed on the same card before and after. One scored two further changes to how depth is chosen on Qwen3-4B. Each had its lines written first.</p>
+<h3>3.4 What was stacked</h3>
+<p><b>Router alone.</b> The learned router replaces the word table and its rules.</p>
+<p><b>Safety valve.</b> The word table and all its rules stay. The router only corrects the table: the words it scores as most at risk go one step deeper, and the words it scores as safest go one step shallower, so that the layer work never rises above the table's. The valve size is the share of prompt words moved deeper: 5%, 10% or 20%.</p>
+<p><b>Memory entries.</b> Later words read a stopped word through entries stored for it. One test gave the most-read quarter of the stopped words exact entries, and paid for the extra work elsewhere.</p>
+<p><b>Short tune-up.</b> Small add-on weights of the adapter kind [16] were trained briefly. They act only on skimmed words. The base model stays frozen. For each seed two sets were trained, one with the depths of the plain table and one with the depths of the table with the valve, each on its own training text.</p>
+<h3>3.5 Hardware and cost</h3>
+<p>Each run used one rented card: an NVIDIA H100, except for seven of the last thirteen runs, which used NVIDIA A100 cards with 80 GB of memory (two cards for Qwen3-32B). The twenty-seven runs behind the tables of this paper took place between December 3 and December 27, 2026, and cost 128.13 dollars of machine time in total.</p>
+
+<h2 id="s4">4. Results</h2>
+<h3>4.1 A model that is too small has nothing to route</h3>
+<p>On the model of 37.7 million weights, with the stopping point in the middle, every method landed within 0.0013 of every other, random included (full model 4.6104, random 4.6115, 3 seeds). The reason is that the deep layers of this model do almost nothing: switching them off for every word changed the loss by less than 0.008. With the stopping point moved to the first layer, learned routers beat random by about 0.012 and tied with the frequency table (4.6385, 4.6377 and 4.6380). A routing study needs a model whose depth matters. GPT-2 medium is one: stopping every word at the same late layer raised its loss from 3.07 to 5.45.</p>
+<h3>4.2 Measured damage won the ranking in every seed</h3>
+<p>Table 1 and Figure 1 give the ranking on frozen GPT-2 medium. The router fitted to measured damage scored <b>4.381</b>. It beat flip and check by 0.126 to 0.137, the frequency table by 0.154 to 0.162, and the tuned straight-through estimator by 0.298 to 0.324, in each of the 5 seeds. All three pass lines held.</p>
+<table>
+<caption><b>Table 1. Ranking of router training methods on frozen GPT-2 medium.</b> Loss on held-out text, mean of 5 seeds, lower is better. 30% of words continue past a late layer. The last column is the lead of measured damage over that method, as a range over the 5 seeds.</caption>
+<tr><th>Method</th><th>Test loss</th><th>Lead of measured damage</th></tr>
+<tr><td>Full model, no skipping</td><td>3.0745</td><td></td></tr>
+<tr><td>Perfect picker (upper bound)</td><td>3.380</td><td></td></tr>
+<tr><td><b>Measured damage</b></td><td><b>4.381</b></td><td></td></tr>
+<tr><td>Flip and check</td><td>4.513</td><td>0.126 to 0.137</td></tr>
+<tr><td>Frequency table</td><td>4.538</td><td>0.154 to 0.162</td></tr>
+<tr><td>REINFORCE</td><td>4.594</td><td>0.213 (difference of means)</td></tr>
+<tr><td>Straight-through, tuned over five rates</td><td>4.692</td><td>0.298 to 0.324</td></tr>
+<tr><td>Random</td><td>4.752</td><td>0.371 (difference of means)</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 770 335" role="img" aria-label="Bar chart of test loss on frozen GPT-2 medium, lower is better. Full model 3.0745, perfect picker 3.380, measured damage 4.381, flip and check 4.513, frequency table 4.538, REINFORCE 4.594, straight-through 4.692, random 4.752.">
+<g font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#17202b">
+<text x="222" y="46" text-anchor="end">Full model, no skipping</text><rect x="230" y="30" width="295.2" height="22" fill="#b7791f"/><text x="533" y="46">3.0745</text>
+<text x="222" y="80" text-anchor="end">Perfect picker</text><rect x="230" y="64" width="324.5" height="22" fill="#b7791f"/><text x="563" y="80">3.380</text>
+<text x="222" y="114" text-anchor="end" font-weight="700">Measured damage</text><rect x="230" y="98" width="420.6" height="22" fill="#1e5a8a"/><text x="659" y="114" font-weight="700">4.381</text>
+<text x="222" y="148" text-anchor="end">Flip and check</text><rect x="230" y="132" width="433.2" height="22" fill="#8fb3d1"/><text x="671" y="148">4.513</text>
+<text x="222" y="182" text-anchor="end">Frequency table</text><rect x="230" y="166" width="435.6" height="22" fill="#8fb3d1"/><text x="674" y="182">4.538</text>
+<text x="222" y="216" text-anchor="end">REINFORCE</text><rect x="230" y="200" width="441.0" height="22" fill="#8fb3d1"/><text x="679" y="216">4.594</text>
+<text x="222" y="250" text-anchor="end">Straight-through, tuned</text><rect x="230" y="234" width="450.4" height="22" fill="#8fb3d1"/><text x="688" y="250">4.692</text>
+<text x="222" y="284" text-anchor="end">Random</text><rect x="230" y="268" width="456.2" height="22" fill="#b7791f"/><text x="694" y="284">4.752</text>
+<line x1="230" y1="24" x2="230" y2="296" stroke="#4b5866" stroke-width="1"/>
+<text x="230" y="322" fill="#4b5866" font-size="13">Test loss, mean of 5 seeds (bars start at zero; lower is better)</text>
+</g>
+</svg>
+<figcaption><b>Figure 1.</b> Measured damage is the best of the six ways to get a router, and every routed model is still far from the full model. The gap between the perfect picker (3.380) and the best real router (4.381) is the room that is left.</figcaption>
+<p class="img-kw">Keywords: Benny Labs, LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="LLM Layer Skipping: LLM layer skipping, early exit language model (measured-damage illustration) | Benny Labs" src="measured-damage.jpg" alt="A small robot measures how far a toy bridge sags after one block was taken out, next to a complete bridge. Labels read: Whole bridge, Missing block, Ruler." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Measured damage. Take one piece out, see how far the result drops, and write the number down. The router is fitted to these notes.</figcaption><p class="img-kw">Keywords: Benny Labs, measured damage, toy bridge, LLM layer skipping, early exit language models, token routing, router training, frozen language model, Qwen3, GPT-2 medium, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>Two things in Table 1 matter as much as the win. First, the router is weak. It closes 27% of the distance from random to the perfect picker. A somewhat larger router reached 4.290, or 34%, and four times as many labels improved the score by about 0.01 (one seed). The router's scores agreed with the true measured damage only loosely, with a rank correlation of 0.25, or 0.31 for the larger router. Second, the perfect picker loses only 0.3 against the full model. So choosing well can work. Knowing which words need depth is the hard part.</p>
+<h3>4.3 Used alone, the router broke number copying</h3>
+<p>On Qwen3-0.6B the word table agreed with the full model on 86.34% of next words in the 5-seed repeat. The learned router, used alone at the same layer work, averaged 88.01%, with gains of 0.95, 1.30, 1.65, 2.26 and 2.22 points by seed. That missed both of its lines: only 3 of 5 seeds reached the 1.5 points that were asked for, and the divergence was lower than the table's in 4 of 5 seeds, not 5.</p>
+<p>The larger problem is in Table 2. The table copied 101 of 102 planted numbers. The router alone copied between 5 and 34. It had thrown away the rule that keeps numbers at full depth, and nothing in the agreement score showed it. A frequency table without rules did the same thing: a slightly higher agreement than the table, and 4 of 102 numbers.</p>
+<table>
+<caption><b>Table 2. A higher average can hide a broken skill.</b> Qwen3-0.6B, 63.1% layer work, 5 seeds, 300 fresh test windows.</caption>
+<tr><th>Method</th><th>Same next word</th><th>Number copying, of 102</th></tr>
+<tr><td>Word table with its rules</td><td>86.34%</td><td>101</td></tr>
+<tr><td>Frequency table without rules</td><td>86.55%</td><td>4</td></tr>
+<tr><td>Learned router alone</td><td>88.01% (mean of 5 seeds)</td><td>5 to 34</td></tr>
+</table>
+<figure><img title="LLM Layer Skipping: LLM layer skipping, early exit language model (number-guard illustration) | Benny Labs" src="number-guard.jpg" alt="One robot slides plain envelopes into a fast chute while a guard robot carries a sealed letter by hand. Labels read: Fast chute, Sealed letter, Guard." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Keep the guard. Used alone, the learned router dropped the rule that keeps numbers at full depth, and number copying fell from 101 of 102 to between 5 and 34.</figcaption><p class="img-kw">Keywords: Benny Labs, number guard, sealed letter, LLM layer skipping, early exit language models, token routing, router training, frozen language model, Qwen3, GPT-2 medium, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.4 As a safety valve on the table, it passed every line</h3>
+<p>The valve keeps the table and its rules and lets the router correct only a small share of the words. In the first test, with 3 seeds, a valve added 1.00, 0.98 and 0.90 points. The line was 1.0 in every seed, so that test narrowly failed. In the repeat a valve of 10% added 1.20 to 1.39 points in all 5 seeds, but that reading had no line of its own.</p>
+<p>The stack test settled it, on fresh text, with four lines written first. Table 3 gives the numbers. At 10%, the valve beat the table by <b>1.35 to 1.72 points</b> in all 5 seeds, lowered the divergence in all 5 seeds, copied 102 of 102 numbers in all 5 seeds, and did not lose a negation item against the table in any seed. All four lines passed.</p>
+<table>
+<caption><b>Table 3. The safety valve on fresh text.</b> Qwen3-0.6B, 62.98% layer work for every row, 5 seeds, 38,400 predictions per seed. Ranges are over the 5 seeds. The full model scores 102 of 102 on number copying and 126 of 200 on negation.</caption>
+<tr><th>Method</th><th>Same next word</th><th>Divergence</th><th>Number copying, of 102</th><th>Negation, of 200</th></tr>
+<tr><td>Random, same work</td><td>84.70% (mean)</td><td></td><td></td><td></td></tr>
+<tr><td>Word table with its rules</td><td>86.40%</td><td>0.0794</td><td>102</td><td>100</td></tr>
+<tr><td>Table and valve, 5%</td><td>87.48% to 87.68%</td><td>0.0677 to 0.0707</td><td>102 in every seed</td><td>100 to 106</td></tr>
+<tr><td><b>Table and valve, 10%</b></td><td><b>87.75% to 88.12%</b></td><td>0.0645 to 0.0682</td><td>102 in every seed</td><td>100 to 116</td></tr>
+<tr><td>Table and valve, 20%</td><td>88.08% to 88.47%</td><td>0.0619 to 0.0661</td><td>102 in every seed</td><td>100 to 119</td></tr>
+</table>
+<h3>4.5 A short tune-up gave most of the gain, with or without the valve</h3>
+<p>The last step added the short tune-up. The base model stayed frozen and the layer work stayed at 63%. A first run, with one seed, put the tune-up on top of the valve and reached 92.82%. That run could not say how much of the gain belonged to the valve, because the tune-up had not been tried on the plain table. A second run repeated it with 4 seeds and added the missing row. Its first seed gave 92.82% again. Three lines were written before the second run and judged on the three new seeds: 3.0 points for the full stack over the table, 0.5 points for the valve after the tune-up, and 3.0 points for the tune-up alone. All three passed.</p>
+<table>
+<caption><b>Table 4. The stack with the credit split, at the same layer work.</b> Qwen3-0.6B, 300 fresh test windows, 4 seeds, 20% valve. Ranges are over the 4 seeds. Each tune-up was trained with the depths it is scored with.</caption>
+<tr><th>Method</th><th>Same next word</th><th>Divergence</th><th>Number copying, of 102</th><th>Negation, of 200</th></tr>
+<tr><td>Word table with its rules</td><td>86.40%</td><td>0.0794</td><td>102</td><td>100</td></tr>
+<tr><td>Table and valve</td><td>88.08% to 88.32%</td><td>0.0621 to 0.0661</td><td>102 in every seed</td><td>100 to 119</td></tr>
+<tr><td>Table and tune-up, no valve</td><td>92.03% to 92.14%</td><td>0.0296 to 0.0300</td><td>102 in every seed</td><td>100 in every seed</td></tr>
+<tr><td><b>Table, valve and tune-up</b></td><td><b>92.65% to 93.02%</b></td><td><b>0.0245 to 0.0267</b></td><td>102 in every seed</td><td>100 to 105</td></tr>
+</table>
+<p>The tune-up alone lifted the plain table by <b>5.63 to 5.74 points</b>. The valve, with a tune-up trained for it, added another <b>0.54 to 0.88 points</b> and lowered the divergence in every seed. Before any tune-up the same valve was worth 1.67 to 1.91 points. The full stack beat the plain table by 6.25 to 6.61 points. So about nine tenths of the stack's gain is the tune-up, and about one tenth is the valve.</p>
+<p>The tune-up weights worked best with the depths they were trained with. Weights trained with the valve and then used on the plain table scored 0.58 to 1.06 points below weights trained for the table. Weights trained for the table and then used with the valve scored 0.30 to 0.70 points below weights trained for the valve.</p>
+<figure>
+<svg viewBox="0 0 770 249" role="img" aria-label="Bar chart of the share of next words that differ from the full model on Qwen3-0.6B at 63 percent layer work, means of 4 seeds, lower is better. Random 15.30 percent, word table 13.60 percent, table and valve 11.83 percent, table and tune-up 7.92 percent, table, valve and tune-up 7.18 percent.">
+<g font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#17202b">
+<text x="222" y="46" text-anchor="end">Random, same work</text><rect x="230" y="30" width="459" height="22" fill="#b7791f"/><text x="697" y="46">15.30%</text>
+<text x="222" y="80" text-anchor="end">Word table with rules</text><rect x="230" y="64" width="408" height="22" fill="#8fb3d1"/><text x="646" y="80">13.60%</text>
+<text x="222" y="114" text-anchor="end">Table and valve</text><rect x="230" y="98" width="354.9" height="22" fill="#8fb3d1"/><text x="593" y="114">11.83%</text>
+<text x="222" y="148" text-anchor="end">Table and tune-up</text><rect x="230" y="132" width="237.6" height="22" fill="#1e5a8a"/><text x="476" y="148">7.92%</text>
+<text x="222" y="182" text-anchor="end" font-weight="700">Table, valve and tune-up</text><rect x="230" y="166" width="215.4" height="22" fill="#1e5a8a"/><text x="453" y="182" font-weight="700">7.18%</text>
+<line x1="230" y1="24" x2="230" y2="194" stroke="#4b5866" stroke-width="1"/>
+<text x="230" y="222" fill="#4b5866" font-size="13">Next words that differ from the full model (bars start at zero; lower is better)</text>
+</g>
+</svg>
+<figcaption><b>Figure 2.</b> The same results as Table 4, shown as mismatches with the full model (100% minus the agreement), as means of the 4 seeds. The tune-up alone leaves 7.92% of next words different and the full stack 7.18%, against 13.60% for the table alone, at the same layer work.</figcaption>
+<p class="img-kw">Keywords: Benny Labs, LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<figure><img title="LLM Layer Skipping: LLM layer skipping, early exit language model (stack illustration) | Benny Labs" src="stack.jpg" alt="A small robot climbs three wooden steps coloured grey, green and amber, with a flag on the top step. Labels read: Word table, Safety valve, Short tune-up." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Three steps at the same amount of layer work, as means of 4 seeds: 86.40% with the word table, 88.17% with the safety valve added, 92.82% with the short tune-up added. The tune-up is the big step: on the table without the valve it reached 92.08%.</figcaption><p class="img-kw">Keywords: Benny Labs, three step stack, word table, LLM layer skipping, early exit language models, token routing, router training, frozen language model, Qwen3, GPT-2 medium, faster LLM inference, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>For scale: in the two earlier rounds, a perfect picker without any tune-up reached 91.21% and 90.87% on its own test text. Those windows are not the windows of Table 4, so the figures are not a strict comparison. Even so, a plain table with a tune-up (92.03% to 92.14%) scored above both. Teaching the model to live with stopped words is worth more than choosing the words better.</p>
+<h3>4.6 The same shape on a larger model</h3>
+<p>On Qwen3-4B the plain table already agrees with the full model on 90.23% of next words, so there is less to win. The shape of the result was the same (Table 5). The valve alone beat the table by 1.44, 1.60, 1.11, 1.93 and 1.71 points over the 5 router seeds, where the line was 1.0 in every seed. The tune-up alone added <b>3.61 points</b>, where the line was 3.0. The full stack reached <b>94.25%</b>, which is 4.02 points above the table, where the line was 3.0. Those three lines passed.</p>
+<p>The fourth line failed. After the tune-up the valve added 0.41 points, and the line asked for 0.5. This row has one tune-up seed, and on the smaller model the same reading moved between 0.54 and 0.88 from seed to seed, so one seed cannot settle it. The valve's share of the stack's gain was again about one tenth.</p>
+<table>
+<caption><b>Table 5. The stack on Qwen3-4B.</b> 36 layers, 63.10% layer work, 300 test windows, 20% valve. The valve row is a range over 5 router seeds. The two tune-up rows are one seed. Number copying and negation were taken with the first router seed. The full model scores 102 of 102 on number copying and 200 of 200 on negation.</caption>
+<tr><th>Method</th><th>Same next word</th><th>Divergence</th><th>Number copying, of 102</th><th>Negation, of 200</th></tr>
+<tr><td>Random, same work</td><td>89.94% (mean)</td><td></td><td></td><td></td></tr>
+<tr><td>Word table with its rules</td><td>90.23%</td><td>0.0596</td><td>102</td><td>200</td></tr>
+<tr><td>Table and valve</td><td>91.34% to 92.16%</td><td>0.0412 to 0.0485</td><td>102</td><td>199</td></tr>
+<tr><td>Table and tune-up, no valve</td><td>93.84%</td><td>0.0231</td><td>102</td><td>200</td></tr>
+<tr><td><b>Table, valve and tune-up</b></td><td><b>94.25%</b></td><td><b>0.0191</b></td><td>102</td><td>198</td></tr>
+</table>
+<p>Two more readings come from this run. Negation is no longer at chance at this size: the full model and the table both score 200 of 200, and the full stack keeps 198. And tune-up weights trained for the table lost little when used with the valve (94.14% against 94.25%), while weights trained for the valve lost 0.49 points on the plain table (93.35% against 93.84%).</p>
+<h3>4.7 Exact memory for the most-read stopped words missed its line</h3>
+<p>Giving exact memory entries to the most-read quarter of the stopped words added 0.86, 1.10, 0.62, 0.90 and 0.60 points on top of the valve. The line asked for 1.0 point in at least 4 of 5 seeds. One seed reached it. A version that could run in practice added 0.37 to 0.79 points. That quarter of the words receives 65% to 68% of all the attention that stopped words get, so attention received is a poor guide to which stale entries cost the most. As a check on the test itself, exact entries for every stopped word gave 100.00% agreement in all 5 seeds, as they must.</p>
+<h3>4.8 Speed on a real clock: slower at first, then faster on the larger model</h3>
+<p>Counted layer work is not time. On GPT-2 medium with a true skip, where 12% of the layer work was saved, the model ran 5% faster at a batch of 16 and 16% slower at a batch of 1. One early reading on Qwen3-0.6B gave 32.0 ms against 34.5 ms for the full model. The stricter test below, against a compiled baseline, replaces that reading.</p>
+<p>For the full stack, two speed lines were written before the run: at least 1.10 times the speed of the plain model at a batch of 16, and at least level with it at a batch of 1. A first fast build could not be timed fairly. It agreed with the reference path on far too few next words, which means it was computing something else, and its clock readings were withdrawn. A second build was checked before any clock was read: on the 300 test windows it matched the plain model on 92.46% of next words, against 92.82% for the reference path (the first seed of Table 4), inside the 0.5 points allowed.</p>
+<p>Table 6 gives the times of this first correct build. Both lines failed by a wide margin. The build that really skips layers was <b>4.6 times slower</b> than the plain compiled model at a batch of 16, and <b>8.2 times slower</b> at a batch of 1.</p>
+<table>
+<caption><b>Table 6. Time to read a prompt of 512 tokens, Qwen3-0.6B.</b> One NVIDIA H100, median of 20 repeats after warm-up. In brackets: speed relative to the plain compiled model, where 1.00 would be level.</caption>
+<tr><th>Build</th><th>Batch of 16</th><th>Batch of 1</th></tr>
+<tr><td>Plain model, not compiled</td><td>69.35 ms</td><td>30.89 ms</td></tr>
+<tr><td>Plain model, compiled (the baseline)</td><td>33.66 ms</td><td>9.08 ms</td></tr>
+<tr><td><b>Skipping, full stack</b></td><td><b>154.06 ms (0.22)</b></td><td><b>74.06 ms (0.12)</b></td></tr>
+<tr><td>Skipping, without the tune-up weights</td><td>139.29 ms (0.24)</td><td>45.96 ms (0.20)</td></tr>
+<tr><td>Skipping, word table only, no router</td><td>150.82 ms (0.22)</td><td>no steady reading</td></tr>
+</table>
+<p>The router is not the cost: the table alone took 150.82 ms and the full stack 154.06 ms. The cost is in how the work reaches the graphics card. The plain model runs as a few large fused operations. Our skipping build runs many small ones, to pick out the words that are still active, run them, and put them back. On a model this small, that overhead is several times larger than the layers that were skipped.</p>
+<p>We then rebuilt the runner and timed it again the same day, with the same two lines, in 16-bit numbers. Before any clock was read, each timed setting had to pass two checks: the same next word as the reference path on at least 98% of predictions, and agreement with the plain model within 0.5 points of its score in Tables 4 and 5. Table 7 gives the times.</p>
+<table>
+<caption><b>Table 7. The rebuilt runner on a real clock.</b> One NVIDIA H100, 16-bit numbers, prompts of 512 tokens, median of 30 repeats after warm-up. The baseline is the faster of the plain model compiled and not compiled, which was the compiled one each time. In brackets: speed relative to that baseline, where 1.00 would be level.</caption>
+<tr><th>Model and stack</th><th>Plain, batch of 16</th><th>Skipping, batch of 16</th><th>Plain, batch of 1</th><th>Skipping, batch of 1</th></tr>
+<tr><td>Qwen3-4B, table and tune-up</td><td>181.09 ms</td><td><b>140.33 ms (1.29)</b></td><td>14.65 ms</td><td>20.77 ms (0.71)</td></tr>
+<tr><td>Qwen3-0.6B, table, valve and tune-up</td><td>34.23 ms</td><td>32.24 ms (1.06)</td><td>7.91 ms</td><td>16.82 ms (0.47)</td></tr>
+</table>
+<p>On Qwen3-4B the skipping model read a batch of 16 prompts in 140.33 ms against 181.09 ms. That is <b>1.29 times</b> the plain speed, and it passes the line of 1.10. Its answers matched the plain model on 93.79% of next words, against 93.84% in Table 5. On Qwen3-0.6B the full stack reached 1.06 times the plain speed, which is faster than plain and under the line. With one prompt at a time both sizes were slower, at 0.71 and 0.47, so that line failed on both. A third setting, the table with the tune-up on Qwen3-0.6B, matched the reference path on 97.80% of predictions, under the 98% required, so no clock is reported for it.</p>
+<p>Three limits belong with Table 7. The Qwen3-4B row has no valve, because the router of that size was not on hand for this run. The rebuilt runner still computes about 70% of the layer work to deliver the 63% of the depths, so some of the saving is not yet collected. And the clock covers reading a prompt, not word-by-word generation.</p>
+<h3>4.9 Follow-up tests: a longer tune-up, and negation restored</h3>
+<p>Every tune-up above stopped at 400 steps while it was still improving. Table 8 gives longer ones, on the plain table. On Qwen3-0.6B, four times as many steps moved the score from 92.03% to <b>92.73%</b>. That is 0.70 points, and the line asked for 1.0. On Qwen3-4B, 600 more steps moved it from 93.84% to <b>94.12%</b>, or 0.28 points where the line asked for 0.5. It did not reach the 95% we had hoped to see. Both were still improving at their last step, slowly. A longer tune-up helps, and each further step buys less.</p>
+<table>
+<caption><b>Table 8. A longer tune-up on the plain table.</b> One seed, 300 test windows, the same layer work as Tables 4 and 5. The 400-step rows are the first seed of Table 4 and the tune-up row of Table 5, scored again in these runs.</caption>
+<tr><th>Model</th><th>Tune-up steps</th><th>Same next word</th><th>Divergence</th></tr>
+<tr><td>Qwen3-0.6B</td><td>400</td><td>92.03%</td><td>0.0298</td></tr>
+<tr><td>Qwen3-0.6B</td><td>800</td><td>92.38%</td><td>0.0273</td></tr>
+<tr><td>Qwen3-0.6B</td><td>1,200</td><td>92.61%</td><td>0.0261</td></tr>
+<tr><td>Qwen3-0.6B</td><td>1,600</td><td><b>92.73%</b></td><td>0.0249</td></tr>
+<tr><td>Qwen3-4B</td><td>400</td><td>93.84%</td><td>0.0231</td></tr>
+<tr><td>Qwen3-4B</td><td>700</td><td>94.07%</td><td>0.0214</td></tr>
+<tr><td>Qwen3-4B</td><td>1,000</td><td><b>94.12%</b></td><td>0.0204</td></tr>
+</table>
+<p>A second test gave each depth level its own tune-up weights, at three times the size. It scored 92.29%, against 92.28% for one shared set of the same size, where the line asked for 0.5 points. Separate weights per level added nothing. Size added a little: both scored about 0.25 points above the standard tune-up.</p>
+<p>None of this moved negation. Every Qwen3-0.6B row of Table 8 still scores 100 of 200. A third test changed the depth rules and trained nothing. One small change, which costs 2.24 points of layer work (65.21% against 62.98%), brought negation to <b>128 of 200</b>, where the full model scores 126. Number copying stayed at 102 of 102. Agreement with the full model rose from 92.03% to 93.21%, partly because more words now run at full depth. Its three lines, written first, all passed. Two wider changes also restored negation, to 126 of 200, but cost 11.6 and 13.2 points of layer work, where the limit was 3.0. The change belongs to the method and is not described here.</p>
+<h3>4.10 A second runner version, and a control against a plain smaller model</h3>
+<p>The second version of the runner was timed on Qwen3-4B at five batch sizes, with the same checks as before and a harder line of 1.40 at a batch of 16 (Table 9). It reached <b>1.37</b>, so that line failed narrowly. In the same session the first rebuilt runner measured 1.33. Skipping was faster than the plain compiled model from a batch of 4 up, and slower with one or two prompts. The plain baseline at a batch of 16 was less steady in this session than in the others (173 to 208 ms over the 30 repeats), and in the control below, in another session, the same runner measured 1.33.</p>
+<table>
+<caption><b>Table 9. The second runner version by batch size.</b> Qwen3-4B, table and tune-up, one NVIDIA H100, 16-bit numbers, prompts of 512 tokens, median of 30 repeats after warm-up. The last column is speed relative to the plain compiled model, where 1.00 would be level.</caption>
+<tr><th>Batch</th><th>Plain, compiled</th><th>Skipping</th><th>Relative speed</th></tr>
+<tr><td>1</td><td>14.27 ms</td><td>22.79 ms</td><td>0.63</td></tr>
+<tr><td>2</td><td>25.22 ms</td><td>26.44 ms</td><td>0.95</td></tr>
+<tr><td>4</td><td>48.52 ms</td><td>38.00 ms</td><td>1.28</td></tr>
+<tr><td>8</td><td>91.44 ms</td><td>72.25 ms</td><td>1.27</td></tr>
+<tr><td>16</td><td>191.74 ms</td><td><b>140.43 ms</b></td><td><b>1.37</b></td></tr>
+</table>
+<p>Two readings from this run set the limit. The runner at full depth, with nothing skipped, ran at 0.95 of the plain speed, so about 1.5 times is the most these depths can give. And it now computes 66.8% of the layer work to deliver 63.1%, against about 70% before. On Qwen3-0.6B both settings stopped at the correctness check, one prediction short (4,014 of 4,096, where 4,015 were needed), so this run reports no clock for that model.</p>
+<p>Skipping has a simple rival: use a smaller model. The last test put three models on one card, one clock and one text (Table 10 and Figure 3). The plain Qwen3-1.7B is fast and worse. The plain Qwen3-4B is slow and better. A service could mix the two, sending some prompts to each, and land anywhere on the straight line between them. The line written before the run was that the skipping Qwen3-4B must be faster than the plain Qwen3-4B and must sit below that straight line. It passed. At 141.70 ms its loss was <b>2.537</b>, where the mix gives 2.586. Put another way, it kept <b>93%</b> of the larger model's lead in loss for 62% of the extra time. This was the test most likely to end the idea, and it did not.</p>
+<table>
+<caption><b>Table 10. Skipping against a plain smaller model.</b> One NVIDIA H100, 16-bit numbers, plain models compiled, prompts of 512 tokens, batch of 16, median of 30 repeats. The skipping rows use the table and the tune-up, without the valve. Loss is on the real next words of the 300 test windows of Table 5, and lower is better.</caption>
+<tr><th>Model</th><th>Time, batch of 16</th><th>Loss</th></tr>
+<tr><td>Plain Qwen3-1.7B</td><td>75.58 ms</td><td>2.685</td></tr>
+<tr><td><b>Skipping Qwen3-4B, first rebuilt runner</b></td><td><b>141.70 ms</b></td><td><b>2.537</b></td></tr>
+<tr><td>Skipping Qwen3-4B, second version</td><td>136.99 ms</td><td>2.537</td></tr>
+<tr><td>Plain Qwen3-4B</td><td>181.70 ms</td><td>2.526</td></tr>
+<tr><td>A mix of the two plain models at 141.70 ms</td><td></td><td>2.586</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 770 300" role="img" aria-label="Chart of loss against time for a batch of 16 prompts. Plain Qwen3-1.7B: 75.58 ms, loss 2.685. Plain Qwen3-4B: 181.70 ms, loss 2.526. Skipping Qwen3-4B: 141.70 ms, loss 2.537, below the straight line between the two plain models, which is at 2.586 at that time.">
+<g font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#17202b">
+<line x1="90" y1="30" x2="90" y2="250" stroke="#4b5866" stroke-width="1"/>
+<line x1="90" y1="250" x2="720" y2="250" stroke="#4b5866" stroke-width="1"/>
+<g fill="#4b5866" font-size="13">
+<text x="82" y="245" text-anchor="end">2.50</text><text x="82" y="195" text-anchor="end">2.55</text><text x="82" y="145" text-anchor="end">2.60</text><text x="82" y="95" text-anchor="end">2.65</text><text x="82" y="45" text-anchor="end">2.70</text>
+<text x="177" y="268" text-anchor="middle">80</text><text x="351" y="268" text-anchor="middle">120</text><text x="526" y="268" text-anchor="middle">160</text><text x="700" y="268" text-anchor="middle">200</text>
+<text x="90" y="20">Loss (lower is better)</text>
+<text x="90" y="290">Time to read a batch of 16 prompts, in ms (the axes do not start at zero)</text>
+</g>
+<line x1="157.9" y1="55" x2="620.3" y2="213.8" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="446" y1="153.9" x2="446" y2="203.4" stroke="#4b5866" stroke-width="1" stroke-dasharray="2 3"/>
+<circle cx="157.9" cy="55" r="7" fill="#b7791f"/><text x="172" y="52">Plain Qwen3-1.7B, 2.685</text>
+<circle cx="620.3" cy="213.8" r="7" fill="#b7791f"/><text x="612" y="238" text-anchor="middle">Plain Qwen3-4B, 2.526</text>
+<circle cx="446" cy="153.9" r="4" fill="#8fb3d1"/><text x="456" y="150">Mix of the two plain models, 2.586</text>
+<circle cx="446" cy="203.4" r="8" fill="#1e5a8a"/><text x="434" y="216" text-anchor="end" font-weight="700">Skipping Qwen3-4B, 2.537</text>
+</g>
+</svg>
+<figcaption><b>Figure 3.</b> Skipping against a smaller model. Any mix of the two plain models lands on the dashed line. The skipping Qwen3-4B sits below it: at the same time, its loss is 2.537 where the mix gives 2.586.</figcaption>
+<p class="img-kw">Keywords: Benny Labs, LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks, chart</p></figure>
+
+<h3>4.11 95% agreement on the larger model, with a clock</h3>
+<p>The depth-rule change of Section 4.9 was first tried on the small model. Table 11 gives it on Qwen3-4B, on top of the 1,000-step tune-up of Table 8, with nothing trained. At the setting used in Section 4.9 it costs 2.23 points of layer work and moved agreement from 94.12% to <b>94.98%</b>, with the divergence down from 0.0204 to 0.0143. That is 0.86 points, about three times what the last 600 tune-up steps gave, and its line of 0.5 passed. The other line asked for 95.0% and failed by 0.02 points. A wider setting reached 95.47%, at 4.57 points more layer work.</p>
+<p>A second run added 300 tune-up steps and timed the result. Two tune-ups were trained, one with the rule change in place during training and one without. Scored with the change, they reached <b>95.09%</b> and 95.04%. So training with the change added nothing: the gain is the change at reading time, plus the extra steps. Layer work was 65.33%, under the limit of 66.10%. On the clock, at a batch of 16 on one H100 card, the plain compiled model took 180.0 ms and the skipping model 140.1 ms, which is <b>1.29 times</b> the plain speed. Without the change the skipping model took 134.6 ms, or 1.34 times, at 94.17% agreement. The change costs about 0.05 of the speed and buys 0.9 points. Both lines, 95.0% agreement and 1.25 times the speed, passed. The fast path matched the reference path on 98.54% of next words, and the timed check gave 16 of 16. Number copying was 102 of 102 and negation 200 of 200 in every row, as for the full model.</p>
+<table>
+<caption><b>Table 11. The depth-rule change on Qwen3-4B.</b> One seed, 300 test windows, plain table with the tune-up, no valve. "Standard" is the setting of Section 4.9. Speed is against the plain compiled model at a batch of 16 on one H100 card.</caption>
+<tr><th>Tune-up steps</th><th>Rule change</th><th>Layer work</th><th>Same next word</th><th>Speed</th></tr>
+<tr><td>1,000</td><td>none</td><td>63.10%</td><td>94.12%</td><td>not timed</td></tr>
+<tr><td>1,000</td><td>narrow</td><td>64.18%</td><td>94.67%</td><td>not timed</td></tr>
+<tr><td>1,000</td><td>standard</td><td>65.33%</td><td>94.98%</td><td>not timed</td></tr>
+<tr><td>1,000</td><td>wide</td><td>67.67%</td><td>95.47%</td><td>not timed</td></tr>
+<tr><td>1,300</td><td>none</td><td>63.10%</td><td>94.17%</td><td>1.34 times</td></tr>
+<tr><td>1,300</td><td>standard</td><td>65.33%</td><td><b>95.09%</b></td><td><b>1.29 times</b></td></tr>
+<tr><td>1,300</td><td>wide</td><td>67.67%</td><td>95.49%</td><td>not timed</td></tr>
+</table>
+<h3>4.12 The same recipe on a second model family</h3>
+<p>Every stack test so far used models of one family. One run rebuilt the recipe from the start on SmolLM2-1.7B [17]: a fresh word table scaled to its 24 layers, a 400-step tune-up and the rule change, with four lines written first. Table 12 gives the result. The table alone agreed with the full model on 80.18% of next words at 62.97% layer work. The tune-up brought it to <b>92.78%</b>, a gain of 12.60 points where the line asked for 2.0. The rule change added 1.17 points more, to <b>93.95%</b> at 65.22% layer work, against lines of 0.5 points and 93.0%. Number copying was 102 of 102 in every row. On negation the full model scored 128 of 200 and the stack 129. All four lines passed.</p>
+<p>Speed did not carry. At a batch of 16 on an A100 card the plain compiled model took 128.3 ms, and the skipping model ran at 1.04 to 1.05 times its speed. As on Qwen3-0.6B, a model of this size leaves the runner little to save.</p>
+<table>
+<caption><b>Table 12. The recipe on SmolLM2-1.7B.</b> One seed, 300 test windows, no valve. Table, tune-up and test windows were all built fresh for this model.</caption>
+<tr><th>Model</th><th>Layer work</th><th>Same next word</th><th>Number copying</th></tr>
+<tr><td>Word table alone</td><td>62.97%</td><td>80.18%</td><td>102 of 102</td></tr>
+<tr><td>Table with the tune-up</td><td>62.97%</td><td>92.78%</td><td>102 of 102</td></tr>
+<tr><td>Table, tune-up and rule change (standard)</td><td>65.22%</td><td><b>93.95%</b></td><td>102 of 102</td></tr>
+<tr><td>Table, tune-up and rule change (wide)</td><td>67.58%</td><td>94.40%</td><td>102 of 102</td></tr>
+</table>
+<h3>4.13 A reading test with long prompts</h3>
+<p>Agreement on next words is not a task. One run asked the skipping Qwen3-4B to read and answer. Each of 150 SQuAD questions [18] was placed with its passage, hidden among passages from other articles, in a prompt of exactly 2,048 tokens. That is four times the length the tune-up was trained on. The prompt was read at the skipping depths, and the answer, at most 12 tokens, was produced at full depth.</p>
+<p>Table 13 gives the scores. The full model reached an F1 of 70.5 and the table alone 68.3. The table with the tune-up and the rule change reached <b>72.8</b> at 67.3% layer work, where the line allowed up to 2.0 points under the full model. With 150 questions the noise on F1 is about 3 points, so we read this as no loss, and not as a gain. A second form of the rule change scored 72.3, against a line of 1.0 under the full model, and a wide one scored 71.9. The skipping model gave word for word the same answer as the full model on 65% of the questions, and the same first word on 88%.</p>
+<p>On the clock, 16 prompts of 2,048 tokens took 817.0 ms on the plain compiled model and 614.4 ms on the skipping one, which is <b>1.33 times</b> the plain speed, with the timed check at 16 of 16. All three lines passed.</p>
+<table>
+<caption><b>Table 13. Reading test on Qwen3-4B.</b> 150 SQuAD questions, prompts of 2,048 tokens, one seed. Only the prompt is read at the skipping depths.</caption>
+<tr><th>Model</th><th>Layer work</th><th>F1</th><th>Exact match</th><th>Same answer as the full model</th></tr>
+<tr><td>Full model</td><td>100%</td><td>70.5</td><td>52.7%</td><td>100%</td></tr>
+<tr><td>Word table alone</td><td>66.8%</td><td>68.3</td><td>52.0%</td><td>51.3%</td></tr>
+<tr><td>Table, tune-up and rule change (standard)</td><td>67.3%</td><td><b>72.8</b></td><td>54.7%</td><td>64.7%</td></tr>
+<tr><td>Table, tune-up and rule change (second form)</td><td>67.0%</td><td>72.3</td><td>54.7%</td><td>64.7%</td></tr>
+<tr><td>Table, tune-up and rule change (wide)</td><td>68.8%</td><td>71.9</td><td>55.3%</td><td>65.3%</td></tr>
+</table>
+<h3>4.14 Three more ideas that did not pass</h3>
+<p>Three further ideas were tested on the same night, with lines written first. None passed.</p>
+<p><b>Drafting from an early layer.</b> In self-speculative decoding an early layer of the model drafts the next words and the full model checks them [5]. On Qwen3-4B, drafts taken at layer 22 of 36 matched the full model's word 6.2% of the time, and drafts taken at layer 29 matched 34.2%. After a 300-step tune-up the two exits matched 42.4% and 66.3%. The best projected speed was 0.91 times the plain model, where the line asked for 1.20, and every draft length from 1 to 8 words came out slower than the plain model. The exit that agrees two times in three still costs 81% of a full step. This speed was projected from the match rates and not read from a clock.</p>
+<p><b>Two ways to choose, while a prompt runs, where more depth should go.</b> One chose whole prompts. Its choices gained 0.58 points where choices made at random gained 0.55, a ratio of 1.05 where the line asked for 1.3. The other chose single words. At the same layer work it scored 0.49 points under the simple rule change of Section 4.9, where the line asked for 0.3 above it. Both were set aside. They belong to the method and are not described here.</p>
+
+<h3>4.15 The recipe on a model 3.5 times larger</h3>
+<p>One run put the whole recipe on Qwen3-14B, which has 40 layers: a word table scaled to its depth, a 400-step tune-up trained from the start, the rule change and a clock, with lines written first. Table 14 gives the result. The table alone agreed with the full model on 91.44% of next words at 63.35% layer work, and the tune-up brought it to 94.64%. With the rule change at its standard setting it reached <b>95.40%</b> at 65.57% layer work, where the line asked for 95.0%. That is a little above the 95.09% of Qwen3-4B, with 400 tune-up steps where the smaller model had 1,300. Number copying was 102 of 102 and negation 200 of 200, where the full model scores 199.</p>
+<p>On the clock, at a batch of 16 on one H100 card, the plain compiled model took 598.0 ms and the skipping model 427.5 ms. That is <b>1.399 times</b> the plain speed. The line asked for 1.40, so the speed line failed by 0.001. Without the rule change the skipping model ran at 1.44 times, at 94.64% agreement. The fast path matched the reference path on 98.80% of next words, and the timed check gave 16 of 16.</p>
+<p>A second run with a new seed repeated the quality: <b>95.39%</b> at 65.56% layer work, with number copying at 102 of 102 and negation at 200 of 200. Its clock read lower: 1.36 times the plain speed with the rule change and 1.39 times without it, with the timed check again at 16 of 16. So over two seeds the quality is 95.39% to 95.40%, and the speed with the rule change is 1.36 to 1.40 times. Both seeds are under the speed line of 1.40.</p>
+<table>
+<caption><b>Table 14. The recipe on Qwen3-14B.</b> First seed, 300 test windows, 400-step tune-up, no valve. Speed is against the plain compiled model at a batch of 16 on one H100 card.</caption>
+<tr><th>Model</th><th>Layer work</th><th>Same next word</th><th>Speed</th></tr>
+<tr><td>Word table alone</td><td>63.35%</td><td>91.44%</td><td>not timed</td></tr>
+<tr><td>Table with the tune-up</td><td>63.35%</td><td>94.64%</td><td>1.44 times</td></tr>
+<tr><td>Table, tune-up and rule change (standard)</td><td>65.57%</td><td><b>95.40%</b></td><td><b>1.40 times</b></td></tr>
+<tr><td>Table, tune-up and rule change (wide)</td><td>67.89%</td><td>95.83%</td><td>not timed</td></tr>
+</table>
+<p>Figure 4 puts the clock readings of the four models side by side. The speed gain grows with the size of the model: 1.04 to 1.06 times under 2 billion parameters, 1.29 to 1.34 times at 4 billion, and 1.36 to 1.44 times at 14 billion over two seeds. A first reading on Qwen3-32B, on other cards, was lower (section 4.19).</p>
+<figure>
+<svg viewBox="0 0 770 285" role="img" aria-label="Bar chart of speed against the plain compiled model at a batch of 16, higher is better. Qwen3-0.6B 1.06 times. SmolLM2-1.7B 1.05 times, and 1.04 with the rule change. Qwen3-4B 1.34 times, and 1.29 with the rule change. Qwen3-14B 1.44 times, and 1.40 with the rule change.">
+<g font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="14" fill="#17202b">
+<text x="242" y="46" text-anchor="end">Qwen3-0.6B</text><rect x="250" y="30" width="296.8" height="22" fill="#8fb3d1"/><text x="555" y="46">1.06</text>
+<text x="242" y="76" text-anchor="end">SmolLM2-1.7B</text><rect x="250" y="60" width="294" height="22" fill="#8fb3d1"/><text x="552" y="76">1.05</text>
+<text x="242" y="106" text-anchor="end">SmolLM2-1.7B, rule change</text><rect x="250" y="90" width="291.2" height="22" fill="#1e5a8a"/><text x="549" y="106">1.04</text>
+<text x="242" y="136" text-anchor="end">Qwen3-4B</text><rect x="250" y="120" width="374.6" height="22" fill="#8fb3d1"/><text x="633" y="136">1.34</text>
+<text x="242" y="166" text-anchor="end">Qwen3-4B, rule change</text><rect x="250" y="150" width="359.8" height="22" fill="#1e5a8a"/><text x="618" y="166">1.29</text>
+<text x="242" y="196" text-anchor="end">Qwen3-14B</text><rect x="250" y="180" width="403.5" height="22" fill="#8fb3d1"/><text x="662" y="196">1.44</text>
+<text x="242" y="226" text-anchor="end" font-weight="700">Qwen3-14B, rule change</text><rect x="250" y="210" width="391.7" height="22" fill="#1e5a8a"/><text x="650" y="226" font-weight="700">1.40</text>
+<line x1="250" y1="24" x2="250" y2="238" stroke="#4b5866" stroke-width="1"/>
+<line x1="530" y1="24" x2="530" y2="238" stroke="#17202b" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="250" y="264" fill="#4b5866" font-size="13">Speed against the plain compiled model (bars start at zero; dashed line = plain speed, 1.00)</text>
+</g>
+</svg>
+<figcaption><b>Figure 4.</b> Clock speed of the skipping model against the plain compiled model at a batch of 16, for the table with the tune-up, without and with the rule change. The gain grows with model size. The Qwen3-0.6B reading is from the first rebuilt runner and the SmolLM2-1.7B readings are from an A100 card; the others are from an H100 card. The Qwen3-14B bars are the first of two seeds.</figcaption>
+<p class="img-kw">Keywords: Benny Labs, LLM layer skipping, early exit language model, dynamic depth transformer, token-level routing LLM, router training frozen LLM, straight-through estimator, adaptive computation LLM, faster LLM inference, Qwen3, GPT-2 medium, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<h3>4.16 Skipping inside a 4-bit model</h3>
+<p>Models are often served with their weights rounded to fewer bits. One run asked whether skipping still works there. Every weight matrix of Qwen3-4B was rounded to 4 bits in the plainest way, to the nearest level in groups of 128. At full depth this 4-bit model agrees with the released model on 84.98% of next words. Inside it, the skipping stack with the rule change agreed with the 4-bit full model on 94.06% with the tune-up left as it was, and on <b>94.20%</b> after 200 more tune-up steps, where the line asked for 94.0%. Measured against the released model, the skipping 4-bit model agrees on 84.20%. So skipping costs <b>0.78 points</b> on top of the rounding, where the line allowed 6.0. Number copying was 100 to 102 of 102 and negation 197 to 200 of 200. Both lines passed. This is a quality result only: the 4-bit model was not timed.</p>
+<h3>4.17 Further changes aimed at less work and less memory</h3>
+<p>The last runs also scored changes that try to go below 63% layer work, or to store less for each stopped word. They belong to the method and are not described here. We give the results.</p>
+<p>One change lowers the layer work further. On Qwen3-14B it scored 93.93% at 58.14% layer work and ran at <b>1.50 times</b> the plain speed (397.8 ms against 595.9 ms), and its line passed. On Qwen3-4B it scored 93.86% at 59.76% layer work, under its line of 94.59%. Its first clock, on an A100 card, read 0.88 times the plain speed, where the line asked for 1.33, and no reading of the plain recipe was taken on that card. A later run timed it on an H100 card, with the recipe without the change timed on the same card before and after. The change read <b>1.33 times</b> the plain speed (1.328) against 1.28 without it, a gain of 3.8% where the line asked for 3%, at 93.84% agreement against 95.09%. A larger setting read 1.332 times at 93.30%. The line of 1.33 times failed by 0.002 at the first setting and passed at the larger one. So this change buys 5.6 to 7.4 points less layer work and 4% to 7% more speed for 1.2 to 1.8 points of agreement.</p>
+<p>Four changes aimed at memory and at repeated words failed their lines on Qwen3-4B. They lost 3.24, 1.41, 8.07 and 10.4 points of agreement, where the lines allowed 0.2 to 0.5. On Qwen3-14B the first of them held: it moved the score by +0.03 points in the first run and by 0.02 points the other way in the second, where the second run's line allowed a loss of 0.2. The two changes aimed at repeated words failed there again, at 88.4% and 86.1%.</p>
+<h3>4.18 Two further changes to how depth is chosen</h3>
+<p>One run scored two further changes to how each word's depth is chosen, on Qwen3-4B with the rule change in place. They belong to the method and are not described here. Every arm got the same 300 extra tune-up steps and was held to the layer work of the word table, so a control arm with the extra steps and nothing else gives the fair comparison. Table 15 gives the result. Each change alone gained 0.25 and 0.19 points over the control, under its line of 0.3. Used together they reached <b>95.84%</b> at 64.87% layer work, which is 0.70 points above the control at 0.46 points less layer work. Number copying was 102 of 102 and negation 200 of 200 in every arm. The pair was not one of the lines written before the run, and the run is one seed. It gave no speed reading: on its A100 card every skipping arm, the control included, ran below the plain model (0.90 to 0.94 times), so a clock on a faster card is still needed.</p>
+<table>
+<caption><b>Table 15. Two further changes to how depth is chosen, on Qwen3-4B.</b> One seed, 300 test windows, rule change at its standard setting, no valve. Every arm except the first has 300 extra tune-up steps.</caption>
+<tr><th>Arm</th><th>Layer work</th><th>Same next word</th><th>Against the control</th></tr>
+<tr><td>Recipe before the extra steps</td><td>65.33%</td><td>95.09%</td><td></td></tr>
+<tr><td>Control: extra steps only</td><td>65.33%</td><td>95.14%</td><td></td></tr>
+<tr><td>First change</td><td>65.20%</td><td>95.39%</td><td>+0.25</td></tr>
+<tr><td>Second change</td><td>64.83%</td><td>95.33%</td><td>+0.19</td></tr>
+<tr><td>Both changes</td><td>64.87%</td><td><b>95.84%</b></td><td><b>+0.70</b></td></tr>
+</table>
+<h3>4.19 A first run on Qwen3-32B</h3>
+<p>One run put the recipe on Qwen3-32B, which has 64 layers, with a 400-step tune-up. The model did not fit on one card at full precision, so every number in this run, the scoring included, is in 16 bits, and it used two A100 cards. Both main lines failed. The table alone agreed with the full model on 88.73% of next words at 63.49% layer work, the tune-up brought it to 91.59%, and the rule change to <b>92.69%</b> at 65.70% layer work, where the line asked for 95.0%. The wide setting gave 93.28%. The clock read 1.18 times the plain speed with the rule change and 1.23 times without it, where the line asked for 1.40. Number copying was 102 of 102 and negation 200 of 200 with the rule change, so that line passed. The tune-up was still improving at its last step. This run is a miss at 400 steps on these cards, and a longer tune-up is the next test.</p>
+
+
+<h2 id="s5">5. Discussion</h2>
+<p><b>Measure, then fit.</b> On a frozen model, the simplest method won. Each label is a direct measurement of one decision's cost, so the router is trained on facts and not on a noisy guess about which of many decisions caused a change. REINFORCE and flip and check both learn from the outcome of many decisions at once. The straight-through estimator needs a backward pass and still came last among the learned methods here, although its best learning rate was at the top of the range we tried, so a wider search might help it a little.</p>
+<p><b>This does not contradict the April 2026 study.</b> There, the measured label was a helper beside another signal, in a model that was being trained, and its labels assumed that later layers run in full [14]. Here the model is frozen, the label is the only signal, and stopped words stay stopped. The settings differ. A side-by-side run of both recipes on one model is planned.</p>
+<p><b>A learned router should correct a table, not replace it.</b> The table carries rules that no average score rewards: keep the numbers, keep the negations. The router alone scored higher and copied 5 to 34 of 102 numbers. As a valve it kept all 102 and still added its gain. We think this is the most useful lesson of the paper for anyone who builds such a system: a skill that matters has to be measured by itself, because the average will not show its loss.</p>
+<p><b>Saved layer work is not saved time.</b> Every agreement number in this paper is at 63% of the layer work, and our first correct build was several times slower than the plain model. A rebuilt runner turned 37% less layer work into 22% less time on the larger model at a batch of 16, into 6% less on the small one, and into a loss with one prompt at a time. A second version reached 27% less time. Its own overhead puts the ceiling near 1.5 times at these depths, so more speed has to come from skipping more words at the same quality, and not from the runner. Anyone who reports layer work, as we do, should also report a clock, against a compiled baseline, after checking that the fast build gives the same answers. Our first fast build looked better only because it was wrong.</p>
+<p><b>Most of the remaining loss is not a choosing problem.</b> A short tune-up that touches only skimmed words moved the plain table by 5.63 to 5.74 points and cut its mismatches with the full model by 42%. The valve, the best chooser we have, was worth 1.67 to 1.91 points before the tune-up and 0.54 to 0.88 points after it. Our first stack run could be read as crediting the 92.82% mainly to the valve. The repeat with the missing row corrects that reading: the valve is a small, steady gain, and the tune-up is the large one. On Qwen3-4B the split was the same, with 3.61 points from the tune-up and 0.41 from the valve after it. A tune-up four times as long added 0.70 points more, so this gain flattens.</p>
+<p><b>Skipping should be judged against a smaller model.</b> A comparison with the same model at full depth only shows that skipping costs little. The harder question is whether a smaller plain model would do as well in the same time. On one card and one text it did not: the skipping Qwen3-4B beat every mix of the plain Qwen3-4B and the plain Qwen3-1.7B. That is one model pair, one batch size and one loss. We suggest it as a standard control for results on skipping.</p>
+
+<p><b>What carried, and what did not.</b> The quality recipe carried to a second model family with no changes, and to prompts four times longer than the tune-up had seen, where the answers to reading questions were as good as the full model's. Up in size it carried to Qwen3-14B, where the quality held over two seeds (95.39% to 95.40% against 95.09%) and the speed gain grew (1.36 to 1.40 times against 1.29). A first run on Qwen3-32B did not reach that: 92.69% and 1.18 times, with a tune-up that was still improving when it stopped. Speed did not carry down in size: the two models under 2 billion parameters ran at 1.04 to 1.06 times the plain speed. Skipping also stacked on a 4-bit model, for 0.78 points. A change to the depth rules that trains nothing gave more than any longer tune-up we tried: 0.86 points on Qwen3-4B for 2.23 points of layer work. Two further changes to how depth is chosen added 0.70 points more when used together, at slightly less layer work.</p>
+
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul>
+<li><b>Speed is a partial result.</b> The first correct build ran at 0.22 of the plain compiled model's speed. The rebuilt runner passed one speed line: 1.29 on Qwen3-4B at a batch of 16. Its second version reached 1.37 and missed the harder line of 1.40. With one or two prompts skipping is slower than the plain model (0.63 and 0.95). On Qwen3-0.6B it reached 1.06, under the line of 1.10, and in the last test that model was stopped by its correctness check. The clock covers reading a prompt in 16-bit numbers on one kind of card, and not word-by-word generation. An earlier fast build was withdrawn because it computed the wrong thing.</li>
+<li><b>The router knows little.</b> It closes 27% to 34% of the distance to a perfect picker, and its scores follow the true damage with a rank correlation of only 0.25 to 0.31. More labels did not help much.</li>
+<li><b>On GPT-2 medium every routed model is far from the full model</b>: 4.381 against 3.0745. Retraining the top of the model to live with stopped words brought measured damage to 4.194 (3 seeds), still ahead of the frequency table at 4.328 and random at 4.596, and still far from the full model. The line for that test, a gap of 0.30, failed.</li>
+<li><b>The gain did not carry to a large tuned model.</b> On Qwen3.8-27B with its tune-up, in one test with 5 seeds and 200 text windows at 63% layer work, the table already agreed with the full model on 93.28% of next words, and the same valve added 0.00 to 0.22 points, where the line was 0.5. That test also missed its lines on negation (194 to 200 of 200, against 200 for the table) and on number questions (40 to 47, against 46). Number copying held at 102 of 102.</li>
+<li><b>The valve's share of the stack is small.</b> After the tune-up it adds 0.54 to 0.88 points, about one tenth of the total gain. On Qwen3-4B it added 0.41 points and missed its line of 0.5, with one tune-up seed.</li>
+<li><b>The tune-up result rests on 4 seeds on the smaller model, one seed on the larger one, and one text collection.</b> In each seed the router and the tune-up changed together, so their effects are not separated by seed. Every tune-up was still improving at its last step. Longer ones added 0.70 points on Qwen3-0.6B and 0.28 on Qwen3-4B, both under their lines, on the plain table with one seed. How the gaps between the rows of Table 4 change with longer training is not known.</li>
+<li><b>Separate tune-up weights for each depth level added nothing</b>: 92.29%, against 92.28% for one shared set of the same size.</li>
+<li><b>The smaller-model control is one comparison</b>: one model pair, a batch of 16, one text collection, loss on next words, and no valve.</li>
+<li><b>The 95% results are one seed on Qwen3-4B and two on Qwen3-14B, without the valve.</b> On Qwen3-4B it needed 2.23 points more layer work than the other rows of this paper (65.33% against 63.10%). At 63.10% the best score there is 94.17% to 94.18%. Training with the rule change in place added nothing (95.09% against 95.04%).</li>
+<li><b>The Qwen3-14B result has a 400-step tune-up and two seeds</b>, and its speed line failed in both: 1.399 and 1.357 against 1.40. Its clock is one batch size, one prompt length and one card.</li>
+<li><b>The first Qwen3-32B run failed both main lines</b>: 92.69% against 95.0%, and 1.18 times against 1.40. It was scored in 16-bit numbers on A100 cards, with a 400-step tune-up that was still improving.</li>
+<li><b>The two further changes to how depth is chosen each failed their own line</b> (0.25 and 0.19 points, where 0.3 was asked). Their joint gain of 0.70 points was not a line written before the run, is one seed, and has no clock reading.</li>
+<li><b>The 4-bit result is quality only.</b> The rounding is the plainest kind, the 4-bit model itself agrees with the released model on only 84.98% of next words, and no 4-bit clock was read.</li>
+<li><b>The change that lowers layer work further failed its quality line on Qwen3-4B</b>: 93.86% against 94.59%. On a fair clock it added 3.8% of speed there and missed its line of 1.33 times by 0.002 at one setting. It passed its line on Qwen3-14B. It costs 1.2 to 1.8 points of agreement.</li>
+<li><b>Four changes aimed at memory and at repeated words failed on Qwen3-4B</b>, with losses of 1.41 to 10.4 points. One of them held on Qwen3-14B, and the two aimed at repeated words failed there again.</li>
+<li><b>Speed did not carry to the second model family at its size</b>: 1.04 to 1.05 times on SmolLM2-1.7B. That run is one seed, on a different card.</li>
+<li><b>Drafting from an early layer failed</b>: a best projected speed of 0.91 times the plain model, where the line asked for 1.20.</li>
+<li><b>Two ways to choose where more depth goes at run time failed</b>: 1.05 times random where the line asked for 1.3, and 0.49 points under the simple rule change where the line asked for 0.3 above it.</li>
+<li><b>Exact memory entries failed their line</b>, with 1 of 5 seeds at 1.0 point.</li>
+<li><b>The router alone failed both of its lines</b>, and the first valve test failed its line narrowly (1.00, 0.98 and 0.90 points, where 1.0 was required in every seed).</li>
+<li><b>Negation was not helped by the valve or the tune-up, and the negation line was a weak one.</b> The table, and the table with the tune-up, score exactly 100 of 200 in every seed, which is the score of always giving the same answer. The full model scores 126. The valve alone reached 115 and 119 in two of the four seeds, and that did not survive the tune-up (100 to 105). So at this model size and text length the skipping models carry little or no negation signal, and "not worse than the table" was easy to pass. A further set of 100 number questions told nothing, because the full model itself got 2 right. On Qwen3-4B the negation items do work, and there the full stack lost 2 of 200 against the table. A later change to the depth rules restored negation on Qwen3-0.6B (128 of 200, at 2.24 points more layer work). That is one test on one seed without the valve, and the change is not described here. On Qwen3-4B and on SmolLM2-1.7B the same change left negation level with the full model (200 of 200, and 129 against 128).</li>
+<li><b>A variant that also credits a decision for its effect on later words added nothing</b>, in two runs (differences under 0.002).</li>
+<li><b>Agreement with the full model is not task accuracy.</b> The one task test here is a reading test with 150 questions, short answers taken from the passage, one prompt length and one seed, with about 3 points of noise on F1. Its answer words ran at full depth, and its clock covers reading the prompt only. We did not run sums or multiple choice, and all the other tests use one text collection.</li>
+<li>The smallest model could not answer the question at all, and the measured-damage method was added in the middle of its first run. The later repeats with lines set first are the ones to trust.</li>
+</ul>
+
+<h2 id="s7">7. Planned work</h2>
+<p>More test jobs are planned, and this paper will be updated as each one finishes:</p>
+<ul>
+<li>a runner that is also faster with one prompt at a time and during word-by-word generation;</li>
+<li>collecting the rest of the saving, since the runner computes 66.8% of the layer work to deliver 63.1%;</li>
+<li>skipping more words at the same quality, since the runner's own overhead now sets the ceiling near 1.5 times;</li>
+<li>the clock test with the valve on Qwen3-4B, and on larger models;</li>
+<li>more tune-up seeds on Qwen3-4B, where the valve's gain after the tune-up missed its line by 0.09 points on one seed;</li>
+<li>the depth-rule change together with the valve, and on more seeds;</li>
+<li>a clock for the 4-bit model, and a longer tune-up on Qwen3-14B;</li>
+<li>a longer tune-up on Qwen3-32B, and its clock on a faster card;</li>
+<li>a clock on a faster card for the two further changes to how depth is chosen, and more seeds;</li>
+<li>the reading test with more questions, other prompt lengths and the answer words skipping too;</li>
+<li>the smaller-model control at other batch sizes, and with task accuracy in place of loss;</li>
+<li>the valve together with the tune-up on a larger model that already has a tune-up;</li>
+<li>a side-by-side run of the measured label as the only signal and as a helper, on one model;</li>
+<li>task accuracy, with the sums and multiple-choice sets of our earlier study;</li>
+<li>a router that sees more of the surrounding text, since the present one knows so little.</li>
+</ul>
+
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Measuring how much each early stop hurts, and fitting a small router to those measurements, was the best of six ways to obtain a router on a frozen language model, in every one of 5 seeds. Used alone on a second model, the router raised the average and broke number copying. Used as a safety valve on top of a word table and its rules, it added 1.35 to 1.72 points in every seed on fresh text and kept every number. A short tune-up on the skimmed words then gave the largest gain: over 4 seeds, 92.03% to 92.14% on the table alone and 92.65% to 93.02% with the valve, at 63% of the layer work, against 86.40% for the table. About nine tenths of that gain is the tune-up and about one tenth is the valve. On Qwen3-4B the same stack gave 90.23%, 93.84% and 94.25%, and the valve's extra 0.41 points after the tune-up fell short of its line. Speed came last and only in part. Our first correct skipping build was 4.6 to 8.2 times slower than a plain compiled model. Two rebuilt runners were 1.29 and 1.37 times faster on Qwen3-4B at a batch of 16, faster from a batch of 4 up, and still slower with one or two prompts. Against a plain smaller model, the skipping Qwen3-4B kept 93% of the larger model's lead in loss for 62% of the extra time. A small change to the depth rules restored negation on the smaller model, at 2.24 points more layer work. On the larger model the same change, with a 1,300-step tune-up, reached 95.09% agreement at 65.33% layer work and 1.29 times the plain speed. On Qwen3-14B it reached 95.39% to 95.40% over two seeds and 1.36 to 1.40 times, under its speed line of 1.40. Two further changes to how depth is chosen brought Qwen3-4B to 95.84% at slightly less layer work when used together. A first run on Qwen3-32B stopped at 92.69% and 1.18 times, under both of its lines. Inside a 4-bit model, skipping cost 0.78 points more than the rounding alone. The recipe carried to SmolLM2-1.7B, a model of another family (80.18%, 92.78% and 93.95%), though its speed did not (1.04 times). In a reading test with 2,048-token prompts the skipping Qwen3-4B answered as well as the full model, at 1.33 times the speed. Drafting from an early layer and two ways of choosing depth at run time failed their lines. The gain of the valve did not carry to a large tuned model. The quality side of skipping can be taught, and on the larger model part of the saved layer work is now saved time.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 16. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>M. Elbayad, J. Gu, E. Grave, and M. Auli, "Depth-Adaptive Transformer," arXiv:1910.10073, 2019. <a href="https://arxiv.org/abs/1910.10073">arxiv.org/abs/1910.10073</a></li>
+<li>J. Xin, R. Tang, J. Lee, Y. Yu, and J. Lin, "DeeBERT: Dynamic Early Exiting for Accelerating BERT Inference," arXiv:2004.12993, 2020. <a href="https://arxiv.org/abs/2004.12993">arxiv.org/abs/2004.12993</a></li>
+<li>J. Xin, R. Tang, Y. Yu, and J. Lin, "BERxiT: Early Exiting for BERT with Better Fine-Tuning and Extension to Regression," in Proc. EACL, 2021.</li>
+<li>T. Schuster, A. Fisch, J. Gupta, M. Dehghani, D. Bahri, V. Q. Tran, Y. Tay, and D. Metzler, "Confident Adaptive Language Modeling," arXiv:2207.07061, 2022. <a href="https://arxiv.org/abs/2207.07061">arxiv.org/abs/2207.07061</a></li>
+<li>M. Elhoushi et al., "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding," arXiv:2404.16710, 2024. <a href="https://arxiv.org/abs/2404.16710">arxiv.org/abs/2404.16710</a></li>
+<li>D. Raposo, S. Ritter, B. Richards, T. Lillicrap, P. C. Humphreys, and A. Santoro, "Mixture-of-Depths: Dynamically Allocating Compute in Transformer-Based Language Models," arXiv:2404.02258, 2024. <a href="https://arxiv.org/abs/2404.02258">arxiv.org/abs/2404.02258</a></li>
+<li>S. He, T. Ge, G. Sun, B. Tian, X. Wang, and D. Yu, "Router-Tuning: A Simple and Effective Approach for Enabling Dynamic-Depth in Transformers," arXiv:2410.13184, 2024. <a href="https://arxiv.org/abs/2410.13184">arxiv.org/abs/2410.13184</a></li>
+<li>X. Luo, W. Wang, and X. Yan, "Adaptive Layer-skipping in Pre-trained LLMs," arXiv:2503.23798, 2025. <a href="https://arxiv.org/abs/2503.23798">arxiv.org/abs/2503.23798</a></li>
+<li>A. Heakl, M. Gubri, S. Khan, S. Yun, and S. J. Oh, "Dr.LLM: Dynamic Layer Routing in LLMs," arXiv:2510.12773, 2025. <a href="https://arxiv.org/abs/2510.12773">arxiv.org/abs/2510.12773</a></li>
+<li>X. Wang, F. Yu, Z.-Y. Dou, T. Darrell, and J. E. Gonzalez, "SkipNet: Learning Dynamic Routing in Convolutional Networks," arXiv:1711.09485, 2017. <a href="https://arxiv.org/abs/1711.09485">arxiv.org/abs/1711.09485</a></li>
+<li>Y. Bengio, N. Leonard, and A. Courville, "Estimating or Propagating Gradients Through Stochastic Neurons for Conditional Computation," arXiv:1308.3432, 2013. <a href="https://arxiv.org/abs/1308.3432">arxiv.org/abs/1308.3432</a></li>
+<li>R. J. Williams, "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning," Machine Learning, vol. 8, pp. 229 to 256, 1992.</li>
+<li>H. Wang, S. Yang, X. Huang, and W. Zhang, "Predicting Token Impact Towards Efficient Vision Transformer," arXiv:2305.14840, 2023. <a href="https://arxiv.org/abs/2305.14840">arxiv.org/abs/2305.14840</a></li>
+<li>Q. Lin, "Revisiting Auxiliary Losses for Conditional Depth Routing: An Empirical Study," arXiv:2604.17228, 2026. <a href="https://arxiv.org/abs/2604.17228">arxiv.org/abs/2604.17228</a></li>
+<li>A. Yang et al., "Qwen3 Technical Report," arXiv:2505.09388, 2025. <a href="https://arxiv.org/abs/2505.09388">arxiv.org/abs/2505.09388</a></li>
+<li>E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen, "LoRA: Low-Rank Adaptation of Large Language Models," arXiv:2106.09685, 2021. <a href="https://arxiv.org/abs/2106.09685">arxiv.org/abs/2106.09685</a></li>
+<li>L. B. Allal et al., "SmolLM2: When Smol Goes Big, Data-Centric Training of a Small Language Model," arXiv:2502.02737, 2025. <a href="https://arxiv.org/abs/2502.02737">arxiv.org/abs/2502.02737</a></li>
+<li>P. Rajpurkar, J. Zhang, K. Lopyrev, and P. Liang, "SQuAD: 100,000+ Questions for Machine Comprehension of Text," arXiv:1606.05250, 2016. <a href="https://arxiv.org/abs/1606.05250">arxiv.org/abs/1606.05250</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "LLM Layer Skipping: A Router Taught From Measured Damage, Stacked on a Word Table as a Safety Valve," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/skip-safety-valve/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests were run and paid for by Benny Labs. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #LLMLayerSkipping #EarlyExitLanguageModel #DynamicDepthTransformer #TokenLevelRoutingLLM #RouterTrainingFrozenLLM #StraightThroughEstimator #AdaptiveComputationLLM #FasterLLMInference #Qwen3 #GPT2Medium #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Layer skipping and faster LLM inference</h2><ul><li><a href="/do-not-skim/paper/">Layer Skipping in LLMs: Which Words Must Not Be Skimmed</a>. The word table and the protective rules used here, tested on sums, multiple choice and hidden facts.</li><li><a href="/brain-splitting/paper/">Brain Splitting</a>. What later words need from a word that stopped early, measured across a slow link.</li><li><a href="/audited-stopping/paper/">Audited Stopping</a>. Stopping work early while a second check counts how often that was wrong.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section> <!--license-line--><p class="license-line" style="margin:26px auto 30px;text-align:center;font-size:.95rem"><b>Many ideas are patent pending.</b> Please reach out for licensing: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p><!--/license-line--><!--/find-us-->
+</main>
+</body>
+</html>
