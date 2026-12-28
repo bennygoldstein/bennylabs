@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Color Layers for Optical AI That Stay Lined Up</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Three Color Layers for Optical AI That Stay Lined Up">
+<meta property="og:description" content="In simulation, three color layers written in place stayed within 0.5 point of a perfect stack. Layers that slipped a quarter spot lost 3.5 after repair.">
+<meta property="og:url" content="https://bennylabs.org/three-color-layers/paper/">
+<meta property="og:image" content="https://bennylabs.org/three-color-layers/paper/hero.jpg">
+<meta property="og:image:alt" content="Three thin glass sheets, tinted green, blue and amber, float exactly above each other with one beam of light passing through all three while a small friendly robot looks on. Labels read: Three layers, One beam, Lined up.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Three Color Layers for Optical AI That Stay Lined Up">
+<meta name="twitter:description" content="In simulation, three color layers written in place stayed within 0.5 point of a perfect stack. Layers that slipped a quarter spot lost 3.5 after repair.">
+<meta name="twitter:image" content="https://bennylabs.org/three-color-layers/paper/hero.jpg">
+<meta name="description" content="In simulation, three color layers written in place stayed within 0.5 point of a perfect stack. Layers that slipped a quarter spot lost 3.5 after repair.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="Three Color Layers That Stay Lined Up: Alignment in a Simulated Optical AI Stack">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/three-color-layers/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Three Color Layers That Stay Lined Up: Alignment in a Simulated Optical AI Stack", "name": "Three Color Layers That Stay Lined Up: Alignment in a Simulated Optical AI Stack", "description": "In simulation, three color layers written in place stayed within 0.5 point of a perfect stack. Layers that slipped a quarter spot lost 3.5 after repair.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-28", "inLanguage": "en", "url": "https://bennylabs.org/three-color-layers/paper/", "mainEntityOfPage": "https://bennylabs.org/three-color-layers/paper/", "image": "https://bennylabs.org/three-color-layers/paper/hero.jpg", "keywords": ["optical computing for AI", "3D optical storage", "multilayer optical data storage", "optical neural network", "layer alignment error", "photonic AI accelerator", "laser writing in glass", "optical matrix multiplication", "LLM inference hardware", "Qwen2.5", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Optical computing"}, {"@type": "Thing", "name": "Multilayer optical storage"}, {"@type": "Thing", "name": "Alignment error"}, {"@type": "Thing", "name": "LLM inference hardware"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/three-color-layers/paper/hero.jpg", "name": "Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (hero illustration) | Benny Labs", "description": "Three thin glass sheets, tinted green, blue and amber, float exactly above each other with one beam of light passing through all three while a small friendly robot looks on. Labels read: Three layers, One beam, Lined up.", "caption": "Three thin glass sheets, tinted green, blue and amber, float exactly above each other with one beam of light passing through all three while a small friendly robot looks on. Labels read: Three layers, One beam, Lined up.", "keywords": "optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/three-color-layers/paper/shifted-sheets.jpg", "name": "Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (shifted-sheets illustration) | Benny Labs", "description": "Three tracing-paper sheets with the same flower have slipped sideways so that the flower looks blurred, and a small friendly robot scratches its head. Labels read: Slipped sheet, Blurry flower, Puzzled reader.", "caption": "Three tracing-paper sheets with the same flower have slipped sideways so that the flower looks blurred, and a small friendly robot scratches its head. Labels read: Slipped sheet, Blurry flower, Puzzled reader.", "keywords": "optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/three-color-layers/paper/write-in-place.jpg", "name": "Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (write-in-place illustration) | Benny Labs", "description": "A small friendly robot sits at a machine like a microscope whose thin beam makes a glowing dot deep inside a clamped block of glass. Labels read: Light pen, Glass block, Clamp.", "caption": "A small friendly robot sits at a machine like a microscope whose thin beam makes a glowing dot deep inside a clamped block of glass. Labels read: Light pen, Glass block, Clamp.", "keywords": "optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/three-color-layers/paper/half-step.jpg", "name": "Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (half-step illustration) | Benny Labs", "description": "A small friendly robot stands on a stone path across a stream with one foot exactly on the gap between two stones. Labels read: Half step, Stone, Stream.", "caption": "A small friendly robot stands on a stone path across a stream with one foot exactly on the gap between two stones. Labels read: Half step, Stone, Stream.", "keywords": "optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Three Color Layers explained", "description": "In simulation, three color layers written in place stayed within 0.5 point of a perfect stack. Layers that slipped a quarter spot lost 3.5 after repair.", "thumbnailUrl": "https://bennylabs.org/assets/videos/three-color-layers.jpg", "contentUrl": "https://bennylabs.org/assets/videos/three-color-layers.mp4", "uploadDate": "2026-12-27T08:00:00-05:00", "duration": "PT1M46S", "keywords": "optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Optical computing for AI</div>
+<main>
+<div class="kicker">Working paper &middot; Optical computing for AI</div>
+<h1>Three Color Layers That Stay Lined Up: Alignment in a Simulated Optical AI Stack</h1>
+<p class="sub">What a slip of a quarter of a spot does to a language model stored in three stacked layers, and why writing the layers in place helps</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 27, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--ember--><a class="ember-link" href="https://ember.glass/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:20px;background:#060a1c;color:#f2f5ff;text-decoration:none;border-radius:14px;padding:16px 22px;margin:1.2rem 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><img src="/assets/ember/ember-glass-logo.webp" alt="ember.glass logo: a white phoenix with rainbow wings on a glass card" width="900" height="731" style="width:112px;height:auto;flex:none;margin:0;border:0;background:none"><span style="line-height:1.45"><strong style="display:block;font-size:1.08rem">This paper is part of the ember.glass project</strong><span style="display:block;font-size:.95rem;color:#b4bedd">To see the whole project, please visit <span style="color:#ffc24a;font-weight:700;text-decoration:underline">ember.glass</span></span></span></a><!--/ember-->
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/three-color-layers.jpg" width="1280" height="720"><source src="/assets/videos/three-color-layers.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Three Color Layers in under two minutes: watch it first, then read on.</figcaption></figure>
+<!--score-box--><aside class="score-box" aria-label="Benny Labs paper rating" style="display:flex;gap:16px;align-items:flex-start;background:rgba(253,224,71,.2);border:1px solid rgba(202,138,4,.35);border-radius:14px;padding:16px 20px;margin:1.1rem 0 1rem"><img src="/assets/trophies/trophy-copper.png" alt="Copper trophy" width="56" height="56" style="width:56px;height:56px;flex:none;object-fit:contain"><div><p style="margin:0 0 6px;font-weight:800;font-size:calc(1.08rem - 1pt)">Copper paper</p><p style="margin:0 0 8px;font-size:calc(100% - 2pt);line-height:1.5">Stacked layers could triple what a light plate holds, and this paper gives builders a clear rule: accept spill, do not accept slip. It is Copper for now because it rests on one model and one run in simulation, and the right material is still an open question.</p><p style="margin:0;font-size:calc(.88rem - 2pt);opacity:.85">How we rate every paper: how much society can use it (40%), how new the idea is (35%) and how strong the proof is (25%).</p></div></aside><!--/score-box--> <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/exact-from-analog/paper/">exact answers from noisy analog chips</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/guides/faster-llm-inference/">faster LLM inference</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A plate that stores a language model as shades and multiplies with light has a space problem: one spot holds one number. Stacking three thin layers, each in its own color, triples what fits. But stacked layers must line up. This paper measures how exact the alignment has to be, and compares two ways of making the stack.</p>
+<p>We simulated a 1.5-billion-weight model stored in stacks of three layers with 64 shades. Layers made separately and then put together were very sensitive. A slip of a quarter of a spot took the score from 87.7% to 2.9%. After correction it came back to 84.2%, still <b>3.5 points</b> short. At half a spot the correction failed, and the loss was <b>60 points</b>.</p>
+<p>Layers written in place, inside one block that does not move, avoid the slip but have their own flaw: writing one layer also marks its neighbors. Uncorrected, a spill of 1% was enough to destroy the model. After correction, every version up to 10% spill stayed <b>within about 0.5 point</b> of a perfect stack. That is about eight times closer than layers that slipped by a quarter of a spot.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026, in computer simulation. No plate was built. More tests are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<figure class="hero"><img title="Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (hero illustration) | Benny Labs" src="hero.jpg" alt="Three thin glass sheets, tinted green, blue and amber, float exactly above each other with one beam of light passing through all three while a small friendly robot looks on. Labels read: Three layers, One beam, Lined up." width="1536" height="1024"><p class="img-kw">Keywords: Benny Labs, optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Put three sheets of tracing paper on top of each other, each with part of a drawing. If they line up, you see one picture. If one slips by the width of a pencil line, you see a blur. A stack of light-computing layers has the same problem, with spots hundreds of times finer than a pencil line.</p>
+<p>In such a machine, each layer holds part of a trained language model as tiny shaded spots, and each layer works on its own color of light. One beam passes through all of them and does three multiplications at once. The model's numbers stay where they are and need no power to hold.</p>
+<p>There are two ways to make the stack. One is to make each layer on its own and glue them together. The other is to write all the layers into one solid piece, focusing at a different depth for each. The first has to be aligned. The second does not, but the writing light passes through the other layers and marks them a little. We call that <b>spill</b>.</p>
+<p>Three contributions:</p>
+<ul><li>A measurement of how much a slip of 0.1, 0.25 and 0.5 of a spot costs a real language model.</li>
+<li>The same for spill from 0.5% to 10%.</li>
+<li>A test of a correction for each, and of both flaws together.</li></ul>
+<figure><img title="Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (shifted-sheets illustration) | Benny Labs" src="shifted-sheets.jpg" alt="Three tracing-paper sheets with the same flower have slipped sideways so that the flower looks blurred, and a small friendly robot scratches its head. Labels read: Slipped sheet, Blurry flower, Puzzled reader." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Layers made separately have to be lined up afterwards. A tiny slip blurs every spot.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h2 id="s2">2. Background and related work</h2>
+<p>Storing data in many layers inside one piece of material is an established field. Five-dimensional recording in gold nanorods used color, polarization and depth together [1]. Data written by laser inside glass has been shown to be extremely long lived [2]. Those systems store data and read it back out as data. They do not compute with it.</p>
+<p>Computing with light through a shaded mask is also old [3], and holograms were proposed early as the memory of a neural network [4]. Passive stacked layers that are trained as a whole can recognize handwritten digits [5]. In that work the layers bend light together and act as one trained object. In ours each layer holds ordinary model weights, one per spot. Wavelength is widely used to do several multiplications at once in optical chips [6].</p>
+<p>What we wanted to know is practical: how well must the layers line up before a <i>language model</i> notices? The companion paper on <a href="/sixteen-colors/paper/">sixteen colors on one spot</a> covers light that leaks between colors. This one covers layers that are in the wrong place.</p>
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Models.</b> Qwen2.5-1.5B, an open language model [7]. The part of the model that turns words into numbers and back stayed exact and digital. Everything in between ran on simulated plates.</p>
+<p><b>The score.</b> We ran 20,480 word pieces of ordinary encyclopedia text [8] through the full model and through the plate version. The score is how often both picked the <b>same next word</b>. The full model scores 100% by definition. This is a strict test: a different word can still be a good word.</p>
+<p><b>The stack.</b> The model's 28 layers were stored in groups of three, one color each: nine full stacks and one single layer. We tested 64 shades and 16 shades per spot, with 0.5% error in the shades.</p>
+<p><b>Slip.</b> For layers made separately, each layer was shifted by a set part of a spot, in its own random direction. One spot holds one weight.</p>
+<p><b>Spill.</b> For layers written in place, writing a layer also changed the layers directly above and below by a set share. These layers were taken to be lined up to within a hundredth of a spot, because nothing moves between writes. That is an assumption, not a measurement.</p>
+<p><b>The correction.</b> After writing, the finished stack was measured once, and the reader used that record. The stack itself was not changed.</p>
+<p><b>The fair baseline.</b> A perfect three-layer stack with the same shades and the same noise. It scored <b>87.73%</b> with 64 shades and <b>56.83%</b> with 16.</p>
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Layers made separately: every tenth of a spot counts</h3>
+<table><caption><b>Table 1. Separate layers that slipped, 64 shades. The perfect stack scores 87.73%.</b></caption>
+<tr><th>Slip, in spots</th><th>No correction</th><th>With correction</th><th>Points still lost</th></tr>
+<tr><td>0.1</td><td>64.51%</td><td>86.27%</td><td>1.46</td></tr>
+<tr><td>0.25</td><td>2.90%</td><td>84.19%</td><td><b>3.54</b></td></tr>
+<tr><td>0.5</td><td>0.57%</td><td>27.77%</td><td><b>59.96</b></td></tr>
+</table>
+<p>A slip of a tenth of a spot already cost 23 points. At a quarter of a spot the uncorrected model was useless. The correction did a great deal, but not enough: at a quarter of a spot it still left the model 3.5 points short.</p>
+<p>At half a spot it broke down. This makes sense. At exactly half, the reader sees an even mix of two neighbors, and the detail that would tell them apart is gone. No later step can bring back what was never recorded.</p>
+<figure><img title="Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (half-step illustration) | Benny Labs" src="half-step.jpg" alt="A small friendly robot stands on a stone path across a stream with one foot exactly on the gap between two stones. Labels read: Half step, Stone, Stream." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> At half a spot, the reader cannot tell which of two neighbors it is looking at.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.2 Layers written in place: a cliff, then a cure</h3>
+<figure><img title="Three Color Layers That Stay Lined Up: optical computing for AI, 3D optical storage (write-in-place illustration) | Benny Labs" src="write-in-place.jpg" alt="A small friendly robot sits at a machine like a microscope whose thin beam makes a glowing dot deep inside a clamped block of glass. Labels read: Light pen, Glass block, Clamp." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> Writing all the layers into one block that never moves leaves nothing to line up.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<table><caption><b>Table 2. Layers written in place, 64 shades, by amount of spill. The perfect stack scores 87.73%.</b></caption>
+<tr><th>Spill</th><th>No correction</th><th>With correction</th><th>Points still lost</th></tr>
+<tr><td>0.5%</td><td>84.47%</td><td>87.28%</td><td>0.45</td></tr>
+<tr><td>1%</td><td>0.0%</td><td>87.34%</td><td>0.39</td></tr>
+<tr><td>2%</td><td>0.0%</td><td>87.30%</td><td>0.43</td></tr>
+<tr><td>5%</td><td>0.0%</td><td>87.35%</td><td>0.38</td></tr>
+<tr><td>10%</td><td>0.0%</td><td>87.23%</td><td><b>0.50</b></td></tr>
+</table>
+<p>The middle column surprised us. At 0.5% spill the model lost 3 points. At 1% it lost everything. There is no gentle slope: a small, steady push on every spot adds up over thousands of spots in a line, and at some point the model stops working.</p>
+<p>The cure was just as sharp. With the correction, all five versions landed between 87.23% and 87.35%. From 0.5% to 10%, the amount of spill made no real difference. Our pass line was one point at 2% spill, and the result was 0.43.</p>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of points still lost after correction. Written in place: 0.4 at 2 percent spill and 0.5 at 10 percent spill. Made separately: 1.5 at a slip of 0.1 spot and 3.5 at a slip of 0.25 spot." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="54" y="280.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="218.0" x2="745" y2="218.0" stroke="#dde4ec"/>
+<text x="54" y="222.0" font-size="12" fill="#4b5866" text-anchor="end">1</text>
+<line x1="60" y1="160.0" x2="745" y2="160.0" stroke="#dde4ec"/>
+<text x="54" y="164.0" font-size="12" fill="#4b5866" text-anchor="end">2</text>
+<line x1="60" y1="102.0" x2="745" y2="102.0" stroke="#dde4ec"/>
+<text x="54" y="106.0" font-size="12" fill="#4b5866" text-anchor="end">3</text>
+<line x1="60" y1="44.0" x2="745" y2="44.0" stroke="#dde4ec"/>
+<text x="54" y="48.0" font-size="12" fill="#4b5866" text-anchor="end">4</text>
+<line x1="60" y1="276" x2="745" y2="276" stroke="#17202b" stroke-width="1.5"/>
+<rect x="118.6" y="251.1" width="54.0" height="24.9" fill="#1e5a8a"/><text x="145.6" y="245.1" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.4</text>
+<text x="145.6" y="295" font-size="13" fill="#17202b" text-anchor="middle">In place</text><text x="145.6" y="311" font-size="12" fill="#4b5866" text-anchor="middle">2% spill</text>
+<rect x="289.9" y="246.8" width="54.0" height="29.2" fill="#1e5a8a"/><text x="316.9" y="240.8" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.5</text>
+<text x="316.9" y="295" font-size="13" fill="#17202b" text-anchor="middle">In place</text><text x="316.9" y="311" font-size="12" fill="#4b5866" text-anchor="middle">10% spill</text>
+<rect x="461.1" y="191.3" width="54.0" height="84.7" fill="#8fb3d1"/><text x="488.1" y="185.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">1.5</text>
+<text x="488.1" y="295" font-size="13" fill="#17202b" text-anchor="middle">Separate</text><text x="488.1" y="311" font-size="12" fill="#4b5866" text-anchor="middle">0.1 spot slip</text>
+<rect x="632.4" y="71.0" width="54.0" height="205.0" fill="#8fb3d1"/><text x="659.4" y="65.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">3.5</text>
+<text x="659.4" y="295" font-size="13" fill="#17202b" text-anchor="middle">Separate</text><text x="659.4" y="311" font-size="12" fill="#4b5866" text-anchor="middle">0.25 spot slip</text>
+<rect x="60" y="331" width="14" height="14" fill="#1e5a8a"/><text x="80" y="343" font-size="12" fill="#17202b">Written in place</text>
+<rect x="201.2" y="331" width="14" height="14" fill="#8fb3d1"/><text x="221.2" y="343" font-size="12" fill="#17202b">Made separately</text>
+<text x="60" y="22" font-size="13" fill="#4b5866">Points still lost after correction, 64 shades (lower is better)</text></svg>
+<figcaption><b>Figure 1.</b> Points still lost after correction, 64 shades. Spill from writing in place is easy to remove. A slip of the layers is not.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>Part of the remaining half point is the price of measuring. When we applied the correction to a perfect stack, it lost 0.44 point by itself. So the spill added almost nothing on top.</p>
+<h3>4.3 Both flaws together</h3>
+<p>A stack could have both: layers that spilled and layers that slipped. With 2% spill and a slip of a tenth of a spot, the corrected model lost 1.43 points. With a quarter of a spot it lost 3.52. These are the same losses as for the slip alone. The slip is what matters.</p>
+<h3>4.4 Fewer shades are more forgiving</h3>
+<table><caption><b>Table 3. Points still lost after correction, with 64 and 16 shades.</b></caption>
+<tr><th>Stack</th><th>64 shades</th><th>16 shades</th></tr>
+<tr><td>Perfect stack, score</td><td>87.73%</td><td>56.83%</td></tr>
+<tr><td>Written in place, 2% spill</td><td>0.43</td><td>0.0</td></tr>
+<tr><td>Written in place, 10% spill</td><td>0.50</td><td>0.10</td></tr>
+<tr><td>Separate, slip of 0.1 spot</td><td>1.46</td><td>0.56</td></tr>
+<tr><td>Separate, slip of 0.25 spot</td><td>3.54</td><td>1.82</td></tr>
+<tr><td>Separate, slip of 0.5 spot</td><td>59.96</td><td>47.93</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of same next word as the full model for separate layers. Slip of 0.1 spot: 64.5 uncorrected and 86.3 corrected. 0.25 spot: 2.9 and 84.2. 0.5 spot: 0.6 and 27.8. The perfect stack scores 87.7." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="54" y="280.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="218.0" x2="745" y2="218.0" stroke="#dde4ec"/>
+<text x="54" y="222.0" font-size="12" fill="#4b5866" text-anchor="end">25</text>
+<line x1="60" y1="160.0" x2="745" y2="160.0" stroke="#dde4ec"/>
+<text x="54" y="164.0" font-size="12" fill="#4b5866" text-anchor="end">50</text>
+<line x1="60" y1="102.0" x2="745" y2="102.0" stroke="#dde4ec"/>
+<text x="54" y="106.0" font-size="12" fill="#4b5866" text-anchor="end">75</text>
+<line x1="60" y1="44.0" x2="745" y2="44.0" stroke="#dde4ec"/>
+<text x="54" y="48.0" font-size="12" fill="#4b5866" text-anchor="end">100</text>
+<line x1="60" y1="276" x2="745" y2="276" stroke="#17202b" stroke-width="1.5"/>
+<rect x="118.6" y="72.5" width="54.0" height="203.5" fill="#b7791f"/><text x="145.6" y="66.5" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">87.7</text>
+<text x="145.6" y="295" font-size="13" fill="#17202b" text-anchor="middle">Perfect stack</text><text x="145.6" y="311" font-size="12" fill="#4b5866" text-anchor="middle">no slip</text>
+<rect x="259.9" y="126.3" width="54.0" height="149.7" fill="#8fb3d1"/><text x="286.9" y="120.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">64.5</text>
+<rect x="319.9" y="75.9" width="54.0" height="200.1" fill="#1e5a8a"/><text x="346.9" y="69.9" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">86.3</text>
+<text x="316.9" y="295" font-size="13" fill="#17202b" text-anchor="middle">0.1 spot</text><text x="316.9" y="311" font-size="12" fill="#4b5866" text-anchor="middle"></text>
+<rect x="431.1" y="269.3" width="54.0" height="6.7" fill="#8fb3d1"/><text x="458.1" y="263.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">2.9</text>
+<rect x="491.1" y="80.7" width="54.0" height="195.3" fill="#1e5a8a"/><text x="518.1" y="74.7" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">84.2</text>
+<text x="488.1" y="295" font-size="13" fill="#17202b" text-anchor="middle">0.25 spot</text><text x="488.1" y="311" font-size="12" fill="#4b5866" text-anchor="middle"></text>
+<rect x="602.4" y="274.7" width="54.0" height="1.3" fill="#8fb3d1"/><text x="629.4" y="268.7" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">0.6</text>
+<rect x="662.4" y="211.6" width="54.0" height="64.4" fill="#1e5a8a"/><text x="689.4" y="205.6" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">27.8</text>
+<text x="659.4" y="295" font-size="13" fill="#17202b" text-anchor="middle">0.5 spot</text><text x="659.4" y="311" font-size="12" fill="#4b5866" text-anchor="middle"></text>
+<rect x="60" y="331" width="14" height="14" fill="#b7791f"/><text x="80" y="343" font-size="12" fill="#17202b">Perfect stack</text>
+<rect x="181.10000000000002" y="331" width="14" height="14" fill="#8fb3d1"/><text x="201.10000000000002" y="343" font-size="12" fill="#17202b">Uncorrected</text>
+<rect x="288.8" y="331" width="14" height="14" fill="#1e5a8a"/><text x="308.8" y="343" font-size="12" fill="#17202b">Corrected</text>
+<text x="60" y="22" font-size="13" fill="#4b5866">Same next word as the full model, percent (higher is better)</text></svg>
+<figcaption><b>Figure 2.</b> Same next word as the full model for layers made separately, before and after correction, 64 shades.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, 3D optical storage, multilayer optical data storage, optical neural network, layer alignment error, photonic AI accelerator, laser writing in glass, optical matrix multiplication, LLM inference hardware, Qwen2.5, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>With 16 shades the pattern is the same and the losses are smaller. That is no reason to prefer 16 shades: the perfect 16-shade stack starts 31 points lower. More shades make a better model and ask for a more exact stack.</p>
+<h2 id="s5">5. Discussion</h2>
+<p>Both flaws mix each spot with others. Why is one so much easier to undo? Spill mixes a spot with the spots directly above and below it. All three can be seen, each in its own color, so the mix can be separated. A slip mixes a spot with its neighbors in the <i>same</i> layer and the <i>same</i> color, and blurs away detail for good.</p>
+<p>For anyone planning a stacked optical memory that computes, the advice from this simulation is short. Accept spill and measure it. Do not accept slip. If the layers must be made apart, a tenth of a spot is the most that should be allowed, and even that costs 1.5 points. With spots one thousandth of a millimeter wide, a tenth is a ten-thousandth of a millimeter.</p>
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul><li><b>Simulation only.</b> No stack was built, and no material was tested. Whether a material exists that can be written this way, in three colors, at this quality, is open.</li>
+<li><b>The half-spot case failed.</b> After correction the model was still 60 points down.</li>
+<li><b>Alignment in place was assumed.</b> We took a hundredth of a spot as given for layers written in one block.</li>
+<li><b>Only direct neighbors spilled.</b> Three layers were tested. Ten layers may behave differently.</li>
+<li><b>The slip was a plain shift.</b> Real layers also stretch, bend and turn.</li>
+<li><b>The noise was fixed</b> in the shades. Noise that changes from read to read was not part of this test.</li>
+<li><b>One run each.</b> One random draw, one text source, one model. Differences under about half a point should not be trusted. The ratio of eight between the two methods rests on this single run.</li></ul>
+<h2 id="s7">7. Planned work</h2>
+<ul><li>Repeat with several random draws and report the spread.</li>
+<li>Turns, stretching and bending of the layers, and not only shifts.</li>
+<li>More than three layers, with spill that reaches further.</li>
+<li>All flaws together: spill, color leakage, uneven brightness, dead spots and live noise in one virtual machine.</li>
+<li>A second model family, and scores on real question sets.</li></ul>
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>Three color layers can triple what an optical plate holds, if they line up. In simulation, layers that slipped by a quarter of a spot left a language model 3.5 points short even after correction, and half a spot was beyond repair. Layers written in place stayed within about half a point of a perfect stack, even when a tenth of each write spilled into the neighbors. It is easier to clean up a spill than to line up what has slipped.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>P. Zijlstra, J. W. M. Chon, and M. Gu, "Five-dimensional optical recording mediated by surface plasmons in gold nanorods," Nature, vol. 459, 2009. <a href="https://doi.org/10.1038/nature08053">doi.org/10.1038/nature08053</a></li>
+<li>J. Zhang and others, "Seemingly Unlimited Lifetime Data Storage in Nanostructured Glass," Physical Review Letters, vol. 112, 2014. <a href="https://doi.org/10.1103/physrevlett.112.033901">doi.org/10.1103/physrevlett.112.033901</a></li>
+<li>J. W. Goodman, A. R. Dias, and L. M. Woody, "Fully parallel, high-speed incoherent optical method for performing discrete Fourier transforms," Optics Letters, vol. 2, no. 1, 1978. <a href="https://doi.org/10.1364/ol.2.000001">doi.org/10.1364/ol.2.000001</a></li>
+<li>D. Psaltis, D. Brady, X.-G. Gu, and S. Lin, "Holography in artificial neural networks," Nature, vol. 343, 1990. <a href="https://doi.org/10.1038/343325a0">doi.org/10.1038/343325a0</a></li>
+<li>X. Lin, Y. Rivenson, N. T. Yardimci, M. Veli, M. Jarrahi, and A. Ozcan, "All-Optical Machine Learning Using Diffractive Deep Neural Networks," Science, 2018. arXiv:1804.08711. <a href="https://arxiv.org/abs/1804.08711">arxiv.org/abs/1804.08711</a></li>
+<li>J. Feldmann and others, "Parallel convolution processing using an integrated photonic tensor core," Nature, 2021. arXiv:2002.00281. <a href="https://arxiv.org/abs/2002.00281">arxiv.org/abs/2002.00281</a></li>
+<li>Qwen Team, "Qwen2.5 Technical Report," 2024. arXiv:2412.15115. <a href="https://arxiv.org/abs/2412.15115">arxiv.org/abs/2412.15115</a></li>
+<li>S. Merity, C. Xiong, J. Bradbury, and R. Socher, "Pointer Sentinel Mixture Models," 2016. arXiv:1609.07843. <a href="https://arxiv.org/abs/1609.07843">arxiv.org/abs/1609.07843</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "Three Color Layers That Stay Lined Up: Alignment in a Simulated Optical AI Stack," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/three-color-layers/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests are computer simulations, run and paid for by Benny Labs. No plate was built. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #OpticalComputingForAI #3DOpticalStorage #MultilayerOpticalDataStorage #OpticalNeuralNetwork #LayerAlignmentError #PhotonicAIAccelerator #LaserWritingInGlass #OpticalMatrixMultiplication #LLMInferenceHardware #Qwen25 #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Optical computing for AI</h2><ul><li><a href="/self-fixing-plate/paper/">A Light Plate for AI That Fixes Its Own Flaws</a>. How a flawed plate got its answers back after a start-up check.</li><li><a href="/sixteen-colors/paper/">Sixteen Colors on One Spot</a>. How many weights can share one spot of a light plate.</li><li><a href="/exact-from-analog/paper/">Exact Answers from a Noisy Analog AI Chip</a>. A digital check that catches wrong words from noisy arithmetic, in simulation.</li><li><a href="/energy-not-tokens/paper/">Token Savings vs Energy</a>. Why less work is not always less electricity.</li><li><a href="/guides/llm-quantization/">LLM quantization guide</a>. What happens to a model when its numbers are rounded.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section> <!--license-line--><p class="license-line" style="margin:26px auto 30px;text-align:center;font-size:.95rem"><b>Many ideas are patent pending.</b> Please reach out for licensing: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p><!--/license-line--><!--/find-us-->
+</main>
+</body>
+</html>

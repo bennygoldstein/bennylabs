@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optical AI Weights: A Light Plate That Fixes Its Own Flaws</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Benny Labs Foundation">
+<meta property="og:title" content="Optical AI Weights: A Light Plate That Fixes Its Own Flaws">
+<meta property="og:description" content="In simulation, flaws cut a 1.5B model on a light plate from 58.3% to 4.6% agreement. A start-up repair brought back 99.8% of the loss. Limits included.">
+<meta property="og:url" content="https://bennylabs.org/self-fixing-plate/paper/">
+<meta property="og:image" content="https://bennylabs.org/self-fixing-plate/paper/hero.jpg">
+<meta property="og:image:alt" content="A small friendly robot holds up a clear glass plate covered in tiny gray squares, a few of them black, while a desk lamp shines through it. Labels read: Glass plate, Bad spots, Lamp.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Optical AI Weights: A Light Plate That Fixes Its Own Flaws">
+<meta name="twitter:description" content="In simulation, flaws cut a 1.5B model on a light plate from 58.3% to 4.6% agreement. A start-up repair brought back 99.8% of the loss. Limits included.">
+<meta name="twitter:image" content="https://bennylabs.org/self-fixing-plate/paper/hero.jpg">
+<meta name="description" content="In simulation, flaws cut a 1.5B model on a light plate from 58.3% to 4.6% agreement. A start-up repair brought back 99.8% of the loss. Limits included.">
+<meta name="author" content="Benny Goldstein">
+<meta name="keywords" content="optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks">
+<meta name="citation_title" content="A Light Plate for AI That Fixes Its Own Flaws: Start-Up Repair in Simulation">
+<meta name="citation_author" content="Goldstein, Benny">
+<meta name="citation_publication_date" content="2026/12">
+<meta name="citation_technical_report_institution" content="Benny Labs Foundation">
+<meta name="citation_language" content="en">
+<meta name="theme-color" content="#1e5a8a">
+<style>
+  :root{--ink:#17202b;--soft:#4b5866;--line:#dde4ec;--wash:#f5f8fb;--accent:#1e5a8a;--amber:#b7791f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.62}
+  .top{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top a{color:var(--accent);text-decoration:none;font-weight:600}
+  main{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .kicker{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:2.15rem;line-height:1.18;margin:.5rem 0 .4rem;letter-spacing:-.01em}
+  .sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.4rem;font-style:italic}
+  .byline{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+  .byline strong{color:var(--ink)}
+  .abstract{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:0 0 30px}
+  .abstract h2{margin:0 0 .4rem;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:0}
+  .abstract p{margin:.4rem 0;font-size:.98rem}
+  .kw{font-size:.9rem;color:var(--soft)}
+  h2{font-size:1.42rem;margin:2.5rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+  h3{font-size:1.1rem;margin:1.6rem 0 .3rem}
+  p{margin:.7rem 0}
+  a{color:var(--accent)}
+  figure{margin:1.8rem 0;text-align:center}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  figure.hero{margin:0 0 1.6rem}
+  figure.hero img{border-radius:12px}
+  figcaption{font-size:.9rem;color:var(--soft);margin-top:.55rem;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  figcaption b{color:var(--ink)}
+  .eq{display:flex;align-items:center;justify-content:center;gap:18px;margin:1.1rem 0;font-size:1.08rem;font-style:italic;text-align:center}
+  .eq span.n{font-style:normal;color:var(--soft);font-size:.9rem;margin-left:auto}
+  .eq span.b{margin-left:auto}
+  .eq i{font-style:normal}
+  table{border-collapse:collapse;width:100%;margin:1.3rem 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.86rem;line-height:1.4}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{border-bottom:2px solid var(--ink);font-weight:700}
+  caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--soft);padding-bottom:6px}
+  caption b{color:var(--ink)}
+  .note{background:#fffaf0;border-left:3px solid var(--amber);padding:12px 16px;font-size:.93rem;margin:1.2rem 0}
+  ol.refs{font-size:.9rem;padding-left:1.4rem}
+  ol.refs li{margin:.45rem 0}
+  .toc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.9rem;columns:2;column-gap:32px;padding:0;list-style:none;margin:0 0 10px}
+  .toc li{margin:.2rem 0}
+  .toc a{text-decoration:none}
+  footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:var(--soft)}
+  @media (max-width:640px){body{font-size:17px}h1{font-size:1.7rem}.toc{columns:1}table{display:block;overflow-x:auto}}
+  @media print{.top{display:none}main{padding:0;max-width:none}body{font-size:11.5pt}figure,table,.eq{break-inside:avoid}h2,h3{break-after:avoid}}
+  pre{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.84rem;line-height:1.5;overflow-x:auto;font-family:ui-monospace,Consolas,monospace}
+  main ul{padding-left:1.3rem}main ul li{margin:.5rem 0}
+  figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+figure.film{margin:0 0 1.6rem}figure.film video{width:100%;height:auto;border-radius:12px;background:#000;display:block}figure.film figcaption{font-size:.9rem;color:#666;margin-top:.4rem;text-align:center}
+/*layout:title-first*/figure.hero{margin:1.9rem 0 1.7rem}
+  .img-kw{font-size:.78rem;color:#6b7280;margin:.35rem 0 0;line-height:1.4;text-align:left}
+</style>
+<style id="blbar-css">
+.blbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dde4ec;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.blbar-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.blbar-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17202b;font-weight:700;font-size:1rem;line-height:1.15}
+.blbar-brand img{width:36px;height:36px;border-radius:8px}
+.blbar-brand small{display:block;font-weight:500;font-size:.7rem;color:#5b6775}
+.blbar-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.blbar-links a{text-decoration:none;font-size:.88rem;font-weight:600;color:#1e5a8a;padding:7px 14px;border:1px solid #cfdbe7;border-radius:999px;background:#fff}
+.blbar-links a:hover{background:#eef4fa}
+.blbar-links a.blbar-main{background:#1e5a8a;color:#fff;border-color:#1e5a8a}
+.blbar-links a.blbar-main:hover{background:#174a73}
+.blbar-sub{max-width:820px;margin:0 auto;padding:10px 24px 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.84rem;color:#5b6775}
+.blbar-sub a{color:#1e5a8a}
+@media (max-width:600px){.blbar-brand small{display:none}.blbar-links a{padding:6px 11px;font-size:.82rem}}
+@media print{.blbar,.blbar-sub{display:none}}
+</style>
+<link rel="canonical" href="https://bennylabs.org/self-fixing-plate/paper/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "A Light Plate for AI That Fixes Its Own Flaws: Start-Up Repair in Simulation", "name": "A Light Plate for AI That Fixes Its Own Flaws: Start-Up Repair in Simulation", "description": "In simulation, flaws cut a 1.5B model on a light plate from 58.3% to 4.6% agreement. A start-up repair brought back 99.8% of the loss. Limits included.", "author": {"@type": "Person", "name": "Benny Goldstein"}, "publisher": {"@type": "Organization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}, "datePublished": "2026-12-28", "inLanguage": "en", "url": "https://bennylabs.org/self-fixing-plate/paper/", "mainEntityOfPage": "https://bennylabs.org/self-fixing-plate/paper/", "image": "https://bennylabs.org/self-fixing-plate/paper/hero.jpg", "keywords": ["optical computing for AI", "optical neural network", "analog AI chip", "photonic AI accelerator", "in-memory computing", "LLM inference hardware", "hardware error correction AI", "self-calibrating hardware", "optical matrix multiplication", "Qwen2.5", "efficient AI", "AI efficiency benchmarks"], "about": [{"@type": "Thing", "name": "Optical computing"}, {"@type": "Thing", "name": "Analog in-memory computing"}, {"@type": "Thing", "name": "Hardware calibration"}, {"@type": "Thing", "name": "LLM inference hardware"}]}</script>
+<script type="application/ld+json" id="img-ld">{"@context": "https://schema.org", "@graph": [{"@type": "ImageObject", "contentUrl": "https://bennylabs.org/self-fixing-plate/paper/hero.jpg", "name": "A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (hero illustration) | Benny Labs", "description": "A small friendly robot holds up a clear glass plate covered in tiny gray squares, a few of them black, while a desk lamp shines through it. Labels read: Glass plate, Bad spots, Lamp.", "caption": "A small friendly robot holds up a clear glass plate covered in tiny gray squares, a few of them black, while a desk lamp shines through it. Labels read: Glass plate, Bad spots, Lamp.", "keywords": "optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/self-fixing-plate/paper/self-check.jpg", "name": "A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (self-check illustration) | Benny Labs", "description": "A small friendly robot in a doctor's coat shines a flashlight through a glass plate on an easel and writes on a clipboard. Labels read: Test light, Plate, Fix list.", "caption": "A small friendly robot in a doctor's coat shines a flashlight through a glass plate on an easel and writes on a clipboard. Labels read: Test light, Plate, Fix list.", "keywords": "optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/self-fixing-plate/paper/small-patch.jpg", "name": "A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (small-patch illustration) | Benny Labs", "description": "A small friendly robot on a ladder places one tiny amber patch on one broken pane of a large window. Labels read: Whole window, Tiny patch, Patch tin.", "caption": "A small friendly robot on a ladder places one tiny amber patch on one broken pane of a large window. Labels read: Whole window, Tiny patch, Patch tin.", "keywords": "optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}, {"@type": "ImageObject", "contentUrl": "https://bennylabs.org/self-fixing-plate/paper/suitcase.jpg", "name": "A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (suitcase illustration) | Benny Labs", "description": "A small friendly robot tries to close a tiny suitcase overflowing with amber notes, next to a large glass plate. Labels read: Too small, Repair notes, Big plate.", "caption": "A small friendly robot tries to close a tiny suitcase overflowing with amber notes, next to a large glass plate. Labels read: Too small, Repair notes, Big plate.", "keywords": "optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks", "creator": {"@type": "Person", "name": "Benny Goldstein"}, "copyrightHolder": {"@type": "Organization", "name": "Benny Labs Foundation"}, "creditText": "Benny Labs Foundation", "license": "https://bennylabs.org/about/", "acquireLicensePage": "https://bennylabs.org/contact/"}]}</script>
+<script type="application/ld+json" id="lab-ld">{"@context": "https://schema.org", "@type": "ResearchOrganization", "@id": "https://bennylabs.org/#org", "name": "Benny Labs Foundation", "alternateName": "Benny Labs", "url": "https://bennylabs.org/", "description": "Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.", "founder": {"@type": "Person", "name": "Benny Goldstein", "url": "https://www.linkedin.com/in/bennygold"}, "knowsAbout": ["LLM quantization", "model compression", "token reduction", "KV caching", "faster inference", "small language models", "long memory", "continual learning", "reasoning efficiency"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Self-Fixing Light Plate explained", "description": "In simulation, flaws cut a 1.5B model on a light plate from 58.3% to 4.6% agreement. A start-up repair brought back 99.8% of the loss. Limits included.", "thumbnailUrl": "https://bennylabs.org/assets/videos/self-fixing-plate.jpg", "contentUrl": "https://bennylabs.org/assets/videos/self-fixing-plate.mp4", "uploadDate": "2026-12-27T08:00:00-05:00", "duration": "PT1M56S", "keywords": "optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks", "publisher": {"@type": "Organization", "name": "Benny Labs Foundation", "url": "https://bennylabs.org/"}}</script>
+</head>
+<body>
+<header class="blbar"><div class="blbar-in"><a class="blbar-brand" href="/"><img src="/assets/logo.jpg" alt="Benny Labs Foundation logo" width="36" height="36"><span>Benny Labs Foundation<small>AI research papers</small></span></a><nav class="blbar-links" aria-label="Paper navigation"><a href="/">Home</a><a class="blbar-main" href="/research/">&larr; All research papers</a></nav></div></header>
+<div class="blbar-sub">Working Paper &middot; December 2026 &middot; Optical computing for AI</div>
+<main>
+<div class="kicker">Working paper &middot; Optical computing for AI</div>
+<h1>A Light Plate for AI That Fixes Its Own Flaws: Start-Up Repair in Simulation</h1>
+<p class="sub">What manufacturing errors do to a language model stored as shades on a plate, how much a start-up check wins back, and what the repair list costs</p>
+<div class="byline"><strong>Benny Goldstein</strong> · Benny Labs Foundation, New York · <a href="mailto:b@bennylabs.org">b@bennylabs.org</a><br>Working paper, December 2026 · Results measured December 27, 2026 · The results are shown here; the full method is open for licensing</div>
+<!--ember--><a class="ember-link" href="https://ember.glass/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:20px;background:#060a1c;color:#f2f5ff;text-decoration:none;border-radius:14px;padding:16px 22px;margin:1.2rem 0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><img src="/assets/ember/ember-glass-logo.webp" alt="ember.glass logo: a white phoenix with rainbow wings on a glass card" width="900" height="731" style="width:112px;height:auto;flex:none;margin:0;border:0;background:none"><span style="line-height:1.45"><strong style="display:block;font-size:1.08rem">This paper is part of the ember.glass project</strong><span style="display:block;font-size:.95rem;color:#b4bedd">To see the whole project, please visit <span style="color:#ffc24a;font-weight:700;text-decoration:underline">ember.glass</span></span></span></a><!--/ember-->
+<figure class="film"><video controls playsinline preload="metadata" poster="/assets/videos/self-fixing-plate.jpg" width="1280" height="720"><source src="/assets/videos/self-fixing-plate.mp4" type="video/mp4">Your browser cannot play this video.</video><figcaption>Self-Fixing Light Plate in under two minutes: watch it first, then read on.</figcaption></figure>
+<!--score-box--><aside class="score-box" aria-label="Benny Labs paper rating" style="display:flex;gap:16px;align-items:flex-start;background:rgba(253,224,71,.2);border:1px solid rgba(202,138,4,.35);border-radius:14px;padding:16px 20px;margin:1.1rem 0 1rem"><img src="/assets/trophies/trophy-silver.png" alt="Silver trophy" width="56" height="56" style="width:56px;height:56px;flex:none;object-fit:contain"><div><p style="margin:0 0 6px;font-weight:800;font-size:calc(1.08rem - 1pt)">Silver paper</p><p style="margin:0 0 8px;font-size:calc(100% - 2pt);line-height:1.5">Low-energy AI hardware is often written off because real parts are never perfect. This paper shows, on two real language models in simulation, that a check at start-up can win back 99.6 to 99.8% of what the flaws cost. It stays below Gold because no plate was built and each result comes from one run.</p><p style="margin:0;font-size:calc(.88rem - 2pt);opacity:.85">How we rate every paper: how much society can use it (40%), how new the idea is (35%) and how strong the proof is (25%).</p></div></aside><!--/score-box--> <!--lab-line--><p class="lab-line" style="font-size:.95rem;margin:.7rem 0 1rem">Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing LLM quantization, model compression, token reduction, KV caching, faster inference, small language models, long memory, continual learning and reasoning efficiency, led by Benny Goldstein.</p>
+
+<!--seo:lead--><p class="seo-fields" style="font-size:.95rem;margin:.6rem 0 1rem">Research fields: <a href="/exact-from-analog/paper/">exact answers from noisy analog chips</a>, <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/guides/faster-llm-inference/">faster LLM inference</a>.</p><!--/seo:lead--><section class="abstract">
+<h2>Abstract</h2>
+<p>A trained language model is a long list of fixed numbers, called weights. One way to run it with less energy is to store those numbers as shades on a clear plate and let light do the multiplying. But a real plate will never be perfect. This paper asks two questions: how much do ordinary manufacturing flaws hurt, and can the machine repair itself when it starts up?</p>
+<p>We simulated plates for two open models. A plate with small brightness errors in its rows and columns, plus 1% dead spots, was close to useless: the 1.5-billion-weight model picked the same next word as the full model only <b>4.6%</b> of the time, against 58.3% for a perfect plate with the same reading noise. After a start-up check and repair it scored <b>58.2%</b>. That is <b>99.8%</b> of the loss won back. On a 7-billion-weight model the repair won back <b>99.6%</b>.</p>
+<p>The repair list is the weak point. Counted in bytes, it was about 18% of the size of the plate. When we held it to 2%, only 53% to 60% of the loss came back. A second kind of flaw, a tiny random error on every single spot, was only half repaired. And even a perfect plate with 16 shades is well below the full model.</p>
+<p>Every number here was tested and measured by Benny Labs in December 2026, in computer simulation. No plate was built. More tests are planned, and this paper will be updated as each one finishes. The results are shown here; the full method is open for licensing.</p>
+<p class="kw"><b>Keywords:</b> optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks</p>
+</section>
+
+<ul class="toc">
+<li><a href="#s1">1. Introduction</a></li>
+<li><a href="#s2">2. Background and related work</a></li>
+<li><a href="#s3">3. Experimental setup</a></li>
+<li><a href="#s4">4. Results</a></li>
+<li><a href="#s5">5. Discussion</a></li>
+<li><a href="#s6">6. What did not hold up, and limits</a></li>
+<li><a href="#s7">7. Planned work</a></li>
+<li><a href="#s8">8. Conclusion</a></li>
+<li><a href="#s9">9. About Benny Labs</a></li>
+<li><a href="#refs">References</a></li>
+</ul>
+
+<figure class="hero"><img title="A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (hero illustration) | Benny Labs" src="hero.jpg" alt="A small friendly robot holds up a clear glass plate covered in tiny gray squares, a few of them black, while a desk lamp shines through it. Labels read: Glass plate, Bad spots, Lamp." width="1536" height="1024"><p class="img-kw">Keywords: Benny Labs, optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+
+<h2 id="s1">1. Introduction</h2>
+<p>Every time a language model writes a word, a chip fetches billions of numbers from memory, multiplies, and throws them away. For the next word it fetches the same numbers again. After training, these numbers do not change. Much of the electricity goes into moving them.</p>
+<p>An old idea avoids the moving: write each number as a shade of gray on a plate, shine light through it, and add up what comes out. A dark spot lets little light through, a clear spot lets a lot through, so the light itself does the multiplication. Goodman and colleagues described a machine of this kind in 1978 [1]. The numbers sit still, and holding them takes no power.</p>
+<p>The catch is precision. Digital memory is right or wrong. A shade is always a little off. Lamps age, sensors differ, dust lands, and some spots come out black. A chip that is wrong in one spot in a hundred would be thrown away. Must a plate be thrown away too?</p>
+<p>This paper makes three contributions:</p>
+<ul><li>A measurement of what common plate flaws do to a real language model, at two sizes.</li>
+<li>A test of a start-up repair, scored against a fair baseline: a perfect plate that has the same reading noise and the same sensor.</li>
+<li>An honest price for the repair, in bytes, and a list of what it did not fix.</li></ul>
+<h2 id="s2">2. Background and related work</h2>
+<p>Optical machines for neural networks go back decades [1], [2]. Modern versions use light in silicon circuits [3], layers that bend light in a trained pattern [4], and free-space beams that need less than one photon per multiplication [5]. Anderson and colleagues studied how the energy of optical hardware would scale for Transformers [6]. In 2025 an analog optical computer ran small AI models and optimization problems [7].</p>
+<p>Correcting analog hardware is also established. Electronic analog chips measure and correct each output line [8], and models can be trained to tolerate device noise [9]. Our question is narrower: for a plate whose numbers are fixed for life, how far does one repair at start-up go on a language model, and what does the list cost?</p>
+<p>Our earlier paper on <a href="/exact-from-analog/paper/">exact answers from a noisy analog chip</a> looks at the other side of the problem: catching wrong words caused by noise that changes on every read. This paper is about flaws that stay put.</p>
+<h2 id="s3">3. Experimental setup</h2>
+<p><b>Models.</b> Qwen2.5-1.5B and Qwen2.5-7B, two open language models [10]. The part of the model that turns words into numbers and back stayed exact and digital. Everything in between ran on simulated plates.</p>
+<p><b>The score.</b> We ran 20,480 word pieces of ordinary encyclopedia text [11] through the full model and through the plate version. The score is how often both picked the <b>same next word</b>. The full model scores 100% by definition. This is a strict test: a different word can still be a good word.</p>
+<p><b>The plate.</b> Each weight was rounded to 4 bits, which means at most 16 shades. Every read carried random noise of 0.5%, and the sensor rounded its output to 8 bits.</p>
+<p><b>The flaws.</b> Each row and each column of every plate got its own brightness error and its own offset, both with a typical size of 3%. On top of that, 1% of the spots were dead: stuck at a fixed wrong value.</p>
+<p><b>The fair baseline.</b> We compare with a <i>perfect</i> plate that has the same 16 shades, the same noise and the same sensor, but no flaws. No repair can be expected to beat that. "Won back" always means the share of the gap between the flawed plate and this perfect plate.</p>
+<figure><img title="A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (self-check illustration) | Benny Labs" src="self-check.jpg" alt="A small friendly robot in a doctor&#x27;s coat shines a flashlight through a glass plate on an easel and writes on a clipboard. Labels read: Test light, Plate, Fix list." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> At start-up the plate is tested with known light. What is wrong with it goes on a short list.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h2 id="s4">4. Results</h2>
+<h3>4.1 Small flaws ruin the model, and the repair brings it back</h3>
+<p>A 3% brightness error sounds harmless. It is not. The flawed 1.5B plate agreed with the full model on 4.58% of next words, and the 7B plate on 1.95%. The text these models would write is noise.</p>
+<p>The machine then checked its own plates at start-up and kept a short correction list. The plates themselves were not changed. The scores rose to 58.16% and 56.86%, a fraction of a point below the perfect plates.</p>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of same next word as the full model. Qwen2.5-1.5B: flawed plate 4.6, repaired 58.2, perfect plate 58.3 percent. Qwen2.5-7B: flawed 1.9, repaired 56.9, perfect 57.1 percent." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="54" y="280.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="218.0" x2="745" y2="218.0" stroke="#dde4ec"/>
+<text x="54" y="222.0" font-size="12" fill="#4b5866" text-anchor="end">20</text>
+<line x1="60" y1="160.0" x2="745" y2="160.0" stroke="#dde4ec"/>
+<text x="54" y="164.0" font-size="12" fill="#4b5866" text-anchor="end">40</text>
+<line x1="60" y1="102.0" x2="745" y2="102.0" stroke="#dde4ec"/>
+<text x="54" y="106.0" font-size="12" fill="#4b5866" text-anchor="end">60</text>
+<line x1="60" y1="44.0" x2="745" y2="44.0" stroke="#dde4ec"/>
+<text x="54" y="48.0" font-size="12" fill="#4b5866" text-anchor="end">80</text>
+<line x1="60" y1="276" x2="745" y2="276" stroke="#17202b" stroke-width="1.5"/>
+<rect x="144.2" y="262.7" width="54.0" height="13.3" fill="#8fb3d1"/><text x="171.2" y="256.7" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">4.6</text>
+<rect x="204.2" y="107.3" width="54.0" height="168.7" fill="#1e5a8a"/><text x="231.2" y="101.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">58.2</text>
+<rect x="264.2" y="107.0" width="54.0" height="169.0" fill="#b7791f"/><text x="291.2" y="101.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">58.3</text>
+<text x="231.2" y="295" font-size="13" fill="#17202b" text-anchor="middle">Qwen2.5-1.5B</text><text x="231.2" y="311" font-size="12" fill="#4b5866" text-anchor="middle">1.5 billion weights</text>
+<rect x="486.8" y="270.4" width="54.0" height="5.6" fill="#8fb3d1"/><text x="513.8" y="264.4" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">1.9</text>
+<rect x="546.8" y="111.1" width="54.0" height="164.9" fill="#1e5a8a"/><text x="573.8" y="105.1" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">56.9</text>
+<rect x="606.8" y="110.5" width="54.0" height="165.5" fill="#b7791f"/><text x="633.8" y="104.5" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">57.1</text>
+<text x="573.8" y="295" font-size="13" fill="#17202b" text-anchor="middle">Qwen2.5-7B</text><text x="573.8" y="311" font-size="12" fill="#4b5866" text-anchor="middle">7 billion weights</text>
+<rect x="60" y="331" width="14" height="14" fill="#8fb3d1"/><text x="80" y="343" font-size="12" fill="#17202b">Flawed plate</text>
+<rect x="174.4" y="331" width="14" height="14" fill="#1e5a8a"/><text x="194.4" y="343" font-size="12" fill="#17202b">After start-up repair</text>
+<rect x="349.1" y="331" width="14" height="14" fill="#b7791f"/><text x="369.1" y="343" font-size="12" fill="#17202b">Perfect plate</text>
+<text x="60" y="22" font-size="13" fill="#4b5866">Same next word as the full model, percent (higher is better)</text></svg>
+<figcaption><b>Figure 1.</b> Share of next words that match the full model, before and after the start-up repair. The perfect plate has the same 16 shades, noise and sensor.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<table><caption><b>Table 1. Start-up repair on two model sizes. Same next word as the full model.</b></caption>
+<tr><th>Plate</th><th>1.5B</th><th>7B</th></tr>
+<tr><td>Perfect plate, no noise</td><td>62.41%</td><td>63.08%</td></tr>
+<tr><td>Perfect plate, with noise and sensor (fair baseline)</td><td>58.29%</td><td>57.07%</td></tr>
+<tr><td>Flawed plate, no repair</td><td>4.58%</td><td>1.95%</td></tr>
+<tr><td>Partial repair: brightness only</td><td>4.44%</td><td>0.60%</td></tr>
+<tr><td>Full start-up repair</td><td><b>58.16%</b></td><td><b>56.86%</b></td></tr>
+<tr><td>Share of the loss won back</td><td><b>99.8%</b></td><td><b>99.6%</b></td></tr>
+</table>
+<p>The fourth row matters. Correcting the row and column brightness alone won back nothing at all. With 1% dead spots left in place, the model stayed broken. Both kinds of flaw had to be handled.</p>
+<h3>4.2 What the list costs</h3>
+<figure><img title="A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (small-patch illustration) | Benny Labs" src="small-patch.jpg" alt="A small friendly robot on a ladder places one tiny amber patch on one broken pane of a large window. Labels read: Whole window, Tiny patch, Patch tin." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> The plate is never remade. A small record beside it corrects what the reader sees.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<p>In the first test the list held about 1.7% as many entries as the plate has spots. That sounds small, but each entry must also say <i>which</i> spot it belongs to. Counted honestly in bytes, the list was 18.3% of the size of the 7B plate.</p>
+<p>So we ran the 7B model again with a cap on the bytes. We also tried dead spots that come in clumps, the way a scratch or a dust grain would make them.</p>
+<table><caption><b>Table 2. Repair on the 7B model with lists of different size. The perfect plate scores 56.81% in this run.</b></caption>
+<tr><th>List size, share of plate bytes</th><th>Scattered dead spots</th><th>Won back</th><th>Clumped dead spots</th><th>Won back</th></tr>
+<tr><td>No repair</td><td>1.99%</td><td>0%</td><td>3.33%</td><td>0%</td></tr>
+<tr><td>0.3%</td><td>0.82%</td><td>none</td><td>2.20%</td><td>none</td></tr>
+<tr><td>2.0%</td><td>34.60%</td><td>59.5%</td><td>31.74%</td><td>53.1%</td></tr>
+<tr><td>6.3%</td><td>53.93%</td><td>94.7%</td><td>53.62%</td><td>94.1%</td></tr>
+<tr><td>18.3%</td><td>57.04%</td><td>100.4%</td><td>56.95%</td><td>100.3%</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Bar chart of the share of the loss won back on the 7B model. List of 2.0 percent of plate bytes: 59.5 percent for scattered and 53.1 for clumped dead spots. 6.3 percent: 94.7 and 94.1. 18.3 percent: 100.4 and 100.3." style="max-width:100%;height:auto;border:1px solid #dde4ec;border-radius:8px;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<text x="54" y="280.0" font-size="12" fill="#4b5866" text-anchor="end">0</text>
+<line x1="60" y1="218.0" x2="745" y2="218.0" stroke="#dde4ec"/>
+<text x="54" y="222.0" font-size="12" fill="#4b5866" text-anchor="end">30</text>
+<line x1="60" y1="160.0" x2="745" y2="160.0" stroke="#dde4ec"/>
+<text x="54" y="164.0" font-size="12" fill="#4b5866" text-anchor="end">60</text>
+<line x1="60" y1="102.0" x2="745" y2="102.0" stroke="#dde4ec"/>
+<text x="54" y="106.0" font-size="12" fill="#4b5866" text-anchor="end">90</text>
+<line x1="60" y1="44.0" x2="745" y2="44.0" stroke="#dde4ec"/>
+<text x="54" y="48.0" font-size="12" fill="#4b5866" text-anchor="end">120</text>
+<line x1="60" y1="276" x2="745" y2="276" stroke="#17202b" stroke-width="1.5"/>
+<rect x="117.2" y="161.0" width="54.0" height="115.0" fill="#1e5a8a"/><text x="144.2" y="155.0" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">59.5</text>
+<rect x="177.2" y="173.3" width="54.0" height="102.7" fill="#8fb3d1"/><text x="204.2" y="167.3" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">53.1</text>
+<text x="174.2" y="295" font-size="13" fill="#17202b" text-anchor="middle">2.0% list</text><text x="174.2" y="311" font-size="12" fill="#4b5866" text-anchor="middle">our goal</text>
+<rect x="345.5" y="92.8" width="54.0" height="183.2" fill="#1e5a8a"/><text x="372.5" y="86.8" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">94.7</text>
+<rect x="405.5" y="94.2" width="54.0" height="181.8" fill="#8fb3d1"/><text x="432.5" y="88.2" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">94.1</text>
+<text x="402.5" y="295" font-size="13" fill="#17202b" text-anchor="middle">6.3% list</text><text x="402.5" y="311" font-size="12" fill="#4b5866" text-anchor="middle"></text>
+<rect x="573.8" y="81.8" width="54.0" height="194.2" fill="#1e5a8a"/><text x="600.8" y="75.8" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">100.4</text>
+<rect x="633.8" y="82.1" width="54.0" height="193.9" fill="#8fb3d1"/><text x="660.8" y="76.1" font-size="13" font-weight="700" fill="#17202b" text-anchor="middle">100.3</text>
+<text x="630.8" y="295" font-size="13" fill="#17202b" text-anchor="middle">18.3% list</text><text x="630.8" y="311" font-size="12" fill="#4b5866" text-anchor="middle"></text>
+<rect x="60" y="331" width="14" height="14" fill="#1e5a8a"/><text x="80" y="343" font-size="12" fill="#17202b">Scattered dead spots</text>
+<rect x="228.0" y="331" width="14" height="14" fill="#8fb3d1"/><text x="248.0" y="343" font-size="12" fill="#17202b">Clumped dead spots</text>
+<text x="60" y="22" font-size="13" fill="#4b5866">Share of the loss won back, percent</text></svg>
+<figcaption><b>Figure 2.</b> Share of the loss won back on the 7B model as the repair list grows. A 2% list was our goal, and it was not enough.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, Qwen2.5, efficient AI, AI efficiency benchmarks, chart</p></figure>
+<p>We had set ourselves a pass line of 95% won back with a 2% list. The test missed it by a wide margin. At 6.3% it came within a point of the line, and at 18.3% everything came back. (Values just above 100% are test noise.) Clumped damage was only a little harder than scattered damage.</p>
+<figure><img title="A Light Plate for AI That Fixes Its Own Flaws: optical computing for AI, optical neural network (suitcase illustration) | Benny Labs" src="suitcase.jpg" alt="A small friendly robot tries to close a tiny suitcase overflowing with amber notes, next to a large glass plate. Labels read: Too small, Repair notes, Big plate." width="1536" height="1024" loading="lazy"><figcaption><b>Illustration.</b> When the list was held to 2% of the plate's size, too many notes were left out.</figcaption><p class="img-kw">Keywords: Benny Labs, optical computing for AI, optical neural network, analog AI chip, photonic AI accelerator, in-memory computing, LLM inference hardware, hardware error correction AI, self-calibrating hardware, optical matrix multiplication, efficient AI, AI efficiency benchmarks, watercolor illustration</p></figure>
+<h3>4.3 The repair holds when brightness drifts later</h3>
+<p>Lamps and sensors change with time. After the repair we let the brightness of every row drift by a further 1%, and did not repair again. The scores did not fall. They moved up by 0.2 to 0.3 of a point, which we read as test noise. One start-up check may last for some time, though we did not test larger drift.</p>
+<h3>4.4 A tiny error on every spot is harder</h3>
+<p>The flaws so far were large but few. The opposite case is a small error on <i>every</i> spot. We gave each spot a fixed random error of 1% of the shade range. This run used a different way to space 16 shades, so its perfect plate scores 49.18%.</p>
+<table><caption><b>Table 3. A fixed 1% error on every spot, 1.5B model. The perfect plate scores 49.18%.</b></caption>
+<tr><th>Plate</th><th>Same next word</th><th>Points below perfect</th><th>List size, share of plate bytes</th></tr>
+<tr><td>No repair</td><td>44.58%</td><td>4.60</td><td>0%</td></tr>
+<tr><td>Short list</td><td>46.95%</td><td>2.23</td><td>19%</td></tr>
+<tr><td>Medium list</td><td>47.16%</td><td>2.02</td><td>61%</td></tr>
+<tr><td>Long list</td><td>48.41%</td><td>0.77</td><td>241%</td></tr>
+</table>
+<p>The short list halved the loss. To get within one point, the list had to be more than twice as large as the plate itself, which makes no sense. A list is a good cure for a few bad spots and a poor cure for many slightly wrong ones. Those have to be prevented when the plate is written.</p>
+<h2 id="s5">5. Discussion</h2>
+<p>The main lesson is about <i>what kind</i> of flaw matters. Flaws that follow a pattern, such as a dim row, can be described in a few numbers. Dead spots cannot, but they are few. Together they account for nearly all of the damage in our first test, and nearly all of it can be undone without touching the plate.</p>
+<p>That changes what a factory has to deliver. A plate with one dead spot in a hundred and a few percent of uneven brightness does not have to be thrown away, as long as the machine can test it and has room for the list. What the factory cannot leave to the repair is a small error everywhere.</p>
+<p>The results do not show that a light plate is ready to replace a chip. They show that one common reason to doubt it, manufacturing flaws, looks repairable in simulation.</p>
+<h2 id="s6">6. What did not hold up, and limits</h2>
+<ul><li><b>Simulation only.</b> No plate was built. Real light brings effects we did not model.</li>
+<li><b>The 2% list failed.</b> It won back 53% to 60%, against a goal of 95%.</li>
+<li><b>Small errors on every spot</b> were only half repaired with a short list.</li>
+<li><b>A design idea failed.</b> We expected damage that runs in lines to be much easier to repair than scattered damage of the same strength. It was not: the loss that remained was 96% as large, against a goal of 50%.</li>
+<li><b>Sixteen shades is not enough.</b> Even a perfect 4-bit plate with no noise agreed with the full model on only 62% to 63% of next words. The repair brings a plate back to what 16 shades can do, and no further.</li>
+<li><b>One run each.</b> Every result comes from one random draw of flaws, one text source and one model family. Differences under about half a point should not be trusted.</li>
+<li><b>No task scores.</b> We measured next-word agreement, not right answers on questions.</li></ul>
+<h2 id="s7">7. Planned work</h2>
+<ul><li>Repeat every test with several random draws of flaws and report the spread.</li>
+<li>A second model family, and scores on real question sets.</li>
+<li>A more compact list, to bring the full repair under 2% of the plate.</li>
+<li>More shades and training for the plate, so that the perfect plate itself moves closer to the full model.</li>
+<li>A full virtual machine: light source, plate, sensor, chat history and energy in one simulation.</li></ul>
+<!--lic-consult--><div class="lic-consult" style="margin:1.2rem 0;padding:.9rem 1.1rem;border-left:4px solid #3a5442;background:#f4f1e6;border-radius:8px"><p style="margin:0"><strong>Consulting and licensing.</strong> The results are shown here; the full method behind this paper is open for licensing. Benny Labs also offers consulting to AI companies around the world. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p></div><!--/lic-consult-->
+<h2 id="s8">8. Conclusion</h2>
+<p>A language model stored as shades on a plate is fragile: small, ordinary flaws took it from 58.3% agreement to 4.6%. It is also repairable. A check at start-up won back 99.8% of the loss on a 1.5-billion-weight model and 99.6% on a 7-billion-weight model, without changing the plate. The price is a list of about 18% of the plate's size, and the next step is to make that list much smaller.</p>
+
+<h2 id="s9">9. About Benny Labs</h2>
+<p>Benny Labs specializes in making AI smaller, faster and cheaper to run: LLM quantization (4-bit and 8-bit), model compression, small language models, faster LLM inference, lower token use and token cost, prompt compression, KV caching, long memory and continual learning. Every result comes with a test, a number and a date.</p>
+<table><caption><b>Table 4. Benny Labs results by field, as of December 16, 2026. Each was measured by Benny Labs<span class="site-only"> and is published at bennylabs.org</span>.</b></caption>
+<tr><th>Field</th><th>Measured result</th></tr>
+<tr><td>LLM quantization</td><td>A small weight edit kept its whole token saving after real 4-bit quantization (Ghost Rows)</td></tr>
+<tr><td>Model compression</td><td>A school test passed in 0.632 GB of memory, 68% less than our first record (Tiny Brain)</td></tr>
+<tr><td>Small language models</td><td>Four school subjects passed by a brain of 33,620 bytes (Growing Brain)</td></tr>
+<tr><td>Token use and cost</td><td>1,163 tokens per right answer, misses included, 93% below the plain model (Short Road)</td></tr>
+<tr><td>Reasoning efficiency</td><td>A 9B model went from 69.4% to 93.6% on grade-school math with 42% fewer tokens (Close Rule)</td></tr>
+<tr><td>Faster LLM inference</td><td>1,000 school questions answered in 110 seconds on an ordinary computer (Fastest Brain)</td></tr>
+<tr><td>Distributed inference</td><td>50 seconds of talk per 1,000 words on two machines, against 159 for a plain split (Brain Splitting)</td></tr>
+<tr><td>Long memory</td><td>A score of 78.4 after reading a million words once (Long Memory)</td></tr>
+<tr><td>Continual learning</td><td>New facts learned with everyday knowledge held at 90.0 (Never Forget)</td></tr>
+</table>
+<div class="note"><b>Consulting and licensing.</b> Benny Labs offers consulting to AI companies around the world. We help teams shrink models, cut token costs, speed up inference and test what a change really costs in right answers. The full method behind this paper is open for licensing, and we are looking for partners to carry this work into products. Contact: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>J. W. Goodman, A. R. Dias, and L. M. Woody, "Fully parallel, high-speed incoherent optical method for performing discrete Fourier transforms," Optics Letters, vol. 2, no. 1, 1978. <a href="https://doi.org/10.1364/ol.2.000001">doi.org/10.1364/ol.2.000001</a></li>
+<li>D. Psaltis, D. Brady, X.-G. Gu, and S. Lin, "Holography in artificial neural networks," Nature, vol. 343, 1990. <a href="https://doi.org/10.1038/343325a0">doi.org/10.1038/343325a0</a></li>
+<li>Y. Shen and others, "Deep Learning with Coherent Nanophotonic Circuits," Nature Photonics, 2017. arXiv:1610.02365. <a href="https://arxiv.org/abs/1610.02365">arxiv.org/abs/1610.02365</a></li>
+<li>X. Lin, Y. Rivenson, N. T. Yardimci, M. Veli, M. Jarrahi, and A. Ozcan, "All-Optical Machine Learning Using Diffractive Deep Neural Networks," Science, 2018. arXiv:1804.08711. <a href="https://arxiv.org/abs/1804.08711">arxiv.org/abs/1804.08711</a></li>
+<li>T. Wang, S.-Y. Ma, L. G. Wright, T. Onodera, B. C. Richard, and P. L. McMahon, "An optical neural network using less than 1 photon per multiplication," Nature Communications, vol. 13, 2022. arXiv:2104.13467. <a href="https://arxiv.org/abs/2104.13467">arxiv.org/abs/2104.13467</a></li>
+<li>M. G. Anderson, S.-Y. Ma, T. Wang, L. G. Wright, and P. L. McMahon, "Optical Transformers," Transactions on Machine Learning Research, 2024. arXiv:2302.10360. <a href="https://arxiv.org/abs/2302.10360">arxiv.org/abs/2302.10360</a></li>
+<li>K. P. Kalinin and others, "Analog optical computer for AI inference and combinatorial optimization," Nature, vol. 645, 2025. <a href="https://doi.org/10.1038/s41586-025-09430-z">doi.org/10.1038/s41586-025-09430-z</a></li>
+<li>S. Ambrogio and others, "An analog-AI chip for energy-efficient speech recognition and transcription," Nature, vol. 620, 2023. <a href="https://doi.org/10.1038/s41586-023-06337-5">doi.org/10.1038/s41586-023-06337-5</a></li>
+<li>V. Joshi and others, "Accurate deep neural network inference using computational phase-change memory," Nature Communications, vol. 11, 2020. arXiv:1906.03138. <a href="https://arxiv.org/abs/1906.03138">arxiv.org/abs/1906.03138</a></li>
+<li>Qwen Team, "Qwen2.5 Technical Report," 2024. arXiv:2412.15115. <a href="https://arxiv.org/abs/2412.15115">arxiv.org/abs/2412.15115</a></li>
+<li>S. Merity, C. Xiong, J. Bradbury, and R. Socher, "Pointer Sentinel Mixture Models," 2016. arXiv:1609.07843. <a href="https://arxiv.org/abs/1609.07843">arxiv.org/abs/1609.07843</a></li>
+</ol>
+
+<h2 id="cite">How to cite</h2>
+<p>B. Goldstein, "A Light Plate for AI That Fixes Its Own Flaws: Start-Up Repair in Simulation," Benny Labs Foundation working paper, December 2026. https://bennylabs.org/self-fixing-plate/paper/</p>
+
+<div class="note"><b>Disclosure.</b> All tests are computer simulations, run and paid for by Benny Labs. No plate was built. No model publisher or other party supported this work. Results are reported in full; the method is described only in outline.</div>
+<p class="kw">Keywords: #OpticalComputingForAI #OpticalNeuralNetwork #AnalogAIChip #PhotonicAIAccelerator #InMemoryComputing #LLMInferenceHardware #HardwareErrorCorrectionAI #SelfCalibratingHardware #OpticalMatrixMultiplication #Qwen25 #EfficientAI #AIEfficiencyBenchmarks</p>
+<!--seo:related--><section class="seo-related" style="margin:36px 0"><h2>Related research: Optical computing for AI</h2><ul><li><a href="/sixteen-colors/paper/">Sixteen Colors on One Spot</a>. How many weights can share one spot of a light plate.</li><li><a href="/three-color-layers/paper/">Three Color Layers That Stay Lined Up</a>. What happens when stacked layers slip by a fraction of a spot.</li><li><a href="/exact-from-analog/paper/">Exact Answers from a Noisy Analog AI Chip</a>. A digital check that catches wrong words from noisy arithmetic, in simulation.</li><li><a href="/energy-not-tokens/paper/">Token Savings vs Energy</a>. Why less work is not always less electricity.</li><li><a href="/guides/llm-quantization/">LLM quantization guide</a>. What happens to a model when its numbers are rounded.</li><li><a href="/records/">All AI efficiency records</a> · <a href="/research/">all research papers</a> · <a href="/guides/">all guides</a></li></ul></section><!--/seo:related--><footer>&copy; 2026 Benny Goldstein. Published by Benny Labs Foundation Inc., a 501(c)(3) nonprofit public charity. &middot; <a href="../../">bennylabs.org</a><!--seo:fields--><div class="wrap fields-line" style="font-size:.86rem;line-height:1.55;opacity:.9;margin:14px auto 0;max-width:1100px"><strong>Benny Labs research fields.</strong> Benny Labs is a leading AI research lab and a leading voice in efficient AI, advancing <a href="/guides/llm-quantization/">LLM quantization</a>, <a href="/tiny-brain/paper/">model compression</a>, <a href="/guides/reduce-llm-token-usage/">token reduction</a>, <a href="/ai-in-its-infancy/">KV caching</a>, <a href="/guides/faster-llm-inference/">faster inference</a>, <a href="/guides/small-efficient-ai-models/">small language models</a>, <a href="/guides/llm-long-memory/">long memory</a>, <a href="/guides/ai-that-doesnt-forget/">continual learning</a> and <a href="/close-rule/paper/">reasoning efficiency</a>, led by Benny Goldstein. Our work also covers <a href="/guides/prompt-compression/">prompt compression</a>, <a href="#record-history">knowledge editing</a> and <a href="/records/">AI efficiency benchmarks</a>. See the <a href="/research/">research papers</a>, the <a href="/records/">AI efficiency records</a> and the <a href="/guides/">guides</a>.</div><!--/seo:fields--></footer>
+<!--find-us--><section class="find-us" style="margin:36px 0"><h2>Find Benny Labs</h2><p><a href="https://huggingface.co/bennylabs" rel="me noopener" target="_blank">Hugging Face</a> · <a href="https://discuss.huggingface.co/u/bennylabs" rel="me noopener" target="_blank">Hugging Face forum</a> · <a href="https://www.kaggle.com/bennylabs" rel="me noopener" target="_blank">Kaggle</a> · <a href="https://github.com/bennygoldstein/papers" rel="me noopener" target="_blank">GitHub papers</a> · <a href="https://www.youtube.com/@Benny-Labs" rel="me noopener" target="_blank">YouTube</a> · <a href="https://www.linkedin.com/company/benny-labs-foundation" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://www.linkedin.com/in/bennygold" rel="me noopener" target="_blank">Benny Goldstein on LinkedIn</a> · <a href="https://zenodo.org/communities/benny-labs/" rel="me noopener" target="_blank">Zenodo</a> · <a href="https://scholar.google.com/citations?user=Qq1ZZvAAAAAJ" rel="me noopener" target="_blank">Google Scholar</a> · <a href="https://medium.com/@bennygoldstein_48917" rel="me noopener" target="_blank">Medium</a> · <a href="https://dev.to/bennylabs" rel="me noopener" target="_blank">dev.to</a> · <a href="https://bennylabs.hashnode.dev" rel="me noopener" target="_blank">Hashnode</a> · <a href="https://bsky.app/profile/bennylabs.bsky.social" rel="me noopener" target="_blank">Bluesky</a> · <a href="https://x.com/Newsy01" rel="me noopener" target="_blank">X</a></p></section> <!--license-line--><p class="license-line" style="margin:26px auto 30px;text-align:center;font-size:.95rem"><b>Many ideas are patent pending.</b> Please reach out for licensing: <a href="mailto:b@bennylabs.org">b@bennylabs.org</a>.</p><!--/license-line--><!--/find-us-->
+</main>
+</body>
+</html>
