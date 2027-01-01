@@ -21,7 +21,7 @@ Inside the window a step runs in full when (step - start) % every == 0 and is re
 The defaults are the ones measured in the paper for a 30-step run. For another step count,
 keep about the first sixth and the last eighth of the run fresh.
 
-Free to use, test and build on.
+Available for licensing: b@bennylabs.org
 """
 
 
