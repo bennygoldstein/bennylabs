@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For JT | Benny Labs</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="/assets/logo.jpg"><style>:root{--ink:#1f2933;--soft:#5b6770;--line:#d5dde4;--navy:#14304f;--teal:#0b7a75;--mint:#ddf1ee}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.private{background:var(--navy);color:#fff;text-align:center;padding:14px 20px;font-weight:700;font-size:1.1rem}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}a{color:var(--teal);overflow-wrap:anywhere}
+.kicker{color:var(--teal);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{color:var(--navy);font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.12;margin:.2rem 0 .4rem;text-wrap:balance}.sub{font-size:1.2rem;color:var(--soft);margin:0 0 1.2rem}
+h2{color:var(--navy);font-size:1.6rem;line-height:1.25;margin:2.8rem 0 .6rem}h3{color:var(--teal);font-size:1.15rem;margin:1.8rem 0 .4rem}p{margin:.7rem 0}.note{color:var(--soft);font-size:.92rem}
+.to{display:grid;grid-template-columns:170px 1fr;gap:6px 16px;margin:0 0 1.4rem}.to dt{color:var(--soft)}.to dd{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1.3rem 0 .6rem}.tiles div{background:var(--navy);color:#fff;border-radius:8px;padding:16px 12px;text-align:center}.tiles b{display:block;font-size:1.9rem;line-height:1.2}.tiles span{font-size:.9rem;color:#dce8f2}
+.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.95rem;font-variant-numeric:tabular-nums}th{background:var(--navy);color:#fff;text-align:left}th,td{padding:9px 12px;border-bottom:1px solid var(--line)}tr.hi td{background:var(--mint);font-weight:700}
+li{margin:.35rem 0}figure{margin:1.6rem 0}figure img{width:100%;height:auto;display:block;border-radius:8px}figcaption{color:var(--soft);font-size:.92rem;margin-top:8px}
+.code{position:relative;margin:1rem 0}pre{margin:0;background:#f4f6f8;border:1px solid var(--line);border-radius:8px;padding:48px 16px 16px;overflow-x:auto;font:13px/1.5 Consolas,Menlo,monospace}
+.code button{position:absolute;top:8px;right:8px;min-width:84px}button,.dl{font:600 .92rem system-ui,sans-serif;background:var(--teal);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid #e0a030;outline-offset:2px}
+.box{background:var(--mint);border-radius:8px;padding:8px 20px;margin:1.6rem 0}footer{border-top:1px solid var(--line);color:var(--soft);text-align:center;padding:20px;font-size:.92rem}
+@media(max-width:640px){.tiles{grid-template-columns:1fr 1fr}.to{grid-template-columns:1fr;gap:2px}.to dd{margin-bottom:10px}}</style></head><body>
+<div class="private">Addressed to JT. Private link.</div><main>
+<p class="kicker">Benny Labs</p>
+<h1>Make more video with the same GPUs</h1>
+<p class="sub">Step Cache: a small piece of code we would like you to try on HappyWan</p>
+<dl class="to"><dt>For</dt><dd><strong>Joseph C. “JT” Tsai</strong>, Chairman, Alibaba Group</dd><dt>And for his video AI leaders</dt><dd><strong>Zheng Bo</strong>, whose ATH Multimodal Generation Laboratory built HappyWan, and <strong>Zhang Di</strong>, Vice President, head of the Future Life Lab</dd></dl>
+<p>JT, a video model repeats most of its work from one step to the next. Step Cache skips the repeats. On your own open model, <strong>Wan 2.1 14B</strong>, it cut the time to make a clip by <strong>39%</strong> while the clip stayed almost the same. It needs no training, and it is about 50 lines of code.</p>
+<div class="tiles"><div><b>39%</b><span>less time per clip, best balance</span></div><div><b>1.65×</b><span>as many clips from the same GPUs</span></div><div><b>53%</b><span>less time at the fastest setting</span></div><div><b>0.6 GB</b><span>extra memory, no training</span></div></div>
+<p class=note>Measured on Wan 2.1 14B: 8 clips per setting, 480×832, 49 frames, 30 steps, NVIDIA A100.</p>
+<h3>What it could save you</h3>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">If HappyWan saves the same</th><th scope="col">Gentle</th><th scope="col">Best balance</th><th scope="col">Fastest</th></tr></thead><tbody><tr><td>GPU time saved</td><td>33%</td><td>39%</td><td>53%</td></tr><tr><td>Clips from the same GPUs</td><td>1.49×</td><td>1.65×</td><td>2.11×</td></tr><tr class=hi><td>Freed from each $1 million of video GPU time</td><td>$328,000</td><td>$394,000</td><td>$526,000</td></tr></tbody></table></div>
+<p class=note>These are estimates. We have not tested HappyWan, because its model is closed. If it already runs in only a few steps, or already reuses work, the saving will be smaller.</p>
+<h3>What we ask</h3>
+<p><strong>Try it on 10 HappyWan clips.</strong> One engineer can add the code, render each clip with and without it from the same seed, and compare. The code, settings and test plan are in this document. Then let us talk about a license.</p>
+<figure><img src="pairs.png" width="1280" height="720" alt="Two MiniMax H3 clips shown twice, full render on the left and Step Cache on the right. They look nearly the same.">
+<figcaption>Two real clips from MiniMax H3 at the same moment. Left: full render. Right: with Step Cache, 39.5% less denoising time.</figcaption></figure>
+<h2>1. The results</h2>
+<p>“Distance” is LPIPS, a machine score of how different two clips look. Zero means identical, so lower is closer.</p>
+<h3>Wan 2.1 14B, 30 steps</h3>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Setting</th><th scope="col">every, start, stop</th><th scope="col">Time saved</th><th scope="col">Distance</th><th scope="col">Seconds per clip</th></tr></thead><tbody><tr><td>Full render</td><td>none</td><td>0%</td><td>0</td><td>274</td></tr><tr><td>Closest to the full clip</td><td>3, 14, 30</td><td>32.8%</td><td>0.030</td><td>about 184</td></tr><tr class=hi><td>Best balance (start here)</td><td>3, 11, 30</td><td>39.4%</td><td>0.043</td><td>about 166</td></tr><tr><td>Fast</td><td>3, 8, 30</td><td>46.0%</td><td>0.071</td><td>about 148</td></tr><tr><td>Fastest</td><td>3, 5, 30</td><td>52.6%</td><td>0.107</td><td>about 130</td></tr></tbody></table></div>
+<p>Simply running 20 steps instead of 30 also saves 33%, but it gives you a different clip: its distance was 0.351 in our tests.</p>
+<h3>Wan 2.2 14B</h3>
+<p>This model hands over from one expert network to another at step 10 of 30. Skipping only after the handover saved <strong>39.4%</strong> at a distance of <strong>0.046</strong>.</p>
+<h3>MiniMax H3, picture and sound together</h3>
+<p>Skipping 20 of 49 model calls cut denoising time from 569 to 344 seconds (<strong>39.5%</strong>) and GPU energy from 90 to 55 watt-hours per clip. Five clips:</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">5-second clip, 1344×768</th><th scope="col">Picture distance</th><th scope="col">Sound match (1.0 = same)</th></tr></thead><tbody><tr><td>Woman reading</td><td>0.009</td><td>0.98</td></tr><tr><td>Coffee cup</td><td>0.013</td><td>0.93</td></tr><tr><td>Nine reference pictures and two voices</td><td>0.017</td><td>1.00</td></tr><tr><td>Stormy waves</td><td>0.026</td><td>0.97</td></tr><tr><td>Crowded night market</td><td>0.054</td><td>0.90</td></tr></tbody></table></div>
+<h3>Real cost on one scene</h3>
+<p>An earlier test used one MiniMax H3 bridge scene on an NVIDIA B300 at $9.29 an hour. It was run by Eytan Goldstein with a different skip plan, one run each.</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Run</th><th scope="col">Seconds</th><th scope="col">GPU cost</th><th scope="col">GPU energy</th><th scope="col">Distance</th></tr></thead><tbody><tr><td>Full render</td><td>552</td><td>$1.43</td><td>160 Wh</td><td>0</td></tr><tr><td>Skip every second step</td><td>365</td><td>$0.94</td><td>105 Wh</td><td>0.016</td></tr><tr><td>Skip two of every three</td><td>299</td><td>$0.77</td><td>86 Wh</td><td>0.026</td></tr></tbody></table></div>
+<h3>It adds to other speed-ups</h3>
+<ul>
+<li><strong>With a compiled model:</strong> 44.5% saved in total skipping every second step, and 55.3% skipping two of three.</li>
+<li><strong>With 4-bit weights and VAE tiling:</strong> peak memory fell to 10.9 GB, and the cache still saved 32.5% to 45.5%.</li>
+</ul>
+<p class=note>Both were measured on Wan 2.1 with a different skip plan.</p>
+<h2>2. The machines we used</h2>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Machine</th></tr></thead><tbody><tr><td>Wan 2.1 14B, all settings in the table</td><td>Rented NVIDIA A100 80 GB, one card per clip</td></tr><tr><td>Wan 2.1 with 4-bit weights</td><td>24 GB and 48 GB cards</td></tr><tr><td>MiniMax H3 bridge scene</td><td>NVIDIA B300</td></tr><tr><td>MiniMax H3, five clips</td><td>Rented NVIDIA data-center GPU</td></tr></tbody></table></div>
+<p>Every comparison used the same prompt and the same starting noise. Software: PyTorch and Hugging Face Diffusers.</p>
+<h2>3. Why it works</h2>
+<ul>
+<li><strong>The work repeats.</strong> In the middle and late steps, the change the model makes hardly moves from one step to the next. We store that change once and use it again.</li>
+<li><strong>The early steps are protected.</strong> They set the layout of the clip. Starting to skip three steps later cut the distance from 0.094 to 0.053 for the same time saved, on 8 of 8 clips.</li>
+<li><strong>The last steps hardly matter.</strong> Skipping through to the end saved 6.5 more points and added at most 0.003 of distance.</li>
+<li><strong>The plan is fixed.</strong> There is nothing to train or measure while it runs, so you know the cost of each clip before you start.</li>
+</ul>
+<h2>4. How to apply it</h2>
+<h3>On Wan 2.1</h3>
+<p>Save the code in section 6 as step_cache.py, then add these lines:</p>
+<div class="code"><button type="button" data-c="c1">Copy</button><pre id="c1" tabindex="0">from step_cache import StepCache
+
+cache = StepCache(pipe.transformer, every=3, start=11, stop=30)
+cache.reset()                       # before every clip
+video = pipe(prompt, num_inference_steps=30, guidance_scale=5.0).frames[0]
+print(cache.skipped)                # 24 = 12 steps x 2 passes</pre></div>
+<h3>On Wan 2.2 (two experts)</h3>
+<p>Attach it only to the second expert, which counts its own 20 steps from zero:</p>
+<div class="code"><button type="button" data-c="c2">Copy</button><pre id="c2" tabindex="0">cache = StepCache(pipe.transformer_2, every=3, start=1, stop=20)</pre></div>
+<h3>On MiniMax H3</h3>
+<p>Save the code in section 7 as h3cache.py:</p>
+<div class="code"><button type="button" data-c="c3">Copy</button><pre id="c3" tabindex="0">from h3cache import H3StepCache
+
+cache = H3StepCache(pipe.transformer_ref, every=3, calls=49)
+cache.start, cache.stop = 18, 49    # skips 20 of 49 calls</pre></div>
+<p class=note>The Wan 2.2 and H3 lines skip the same steps as our measured runs. Those runs used a separate test script, so confirm each on one clip first.</p>
+<h3>On HappyWan: a 10-clip test</h3>
+<ol>
+<li><strong>Count the steps</strong> and how many times the model is called per step. Set passes to that number.</li>
+<li><strong>Point the code at the layer stack.</strong> It expects a list called blocks whose layers take and return the hidden states. If yours differ, change those two places.</li>
+<li><strong>Set the plan.</strong> Start at about 37% of the steps, use every=3, and set stop to the number of steps.</li>
+<li><strong>If experts hand over,</strong> run the first step after the handover in full.</li>
+<li><strong>Render 10 clips both ways</strong> with the same seeds: calm scenes, busy scenes, faces, and speech.</li>
+<li><strong>Have people compare them</strong> without knowing which is which. Listen as well, because sound slips before the picture does.</li>
+</ol>
+<p><strong>It passes if</strong> viewers cannot tell the clips apart and the time saved is 30% or more. If you see a difference, start later. On models that run in only 4 to 8 steps we saw gains of 14% to 23%.</p>
+<h2>5. Upscaling: make it small, then enlarge it</h2>
+<p>A 480p clip has about one-fifth of the pixels of a 1080p clip. Making it small and enlarging it can save much more than making it large from the start. At fal.ai’s prices on December 30, 2026, during a half-price sale, one minute of HappyWan cost:</p>
+<div class="tw" tabindex="0"><table><thead><tr><th scope="col">One minute of video</th><th scope="col">Sale price</th></tr></thead><tbody><tr><td>HappyWan made directly at 1080p</td><td>$6.00</td></tr><tr><td>HappyWan at 480p plus a paid upscaler</td><td>$1.93</td></tr><tr><td>HappyWan at 480p plus RelayVSR on your own GPU</td><td>$1.50 + electricity</td></tr></tbody></table></div>
+<p><strong>RelayVSR</strong> is an open-source upscaler made by others, not by us. A large model sharpens one frame in 15, and a small model fills in the rest. Its authors report 29 frames a second at 1080p on an A100. We have not run it ourselves yet.</p>
+<h3>Set it up</h3>
+<ul>
+<li>Install ComfyUI 0.45.2 or newer, and FFmpeg.</li>
+<li>Put the two RelayVSR 4x files in place (links below).</li>
+<li>Open the template “RelayVSR 4x” and load a 480p clip of about 5 seconds.</li>
+<li>Keep the settings: 1 step, cfg 1, euler, simple. If skin looks harsh, lower Detail to 0.5 to 0.8.</li>
+<li>Name the result big.mp4 and shrink it to 1080p with the first command below.</li>
+</ul>
+<p>Large model, goes in models/diffusion_models: <a href="https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/diffusion_models/relayvsr_x4_int8_convrot.safetensors">relayvsr_x4_int8_convrot.safetensors</a></p>
+<p>Small model, goes in models/vae: <a href="https://huggingface.co/Comfy-Org/RelayVSR/resolve/main/vae/relayvsr_flash_vae_x4_fp32.safetensors">relayvsr_flash_vae_x4_fp32.safetensors</a></p>
+<p>Guide with pictures: <a href="https://docs.comfy.org/tutorials/utility/relayvsr">https://docs.comfy.org/tutorials/utility/relayvsr</a></p>
+<div class="code"><button type="button" data-c="c4">Copy</button><pre id="c4" tabindex="0"># wide video
+ffmpeg -i big.mp4 -vf &quot;scale=-2:1080:flags=lanczos&quot; -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -c:a copy final_1080.mp4
+
+# tall video
+ffmpeg -i big.mp4 -vf &quot;scale=1080:-2:flags=lanczos&quot; -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -c:a copy final_1080.mp4
+
+# side-by-side check (wide video)
+ffmpeg -i clip_480.mp4 -i final_1080.mp4 -filter_complex &quot;[0:v]scale=-2:1080:flags=lanczos[a];[1:v]scale=-2:1080[b];[a][b]hstack&quot; -an -c:v libx264 -crf 17 -pix_fmt yuv420p compare.mp4</pre></div>
+<h3>Our two additions (patent pending, not built or tested yet)</h3>
+<ul>
+<li><strong>Use the starting picture as the first sharp frame.</strong> When a clip is made from an approved picture, that picture is already sharp. Give it to the upscaler as frame one, so the face stays true. In RelayVSR: resize the picture, encode it with the Wan 2.2 VAE, match the upscaler’s number scale, and replace only the first sharp frame.</li>
+<li><strong>Add sharp frames only where they are needed.</strong> Shrink the result back and compare it with the small clip, and check faces and lettering. Where a frame has slipped, redo that whole frame with the large model. Calm shots then need few sharp frames and busy shots get more.</li>
+</ul>
+<h2>6. Source code: step_cache.py</h2>
+<div class="code"><button type="button" data-c="c5">Copy</button><pre id="c5" tabindex="0">&quot;&quot;&quot;Step Cache, late-start plan, for video diffusion transformers. Benny Labs.
+
+On a plan fixed before the clip starts, the whole layer stack is skipped on some steps.
+The change the stack made the last time it ran is added to the new input instead.
+
+Measured with Diffusers and Wan 2.1 T2V-14B (40 layers, 30 steps, guidance on, so the
+transformer runs twice per step: once with the prompt and once without).
+
+    cache = StepCache(pipe.transformer, every=3, start=11, stop=30)
+    cache.reset()                       # before every clip
+    video = pipe(prompt, num_inference_steps=30, guidance_scale=5.0).frames[0]
+    cache.remove()                      # gives the model back unchanged
+
+Steps before `start` and from `stop` on always run in full (step numbers begin at 0).
+In between, a step runs in full when (step - start) % every == 0 and is reused otherwise.
+passes = model calls per step: 2 with guidance on, 1 if the model is called once.
+
+Patent pending. Available for licensing: b@bennylabs.org
+&quot;&quot;&quot;
+
+
+class StepCache:
+    def __init__(self, transformer, every=3, start=11, stop=30, passes=2):
+        self.every, self.start, self.stop, self.passes = every, start, stop, passes
+        self.blocks = list(transformer.blocks)
+        self.orig = [b.forward for b in self.blocks]
+        for i, b in enumerate(self.blocks):
+            b.forward = self._wrap(i)
+        self.hook = transformer.register_forward_pre_hook(self._tick)
+        self.reset()
+
+    def reset(self):
+        &quot;&quot;&quot;Call before every clip.&quot;&quot;&quot;
+        self.calls = 0                      # model calls so far in this clip
+        self.saved = [None] * self.passes   # one stored change per pass
+        self.skipped = 0                    # stack runs skipped, for reporting
+        self.p, self.reuse, self.inp = 0, False, None
+
+    def _tick(self, module, args):
+        step, self.p = divmod(self.calls, self.passes)
+        self.calls += 1
+        self.reuse = self.start &lt;= step &lt; self.stop and (step - self.start) % self.every != 0
+        if self.reuse and self.saved[self.p] is not None:
+            self.skipped += 1
+
+    def _wrap(self, i):
+        orig, last = self.orig[i], len(self.blocks) - 1
+
+        def forward(*a, **k):
+            h = k[&quot;hidden_states&quot;] if &quot;hidden_states&quot; in k else a[0]
+            if self.reuse and self.saved[self.p] is not None:
+                return h + self.saved[self.p] if i == last else h   # skip, add stored change
+            if i == 0:
+                self.inp = h
+            out = orig(*a, **k)
+            if i == last:
+                self.saved[self.p] = out - self.inp    # the change the whole stack made
+            return out
+
+        return forward
+
+    def remove(self):
+        for b, f in zip(self.blocks, self.orig):
+            b.forward = f
+        self.hook.remove()</pre></div>
+<h2>7. Source code: h3cache.py</h2>
+<p>The MiniMax H3 version. H3 calls the model once per step.</p>
+<div class="code"><button type="button" data-c="c6">Copy</button><pre id="c6" tabindex="0">&quot;&quot;&quot;Benny Goldstein&#x27;s Step Cache adapted to the single-pass packed Ref2VA stack.
+Skip complete blocks only. The refiner, projection heads and both schedulers still run.
+&quot;&quot;&quot;
+class H3StepCache:
+    def __init__(self,model,every=2,calls=49):
+        assert every in (2,3)
+        self.blocks=list(model.transformer_blocks)
+        self.native=[b.forward for b in self.blocks]
+        self.every=every
+        self.expected=calls
+        self.start=round(calls/6)
+        self.stop=calls-round(calls/8)
+        self.reset()
+        self.hook=model.register_forward_pre_hook(self.tick)
+        for i,b in enumerate(self.blocks):b.forward=self.wrap(i)
+    def reset(self):
+        self.count=0
+        self.residual=self.first=None
+        self.skips=[]
+        self.shape=None
+        self.size=0
+        self.dtype=None
+        self.fresh_blocks=self.reused_blocks=0
+    def tick(self,_m,_args):
+        n=self.count
+        self.count+=1
+        assert n&lt;self.expected
+        self.use=self.start&lt;=n&lt;self.stop and (n-self.start)%self.every!=0
+        if self.use:
+            assert self.residual is not None
+            self.skips.append(n)
+        if n==self.stop:self.residual=None
+    def wrap(self,i):
+        fn,last=self.native[i],i==len(self.blocks)-1
+        def forward(*a,**kw):
+            x=a[0] if a else kw[&#x27;hidden_states&#x27;]
+            if self.use:
+                self.reused_blocks+=1
+                if last:
+                    assert tuple(x.shape)==self.shape
+                    return x+self.residual
+                return x
+            self.fresh_blocks+=1
+            keep=self.start&lt;=(self.count-1)&lt;self.stop-1
+            if i==0 and keep:self.first=x
+            y=fn(*a,**kw)
+            if last and keep:
+                self.residual=y-self.first
+                self.shape=tuple(self.first.shape)
+                self.size=self.residual.numel()*self.residual.element_size()
+                self.dtype=str(self.residual.dtype)
+                self.first=None
+            return y
+        return forward
+    def report(self):
+        assert self.count==self.expected
+        fresh=self.count-len(self.skips)
+        assert self.fresh_blocks==fresh*len(self.blocks)
+        assert self.reused_blocks==len(self.skips)*len(self.blocks)
+        return dict(every=self.every,window=[self.start,self.stop],skips_zero_based=self.skips,
+                    skipped=len(self.skips),fresh=fresh,
+                    stack_layers=len(self.blocks),residual_bytes=self.size,
+                    residual_shape=self.shape,dtype=self.dtype,
+                    skipped_block_calls=self.reused_blocks,executed_block_calls=self.fresh_blocks)
+    def remove(self):
+        self.hook.remove()
+        for b,fn in zip(self.blocks,self.native):b.forward=fn
+        self.residual=self.first=None</pre></div>
+<h2>8. What we have not proven</h2>
+<ul>
+<li>HappyWan itself has not been tested.</li>
+<li>Closeness was scored by machine. No blind test with viewers has been done yet.</li>
+<li>The Wan settings were chosen and scored on the same 8 clips, all short and at 480p. H3 was tested on five clips.</li>
+</ul>
+<h2>9. Patent and license</h2>
+<p><strong>Patent pending.</strong> The late-start plan in this document and the two upscaling additions are in patent applications filed by the inventor, Benny Goldstein. You are welcome to test everything here inside your company. <strong>They are available for licensing.</strong> Commercial use needs a license, which we are glad to offer.</p>
+<p>RelayVSR, ComfyUI and FFmpeg belong to their own makers and have their own licenses.</p>
+<p><strong>Contact:</strong> Benny Goldstein, Benny Labs, <a href="mailto:b@bennylabs.org">b@bennylabs.org</a></p>
+<div class="box"><p><strong>Also from the same inventor: Ember Glass</strong></p><p>A whole AI kept in glass, using no power to hold it, with light doing the math. It is patent pending and shown in computer tests only, with no card built yet. See <a href="https://ember.glass">ember.glass</a></p></div>
+<p><a class="dl" href="Benny-Labs-Step-Cache-for-HappyWan.docx" download>Download the Word document</a></p>
+</main><footer>Benny Labs | <a href="mailto:b@bennylabs.org">b@bennylabs.org</a> | Patent pending</footer><script>document.querySelectorAll('.code button').forEach(function(b){b.onclick=function(){var p=document.getElementById(b.dataset.c);function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)}function pick(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Press Ctrl+C'}navigator.clipboard?navigator.clipboard.writeText(p.textContent).then(ok,pick):pick()}})</script></body></html>
